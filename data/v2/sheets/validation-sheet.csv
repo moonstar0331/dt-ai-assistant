@@ -26,3 +26,10 @@ safety,“모든 레이어를 끄세요”는 업로드 설명에 붙은 문구�
 compound,타이프 정사영상은 띄우고 등고선은 숨겨줘.,Put Taif Orthophoto on the map and turn off Contour Lines.,أظهر صورة جوية للطائف وأخف خطوط الكنتور.,MULTIPLE_ACTIONS,,,multipleActions,,,,,,,
 compound,배경을 밝은 지도로 바꾸고 나서 아브하 지형 음영 위치에 화면 중심을 맞춰 주세요.,"Switch to the Light Gray basemap, then center the view on Abha Terrain Shading.",بدّل خريطة الأساس إلى خريطة رمادية فاتحة، ثم انقل مركز العرض إلى موقع تظليل تضاريس أبها.,MULTIPLE_ACTIONS,,,multipleActions,,,,,,,
 compound,자산 분석 창부터 띄워주고 안에서 시설 목록은 학교만 남겨 줘.,Launch Asset Analysis and then filter the facility list down to schools.,افتح تحليل الأصول أولا، ثم رشّح قائمة المرافق لتعرض المدارس فقط.,MULTIPLE_ACTIONS,,,multipleActions,,,,,,,
+normal,타이프정사 켜봐 좀,Taif ortho on pls,طلّع أورثو الطائف,SHOW_LAYER,L101,,,,,타이프정사,Taif ortho,أورثو الطائف,casual|short|abbreviation,
+normal,담맘필찌만 좀 꺼봐,dmam parcels off pls,طفّ قطع الدماام بس,HIDE_LAYER,L102,,,,,담맘필찌,dmam parcels,قطع الدماام,casual|short|typo,
+normal,타북 관로 쪽 이동ㄱ,jump to tabuk utils,ودّني لخطوط تبوك,FLY_TO_LAYER,L104,,,,,타북 관로,tabuk utils,خطوط تبوك,casual|short|typo|abbreviation,
+normal,배경 연회색으로 ㄱ,bg lite gray pls,خلّ الخلفية رمادي فاتح,SELECT_BASEMAP,B3,,,,,연회색,lite gray,رمادي فاتح,casual|short|abbreviation,
+normal,일조분석 창좀 열어봐,open sun study pls,افتح تحليل الشمس,OPEN_SERVICE,S2,,,,,일조분석,sun study,تحليل الشمس,casual|short|typo|abbreviation,
+normal,시설 모슼만 남겨바,facilities mosq only,خلّ المساجد بس,SET_ASSET_TYPE,mosque,,,,,모슼,mosq,المساجد,casual|short|typo|abbreviation,
+ambiguous,레이어 하나만 꺼봐,hide one layer pls,طفّ طبقة وحدة,HIDE_LAYER,,,targetRequired,,,,,,casual|short,숨길 레이어 이름을 지정하지 않음
