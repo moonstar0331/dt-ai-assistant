@@ -68,7 +68,7 @@
 8. `expectedOutcome.targetKey`와 `candidates`의 종류는 `intent`와 맞아야 한다: `SHOW_LAYER`·`HIDE_LAYER`·`FLY_TO_LAYER`는 레이어, `SELECT_BASEMAP`은 배경 지도, `OPEN_SERVICE`는 서비스, `SET_ASSET_TYPE`은 시설 유형의 `key`.
 9. `text`에는 보이지 않는 방향 제어 문자(U+200E, U+200F, U+202A~U+202E, U+2066~U+2069)를 넣지 않는다.
 
-규칙 1~7은 채점기의 검증 모드가 확인한다. **규칙 8·9는 E-03 검증(2026-12-07)에서 빠져 있음을 발견해 추가한 규칙이며, 채점기 보완 후 확인된다.**
+규칙 1~9는 모두 채점기의 검증 모드(`tools/score_map_assistant.py validate`)가 확인한다. 규칙 8·9는 E-03 검증에서 빠져 있음을 발견해 추가했고 2026-12-07 채점기에 반영됐다.
 
 ## 예시 (구분별 1개, 아래 값은 모두 가상 예시)
 `author.id`, `review`는 자리표시용이다. 아랍어 예시는 원어민 검수 전이다.

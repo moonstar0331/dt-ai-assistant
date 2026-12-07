@@ -2,7 +2,7 @@
 
 KSA 디지털 트윈 플랫폼에서 사용자가 자연어로 지도 기능을 실행하게 하는 **AI Assistant**의 PoC와 고도화 작업 공간이다. 오픈소스 LLM(Qwen3-0.6B + LoRA)을 우리 서버에서 직접 돌리며 외부 LLM API는 쓰지 않는다.
 
-> 지금은 PoC가 끝나고 고도화를 준비하는 단계다. 처음이면 아래 "읽는 순서"를 따른다.
+> 지금은 PoC가 끝나고 고도화를 준비하는 단계다. **운영 환경에는 배포하지 않고 로컬 PC에서 동작하는 PoC다.** 처음이면 아래 "읽는 순서"를 따른다.
 
 ## 한 줄 동작
 "메디나 빌딩을 보여줘" → 모델이 `{"intent":"SHOW_LAYER","target":{"kind":"named","text":"메디나 빌딩"}}`만 답한다 → 프론트가 현재 사용자의 레이어 목록에서 찾고 권한·상태를 확인한 뒤 기존 지도 함수를 실행한다. **모델은 제안만 하고 실행은 앱이 한다.**
@@ -95,7 +95,7 @@ pnpm dev
 | 대상 | 이름 |
 | --- | --- |
 | 이 프로젝트(학습·평가·문서) | `dt-ai-assistant` |
-| 앞으로 만들 서빙 서비스 | 소스 `ksa-platform-back-assistant`, 배포 `dt-back-assistant` |
+| 배포가 결정될 경우의 서빙 서비스(현재 계획 없음) | 소스 `ksa-platform-back-assistant`, 배포 `dt-back-assistant` |
 | 화면 메뉴 | AI Assistant |
 
 코드 안의 `map-assistant-*` 파일명과 API 경로 `/ksa-msa/map-assistant/interpret`는 지도 기능 전용이라 그대로 둔다.
