@@ -1,0 +1,199 @@
+"""Serve the T05 LoRA through a session-authenticated map assistant API."""
+
+import argparse
+from http import HTTPStatus
+from http.client import HTTPException
+from http.cookies import CookieError, SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+import sys
+from threading import BoundedSemaphore
+from urllib.error import HTTPError
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+from analyze_map_assistant import has_target_boundary
+from train_generative_map_assistant import (
+    BASE, WORK, generate_reply, load_inference_model, parse_answer, torch,
+)
+
+
+MAX_INPUT_LENGTH = 256
+MAX_REQUEST_BYTES = 2048
+INFERENCE_TIMEOUT = 8
+
+
+class ApiError(Exception):
+    def __init__(self, status, code):
+        super().__init__(code)
+        self.status = status
+        self.code = code
+
+
+class NoRedirect(HTTPRedirectHandler):
+    # The session cookie belongs to the configured authentication service.
+    def redirect_request(self, request, response, code, message, headers, new_url):
+        return None
+
+
+def session_verifier(auth_url):
+    url = urlsplit(auth_url)
+    if (url.scheme not in {"http", "https"} or not url.hostname or url.username is not None
+            or not url.path.endswith("/api/get/user-context") or url.query or url.fragment):
+        raise ValueError("--auth-url must be the trusted GET user-context endpoint")
+    opener = build_opener(ProxyHandler({}), NoRedirect())
+
+    def verify(token):
+        request = Request(auth_url, headers={"Cookie": f"JWT-TOKEN={token}", "Accept": "application/json"})
+        try:
+            with opener.open(request, timeout=3) as response:
+                context = json.loads(response.read(256 * 1024))
+        except HTTPError as error:
+            error.close()
+            if error.code in {HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN}:
+                raise ApiError(HTTPStatus.UNAUTHORIZED, "unauthorized") from error
+            raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "auth_unavailable") from error
+        except (OSError, HTTPException, ValueError, RecursionError) as error:
+            raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "auth_unavailable") from error
+
+        if isinstance(context, dict):
+            if context.get("code") in (401, 403):
+                raise ApiError(HTTPStatus.UNAUTHORIZED, "unauthorized")
+            data = context.get("data")
+            if context.get("code") == 200 and isinstance(data, dict):
+                member = data.get("member")
+                account = data.get("account")
+                if (isinstance(member, dict) and type(member.get("memberId")) is int
+                        and member["memberId"] > 0 and isinstance(account, dict)
+                        and isinstance(account.get("email"), str)):
+                    return
+        raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "auth_unavailable")
+
+    return verify
+
+
+def create_server(address, verify_session, infer):
+    inference_slot = BoundedSemaphore(1)
+
+    class AssistantHandler(BaseHTTPRequestHandler):
+        def setup(self):
+            self.request.settimeout(6)
+            super().setup()
+
+        def send_json(self, status, value):
+            body = json.dumps(value, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            try:
+                self.end_headers()
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                # The browser can leave before the model finishes.
+                pass
+
+        def do_GET(self):
+            if self.path == "/health":
+                self.send_json(HTTPStatus.OK, {"status": "ready"})
+            else:
+                self.send_json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
+
+        def do_POST(self):
+            try:
+                if self.path != "/interpret":
+                    raise ApiError(HTTPStatus.NOT_FOUND, "not_found")
+                text = self.read_text()
+                verify_session(self.session_token())
+                if not inference_slot.acquire(blocking=False):
+                    raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "busy")
+                try:
+                    raw = infer(text)
+                except TimeoutError as error:
+                    raise ApiError(HTTPStatus.GATEWAY_TIMEOUT, "timeout") from error
+                except Exception as error:
+                    print(f"Map assistant inference failed ({type(error).__name__})", file=sys.stderr)
+                    raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "unavailable") from error
+                finally:
+                    inference_slot.release()
+                result = parse_answer(raw)
+                phrase = result["target"].get("text") if result else None
+                if result is None or (phrase is not None and not has_target_boundary(text, phrase)):
+                    raise ApiError(HTTPStatus.BAD_GATEWAY, "invalid_reply")
+                self.send_json(HTTPStatus.OK, result)
+            except ApiError as error:
+                self.send_json(error.status, {"error": error.code})
+            except (BrokenPipeError, ConnectionResetError, TimeoutError):
+                pass
+
+        def read_text(self):
+            # The browser uses a same-origin JSON request; this endpoint does not grant CORS access.
+            if self.headers.get("Sec-Fetch-Site") not in (None, "none", "same-origin"):
+                raise ApiError(HTTPStatus.FORBIDDEN, "invalid_origin")
+            if self.headers.get_content_type() != "application/json":
+                raise ApiError(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "invalid_input")
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= MAX_REQUEST_BYTES:
+                    raise ApiError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "invalid_input")
+                data = json.loads(self.rfile.read(size).decode("utf-8"))
+            except (ValueError, RecursionError):
+                raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input") from None
+            if not isinstance(data, dict) or data.keys() != {"text"} or not isinstance(data["text"], str):
+                raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input")
+            text = data["text"].strip()
+            if not 0 < len(text) <= MAX_INPUT_LENGTH or any(0xD800 <= ord(char) <= 0xDFFF for char in text):
+                raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input")
+            return text
+
+        def session_token(self):
+            cookie = SimpleCookie()
+            try:
+                cookie.load(self.headers.get("Cookie", ""))
+            except CookieError:
+                raise ApiError(HTTPStatus.UNAUTHORIZED, "unauthorized") from None
+            session = cookie.get("JWT-TOKEN")
+            if not session or not session.value:
+                raise ApiError(HTTPStatus.UNAUTHORIZED, "unauthorized")
+            return session.coded_value
+
+        def log_message(self, *_args):
+            # Keep commands, cookies and upstream session data out of access logs.
+            pass
+
+    return ThreadingHTTPServer(address, AssistantHandler)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8012)
+    parser.add_argument("--auth-url", required=True)
+    parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
+    parser.add_argument("--base", type=Path, default=BASE)
+    parser.add_argument("--checkpoint", type=Path, default=WORK / "checkpoints" / "t05-llm-v3")
+    args = parser.parse_args()
+    device = args.device if args.device != "auto" else ("cuda" if torch.cuda.is_available() else "cpu")
+    if device == "cuda" and not torch.cuda.is_available():
+        parser.error("CUDA is unavailable in this environment")
+
+    try:
+        verify = session_verifier(args.auth_url)
+        torch.set_num_threads(6)
+        model, tokenizer, prompt = load_inference_model(device, args.checkpoint, args.base)
+
+        def infer(text):
+            return generate_reply(model, tokenizer, text, prompt, device, max_time=INFERENCE_TIMEOUT)[0]
+
+        with create_server((args.host, args.port), verify, infer) as server:
+            print(f"Map assistant ready at http://{args.host}:{server.server_port} ({device}, {args.checkpoint.name})", flush=True)
+            server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    except (OSError, ValueError, KeyError, RuntimeError) as error:
+        parser.exit(1, f"{error}\n")
+
+
+if __name__ == "__main__":
+    main()

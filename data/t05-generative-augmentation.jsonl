@@ -1,0 +1,24 @@
+{"id":"t05-llm-001","groupId":"t05-llm-basemap-without-choice","text":"지도 배경 종류 좀 바꿔 볼래?","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"none"}}
+{"id":"t05-llm-002","groupId":"t05-llm-basemap-without-choice","text":"Pick a different background for the map, please.","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"none"}}
+{"id":"t05-llm-003","groupId":"t05-llm-facility-without-choice","text":"시설 보기 조건을 다른 유형으로 바꿔 주세요.","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"none"}}
+{"id":"t05-llm-004","groupId":"t05-llm-facility-without-choice","text":"Please adjust the facilities category.","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"none"}}
+{"id":"t05-llm-005","groupId":"t05-llm-generic-view-question","text":"좀 볼 수 있게 해 줄래?","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-llm-006","groupId":"t05-llm-generic-view-question","text":"Would you let me see it?","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-llm-007","groupId":"t05-llm-export-facilities","text":"시설 명단을 엑셀에 저장해 줘.","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-llm-008","groupId":"t05-llm-export-facilities","text":"Download a spreadsheet of the facilities.","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-llm-009","groupId":"t05-llm-show-building-indirect","text":"항만 건물이 보이는 화면을 볼 수 있을까요?","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"항만 건물","start":0,"end":5}}
+{"id":"t05-llm-010","groupId":"t05-llm-show-building-indirect","text":"Would you put the port buildings in view?","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"port buildings","start":18,"end":32}}
+{"id":"t05-llm-011","groupId":"t05-llm-fly-marker-layer","text":"카메라를 마커 레이어 쪽에 맞춰 줄래?","language":"ko","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"마커 레이어","start":5,"end":11}}
+{"id":"t05-llm-012","groupId":"t05-llm-fly-marker-layer","text":"Would you move me to the location of the marker layer?","language":"en","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"marker layer","start":41,"end":53}}
+{"id":"t05-llm-013","groupId":"t05-llm-show-boundary-layer","text":"경계 레이어를 한 번 표시해 줄래요?","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"경계 레이어","start":0,"end":6}}
+{"id":"t05-llm-014","groupId":"t05-llm-show-boundary-layer","text":"Display the administrative boundary layer for a moment.","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"administrative boundary layer","start":12,"end":41}}
+{"id":"t05-llm-015","groupId":"t05-llm-hide-contour-layer","text":"등고선 레이어는 더 이상 안 보이게 바꿔 줘.","language":"ko","intent":"HIDE_LAYER","target":{"kind":"named","text":"등고선 레이어","start":0,"end":7}}
+{"id":"t05-llm-016","groupId":"t05-llm-hide-contour-layer","text":"Take the contour layer off the map.","language":"en","intent":"HIDE_LAYER","target":{"kind":"named","text":"contour layer","start":9,"end":22}}
+{"id":"t05-llm-017","groupId":"t05-llm-select-map-style","text":"지도 바탕에는 회색조 지도를 쓰고 싶어.","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"회색조 지도","start":8,"end":14}}
+{"id":"t05-llm-018","groupId":"t05-llm-select-map-style","text":"Use a grayscale map as the background instead.","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"grayscale map","start":6,"end":19}}
+{"id":"t05-llm-019","groupId":"t05-llm-switch-active-service-tab","text":"Asset Analysis 시설 목록이 보이는데 학교 탭으로 바꾸고 싶어.","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"학교","start":27,"end":29}}
+{"id":"t05-llm-020","groupId":"t05-llm-switch-active-service-tab","text":"I'm in Asset Analysis. Select the schools tab for the facility list.","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"schools","start":34,"end":41}}
+{"id":"t05-llm-021","groupId":"t05-llm-open-new-service","text":"홍수 분석 서비스 화면을 새로 열어 줘.","language":"ko","intent":"OPEN_SERVICE","target":{"kind":"named","text":"홍수 분석","start":0,"end":5}}
+{"id":"t05-llm-022","groupId":"t05-llm-open-new-service","text":"Please launch the Flood Analysis panel.","language":"en","intent":"OPEN_SERVICE","target":{"kind":"named","text":"Flood Analysis","start":18,"end":32}}
+{"id":"t05-llm-023","groupId":"t05-llm-hide-layer-from-context","text":"이전에 켠 지도 레이어는 이제 닫아 줘.","language":"ko","intent":"HIDE_LAYER","target":{"kind":"previous_layer","text":"이전에 켠 지도 레이어","start":0,"end":12}}
+{"id":"t05-llm-024","groupId":"t05-llm-hide-layer-from-context","text":"Hide the layer we turned on before.","language":"en","intent":"HIDE_LAYER","target":{"kind":"previous_layer","text":"the layer we turned on before","start":5,"end":34}}

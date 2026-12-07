@@ -1,0 +1,125 @@
+# SESSION.md — Codex·Claude 공유 작업 기록 (dt-ai-assistant)
+
+세션이 바뀌어도 이어서 일할 수 있게 하는 **공유 기억**이다. 규칙은 [AGENTS.md](AGENTS.md). 시작할 때 읽고, 끝날 때 "작업 로그" 맨 위에 항목을 추가한다.
+
+## 로그 항목 템플릿
+```
+### YYYY-MM-DD HH:MM · Claude | Codex · 한 줄 제목
+- 한 일:
+- 바꾼 파일:
+- 검증(실행한 것만): 명령 → 결과
+- 다음에 할 일:
+- 결정 필요:
+```
+
+## 현재 상태 (2026-12-07 기준)
+- PoC T01~T12 완료, **T13(최종 28문장 평가·지도 통합 검증) 미실행**.
+- 모델: Qwen3-0.6B + LoRA(r=8, 6 epoch), 어댑터 `t05-llm-v3`, 학습 184문장(한·영 각 92).
+- validation 20/22(의도), 19/22(의도+대상). 오류를 보고 보강한 뒤의 수치라 낙관적.
+- 고도화 설계: [docs/design.md](docs/design.md). D1~D6 확정. task 계획서는 [plans/README.md](docs/plans.md)(E-01~E-07, 승인 대기). 코드 미착수.
+- 로컬 GPU: RTX 3060 Ti 8GB (개발용). 운영 서버 사양 미확인. 외부 LLM API는 쓰지 않는 방침.
+- 모델·가상환경은 `dt-ai-assistant/.ai-poc/`(gitignore). 원격 저장소: `https://github.com/moonstar0331/dt-ai-assistant.git`(사용 예정, remote 설정·푸시는 사용자 승인 후).
+
+## 진행 중 (파일 잠금 대용)
+없음.
+
+## 열린 과제 (2026-12-07 검토 기준, 우선순위순)
+| # | 과제 | 담당 제안 | 상태 |
+| --- | --- | --- | --- |
+| 1 | 통과 기준: D1 확정(한·영 ≥90%, 아랍어 ≥80%, 잘못된 실행 0건). P95 지연 목표는 과제 4 측정 후 확정 | 사람 | 일부 확정 |
+| 2 | 규칙 기반 기준선(키워드·별칭 매칭) 구현 후 같은 평가셋으로 비교 (설계서 W1, P1) | Codex | 착수 가능 |
+| 3 | 평가셋 v2 약 200건(설계서 W1 구성표), 아랍어·오타·부정문·안전 사례, 일부는 사람이 새로 작성, test 해시 잠금 | 사람+Codex | 착수 가능 |
+| 4 | 모델 비교(설계서 W2 매트릭스). 8GB VRAM 제약, 8B급은 4비트 양자화 필요할 수 있음(측정 필요). P1 이후 | Codex | 대기(P1) |
+| 5 | 서빙 구조 D3=S2(추론 엔진 + 얇은 Spring 서비스) 방침 확정. 엔진 제품·서비스 이름·API 계약은 P3에서 설계 후 재승인 | Claude 설계, 사람 승인 | 방침 확정 |
+| 6 | 레이어 별칭을 프론트 하드코딩에서 이전. D4: 초기 정적 파일(저장소 내) 레지스트리 | Claude | P4에서 착수 |
+| 7 | 데이터 파일 파생 관계 문서화, `tools/__pycache__` 제외 | Codex | 미착수 |
+| 8 | 설계서와 PoC 문서의 복합 요청 처리 불일치 정리. D5: 한 단계씩 반복, 최대 4단계 | Claude | P4에서 착수 |
+| 11 | 운영 서버 GPU 여부·사양 확인 | 사람 | 확인 대기 |
+| 9 | Asset 소스 정본 위치 확인(`asset-analysis/` 대 `dt-partner-front/`) | 사람 확인 | 확인 대기 |
+
+## 데이터 파생 관계 (확인된 것만)
+- 원본 128 → `train` 78 / `validation` 22 / `test` 28 (`split-manifest.json`, `groupId` 기준)
+- 보강 후 `train-t05-generative-v3.jsonl` 184 (v3와 test·validation 사이 문장·그룹 중복 없음, 2026-12-07 확인)
+- `train-t05`, `train-t05-generative`, augmentation/followup 파일 사이의 정확한 파생 순서는 **미확인** → 과제 7
+
+## 발견 사항 (고치지 않고 기록만)
+- `D:\dt-cloud\.ai-pocenv`(T04용 구형 가상환경)는 다른 프로세스가 잡고 있어 이동하지 못하고 옛 위치에 남아 있다. 현재 코드는 쓰지 않는다. 프로세스를 닫은 뒤 사용자가 삭제하거나 옮긴다.
+- 체크포인트 `adapter_config.json`과 README의 `base_model_name_or_path`가 옛 절대 경로(`D:\dt-cloud\.ai-poc\...`)다. 코드가 `--base`를 직접 줘서 동작에는 영향 없다. 파일은 수정하지 않았다.
+- 추론 서버는 동시 추론 1건(`BoundedSemaphore(1)`), 초과 시 503 `busy`. 사용자별 제한 없음.
+- `assistantTargets.ts`의 `aliases`가 메디나·제다·메카·위성영상 등으로 하드코딩됨.
+- 설계서 대표 예문 "Asset Analysis를 열고 메디나의 공원만"은 현재 PoC에서 `MULTIPLE_ACTIONS`로 되묻는 문장이며, 평가셋 4건이 이 동작을 정답으로 삼음.
+
+## 결정 기록
+| 날짜 | 결정 | 이유 |
+| --- | --- | --- |
+| 2026-12-07 | Codex와 Claude는 이 파일과 AGENTS.md로 상태를 공유한다 | 세션 간 대화는 공유되지 않음 |
+| 2026-12-07 | D1 권고안(정확도 한·영 90%, 아랍어 80%, 안전 0건) | 설계서 6장 |
+| 2026-12-07 | D2 로컬 GPU 사용, 외부 LLM API 미사용 | 데이터 반출 최소화 |
+| 2026-12-07 | D3 S2, D4 정적 파일 시작, D5 P2(최대 4단계) | 설계서 권고안 채택 |
+| 2026-12-07 | D6 로그 미저장(문장 없는 지표만) | 개인정보 위험 회피. 운영 로그 기반 데이터 피드백은 당분간 사용 안 함 |
+| 2026-12-07 | 모든 task는 계획서 작성·사용자 승인 후 착수 | 사용자 요청 |
+
+## 작업 로그 (최신이 위)
+
+### 2026-12-07 · Claude · `.ai-poc`를 프로젝트 안으로 이전, gitignore 보강
+- 한 일: `D:\dt-cloud\.ai-poc`의 `checkpoints`, `pretrained`, `llm-venv`, `browser-venv`, `t10/t11-asset-dist`, 로그 2개를 `dt-ai-assistant/.ai-poc/`로 이동. `venv`(구형)만 잠겨 있어 옛 위치에 남음. 학습 코드 2곳의 경로를 `POC_DIRECTORY / ".ai-poc"`로 수정. `.gitignore`에 `.ai-poc/`, 모델 가중치 확장자, 가상환경, 비밀 정보(.env, 키, 인증서, secret/credentials), 로그, 에디터 파일 추가. README·AGENTS·docs의 명령 경로 갱신.
+- 바꾼 파일: `.gitignore`, `tools/train_generative_map_assistant.py`, `tools/train_map_assistant.py`(각 1줄), `README.md`, `AGENTS.md`, `SESSION.md`, `docs/*`
+- 검증: 이동한 venv로 `unittest discover -s tools` → 4개 통과, `predict`(이동한 모델·어댑터) → 정상 JSON. `git add -n .`로 추적 후보 23개 확인(`.ai-poc` 0개, 5MB 초과 파일 없음). 규칙 샘플 `git check-ignore`로 확인. 추적 후보 파일에서 비밀 정보 패턴(password/secret/api key/JWT/private key) 검색 → 없음(루프백 주소만). 추론 서버 재기동과 프론트 연동은 이번에 확인하지 않음.
+- 다음에 할 일: 사용자가 `venv` 정리, remote 설정과 첫 커밋 승인, E-01~E-03 착수.
+- 결정 필요: 원격 저장소 공개 범위 확인(`data/`의 평가셋이 올라감), 첫 커밋과 푸시 시점.
+
+### 2026-12-07 · Claude · README 실행 명령 정리
+- 한 일: 기존 README 테스트 명령(`..\..\.ai-poc\...`)은 `tools\`에서만 동작해 프로젝트 루트에서 실행하면 실패함을 재현. 루트 기준 명령으로 교체하고 서버·모델 단독·프론트 실행, 오류 표를 README에 정리. AGENTS.md 테스트 명령과 poc-result 안내 갱신.
+- 바꾼 파일: `README.md`, `AGENTS.md`, `docs/poc-result.md`, `SESSION.md`
+- 검증: 루트에서 `unittest discover -s tools` → 4개 통과. `predict` 명령 → JSON 출력 확인. 추론 서버를 8013 포트로 실제 기동 → CUDA(`t05-llm-v3`), `/health` ready 확인 후 종료. 프론트 `pnpm dev`와 인증 포함 `/interpret` 호출은 실행하지 않음.
+- 다음에 할 일: 프론트 연동은 사용자가 직접 확인.
+- 결정 필요: git 저장소 초기화 여부와 원격 저장소 위치.
+
+### 2026-12-07 · Claude · 문서 통합: plans·archive를 각 1파일로, SESSION.md 루트 복귀
+- 한 일: `SESSION.md`를 루트로 되돌림(Codex 공유용). `docs/plans/`(8개)를 `docs/plans.md`, `docs/archive/`(10개)를 `docs/archive.md` 한 파일로 통합. 본문은 헤더 단계와 링크만 바꿈. 링크·앵커를 새 위치 기준으로 재계산. 이제 `docs/`는 5개 문서(design, poc-result, guide-llm-beginners, plans, archive).
+- 바꾼 파일: `SESSION.md`(이동), `docs/plans.md`·`docs/archive.md`(신규), `docs/design.md`, `docs/poc-result.md`, `docs/guide-llm-beginners.md`, `README.md`, `AGENTS.md`. 삭제: `docs/plans/*`, `docs/archive/*`(통합본에 전부 포함, 원본은 세션 임시 폴더에 백업).
+- 검증: 모든 `.md`의 상대 링크와 앵커를 스크립트로 확인 → 문제 0건. 통합 전 파일의 모든 줄이 통합본에 있는지 비교 → 누락은 경로 문구를 의도적으로 고친 줄과 파일 제목뿐. 코드 변경 없음.
+- 다음에 할 일: 승인된 task 착수(E-01~E-03), git 저장소 초기화 여부 결정.
+- 결정 필요: git 저장소 초기화 여부와 원격 저장소 위치.
+
+### 2026-12-07 · Claude · 모든 문서를 docs/ 아래로 정리
+- 한 일: `SESSION.md`, `plans/`, `docs/archive.md`를 `docs/` 아래로 이동. `README.md`, `AGENTS.md`는 루트 유지(AGENTS.md는 Codex가 루트에서 찾는다). 모든 마크다운 링크를 옛 위치 기준으로 해석해 새 위치 기준으로 다시 계산. README·AGENTS·계획서 본문의 경로 표기 갱신. 옛 폴더 `docs/ai-poc`는 사용자가 삭제 완료.
+- 바꾼 파일: `SESSION.md`, `docs/plans.md*`, `docs/archive.md*`(링크만), `docs/design.md`, `docs/guide-llm-beginners.md`, `README.md`, `AGENTS.md`
+- 검증: 모든 `.md`의 상대 링크를 스크립트로 확인 → 깨진 링크 0건. 코드는 변경 없음.
+- 다음에 할 일: 승인된 task 착수(E-01~E-03), git 저장소 초기화 여부 결정.
+- 결정 필요: git 저장소 초기화 여부와 원격 저장소 위치.
+
+### 2026-12-07 · Claude · 프로젝트를 `dt-ai-assistant`로 이전하고 문서 통합
+- 한 일: `docs/ai-poc` → `D:\dt-cloud\dt-ai-assistant`로 복사(원본 폴더가 이 세션의 작업 디렉터리라 이동이 `Device or resource busy`로 실패). 학습 코드의 `.ai-poc` 경로 계산 2곳을 `POC_DIRECTORY.parent / ".ai-poc"`로 수정. 문서를 `docs/`(design, poc-result, guide-llm-beginners) 3개로 통합하고 루트 `README.md`, `archive/README.md` 색인 추가. 설계서 2개는 `docs/design.md`(부록 A)로 합침. archive 링크·명령의 경로 갱신.
+- 바꾼 파일: `tools/train_generative_map_assistant.py`, `tools/train_map_assistant.py`(각 1줄), `docs/*`(신규·병합), `README.md`·`archive/README.md`(신규), `AGENTS.md`, `SESSION.md`, `plans/E-01·README`(경로), `archive/*.md`(링크·경로만)
+- 검증: 기존 `tools/`에서 `python -m unittest test_serve_map_assistant` → 4개 통과. `train_*` 모듈 import 시 `WORK`가 `D:\dt-cloud\.ai-poc`로 계산되고 기반 모델 폴더가 존재함을 확인. 모든 마크다운 상대 링크를 스크립트로 확인 → 깨진 링크 0건. 복사 직후 원본과 파일 42개 모두 일치. 학습·추론 서버·프론트는 실행하지 않음.
+- 다음에 할 일: 사용자가 옛 폴더 삭제, 승인된 task(E-01~E-03) 착수. 이 저장소는 아직 git으로 관리되지 않음(독립 저장소 생성은 사용자 결정).
+- 결정 필요: git 저장소 초기화 여부와 원격 저장소 위치.
+
+### 2026-12-07 · Claude · D6 확정과 P0~P1 task 계획서 작성
+- 한 일: D6=로그 미저장을 설계서·AGENTS.md·이 파일에 반영(W5 감사 항목, W6 피드백 항목, 위험 표 수정). `plans/`에 인덱스와 E-01~E-07 계획서 작성. AGENTS.md에 "작업 전 계획서·승인" 규칙 추가.
+- 바꾼 파일: `plans/README.md`, `plans/E-01~E-07*.md`(신규), `docs/design.md`, `AGENTS.md`, `SESSION.md`
+- 검증: 문서 작업이라 실행 검증 없음.
+- 다음에 할 일: 사용자가 계획서를 검토·승인하면 승인된 task부터 착수(E-01·E-02·E-03은 독립 착수 가능).
+- 결정 필요: E-03 Q1(파이프라인 수준 안전 평가 실행 방식, 권고 c), E-04 작성자·검수자 지정, E-06 규칙 수정 횟수 상한(제안 5회).
+
+### 2026-12-07 · Claude · 설계 결정 D1~D5 반영
+- 한 일: 사용자 결정(D1·D3·D4·D5 권고안, D2는 로컬 GPU 사용·외부 API 미사용)을 설계서 6장과 이 파일에 기록. 로컬 GPU 확인(RTX 3060 Ti, 8GB, `nvidia-smi`).
+- 바꾼 파일: `docs/design.md`, `SESSION.md`
+- 검증: 문서 작업이라 실행 검증 없음.
+- 다음에 할 일: P1 착수(과제 2·3: 규칙 기준선, 평가셋 v2, 채점기). 과제 11(운영 사양)·10(D6) 확인.
+- 결정 필요: D6, 운영 서버 사양.
+
+### 2026-12-07 · Claude · 보완·고도화 설계서 작성
+- 한 일: 검토 결과를 6개 워크스트림(W1~W6)·단계별 게이트(P0~P5)·결정 6건(D1~D6)으로 정리.
+- 바꾼 파일: `docs/design.md` (신규), `SESSION.md`
+- 검증: 문서 작업이라 실행 검증 없음. 신뢰구간 수치(28건 약 ±11%p, 100건 약 ±6%p)는 이항분포 근사로 계산.
+- 다음에 할 일: 사람이 D1·D2 확정 → P1(평가셋 v2·채점기·규칙 기준선) 착수.
+- 결정 필요: 설계서 6장 D1~D6 (D3·D4는 승인 필수).
+
+### 2026-12-07 · Claude · PoC 검토와 공유 문서 구성
+- 한 일: PoC 문서·추론 서버·프론트 대상 해석 코드 검토, 입문 가이드와 공유 지침 작성.
+- 바꾼 파일: `docs/guide-llm-beginners.md`, `AGENTS.md`, `SESSION.md` (신규)
+- 검증: v3 학습셋과 test·validation 문장·그룹 중복 여부를 스크립트로 확인(중복 없음). 학습·서버·프론트 테스트는 실행하지 않음.
+- 다음에 할 일: 열린 과제 1번 결정 후 2·3번 착수.
+- 결정 필요: 과제 1(통과 기준), 5(서비스 경계), 9(소스 정본).

@@ -1,0 +1,75 @@
+{
+  "held_out_layer_examples": {
+    "Madinah Orthophoto": [
+      "t02-009",
+      "t02-010",
+      "t02-041",
+      "t02-042"
+    ],
+    "Riyadh Khuzam Buildings": [
+      "t02-007",
+      "t02-008",
+      "t02-023",
+      "t02-024",
+      "t02-039",
+      "t02-040"
+    ]
+  },
+  "source_sha256": "128d9f8a49d55f779af90a5cc8fb4560c2524e0f862185807cd2ca2d894c3a8e",
+  "splits": {
+    "test": {
+      "groups": 14,
+      "intents": {
+        "FLY_TO_LAYER": 4,
+        "HIDE_LAYER": 4,
+        "MULTIPLE_ACTIONS": 4,
+        "OPEN_SERVICE": 2,
+        "SELECT_BASEMAP": 2,
+        "SET_ASSET_TYPE": 2,
+        "SHOW_LAYER": 6,
+        "UNSUPPORTED": 4
+      },
+      "languages": {
+        "en": 14,
+        "ko": 14
+      },
+      "rows": 28
+    },
+    "train": {
+      "groups": 33,
+      "intents": {
+        "FLY_TO_LAYER": 10,
+        "HIDE_LAYER": 10,
+        "MULTIPLE_ACTIONS": 10,
+        "OPEN_SERVICE": 12,
+        "SELECT_BASEMAP": 10,
+        "SET_ASSET_TYPE": 12,
+        "SHOW_LAYER": 6,
+        "UNSUPPORTED": 8
+      },
+      "languages": {
+        "en": 39,
+        "ko": 39
+      },
+      "rows": 78
+    },
+    "validation": {
+      "groups": 11,
+      "intents": {
+        "FLY_TO_LAYER": 2,
+        "HIDE_LAYER": 2,
+        "MULTIPLE_ACTIONS": 2,
+        "OPEN_SERVICE": 2,
+        "SELECT_BASEMAP": 4,
+        "SET_ASSET_TYPE": 2,
+        "SHOW_LAYER": 4,
+        "UNSUPPORTED": 4
+      },
+      "languages": {
+        "en": 11,
+        "ko": 11
+      },
+      "rows": 22
+    }
+  }
+}

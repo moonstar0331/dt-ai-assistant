@@ -1,0 +1,22 @@
+{"id":"t02-003","groupId":"show-jeddah-request","text":"제다 건물 좀 볼 수 있을까?","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"제다 건물","start":0,"end":5}}
+{"id":"t02-004","groupId":"show-jeddah-request","text":"Could you put the Jeddah buildings on the map?","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"Jeddah buildings","start":18,"end":34}}
+{"id":"t02-011","groupId":"show-building-category","text":"건물 레이어 보여줘","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"건물 레이어","start":0,"end":6}}
+{"id":"t02-012","groupId":"show-building-category","text":"Display the buildings layer.","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"buildings layer","start":12,"end":27}}
+{"id":"t02-025","groupId":"hide-orthophoto-category","text":"지도에서 정사영상 레이어 좀 빼 줘.","language":"ko","intent":"HIDE_LAYER","target":{"kind":"named","text":"정사영상 레이어","start":5,"end":13}}
+{"id":"t02-026","groupId":"hide-orthophoto-category","text":"Hide the orthophoto layer.","language":"en","intent":"HIDE_LAYER","target":{"kind":"named","text":"orthophoto layer","start":9,"end":25}}
+{"id":"t02-035","groupId":"fly-jeddah-request","text":"제다 빌딩 있는 곳으로 가 줄래?","language":"ko","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"제다 빌딩","start":0,"end":5}}
+{"id":"t02-036","groupId":"fly-jeddah-request","text":"Could you take me to where the Jeddah buildings are?","language":"en","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"Jeddah buildings","start":31,"end":47}}
+{"id":"t02-053","groupId":"basemap-streets","text":"지도 배경을 도로지도로 해 줘.","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"도로지도","start":7,"end":11}}
+{"id":"t02-054","groupId":"basemap-streets","text":"Use the street map as the basemap.","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"street map","start":8,"end":18}}
+{"id":"t02-063","groupId":"basemap-missing","text":"배경지도 좀 바꿔 줄래?","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"none"}}
+{"id":"t02-064","groupId":"basemap-missing","text":"Could you change the basemap?","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"none"}}
+{"id":"t02-075","groupId":"service-visibility","text":"오른쪽 메뉴에서 가시성 분석 열어 줘.","language":"ko","intent":"OPEN_SERVICE","target":{"kind":"named","text":"가시성 분석","start":9,"end":15}}
+{"id":"t02-076","groupId":"service-visibility","text":"Launch Visibility Analysis from the service menu.","language":"en","intent":"OPEN_SERVICE","target":{"kind":"named","text":"Visibility Analysis","start":7,"end":26}}
+{"id":"t02-093","groupId":"asset-type-hospital-tab","text":"Asset Analysis 패널에서 병원 탭으로 가 줘.","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"병원","start":20,"end":22}}
+{"id":"t02-094","groupId":"asset-type-hospital-tab","text":"Switch the Asset Analysis panel to the Hospitals tab.","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"Hospitals","start":39,"end":48}}
+{"id":"t02-107","groupId":"multi-filter-types","text":"Asset Analysis에서 공원이랑 학교를 동시에 보여 줘.","language":"ko","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-108","groupId":"multi-filter-types","text":"Show both parks and schools in Asset Analysis.","language":"en","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-123","groupId":"unsupported-bare-show","text":"보여줘","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t02-124","groupId":"unsupported-bare-show","text":"Show me, please.","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t02-125","groupId":"unsupported-export","text":"메디나 빌딩 목록을 CSV로 내보내 줘.","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t02-126","groupId":"unsupported-export","text":"Export the Madinah building list as a CSV.","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}

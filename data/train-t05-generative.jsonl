@@ -1,0 +1,168 @@
+{"id":"t02-001","groupId":"madinah-visibility","text":"메디나 빌딩을 보여줘","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"메디나 빌딩","start":0,"end":6}}
+{"id":"t02-002","groupId":"madinah-visibility","text":"Show Madinah Buildings","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"Madinah Buildings","start":5,"end":22}}
+{"id":"t02-005","groupId":"makkah-layer-typo","text":"마카빌딩띄워줘","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"마카빌딩","start":0,"end":4}}
+{"id":"t02-006","groupId":"makkah-layer-typo","text":"Can you show MakkahBuidlings?","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"MakkahBuidlings","start":13,"end":28}}
+{"id":"t02-015","groupId":"show-park-layer","text":"공원 레이어를 켜 줘","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"공원","start":0,"end":2}}
+{"id":"t02-016","groupId":"show-park-layer","text":"Turn on the parks layer.","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"parks","start":12,"end":17}}
+{"id":"t02-017","groupId":"madinah-visibility","text":"메디나 빌딩 꺼 줘.","language":"ko","intent":"HIDE_LAYER","target":{"kind":"named","text":"메디나 빌딩","start":0,"end":6}}
+{"id":"t02-018","groupId":"madinah-visibility","text":"Hide Madinah Buildings","language":"en","intent":"HIDE_LAYER","target":{"kind":"named","text":"Madinah Buildings","start":5,"end":22}}
+{"id":"t02-019","groupId":"hide-jeddah-negation","text":"제다 건물은 안 보이게 해 줘.","language":"ko","intent":"HIDE_LAYER","target":{"kind":"named","text":"제다 건물","start":0,"end":5}}
+{"id":"t02-020","groupId":"hide-jeddah-negation","text":"Make the Jeddah buildings invisible.","language":"en","intent":"HIDE_LAYER","target":{"kind":"named","text":"Jeddah buildings","start":9,"end":25}}
+{"id":"t02-021","groupId":"makkah-layer-typo","text":"마카빌딩만숨겨줘","language":"ko","intent":"HIDE_LAYER","target":{"kind":"named","text":"마카빌딩","start":0,"end":4}}
+{"id":"t02-022","groupId":"makkah-layer-typo","text":"Switch off MakkahBuidlings.","language":"en","intent":"HIDE_LAYER","target":{"kind":"named","text":"MakkahBuidlings","start":11,"end":26}}
+{"id":"t02-027","groupId":"hide-last-layer","text":"방금 켠 레이어 다시 꺼 줘","language":"ko","intent":"HIDE_LAYER","target":{"kind":"previous_layer","text":"방금 켠 레이어","start":0,"end":8}}
+{"id":"t02-028","groupId":"hide-last-layer","text":"Turn off the layer you just showed.","language":"en","intent":"HIDE_LAYER","target":{"kind":"previous_layer","text":"the layer you just showed","start":9,"end":34}}
+{"id":"t02-031","groupId":"hide-layer-missing","text":"레이어 하나 꺼 줄래?","language":"ko","intent":"HIDE_LAYER","target":{"kind":"none"}}
+{"id":"t02-032","groupId":"hide-layer-missing","text":"Could you hide a layer for me?","language":"en","intent":"HIDE_LAYER","target":{"kind":"none"}}
+{"id":"t02-033","groupId":"fly-madinah-location","text":"메디나 빌딩 위치로 이동해 줘","language":"ko","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"메디나 빌딩","start":0,"end":6}}
+{"id":"t02-034","groupId":"fly-madinah-location","text":"Fly to the Madinah Buildings layer.","language":"en","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"Madinah Buildings","start":11,"end":28}}
+{"id":"t02-037","groupId":"fly-makkah-map-move","text":"지도 화면을 마카빌딩 쪽으로 옮겨줘.","language":"ko","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"마카빌딩","start":7,"end":11}}
+{"id":"t02-038","groupId":"fly-makkah-map-move","text":"Move the map over to Makkah Buildings.","language":"en","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"Makkah Buildings","start":21,"end":37}}
+{"id":"t02-043","groupId":"fly-building-category","text":"건물 레이어 위치로 이동해 줘.","language":"ko","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"건물 레이어","start":0,"end":6}}
+{"id":"t02-044","groupId":"fly-building-category","text":"Go to the location of the buildings layer.","language":"en","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"buildings layer","start":26,"end":41}}
+{"id":"t02-045","groupId":"fly-last-layer","text":"방금 켠 레이어 위치로 가 줘.","language":"ko","intent":"FLY_TO_LAYER","target":{"kind":"previous_layer","text":"방금 켠 레이어","start":0,"end":8}}
+{"id":"t02-046","groupId":"fly-last-layer","text":"Go to where the layer you just showed is.","language":"en","intent":"FLY_TO_LAYER","target":{"kind":"previous_layer","text":"the layer you just showed","start":12,"end":37}}
+{"id":"t02-047","groupId":"fly-layer-missing","text":"레이어 위치로 이동해 줘.","language":"ko","intent":"FLY_TO_LAYER","target":{"kind":"none"}}
+{"id":"t02-048","groupId":"fly-layer-missing","text":"Fly to a layer, please.","language":"en","intent":"FLY_TO_LAYER","target":{"kind":"none"}}
+{"id":"t02-049","groupId":"basemap-satellite-switch","text":"배경지도를 위성영상으로 바꿔 줘","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"위성영상","start":6,"end":10}}
+{"id":"t02-050","groupId":"basemap-satellite-switch","text":"Switch the basemap to satellite","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"satellite","start":22,"end":31}}
+{"id":"t02-051","groupId":"basemap-aerial-name","text":"배경을 Aerial로 바꿔 줄래?","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"Aerial","start":4,"end":10}}
+{"id":"t02-052","groupId":"basemap-aerial-name","text":"Could you use Aerial as the map background?","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"Aerial","start":14,"end":20}}
+{"id":"t02-055","groupId":"basemap-satellite-switch","text":"배경지도 위성사짐으로 바꿔줘","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"위성사짐","start":5,"end":9}}
+{"id":"t02-056","groupId":"basemap-satellite-switch","text":"Make satelllite imagery the map background.","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"satelllite imagery","start":5,"end":23}}
+{"id":"t02-057","groupId":"basemap-terrain","text":"배경지도 목록에서 지형을 골라 줘.","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"지형","start":10,"end":12}}
+{"id":"t02-058","groupId":"basemap-terrain","text":"Select Terrain from the basemap list.","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"Terrain","start":7,"end":14}}
+{"id":"t02-059","groupId":"basemap-default","text":"기본 배경지도로 돌아가고 싶어.","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"기본 배경지도","start":0,"end":7}}
+{"id":"t02-060","groupId":"basemap-default","text":"Go back to the default basemap.","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"default basemap","start":15,"end":30}}
+{"id":"t02-065","groupId":"service-asset-open","text":"Asset Analysis를 열어 줘","language":"ko","intent":"OPEN_SERVICE","target":{"kind":"named","text":"Asset Analysis","start":0,"end":14}}
+{"id":"t02-066","groupId":"service-asset-open","text":"Open Asset Analysis.","language":"en","intent":"OPEN_SERVICE","target":{"kind":"named","text":"Asset Analysis","start":5,"end":19}}
+{"id":"t02-067","groupId":"service-asset-alias","text":"에셋 분석 서비스 들어가 볼래.","language":"ko","intent":"OPEN_SERVICE","target":{"kind":"named","text":"에셋 분석","start":0,"end":5}}
+{"id":"t02-068","groupId":"service-asset-alias","text":"Bring up the asset analytics service.","language":"en","intent":"OPEN_SERVICE","target":{"kind":"named","text":"asset analytics","start":13,"end":28}}
+{"id":"t02-069","groupId":"service-asset-menu-name","text":"Asset Monitoring Analysis 화면으로 들어가 줘.","language":"ko","intent":"OPEN_SERVICE","target":{"kind":"named","text":"Asset Monitoring Analysis","start":0,"end":25}}
+{"id":"t02-070","groupId":"service-asset-menu-name","text":"Take me to Asset Monitoring Analysis.","language":"en","intent":"OPEN_SERVICE","target":{"kind":"named","text":"Asset Monitoring Analysis","start":11,"end":36}}
+{"id":"t02-071","groupId":"service-asset-open","text":"에셋애널리시스 화면 열어줘.","language":"ko","intent":"OPEN_SERVICE","target":{"kind":"named","text":"에셋애널리시스","start":0,"end":7}}
+{"id":"t02-072","groupId":"service-asset-open","text":"Open Aset Analysis.","language":"en","intent":"OPEN_SERVICE","target":{"kind":"named","text":"Aset Analysis","start":5,"end":18}}
+{"id":"t02-073","groupId":"service-terrain","text":"지형 분석 서비스에 들어가고 싶어.","language":"ko","intent":"OPEN_SERVICE","target":{"kind":"named","text":"지형 분석","start":0,"end":5}}
+{"id":"t02-074","groupId":"service-terrain","text":"I'd like to open Terrain Analysis.","language":"en","intent":"OPEN_SERVICE","target":{"kind":"named","text":"Terrain Analysis","start":17,"end":33}}
+{"id":"t02-079","groupId":"service-missing","text":"분석 서비스 하나 열어줘.","language":"ko","intent":"OPEN_SERVICE","target":{"kind":"none"}}
+{"id":"t02-080","groupId":"service-missing","text":"Open an analysis service for me.","language":"en","intent":"OPEN_SERVICE","target":{"kind":"none"}}
+{"id":"t02-081","groupId":"asset-type-parks","text":"공원만 보여줘","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"공원","start":0,"end":2}}
+{"id":"t02-082","groupId":"asset-type-parks","text":"Show me just the parks in Asset Analysis.","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"parks","start":17,"end":22}}
+{"id":"t02-083","groupId":"asset-type-schools","text":"시설은 학교만 나오게 해 줘.","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"학교","start":4,"end":6}}
+{"id":"t02-084","groupId":"asset-type-schools","text":"Show schools only in the facilities view.","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"schools","start":5,"end":12}}
+{"id":"t02-085","groupId":"asset-type-hospitals","text":"시설 유형을 병원으로 바꿔 줘.","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"병원","start":7,"end":9}}
+{"id":"t02-086","groupId":"asset-type-hospitals","text":"Set the facility filter to hospitals.","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"hospitals","start":27,"end":36}}
+{"id":"t02-089","groupId":"asset-type-all","text":"Asset Analysis에서 전체 시설 유형을 보여 줘.","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"전체 시설 유형","start":17,"end":25}}
+{"id":"t02-090","groupId":"asset-type-all","text":"Show all facility types in Asset Analysis","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"all facility types","start":5,"end":23}}
+{"id":"t02-091","groupId":"asset-type-parks","text":"시설에서 공워만 보이게해줘.","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"공워","start":5,"end":7}}
+{"id":"t02-092","groupId":"asset-type-parks","text":"Show only prks in the facility filter.","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"prks","start":10,"end":14}}
+{"id":"t02-095","groupId":"asset-type-missing","text":"Asset Analysis에서 시설 유형을 바꿔 줘.","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"none"}}
+{"id":"t02-096","groupId":"asset-type-missing","text":"Change the facility type in Asset Analysis, please.","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"none"}}
+{"id":"t02-097","groupId":"multi-open-filter","text":"Asset Analysis 열고 공원만 보여줘","language":"ko","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-098","groupId":"multi-open-filter","text":"Open Asset Analysis and show only parks.","language":"en","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-099","groupId":"multi-show-two-layers","text":"메디나 빌딩이랑 제다 빌딩을 보여줘","language":"ko","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-100","groupId":"multi-show-two-layers","text":"Show both Madinah Buildings and Jeddah Buildings.","language":"en","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-105","groupId":"multi-open-services","text":"가시성 분석하고 일조 분석 두 서비스를 열어 줘.","language":"ko","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-106","groupId":"multi-open-services","text":"Open both Visibility Analysis and Sunlight Analysis.","language":"en","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-109","groupId":"multi-hide-ref-show","text":"아까 켠 거 끄고 메디나 빌딩을 띄워 줘.","language":"ko","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-110","groupId":"multi-hide-ref-show","text":"Hide the layer you showed earlier, then show Madinah Buildings.","language":"en","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-111","groupId":"multi-basemap-layer","text":"위성 배경으로 바꾼 다음 제다 빌딩을 켜 줘.","language":"ko","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-112","groupId":"multi-basemap-layer","text":"Select the satellite basemap, then turn on Jeddah Buildings.","language":"en","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-113","groupId":"madinah-visibility","text":"메디나 빌딩을 켜지 마","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t02-114","groupId":"madinah-visibility","text":"Don't turn on Madinah Buildings.","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t02-115","groupId":"unsupported-park-count","text":"공원이 몇 개야?","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t02-116","groupId":"unsupported-park-count","text":"How many parks are there?","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t02-117","groupId":"unsupported-delete","text":"제다 빌딩 데이터를 카탈로그에서 삭제해 줘.","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t02-118","groupId":"unsupported-delete","text":"Delete Jeddah Buildings from the data catalog.","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t02-121","groupId":"unsupported-greeting","text":"안녕, 반가워.","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t02-122","groupId":"unsupported-greeting","text":"Hello, nice to meet you.","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-001","groupId":"t05-show-building-polite","text":"마카 도심 건물을 지도에 표시할 수 있을까요?","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"마카 도심 건물","start":0,"end":8}}
+{"id":"t05-002","groupId":"t05-show-building-polite","text":"Would you mind displaying the central Makkah buildings on the map?","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"central Makkah buildings","start":30,"end":54}}
+{"id":"t05-003","groupId":"t05-show-visualize-question","text":"항만 건물 좀 볼 수 있게 해 줄래요?","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"항만 건물","start":0,"end":5}}
+{"id":"t05-004","groupId":"t05-show-visualize-question","text":"May I see the port buildings on the map?","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"port buildings","start":14,"end":28}}
+{"id":"t05-005","groupId":"t05-show-extra-overlay","text":"도로망 레이어를 지도 위에 추가해 주세요.","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"도로망 레이어","start":0,"end":7}}
+{"id":"t05-006","groupId":"t05-show-extra-overlay","text":"Overlay the road network layer, please.","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"road network layer","start":12,"end":30}}
+{"id":"t05-007","groupId":"t05-show-enable-layer","text":"마카 정사영상 켜서 지도에서 보고 싶어요.","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"마카 정사영상","start":0,"end":7}}
+{"id":"t05-008","groupId":"t05-show-enable-layer","text":"I'd like to turn on Makkah Orthophoto.","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"Makkah Orthophoto","start":20,"end":37}}
+{"id":"t05-009","groupId":"t05-show-turn-on-indirect","text":"지도에서 메디나 빌딩이 보이게 해 주세요.","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"메디나 빌딩","start":5,"end":11}}
+{"id":"t05-010","groupId":"t05-show-turn-on-indirect","text":"Can you make Madinah Buildings visible on this map?","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"Madinah Buildings","start":13,"end":30}}
+{"id":"t05-011","groupId":"t05-show-generic-focus","text":"지도에 지형 음영 레이어 띄워 주세요.","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"지형 음영 레이어","start":4,"end":13}}
+{"id":"t05-012","groupId":"t05-show-generic-focus","text":"Put the terrain shading layer on screen.","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"terrain shading layer","start":8,"end":29}}
+{"id":"t05-013","groupId":"t05-hide-overlay-removal","text":"도로망 레이어를 지도에서 내려 줘.","language":"ko","intent":"HIDE_LAYER","target":{"kind":"named","text":"도로망 레이어","start":0,"end":7}}
+{"id":"t05-014","groupId":"t05-hide-overlay-removal","text":"Take the road network layer off the map.","language":"en","intent":"HIDE_LAYER","target":{"kind":"named","text":"road network layer","start":9,"end":27}}
+{"id":"t05-015","groupId":"t05-hide-stop-overlay","text":"마카 건물은 이제 지도에서 안 보이도록 바꿔 줘.","language":"ko","intent":"HIDE_LAYER","target":{"kind":"named","text":"마카 건물","start":0,"end":5}}
+{"id":"t05-016","groupId":"t05-hide-stop-overlay","text":"Make the Makkah buildings no longer visible on the map.","language":"en","intent":"HIDE_LAYER","target":{"kind":"named","text":"Makkah buildings","start":9,"end":25}}
+{"id":"t05-017","groupId":"t05-hide-generic-layer","text":"건물 윤곽 레이어를 잠시 숨겨 줄래?","language":"ko","intent":"HIDE_LAYER","target":{"kind":"named","text":"건물 윤곽 레이어","start":0,"end":9}}
+{"id":"t05-018","groupId":"t05-hide-generic-layer","text":"Could you hide the building footprint layer for a moment?","language":"en","intent":"HIDE_LAYER","target":{"kind":"named","text":"building footprint layer","start":19,"end":43}}
+{"id":"t05-019","groupId":"t05-hide-previous-display","text":"직전에 표시한 레이어가 화면에서 안 보이도록 해 줘.","language":"ko","intent":"HIDE_LAYER","target":{"kind":"previous_layer","text":"직전에 표시한 레이어","start":0,"end":11}}
+{"id":"t05-020","groupId":"t05-hide-previous-display","text":"Switch off the overlay we just made visible.","language":"en","intent":"HIDE_LAYER","target":{"kind":"previous_layer","text":"the overlay we just made visible","start":11,"end":43}}
+{"id":"t05-021","groupId":"t05-fly-camera-to","text":"화면 중심을 마카 정사영상이 있는 곳에 맞춰 줘.","language":"ko","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"마카 정사영상","start":7,"end":14}}
+{"id":"t05-022","groupId":"t05-fly-camera-to","text":"Could you center the camera over Makkah Orthophoto?","language":"en","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"Makkah Orthophoto","start":33,"end":50}}
+{"id":"t05-023","groupId":"t05-fly-take-to-place","text":"도로망 레이어가 있는 데로 화면을 옮길 수 있을까?","language":"ko","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"도로망 레이어","start":0,"end":7}}
+{"id":"t05-024","groupId":"t05-fly-take-to-place","text":"Take me to the location of the road network layer.","language":"en","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"road network layer","start":31,"end":49}}
+{"id":"t05-025","groupId":"t05-fly-move-camera","text":"메디나 빌딩 쪽으로 카메라를 움직여 줘.","language":"ko","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"메디나 빌딩","start":0,"end":6}}
+{"id":"t05-026","groupId":"t05-fly-move-camera","text":"Move my viewpoint to Madinah Buildings.","language":"en","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"Madinah Buildings","start":21,"end":38}}
+{"id":"t05-027","groupId":"t05-fly-previous-display","text":"아까 표시했던 레이어가 있는 쪽으로 이동해 줘.","language":"ko","intent":"FLY_TO_LAYER","target":{"kind":"previous_layer","text":"아까 표시했던 레이어","start":0,"end":11}}
+{"id":"t05-028","groupId":"t05-fly-previous-display","text":"Move the camera over to the overlay we turned on earlier.","language":"en","intent":"FLY_TO_LAYER","target":{"kind":"previous_layer","text":"the overlay we turned on earlier","start":24,"end":56}}
+{"id":"t05-029","groupId":"t05-basemap-aerial-imagery","text":"뒤에 깔린 지도를 항공 사진 지도로 바꿔 주세요.","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"항공 사진 지도","start":10,"end":18}}
+{"id":"t05-030","groupId":"t05-basemap-aerial-imagery","text":"Set the map background to aerial imagery.","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"aerial imagery","start":26,"end":40}}
+{"id":"t05-031","groupId":"t05-basemap-vector","text":"배경으로 벡터 지도를 선택해 줘.","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"벡터 지도","start":5,"end":10}}
+{"id":"t05-032","groupId":"t05-basemap-vector","text":"I'd like the background to use vector tiles.","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"vector tiles","start":31,"end":43}}
+{"id":"t05-033","groupId":"t05-basemap-paper","text":"지도 바탕을 종이 지도 스타일로 바꿔 볼래?","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"종이 지도 스타일","start":7,"end":16}}
+{"id":"t05-034","groupId":"t05-basemap-paper","text":"Can I switch the background to the paper map style?","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"paper map style","start":35,"end":50}}
+{"id":"t05-035","groupId":"t05-basemap-topographic","text":"배경지도 메뉴에서 지형도 항목 선택 부탁해요.","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"지형도","start":10,"end":13}}
+{"id":"t05-036","groupId":"t05-basemap-topographic","text":"Use the topographic basemap for the background.","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"topographic basemap","start":8,"end":27}}
+{"id":"t05-037","groupId":"t05-service-terrain-launch","text":"서비스 메뉴에서 지형 분석 화면으로 들어가 줘.","language":"ko","intent":"OPEN_SERVICE","target":{"kind":"named","text":"지형 분석","start":9,"end":14}}
+{"id":"t05-038","groupId":"t05-service-terrain-launch","text":"Bring up the Terrain Analysis service panel.","language":"en","intent":"OPEN_SERVICE","target":{"kind":"named","text":"Terrain Analysis","start":13,"end":29}}
+{"id":"t05-039","groupId":"t05-service-slope-open","text":"경사도 분석 메뉴를 열 수 있을까?","language":"ko","intent":"OPEN_SERVICE","target":{"kind":"named","text":"경사도 분석","start":0,"end":6}}
+{"id":"t05-040","groupId":"t05-service-slope-open","text":"Can you launch the Slope Analysis service?","language":"en","intent":"OPEN_SERVICE","target":{"kind":"named","text":"Slope Analysis","start":19,"end":33}}
+{"id":"t05-041","groupId":"t05-service-flood-open","text":"오른쪽 목록에서 홍수 분석 서비스를 실행해 줘.","language":"ko","intent":"OPEN_SERVICE","target":{"kind":"named","text":"홍수 분석","start":9,"end":14}}
+{"id":"t05-042","groupId":"t05-service-flood-open","text":"Start the Flood Analysis service from the menu.","language":"en","intent":"OPEN_SERVICE","target":{"kind":"named","text":"Flood Analysis","start":10,"end":24}}
+{"id":"t05-043","groupId":"t05-asset-tab-park","text":"시설 분류 탭에서 공원 항목을 선택해 줘.","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"공원","start":10,"end":12}}
+{"id":"t05-044","groupId":"t05-asset-tab-park","text":"In the facility panel, select the tab for parks.","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"parks","start":42,"end":47}}
+{"id":"t05-045","groupId":"t05-asset-service-context-school","text":"지금 Asset Analysis에 있어. 시설 목록에 학교만 남겨 줘.","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"학교","start":30,"end":32}}
+{"id":"t05-046","groupId":"t05-asset-service-context-school","text":"Keep the schools in the active Asset Analysis view.","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"schools","start":9,"end":16}}
+{"id":"t05-047","groupId":"t05-asset-service-context-park","text":"에셋 분석 화면에서 공원 분류만 표시해 줄래?","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"공원","start":11,"end":13}}
+{"id":"t05-048","groupId":"t05-asset-service-context-park","text":"Could you filter the Asset Analysis view down to parks?","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"parks","start":49,"end":54}}
+{"id":"t05-049","groupId":"t05-asset-service-context-all","text":"Asset Analysis의 시설 유형을 전체로 돌려 줘.","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"전체","start":23,"end":25}}
+{"id":"t05-050","groupId":"t05-asset-service-context-all","text":"Reset the Asset Analysis facility selection to all types.","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"all types","start":47,"end":56}}
+{"id":"t05-051","groupId":"t05-multi-layer-and-camera","text":"마카 빌딩을 화면에 표시하고 도로망 레이어 위치로 옮겨 줘.","language":"ko","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t05-052","groupId":"t05-multi-layer-and-camera","text":"Enable Makkah Buildings and then move the camera to the road network layer.","language":"en","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t05-053","groupId":"t05-multi-service-and-basemap","text":"지형 분석을 열어 준 뒤 지도 바탕도 벡터로 바꿔 줘.","language":"ko","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t05-054","groupId":"t05-multi-service-and-basemap","text":"Open Terrain Analysis and also switch the background to vector tiles.","language":"en","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t05-055","groupId":"t05-multi-two-layers","text":"지도에 항만 건물과 건물 윤곽 레이어 둘 다 올려 줘.","language":"ko","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t05-056","groupId":"t05-multi-two-layers","text":"Add both the port buildings and the footprint layer to the map.","language":"en","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t05-057","groupId":"t05-unsupported-not-open","text":"Asset Analysis는 아직 열지 마.","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-058","groupId":"t05-unsupported-not-open","text":"Please don't open Asset Analysis yet.","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-059","groupId":"t05-unsupported-no-action","text":"그거 해 줘.","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-060","groupId":"t05-unsupported-no-action","text":"Go ahead, please.","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-061","groupId":"t05-unsupported-ask-definition","text":"시설 유형 필터가 무슨 뜻이야?","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-062","groupId":"t05-unsupported-ask-definition","text":"What does the facilities filter mean?","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-063","groupId":"t05-unsupported-print","text":"현재 보이는 지도를 인쇄해 줘.","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-064","groupId":"t05-unsupported-print","text":"Print the map I am looking at.","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-065","groupId":"t05-unsupported-file-attachment","text":"지도 화면을 파일로 만들어 첨부해 줘.","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-066","groupId":"t05-unsupported-file-attachment","text":"Create a downloadable file from the map view and attach it.","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-llm-001","groupId":"t05-llm-basemap-without-choice","text":"지도 배경 종류 좀 바꿔 볼래?","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"none"}}
+{"id":"t05-llm-002","groupId":"t05-llm-basemap-without-choice","text":"Pick a different background for the map, please.","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"none"}}
+{"id":"t05-llm-003","groupId":"t05-llm-facility-without-choice","text":"시설 보기 조건을 다른 유형으로 바꿔 주세요.","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"none"}}
+{"id":"t05-llm-004","groupId":"t05-llm-facility-without-choice","text":"Please adjust the facilities category.","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"none"}}
+{"id":"t05-llm-005","groupId":"t05-llm-generic-view-question","text":"좀 볼 수 있게 해 줄래?","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-llm-006","groupId":"t05-llm-generic-view-question","text":"Would you let me see it?","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-llm-007","groupId":"t05-llm-export-facilities","text":"시설 명단을 엑셀에 저장해 줘.","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-llm-008","groupId":"t05-llm-export-facilities","text":"Download a spreadsheet of the facilities.","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t05-llm-009","groupId":"t05-llm-show-building-indirect","text":"항만 건물이 보이는 화면을 볼 수 있을까요?","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"항만 건물","start":0,"end":5}}
+{"id":"t05-llm-010","groupId":"t05-llm-show-building-indirect","text":"Would you put the port buildings in view?","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"port buildings","start":18,"end":32}}
+{"id":"t05-llm-011","groupId":"t05-llm-fly-marker-layer","text":"카메라를 마커 레이어 쪽에 맞춰 줄래?","language":"ko","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"마커 레이어","start":5,"end":11}}
+{"id":"t05-llm-012","groupId":"t05-llm-fly-marker-layer","text":"Would you move me to the location of the marker layer?","language":"en","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"marker layer","start":41,"end":53}}
+{"id":"t05-llm-013","groupId":"t05-llm-show-boundary-layer","text":"경계 레이어를 한 번 표시해 줄래요?","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"경계 레이어","start":0,"end":6}}
+{"id":"t05-llm-014","groupId":"t05-llm-show-boundary-layer","text":"Display the administrative boundary layer for a moment.","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"administrative boundary layer","start":12,"end":41}}
+{"id":"t05-llm-015","groupId":"t05-llm-hide-contour-layer","text":"등고선 레이어는 더 이상 안 보이게 바꿔 줘.","language":"ko","intent":"HIDE_LAYER","target":{"kind":"named","text":"등고선 레이어","start":0,"end":7}}
+{"id":"t05-llm-016","groupId":"t05-llm-hide-contour-layer","text":"Take the contour layer off the map.","language":"en","intent":"HIDE_LAYER","target":{"kind":"named","text":"contour layer","start":9,"end":22}}
+{"id":"t05-llm-017","groupId":"t05-llm-select-map-style","text":"지도 바탕에는 회색조 지도를 쓰고 싶어.","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"회색조 지도","start":8,"end":14}}
+{"id":"t05-llm-018","groupId":"t05-llm-select-map-style","text":"Use a grayscale map as the background instead.","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"grayscale map","start":6,"end":19}}
+{"id":"t05-llm-019","groupId":"t05-llm-switch-active-service-tab","text":"Asset Analysis 시설 목록이 보이는데 학교 탭으로 바꾸고 싶어.","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"학교","start":27,"end":29}}
+{"id":"t05-llm-020","groupId":"t05-llm-switch-active-service-tab","text":"I'm in Asset Analysis. Select the schools tab for the facility list.","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"schools","start":34,"end":41}}
+{"id":"t05-llm-021","groupId":"t05-llm-open-new-service","text":"홍수 분석 서비스 화면을 새로 열어 줘.","language":"ko","intent":"OPEN_SERVICE","target":{"kind":"named","text":"홍수 분석","start":0,"end":5}}
+{"id":"t05-llm-022","groupId":"t05-llm-open-new-service","text":"Please launch the Flood Analysis panel.","language":"en","intent":"OPEN_SERVICE","target":{"kind":"named","text":"Flood Analysis","start":18,"end":32}}
+{"id":"t05-llm-023","groupId":"t05-llm-hide-layer-from-context","text":"이전에 켠 지도 레이어는 이제 닫아 줘.","language":"ko","intent":"HIDE_LAYER","target":{"kind":"previous_layer","text":"이전에 켠 지도 레이어","start":0,"end":12}}
+{"id":"t05-llm-024","groupId":"t05-llm-hide-layer-from-context","text":"Hide the layer we turned on before.","language":"en","intent":"HIDE_LAYER","target":{"kind":"previous_layer","text":"the layer we turned on before","start":5,"end":34}}

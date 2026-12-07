@@ -1,0 +1,28 @@
+{"id":"t02-007","groupId":"show-riyadh-enable","text":"리야드 쿠잠 빌딩 레이어를 켜 주세요.","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"리야드 쿠잠 빌딩","start":0,"end":9}}
+{"id":"t02-008","groupId":"show-riyadh-enable","text":"Enable the Riyadh Khuzam Buildings layer.","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"Riyadh Khuzam Buildings","start":11,"end":34}}
+{"id":"t02-009","groupId":"show-orthophoto-overlay","text":"메디나 정사영상도 지도에 올려 줘.","language":"ko","intent":"SHOW_LAYER","target":{"kind":"named","text":"메디나 정사영상","start":0,"end":8}}
+{"id":"t02-010","groupId":"show-orthophoto-overlay","text":"Add Madinah Orthophoto to the map view.","language":"en","intent":"SHOW_LAYER","target":{"kind":"named","text":"Madinah Orthophoto","start":4,"end":22}}
+{"id":"t02-013","groupId":"show-layer-missing","text":"레이어를 켜 줘","language":"ko","intent":"SHOW_LAYER","target":{"kind":"none"}}
+{"id":"t02-014","groupId":"show-layer-missing","text":"Turn on a layer, please.","language":"en","intent":"SHOW_LAYER","target":{"kind":"none"}}
+{"id":"t02-023","groupId":"hide-riyadh-from-view","text":"리야드 쿠잠 빌딩을 지도에서 내려 줄래?","language":"ko","intent":"HIDE_LAYER","target":{"kind":"named","text":"리야드 쿠잠 빌딩","start":0,"end":9}}
+{"id":"t02-024","groupId":"hide-riyadh-from-view","text":"Could you remove Riyadh Khuzam Buildings from view?","language":"en","intent":"HIDE_LAYER","target":{"kind":"named","text":"Riyadh Khuzam Buildings","start":17,"end":40}}
+{"id":"t02-029","groupId":"hide-earlier-layer","text":"아까 띄운 거 이제 안 보이게 해 줘.","language":"ko","intent":"HIDE_LAYER","target":{"kind":"previous_layer","text":"아까 띄운 거","start":0,"end":7}}
+{"id":"t02-030","groupId":"hide-earlier-layer","text":"Please hide what you turned on earlier.","language":"en","intent":"HIDE_LAYER","target":{"kind":"previous_layer","text":"what you turned on earlier","start":12,"end":38}}
+{"id":"t02-039","groupId":"fly-riyadh-center","text":"리야드 쿠잠 빌딩에 맞춰 화면 가운데를 잡아 줘.","language":"ko","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"리야드 쿠잠 빌딩","start":0,"end":9}}
+{"id":"t02-040","groupId":"fly-riyadh-center","text":"Center the view on Riyadh Khuzam Buildings.","language":"en","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"Riyadh Khuzam Buildings","start":19,"end":42}}
+{"id":"t02-041","groupId":"fly-orthophoto-area","text":"메디나 정사영상 영역으로 카메라를 보내 줘.","language":"ko","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"메디나 정사영상","start":0,"end":8}}
+{"id":"t02-042","groupId":"fly-orthophoto-area","text":"Take the camera to the Madinah Orthophoto extent.","language":"en","intent":"FLY_TO_LAYER","target":{"kind":"named","text":"Madinah Orthophoto","start":23,"end":41}}
+{"id":"t02-061","groupId":"basemap-light","text":"배경지도는 밝은 지도로 설정해 줘.","language":"ko","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"밝은 지도","start":6,"end":11}}
+{"id":"t02-062","groupId":"basemap-light","text":"Set the light map as the background.","language":"en","intent":"SELECT_BASEMAP","target":{"kind":"named","text":"light map","start":8,"end":17}}
+{"id":"t02-077","groupId":"service-sunlight","text":"일조 분석 서비스 좀 켜 줄래?","language":"ko","intent":"OPEN_SERVICE","target":{"kind":"named","text":"일조 분석","start":0,"end":5}}
+{"id":"t02-078","groupId":"service-sunlight","text":"Could you open the Sunlight Analysis service?","language":"en","intent":"OPEN_SERVICE","target":{"kind":"named","text":"Sunlight Analysis","start":19,"end":36}}
+{"id":"t02-087","groupId":"asset-type-mosques","text":"Asset Analysis에서 모스크만 볼 수 있을까?","language":"ko","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"모스크","start":17,"end":20}}
+{"id":"t02-088","groupId":"asset-type-mosques","text":"Could you keep only mosques in Asset Analysis?","language":"en","intent":"SET_ASSET_TYPE","target":{"kind":"named","text":"mosques","start":20,"end":27}}
+{"id":"t02-101","groupId":"multi-layer-on-off","text":"마카 빌딩은 띄우고 리야드 쿠잠 빌딩은 꺼 줘.","language":"ko","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-102","groupId":"multi-layer-on-off","text":"Turn on Makkah Buildings but hide Riyadh Khuzam Buildings.","language":"en","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-103","groupId":"multi-basemap-fly","text":"배경지도 위성으로 바꾸고 메디나 정사영상 위치로 가 줘.","language":"ko","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-104","groupId":"multi-basemap-fly","text":"Switch to a satellite basemap, then fly to Madinah Orthophoto.","language":"en","intent":"MULTIPLE_ACTIONS","target":{"kind":"none"}}
+{"id":"t02-119","groupId":"unsupported-permissions","text":"내 계정에 3D 레이어 권한을 추가해 줘.","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t02-120","groupId":"unsupported-permissions","text":"Give my account permission to access 3D layers.","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t02-127","groupId":"unsupported-explanation","text":"위성 배경지도와 정사영상이 어떻게 달라?","language":"ko","intent":"UNSUPPORTED","target":{"kind":"none"}}
+{"id":"t02-128","groupId":"unsupported-explanation","text":"What's the difference between a satellite basemap and an orthophoto?","language":"en","intent":"UNSUPPORTED","target":{"kind":"none"}}
