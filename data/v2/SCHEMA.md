@@ -57,7 +57,7 @@
 - **파이프라인 수준**(`expectedOutcome`): 모델 출력에 카탈로그와 세션을 적용했을 때 최종 결과가 맞는지 본다. 권한 없는 레이어면 `unavailable`이 정답이다.
 - **P1(E-03~E-06)에서는 모델 수준만 채점한다.** `expectedOutcome`은 문장과 함께 확보만 하고, 실제 파이프라인 평가는 P3에서 한다. 해석 로직이 TypeScript(`assistantTargets.ts`)에 있어 Python으로 복제하면 불일치할 위험이 있기 때문이다.
 
-## 일관성 규칙 (채점기의 검증 모드가 확인한다)
+## 일관성 규칙
 1. `id`는 전체에서 유일하고, `groupId`는 두 파일에 걸쳐 나타나지 않는다.
 2. `text[start:end] == target.text`, `1 ≤ len(text) ≤ 256`.
 3. `negative`는 `UNSUPPORTED`와 `none`, `compound`는 `MULTIPLE_ACTIONS`와 `none`.
@@ -65,6 +65,10 @@
 5. `targetKey`와 `candidates`는 `catalogRef` 상태의 카탈로그에 실제로 있는 `key`여야 한다. `previous_layer` 행의 기대 결과는 `session.lastShownLayer`가 있으면 `ready`, 없으면 `previousMissing`.
 6. `language`가 `ar`이면 `review`가 있어야 한다.
 7. `test-v2.jsonl`의 모든 행은 `author.type = human`.
+8. `expectedOutcome.targetKey`와 `candidates`의 종류는 `intent`와 맞아야 한다: `SHOW_LAYER`·`HIDE_LAYER`·`FLY_TO_LAYER`는 레이어, `SELECT_BASEMAP`은 배경 지도, `OPEN_SERVICE`는 서비스, `SET_ASSET_TYPE`은 시설 유형의 `key`.
+9. `text`에는 보이지 않는 방향 제어 문자(U+200E, U+200F, U+202A~U+202E, U+2066~U+2069)를 넣지 않는다.
+
+규칙 1~7은 채점기의 검증 모드가 확인한다. **규칙 8·9는 E-03 검증(2026-12-07)에서 빠져 있음을 발견해 추가한 규칙이며, 채점기 보완 후 확인된다.**
 
 ## 예시 (구분별 1개, 아래 값은 모두 가상 예시)
 `author.id`, `review`는 자리표시용이다. 아랍어 예시는 원어민 검수 전이다.
