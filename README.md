@@ -89,7 +89,7 @@ pnpm dev
 ### 5. 이 문서에서 직접 확인한 것과 하지 않은 것
 - 확인함: 서버 테스트 4개 통과, `predict` 명령의 JSON 출력, 추론 서버가 CUDA로 기동하고 `/health`가 `ready`로 응답함.
 - 확인하지 않음: 프론트 `pnpm dev` 실행과 지도에서의 실제 동작, 로그인 세션을 포함한 `/interpret` 호출. 인증 게이트웨이(`localhost:8000`)가 로컬에서 떠 있어야 해서 이 문서 작성 중에는 시험하지 못했다.
-- 재학습(`train`)과 `tools\map_assistant_data.py`의 `split`/`baseline`은 `data\` 파일을 만들거나 바꿀 수 있으니 계획서(E-01) 승인 전에는 실행하지 않는다. 학습이 필요하면 출력 폴더를 새 이름으로 지정한다.
+- 재학습(`train`)과 `tools\map_assistant_data.py`의 `split`/`baseline`은 `data\` 파일을 만들거나 바꿀 수 있으니 계획서(E-02) 승인 전에는 실행하지 않는다. 학습이 필요하면 출력 폴더를 새 이름으로 지정한다.
 
 ## 이름 규칙
 | 대상 | 이름 |

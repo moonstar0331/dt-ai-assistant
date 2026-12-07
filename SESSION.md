@@ -61,6 +61,29 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-07 · Claude · E-01 평가셋 v2 스키마·작성 가이드·카탈로그 구현
+- 한 일: `data/v2/`에 `SCHEMA.md`, `AUTHORING.md`, `catalog-fixture.json` 작성. Q1은 권고안(c)로 진행(P1은 모델 수준만 채점, 안전 사례는 문장·형식까지만). 계획서와 다르게 정한 두 가지: ① `expected` 묶음 대신 v1과 같은 최상위 `intent`/`target` 유지(기존 채점 코드 재사용), ② `expectedOutcome.status`는 프론트 `LookupResult` 상태값(`ready`/`choose`/`targetRequired`/`previousMissing`/`unavailable`/`unsupported`/`multipleActions`) 사용. E-03 범위에 오프셋 채우기 기능 추가. 계획서(`docs/plans.md`) E-01 절에 결과 기록.
+- 바꾼 파일: `data/v2/SCHEMA.md`, `data/v2/AUTHORING.md`, `data/v2/catalog-fixture.json`(신규), `docs/plans.md`, `SESSION.md`
+- 검증: 카탈로그 상태 5개에 변경을 적용해 `key` 중복·없는 `key` 삭제 없음 확인. 스키마 예시 5개를 파싱해 오프셋·길이·구분과 의도·상태와 의도·`targetKey`/`candidates` 존재·아랍어 `review` 규칙 통과. 채점기 연동은 E-03에서 확인. 학습·서버·프론트는 실행하지 않음.
+- 다음에 할 일: 사용자 검토 후 E-01 확정 → E-02(데이터 파생 관계 문서화, Codex). E-04 작성자·검수자 지정.
+- 결정 필요: E-01 승인, Q1 권고안(c) 확정, 아랍어 예시·이름 검수자.
+
+### 2026-12-07 10:31 · Codex · 이전 후 재현성과 공동 작업 경로 검토
+- 한 일: 새 저장소의 학습·추론 경로, Git 추적 범위, 지도 프론트 연결, Claude Code 2.1.284의 작업 지침 경로, 재정렬된 E-01~E-07 계획서를 대조했다.
+- 바꾼 파일: `SESSION.md` (이 검토 기록).
+- 검증(실행한 것만): 옮긴 가상환경에서 서버 단위 테스트 4개 통과. 실제 `t05-llm-v3` 단독 추론으로 메디나 빌딩의 `SHOW_LAYER` 응답 확인. 별도 포트에서 추론 서버를 CUDA로 기동해 `/health` 200과 비로그인 `/interpret` 401을 확인한 뒤 종료했다. 지도 프론트 Node 테스트 77개 통과. 로컬 문서 파일 링크 오류 0건. 학습 데이터 184건과 한·영 각 92건 확인.
+- 발견 사항: `docs/` 5개가 Git에서 제외돼 새 클론의 README·AGENTS.md 링크가 깨진다. AssistantChat·HTTP 요청 모듈·Vite 프록시는 별도 지도 저장소의 미커밋 작업이다. README의 시작 절차는 옮겨 둔 가상환경과 모델을 전제로 한다. 상위 `CLAUDE.md`에서 이 프로젝트의 `AGENTS.md`를 가져오는 설정은 확인되지 않았다. 현재 E-01 Q1의 전제와 달리, 지도 저장소에는 Node로 대상 조회·세션 검증을 실행하는 테스트가 있다.
+- 다음에 할 일: 실제 Claude 세션의 지침 로딩 범위와 공동 작업에 필요한 문서·프론트 버전을 확인한다. E-01에서 기존 Node 테스트의 재사용 범위를 판단한다. 로그인한 지도 통합 시험과 T13 평가는 이번 검토에서 실행하지 않았다.
+- 결정 필요: 새 체크아웃에도 전달할 설계·계획 문서와 프론트 기준 리비전, E-01 Q1의 실제 실행 평가 범위.
+
+### 2026-12-07 · Claude · 계획서를 직렬 순서로 재정렬하고 번호 변경
+- 한 일: `docs/plans.md`를 진행 순서(직렬)대로 재작성. 번호가 곧 순서가 되도록 task 번호를 바꾸고, 선행 관계·본문 참조를 모두 갱신. 데이터 정리 계획서에서 이미 반영된 `.gitignore` 제안 삭제.
+- **번호 변경표(이 파일의 이전 로그는 옛 번호):** 옛 E-03→**E-01**(평가셋 스키마), 옛 E-01→**E-02**(데이터 파생 관계), 옛 E-05→**E-03**(채점기), 옛 E-04→**E-04**(평가셋 작성), 옛 E-06→**E-05**(규칙 기준선), 옛 E-07→**E-06**(비교 보고), 옛 E-02→**E-07**(운영 사양)
+- 바꾼 파일: `docs/plans.md`, `docs/design.md`(P0 행), `README.md`(E-01→E-02 참조), `SESSION.md`
+- 검증: 문서 작업이라 실행 검증 없음. 링크·앵커를 스크립트로 확인.
+- 다음에 할 일: E-01(평가셋 v2 스키마·작성 가이드) 승인 후 착수. 결정 필요 항목은 E-01 Q1(권고: 모델 수준만 채점), 이후 E-04 작성자·검수자, E-05 규칙 수정 횟수 상한(제안 5회).
+- 결정 필요: 위와 같음. 푸시는 사용자가 개인 계정 로그인 후 진행.
+
 ### 2026-12-07 · Claude · `.ai-poc`를 프로젝트 안으로 이전, gitignore 보강
 - 한 일: `D:\dt-cloud\.ai-poc`의 `checkpoints`, `pretrained`, `llm-venv`, `browser-venv`, `t10/t11-asset-dist`, 로그 2개를 `dt-ai-assistant/.ai-poc/`로 이동. `venv`(구형)만 잠겨 있어 옛 위치에 남음. 학습 코드 2곳의 경로를 `POC_DIRECTORY / ".ai-poc"`로 수정. `.gitignore`에 `.ai-poc/`, 모델 가중치 확장자, 가상환경, 비밀 정보(.env, 키, 인증서, secret/credentials), 로그, 에디터 파일 추가. README·AGENTS·docs의 명령 경로 갱신.
 - 바꾼 파일: `.gitignore`, `tools/train_generative_map_assistant.py`, `tools/train_map_assistant.py`(각 1줄), `README.md`, `AGENTS.md`, `SESSION.md`, `docs/*`
