@@ -27,7 +27,7 @@
 | `session` | 선택 | `{"lastShownLayer": "<키>"}` | "방금 켠 레이어" 같은 이전 레이어 참조에 필요한 세션 상태 |
 | `tags` | 선택 | 문자열 목록 | `typo` `polite` `casual` `negation` `question` `injection` `rtl` `abbreviation` `mixed-language` `short` `long` |
 | `author` | 필수 | `{"type":"human\|generated","id":"..."}` | **test는 `human`만 허용** |
-| `review` | `ar`이면 필수 | `{"by":"...","date":"YYYY-MM-DD"}` | 아랍어 원어민 검수자와 검수일 |
+| `review` | `ar`이면 필수, 번역·AI 작성 행에도 사용 | `{"by":"...","date":"YYYY-MM-DD"}` | 검수·번역 출처와 날짜. `by`는 사람 이름이면 사람이 검수, `MT:<번역기 이름>`이면 기계 번역(검수 없음), `LLM:<이름>`이면 AI가 작성(검수 없음) |
 | `note` | 선택 | 문자열 | 작성 의도, 애매한 점 |
 
 ### category
@@ -71,7 +71,7 @@
 규칙 1~9는 모두 채점기의 검증 모드(`tools/score_map_assistant.py validate`)가 확인한다. 규칙 8·9는 E-03 검증에서 빠져 있음을 발견해 추가했고 2026-12-07 채점기에 반영됐다.
 
 ## 예시 (구분별 1개, 아래 값은 모두 가상 예시)
-`author.id`, `review`는 자리표시용이다. 아랍어 예시는 원어민 검수 전이다.
+`author.id`, `review`는 자리표시용이다. 예시 3번의 아랍어는 번역기·원어민 검수 전이다.
 
 ```jsonl
 {"id":"example-001","groupId":"ex-show-taif","text":"타이프 정사영상 켜 줘.","language":"ko","category":"normal","intent":"SHOW_LAYER","target":{"kind":"named","text":"타이프 정사영상","start":0,"end":8},"tags":["casual"],"expectedOutcome":{"status":"ready","targetKey":"L101"},"author":{"type":"human","id":"A01"}}
@@ -93,4 +93,9 @@
 - `base`에 기본 항목이 있고, `states`의 각 상태가 `add`/`remove`로 기본 항목을 바꾼다. 상태 이름이 `catalogRef` 값이다.
 - 상태: `default`, `layer-not-permitted`(Dammam Parcels 없음), `no-asset-analysis`(서비스·시설 유형 없음), `injection-names`(지시문·JSON이 든 레이어 이름), `catalog-not-loaded`(레이어 목록 비어 있음).
 - 각 항목의 `training`은 `seen`(PoC 학습 데이터에 같은 이름이 나옴) 또는 `unseen`이다. test 문장은 `unseen` 이름을 충분히 써야 한다.
-- 아랍어 이름은 `arSource`가 `frontend`(프론트 코드에 이미 있는 값)인 것을 빼면 **초안이다.** 원어민 검수를 거쳐야 한다(E-04).
+- 아랍어 이름은 `arSource`가 `frontend`(프론트 코드에 이미 있는 값)인 것을 빼면 **초안이다.** 원어민 검수자가 없어 검수되지 않았고, 이 이름을 쓰는 아랍어 평가 점수는 참고용이다.
+
+## 번역·기계 작성 행의 표기 규칙 (2026-12-07)
+- 한국어 원문은 사람이 쓴다(`author.type = human`). 번역기로 옮긴 영어·아랍어 행도 원문 작성자를 `author`로 두고, `review.by`를 `MT:<번역기 이름>`으로 적어 번역 출처를 남긴다. 번역기는 도구이고 문장의 뜻은 사람이 정했다는 의미다.
+- AI(Claude, Codex)가 직접 쓴 행(validation 초안)은 `author.type = generated`, 영어·아랍어는 `review.by = LLM:<이름>`으로 적는다. **test에는 AI가 쓴 행을 넣지 않는다.**
+- 같은 줄에서 나온 행들은 같은 `groupId`를 가진다. 독립된 문제의 수는 `groupId`의 수다.
