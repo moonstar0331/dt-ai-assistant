@@ -153,6 +153,84 @@
         "detail": "Buildings / Riyadh / 2024",
         "training": "unseen",
         "arSource": "draft"
+      },
+      {
+        "kind": "layer",
+        "key": "L111",
+        "name": "Balady Kroky",
+        "names": [
+          "Balady Kroky",
+          "발라디 크로키",
+          "بلدي كروكي"
+        ],
+        "detail": "Balady",
+        "training": "unseen",
+        "arSource": "draft"
+      },
+      {
+        "kind": "layer",
+        "key": "L112",
+        "name": "Building Information",
+        "names": [
+          "Building Information",
+          "빌딩 정보",
+          "معلومات المبنى"
+        ],
+        "detail": "Buildings",
+        "training": "unseen",
+        "arSource": "draft"
+      },
+      {
+        "kind": "layer",
+        "key": "L113",
+        "name": "Parcels",
+        "names": [
+          "Parcels",
+          "필지",
+          "قطع الأراضي"
+        ],
+        "detail": "Cadastre",
+        "training": "unseen",
+        "arSource": "draft"
+      },
+      {
+        "kind": "layer",
+        "key": "L114",
+        "name": "Balady Building License",
+        "names": [
+          "Balady Building License",
+          "발라디 빌딩 라이선스",
+          "تراخيص البناء"
+        ],
+        "detail": "Balady",
+        "training": "unseen",
+        "arSource": "draft"
+      },
+      {
+        "kind": "layer",
+        "key": "L115",
+        "name": "Madinah Orthophoto",
+        "names": [
+          "Madinah Orthophoto",
+          "메디나 정사영상",
+          "صورة جوية للمدينة المنورة"
+        ],
+        "detail": "Imagery / Madinah",
+        "training": "unseen",
+        "arSource": "draft"
+      },
+      {
+        "kind": "layer",
+        "key": "L116",
+        "name": "Muhammad Bin Salman Highway",
+        "names": [
+          "Muhammad Bin Salman Highway",
+          "무함마드 빈 살만 고속도로",
+          "طريق محمد بن سلمان السريع"
+        ],
+        "detail": "Roads",
+        "training": "unseen",
+        "arSource": "draft"
       }
     ],
     "basemaps": [

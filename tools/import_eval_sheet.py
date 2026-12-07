@@ -92,6 +92,8 @@ def resolve_target(text, intent, key, phrase, choosing, candidates, names_by_key
 def convert_sheet(args, catalog, base_names, state_names):
     errors, rows = [], []
     author = {"type": args.author_type, "id": args.author_id}
+    if args.reviewed_by is not None:
+        author["reviewedBy"] = args.reviewed_by
     review = {"by": args.translator_label, "date": date.today().isoformat()}
     for row_number, (line, cells) in enumerate(csv_rows(args.sheet, errors), 1):
         key = cells["target_key"].strip()
@@ -101,7 +103,7 @@ def convert_sheet(args, catalog, base_names, state_names):
         last_shown = cells["last_shown"].strip()
         names_by_key = base_names | state_names.get(state or "default", {})
         common = {
-            "groupId": f"{args.split[0]}-{line - 1:03}",
+            "groupId": f"{args.group_prefix}-{line - 1:03}",
             "category": cells["category"].strip(),
             "intent": cells["intent"].strip(),
             "author": author,
@@ -121,11 +123,12 @@ def convert_sheet(args, catalog, base_names, state_names):
             common["tags"] = pipe_values(cells["tags"])
         if cells["note"]:
             common["note"] = cells["note"]
-        for index, language in enumerate(LANGUAGES, 1):
+        for index, language in enumerate(LANGUAGES):
             text = cells[language]
+            id_number = args.id_start + (row_number - 1) * len(LANGUAGES) + index
             row = {
                 **common,
-                "id": f"{ID_PREFIXES[args.split]}-{(row_number - 1) * len(LANGUAGES) + index:03}",
+                "id": f"{ID_PREFIXES[args.split]}-{id_number:03}",
                 "text": text,
                 "language": language,
                 "target": {"kind": "none"},
@@ -155,15 +158,27 @@ def main():
     parser.add_argument("--split", choices=("validation", "test"), required=True)
     parser.add_argument("--author-type", choices=("human", "generated"), required=True)
     parser.add_argument("--author-id", required=True, help="한국어 원문의 작성자 식별자")
+    parser.add_argument("--reviewed-by", help="검수자 식별자 (test의 generated 작성자에는 필수)")
     parser.add_argument("--translator-label", required=True, help="번역기 또는 작성 모델 표시(MT:이름, LLM:이름)")
+    parser.add_argument("--id-start", type=int, default=1, help="첫 JSONL 행의 ID 번호 (기본값 1)")
+    parser.add_argument("--group-prefix", help="그룹 ID 접두어 (기본값은 분할 이름의 첫 글자)")
     parser.add_argument("--output", type=Path, required=True, help="새 JSONL 파일 경로")
     args = parser.parse_args()
-    if args.split == "test" and args.author_type != "human":
-        parser.error("--split test에는 --author-type human만 사용할 수 있습니다.")
-    prefix = "MT:" if args.author_type == "human" else "LLM:"
+    if args.reviewed_by is not None:
+        args.reviewed_by = args.reviewed_by.strip()
+        if not args.reviewed_by:
+            parser.error("--reviewed-by에는 비어 있지 않은 검수자 ID를 적으세요.")
+    if args.split == "test" and args.author_type == "generated" and args.reviewed_by is None:
+        parser.error("--split test의 generated 작성자에는 --reviewed-by가 필요합니다.")
     args.translator_label = args.translator_label.strip()
-    if not args.translator_label.startswith(prefix) or not args.translator_label[len(prefix):].strip():
-        parser.error(f"--translator-label은 {prefix} 뒤에 이름을 적어야 합니다.")
+    translator_prefix, _, translator_name = args.translator_label.partition(":")
+    if translator_prefix not in ("MT", "LLM") or not translator_name.strip():
+        parser.error("--translator-label은 MT: 또는 LLM: 뒤에 이름을 적어야 합니다.")
+    if args.id_start < 1:
+        parser.error("--id-start는 1 이상이어야 합니다.")
+    args.group_prefix = args.split[0] if args.group_prefix is None else args.group_prefix.strip()
+    if not args.group_prefix:
+        parser.error("--group-prefix에는 비어 있지 않은 접두어를 적으세요.")
     try:
         catalog = read_catalog(DEFAULT_CATALOG)
         rows = convert_sheet(args, catalog, *catalog_names(DEFAULT_CATALOG))

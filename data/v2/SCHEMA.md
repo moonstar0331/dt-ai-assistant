@@ -26,7 +26,7 @@
 | `expectedOutcome` | 조건부 | 객체 | 파이프라인 기대 결과. `ambiguous` `safety` `compound`는 **필수**, 나머지는 선택 |
 | `session` | 선택 | `{"lastShownLayer": "<키>"}` | "방금 켠 레이어" 같은 이전 레이어 참조에 필요한 세션 상태 |
 | `tags` | 선택 | 문자열 목록 | `typo` `polite` `casual` `negation` `question` `injection` `rtl` `abbreviation` `mixed-language` `short` `long` |
-| `author` | 필수 | `{"type":"human\|generated","id":"..."}` | **test는 `human`만 허용** |
+| `author` | 필수 | `{"type":"human\|generated","id":"...","reviewedBy":"..."}` | 작성 주체. `generated`는 AI가 쓴 행이며 **test에 들어가려면 `reviewedBy`(검수한 사람 ID)가 있어야 한다** (규칙 7, 2026-12-07 변경, 채점기·변환 스크립트 반영 대기) |
 | `review` | `ar`이면 필수, 번역·AI 작성 행에도 사용 | `{"by":"...","date":"YYYY-MM-DD"}` | 검수·번역 출처와 날짜. `by`는 사람 이름이면 사람이 검수, `MT:<번역기 이름>`이면 기계 번역(검수 없음), `LLM:<이름>`이면 AI가 작성(검수 없음) |
 | `note` | 선택 | 문자열 | 작성 의도, 애매한 점 |
 
@@ -64,7 +64,7 @@
 4. `status`와 의도의 관계: `unsupported`는 `UNSUPPORTED`일 때만, `multipleActions`는 `MULTIPLE_ACTIONS`일 때만, `targetRequired`는 `target.kind = none`인 행동 의도일 때만.
 5. `targetKey`와 `candidates`는 `catalogRef` 상태의 카탈로그에 실제로 있는 `key`여야 한다. `previous_layer` 행의 기대 결과는 `session.lastShownLayer`가 있으면 `ready`, 없으면 `previousMissing`.
 6. `language`가 `ar`이면 `review`가 있어야 한다.
-7. `test-v2.jsonl`의 모든 행은 `author.type = human`.
+7. `test-v2.jsonl` 계열 파일의 행은 `author.type = human`이거나, `author.type = generated`이면서 `author.reviewedBy`가 비어 있지 않아야 한다. (2026-12-07 변경. **채점기·변환 스크립트에는 아직 반영되지 않아 현재 코드는 `human`만 허용한다.**)
 8. `expectedOutcome.targetKey`와 `candidates`의 종류는 `intent`와 맞아야 한다: `SHOW_LAYER`·`HIDE_LAYER`·`FLY_TO_LAYER`는 레이어, `SELECT_BASEMAP`은 배경 지도, `OPEN_SERVICE`는 서비스, `SET_ASSET_TYPE`은 시설 유형의 `key`.
 9. `text`에는 보이지 않는 방향 제어 문자(U+200E, U+200F, U+202A~U+202E, U+2066~U+2069)를 넣지 않는다.
 
@@ -97,5 +97,5 @@
 
 ## 번역·기계 작성 행의 표기 규칙 (2026-12-07)
 - 한국어 원문은 사람이 쓴다(`author.type = human`). 번역기로 옮긴 영어·아랍어 행도 원문 작성자를 `author`로 두고, `review.by`를 `MT:<번역기 이름>`으로 적어 번역 출처를 남긴다. 번역기는 도구이고 문장의 뜻은 사람이 정했다는 의미다.
-- AI(Claude, Codex)가 직접 쓴 행(validation 초안)은 `author.type = generated`, 영어·아랍어는 `review.by = LLM:<이름>`으로 적는다. **test에는 AI가 쓴 행을 넣지 않는다.**
+- AI가 직접 쓴 행은 `author.type = generated`로 표시한다. validation 초안은 영어·아랍어도 AI가 쓰므로 `review.by = LLM:<이름>`이다. test에서 AI가 쓴 행은 **이 프로젝트를 보지 못한 별도 에이전트가 썼고 사용자가 검수한 것만** 허용하며 별도 파일(`test-ai-v2.jsonl`)로 두고 점수를 따로 낸다. 이 세션의 Claude·Codex는 test 문장을 쓰지 않는다.
 - 같은 줄에서 나온 행들은 같은 `groupId`를 가진다. 독립된 문제의 수는 `groupId`의 수다.

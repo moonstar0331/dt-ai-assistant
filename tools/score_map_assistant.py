@@ -219,8 +219,9 @@ def validate_v2_row(data, split, catalog):
     author = data.get("author")
     if not isinstance(author, dict) or author.get("type") not in ("human", "generated") or not string(author.get("id")):
         raise ValueError("author에는 유효한 type과 id가 필요합니다.")
-    if split == "test" and author["type"] != "human":
-        raise ValueError("최종 평가 행의 author.type은 human이어야 합니다.")
+    reviewer_required = split == "test" and author["type"] == "generated"
+    if (reviewer_required or "reviewedBy" in author) and not string(author.get("reviewedBy")):
+        raise ValueError("author.reviewedBy에는 비어 있지 않은 검수자 ID가 필요합니다.")
     if data["language"] == "ar" or "review" in data:
         review = data.get("review")
         if not isinstance(review, dict) or not string(review.get("by")):

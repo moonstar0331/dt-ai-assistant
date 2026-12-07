@@ -28,7 +28,7 @@
 | --- | --- | --- | --- |
 | 1 | 통과 기준: D1 확정(한·영 ≥90%, 아랍어 ≥80%, 잘못된 실행 0건). P95 지연 목표는 과제 4 측정 후 확정 | 사람 | 일부 확정 |
 | 2 | 규칙 기반 기준선(키워드·별칭 매칭) 구현 후 같은 평가셋으로 비교 (설계서 W1, P1) | Codex | 착수 가능 |
-| 3 | 평가셋 v2(E-04): test는 사용자가 한국어 40문장을 직접 작성, 영·아는 번역기. validation 초안은 Codex. test 해시 잠금 | 사용자+Codex | 2단계 validation 초안 작성·스키마 검증 완료 |
+| 3 | 평가셋 v2(E-04): validation 34개 묶음·102행, test는 사용자 검수 후 사람·AI 파일을 분리 변환하고 해시 잠금 | 사용자+Codex | 1b-lite 구현·검증 완료, 사용자 최종 검수 대기 |
 | 4 | 모델 비교(설계서 W2 매트릭스). 8GB VRAM 제약, 8B급은 4비트 양자화 필요할 수 있음(측정 필요). P1 이후 | Codex | 대기(P1) |
 | 5 | 서빙 구조 D3: 운영 배포가 없어 S2는 보류, PoC는 현재 Python 서버(S1) 유지. 배포가 결정되면 재개 | 사람 확인 | 보류(확인 요청) |
 | 6 | 레이어 별칭을 프론트 하드코딩에서 이전. D4: 초기 정적 파일(저장소 내) 레지스트리 | Claude | P4에서 착수 |
@@ -41,6 +41,7 @@
 파일별 해시·원본·생성 방법과 파생 그래프, 검증·최종 평가 데이터 중복 검사 결과는 [data/MANIFEST.md](data/MANIFEST.md)에서 관리한다.
 
 ## 발견 사항 (고치지 않고 기록만)
+- E-04 1b-lite: 계획서의 기존 작업 단계·완료 기준에 사람 작성 및 `MT:`만 전제한 설명이 남아 있고, SCHEMA의 규칙 7에는 코드 반영 대기 문구가 있다. 이번 구현은 계획서의 「현재 진행 상황과 방식 변경」에 명시된 1b-lite 사양을 따른다.
 - E-04: AUTHORING의 제출 점검표는 `target_key`가 해당 상태에 있어야 한다고 안내하지만, 안전 사례는 해당 상태에서 제외된 `L102`를 `target_key`로 사용한다. 변환기는 모델 정답 구절을 찾을 때 기본 카탈로그 이름도 사용하고, 실행·선택 기대 결과의 key는 기존 채점기로 해당 상태에서 검증한다. `choose`에서 `target_key`가 생략되면 후보들이 공유하는 이름을 사용한다.
 - E-03: `serve_map_assistant`에서 `parse_answer`와 `has_target_boundary`를 가져오면 torch도 로드된다(이 PC에서 3.45초 측정). 신규 도구는 채점에서만 두 함수를 직접 가져온다. 스키마 검증·오프셋 채우기에는 이 임포트가 필요하지 않다.
 - E-03: `data/v2/SCHEMA.md`는 카탈로그 항목마다 `training`을 설명하지만, 현행 fixture의 배경지도 B1–B4에는 이 필드가 없다. E-03의 참조 일관성 검사는 상태별 `key`를 사용한다. 스키마와 fixture는 그대로 두었다.
@@ -65,6 +66,59 @@
 | 2026-12-07 | 모든 task는 계획서 작성·사용자 승인 후 착수 | 사용자 요청 |
 
 ## 작업 로그 (최신이 위)
+
+### 2026-12-07 15:02 · Codex · E-04 1b-lite 검수 표기와 파일별 ID 지원
+- 한 일: 규칙 7을 적용해 test의 사람 작성 행과 `reviewedBy`가 있는 AI 작성 행을 검증한다. 변환기에 `--reviewed-by`, `--id-start`, `--group-prefix`를 추가하고, 번역 출처는 작성자 종류와 무관하게 `MT:`와 `LLM:`을 받는다.
+- 바꾼 파일: `tools/score_map_assistant.py`, `tools/import_eval_sheet.py`, `SESSION.md`(이 기록).
+- 검증(실행한 것만): 저장된 v1 검증 응답 22개를 수정 전후 각각 JSON으로 채점해 보고서 12,080바이트를 직접 비교했다. 바이트와 SHA-256이 일치했으며, 의도 20/22·의도+대상 19/22·형식 오류 0건을 재현했다.
+- 검증(실행한 것만): 저장소 밖 임시 폴더에서 SCHEMA 예시 5개와 오프셋 복원, 규칙 1~9 위반 차단 사례, 기존 CSV 변환 시험을 확인했다. 검수자 있는 generated test가 통과했고, 검수자 누락·빈 문자열·숫자는 거부했다. 검수자가 없는 generated validation은 통과했다. 합성 사람·AI 시트의 ID 번호와 그룹 접두어를 다르게 지정해 두 결과가 겹치지 않고 결합 스키마 검증을 통과함을 확인했다.
+- 다음에 할 일: 사용자 검수 이후 사람·AI 시트를 각각 변환하는 별도 작업에서 이 옵션을 사용한다.
+- 결정 필요: 없음. 기존 문서의 갱신이 필요한 표기는 발견 사항에 기록했다.
+
+### 2026-12-07 · Claude · sheets 폴더 정리
+- 한 일: 사용자 요청으로 `data/v2/sheets/`를 정리했다. 삭제 전에 `.ai-poc/backup-test-sheets-20261207/`(git 제외)에 복사하고 해시로 확인했다. 삭제: `test-sheet.xlsx`(원본), `test-sheet-review.xlsx`(이전 검수용), `test-sheet.csv`(오래된 중간 버전, git 추적 파일이라 삭제가 변경으로 보인다). 남김: `template.csv`, `validation-sheet.csv`, `test-sheet-human.csv`, `test-sheet-ai.csv`, `test-sheet-review-2.xlsx`.
+- 바꾼 파일: `data/v2/sheets/`(위 3개 삭제), `SESSION.md`
+- 검증: 백업 3개의 sha256이 원본과 일치. `data/v2/validation-v2.jsonl`은 이 시점에도 다른 프로세스가 잡고 있어 읽을 수 없다.
+- 다음에 할 일: 사용자의 최종 검토 후 Codex 1b-lite.
+- 결정 필요: 없음.
+
+### 2026-12-07 · Claude · 사용자가 수정한 검수용 시트 반영: 사람 28줄 + AI 12줄
+- 한 일: 사용자가 `test-sheet-review.xlsx`에서 AI 줄 4개(행 2, 3, 8, 28)를 직접 고쳤다(해당 xlsx는 엑셀에서 열려 있어 수정하지 않았다). 고친 줄은 사용자 작성이므로 `작성`을 `사람`으로 바꾸고, 문장 변경에 맞춰 칸을 정렬했다: 행 2 `target_key`를 `L115`로, 행 3의 `phrase_en`·`phrase_ar`, 행 8 `target_key`를 새 레이어 `L116`(카탈로그 추가)으로, 행 28 `tags`에서 `question` 삭제. 행 2·8의 아랍어는 번역기 결과가 대상 이름과 맞지 않거나(행 2 오역, 행 8 이름 분리) LLM 번역으로 대체하고 `note`에 표시했다. `test-sheet-human.csv`(28줄), `test-sheet-ai.csv`(12줄)를 다시 만들고 새 검수용 `test-sheet-review-2.xlsx`를 만들었다.
+- 바꾼 파일: `data/v2/sheets/test-sheet-human.csv`, `test-sheet-ai.csv`, `test-sheet-review-2.xlsx`(신규), `data/v2/catalog-fixture.json`(`L116`), `data/v2/AUTHORING.md`, `docs/plans.md`, `SESSION.md`
+- 검증: 사람 28줄 `--split test` 변환·검증 통과(84행), AI 12줄 구조 점검 변환 통과(36행). 구성 normal 24·negative 4·ambiguous 3·safety 5·compound 4, 처음 보는 레이어 요청 9줄. 학습 문장과의 근접 일치는 영어 3건(행 3, 20, 33, 0.61~0.68), 완전 일치 없음.
+- 다음에 할 일: 사용자가 `test-sheet-review-2.xlsx`를 확인한다. 이상이 없으면 Codex가 1b-lite를 구현하고 두 CSV를 변환해 `test-v2.jsonl`, `test-ai-v2.jsonl`을 만든다.
+- 결정 필요: 없음.
+
+### 2026-12-07 · Claude · test 시트 정리: 사람 24줄 + 별도 에이전트 16줄, 검수용 엑셀 생성
+- 한 일: 사용자의 요청으로 시트를 정리했다. 사용자 문장 24줄은 칸 값만 보정(구절 칸, 대상 코드, 공백·따옴표 오류 수정)해 `data/v2/sheets/test-sheet-human.csv`로 저장했다. 내용상 고쳐야 했던 16줄은 **프로젝트를 보지 못한 별도 에이전트**(파일을 읽지 않도록 지시)에게 구분·의도·표준 이름·문체 힌트만 주고 한·영·아 문장을 쓰게 해 `test-sheet-ai.csv`로 저장했다(행 37의 아랍어 오복사만 같은 에이전트의 번역으로 대체, 사람 파일의 `note`에 표시). 사용자가 한눈에 검수할 수 있게 `test-sheet-review.xlsx`(40줄, AI 줄 노란색)를 만들었다. 사용자의 `test-sheet.xlsx`와 `test-sheet - 복사본.xlsx`, 기존 `test-sheet.csv`는 변경하지 않았다.
+- 바꾼 파일: `data/v2/sheets/test-sheet-human.csv`, `test-sheet-ai.csv`, `test-sheet-review.xlsx`(신규), `data/v2/SCHEMA.md`(규칙 7 완화 기록), `data/v2/AUTHORING.md`, `docs/plans.md`, `SESSION.md`
+- 검증: 표준 이름이 AI 줄의 모든 언어 문장에 정확히 한 번 있음 확인. 사람 24줄은 `import_eval_sheet.py --split test`로 72행 변환·검증 통과(임시 출력). AI 16줄은 test 분할이 `generated`를 아직 받지 않아 validation 분할로 구조만 점검해 48행 변환 통과. AI 줄과 학습 v3·v1 평가·원본 128의 근접 일치 1건(행 33 영어 0.68). 구성 normal 24·negative 4·ambiguous 3·safety 5·compound 4.
+- 제약: 이 세션의 Claude는 사용자 test 문장을 읽었다. E-05의 규칙 설계와 E-06 해석에서 test 문장을 근거로 규칙·정답을 조정하지 않는다.
+- 다음에 할 일: 사용자가 `test-sheet-review.xlsx`를 검수한다. 그 뒤 Codex가 1b-lite(규칙 7 완화, `--reviewed-by` 등)를 구현하고, 두 CSV를 변환해 `test-v2.jsonl`, `test-ai-v2.jsonl`을 만든다.
+- 결정 필요: 검수 결과(수정할 줄이 있으면 알려주기), 검수자 ID.
+
+### 2026-12-07 · Claude · 사용자 test 시트 내용 검토(사용자 요청으로 문장을 읽음)와 카탈로그 확장
+- 한 일: 사용자의 명시적 요청으로 `test-sheet.xlsx`의 문장 내용을 읽고 행·칸별 수정 지시를 작성했다. 형식 오류(영어·아랍어 문장 속 이름이 카탈로그 표기와 다름, `PREV` 칸, 공백)뿐 아니라 내용 문제(학습 문장과 거의 같은 메디나 빌딩 문장, 시설 유형 줄 0개, 부정이 아닌 줄이 부정으로 분류됨, 안전 줄이 상황 설명 문장, 인젝션 줄 없음, 아랍어 오번역 행)를 확인했다. 시트에 쓰인 실제 레이어를 위해 `data/v2/catalog-fixture.json`에 `L111`~`L115`를 추가하고 AUTHORING.md 키 목록을 갱신했다.
+- 바꾼 파일: `data/v2/catalog-fixture.json`(레이어 5개 추가), `data/v2/AUTHORING.md`, `SESSION.md`. 사용자 시트와 다른 저장소 파일은 변경하지 않았다.
+- 검증: 안내한 구절 값을 적용한 사본(수정 없이 둘 24줄)이 새 카탈로그로 72행 변환·검증을 통과함을 확인했고, 구절이 문장에 정확히 한 번 있는지 전부 확인했다. 새로 쓸 16줄과 최종 시트는 아직 없다.
+- **제약:** 이 세션의 Claude는 이제 test 문장을 읽었다. E-05(규칙 기준선)의 규칙 설계와 E-06 해석에서 test 문장을 근거로 규칙·정답을 조정하지 않는다. 규칙은 학습 데이터와 validation으로만 만든다.
+- 다음에 할 일: 사용자가 시트를 고쳐 CSV로 내보내 점검 명령을 실행한다.
+- 결정 필요: 없음.
+
+### 2026-12-07 · Claude · 사용자 test 시트(xlsx) 구조 점검 (문장 미열람)
+- 한 일: 사용자의 `data/v2/sheets/test-sheet.xlsx`를 시스템 Python의 openpyxl로 읽어 임시 CSV(스크래치패드)로 바꾼 뒤 변환 스크립트와 메타데이터 분석으로 점검했다. **문장 내용은 화면에 출력하지도 평가하지도 않았다.** 새 의존성은 설치하지 않았다.
+- 바꾼 파일: `SESSION.md`만(저장소 파일은 변경 없음).
+- 검증: 머리글 15열 일치, 데이터 40줄, 숨김 행·열 없음. 변환은 **오류로 실패**(출력 파일 미생성). 이름 불일치(en·ar 위주, ko 일부), 행 32의 PREV 칸 오류, 행 27·34의 ar 앞뒤 공백. 구성: normal 24·negative 4·ambiguous 3·safety 2·compound 7(계획 24·4·4·5·3), normal 의도에 `SET_ASSET_TYPE` 없음, normal 레이어 요청 17건 중 처음 보는 레이어(L101~L104) 0건, safety에 인젝션 `ready` 없음, 행 33·34의 `catalog_ref`와 `outcome`이 서로 맞지 않음, 학습 문장과의 근접 중복 행 2·10·20. `validation-v2.jsonl`은 다른 프로세스가 잡고 있어 중복 비교를 하지 못했다.
+- 확인하지 못한 것: ko·en·ar의 의미 일치, 아랍어 역번역 여부, 문장의 자연스러움과 다양성.
+- 다음에 할 일: 사용자가 시트를 고쳐 CSV로 다시 내보내 점검 명령을 실행.
+- 결정 필요: 없음.
+
+### 2026-12-07 12:26 · Codex · E-04 2단계 관찰 1·2 반영
+- 한 일: 짧은 실제 입력 형태의 한국어 씨앗 6개와 숨길 레이어 이름이 빠진 `targetRequired` 씨앗 1개를 끝에 추가했다. 영어·아랍어도 직접 작성했다. 정상 6개 의도를 한 번씩 담았고, 한국어 길이는 10~11자이며 6개 대상 중 5개는 카탈로그의 `unseen`이다.
+- 바꾼 파일: `data/v2/sheets/validation-sheet.csv`, `data/v2/validation-v2.jsonl`, `SESSION.md`.
+- 검증(실행한 것만): `tools/import_eval_sheet.py --split validation --author-type generated --author-id codex --translator-label LLM:codex`로 임시 JSONL을 생성했다. SHA-256 비교로 기존 CSV 헤더·27줄과 기존 JSONL 81행(`v2v-001`~`v2v-081`)의 바이트가 일치함을 확인한 뒤 교체했다. 교체 전후 `score_map_assistant.py validate --validation`에서 102행 통과. 최종 34개 묶음, 언어별 34행과 `targetRequired` 3행을 확인했다.
+- 다음에 할 일: 보완된 validation 초안의 문장과 정답을 검토한다.
+- 결정 필요: 없음.
 
 ### 2026-12-07 · Claude · E-04 2단계(validation 초안) 검증
 - 한 일: Codex가 작성한 `data/v2/validation-v2.jsonl`(81행)과 `validation-sheet.csv`를 독립 검증. `docs/plans.md` E-04에 2단계 결과와 관찰을 기록. 사용자의 `data/v2/sheets/test-sheet.csv`(작성 중)는 열지 않았다.
