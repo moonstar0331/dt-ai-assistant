@@ -1,0 +1,25 @@
+{
+  "note": "test는 해석기별로 한 번만 실행했다(E-06).",
+  "frozenBaseline": {
+    "tools/rule_baseline_map_assistant.py": "7b9d2ef70639bf6d43c4248b2ee20c6caa554cf00057043d33475b9bfb915e58",
+    "tools/map_assistant_rules.py": "ac93cc1d9fd580eb22b088f5cdc2b742e5d44588498ab58da78644a5f76e7d66"
+  },
+  "testSha256": {
+    "data/v2/test-v2.jsonl": "982eca3c4e95123b821839cb2d02b738b56df83add76168fd710afad8e18ea9f",
+    "data/v2/test-ai-v2.jsonl": "fee15220e78bcc64000a8db9f3c519748fefa1b6688e71221b072992c3b849b4"
+  },
+  "v3": {
+    "device": "cuda",
+    "checkpoint": "t05-llm-v3",
+    "adapterSha256": "9cfcdc99b31fc47de2cdecbaae26efcc6423960db9dda4088631ff0b10bc3a6d",
+    "maxTimeSeconds": 8,
+    "startedAt": "2026-12-07 15:58:51",
+    "finishedAt": "2026-12-07 16:00:37",
+    "predictionSha256": {
+      "baseline-human": "afa22fca483e89d34d3287334682daec57ff6044f295c1c135f8365dc44ad0e8",
+      "v3-human": "684deb20d2d96b5237f06b286404b9fa10c9b92d678e87e63090ad25408dd4fe",
+      "baseline-ai": "ae89581ada54f422e0bce61c161aadfaf8582d18574e014f19854ec98d6c1090",
+      "v3-ai": "776e1dcff801b51c8168bbcfff4ba7ccf3fe8d2c43dfd3003060800e29066582"
+    }
+  }
+}

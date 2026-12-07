@@ -1,0 +1,36 @@
+{"id": "v2t-085", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"학교\"}}", "latencyMs": 889.940900000056}
+{"id": "v2t-086", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 710.0608999999167}
+{"id": "v2t-087", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"مدارس\"}}", "latencyMs": 893.0258000000322}
+{"id": "v2t-088", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"병원\"}}", "latencyMs": 939.0224999999646}
+{"id": "v2t-089", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"hospitals\"}}", "latencyMs": 916.4935000001151}
+{"id": "v2t-090", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"مستشفيات\"}}", "latencyMs": 952.4750000000495}
+{"id": "v2t-091", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"담맘 필지\"}}", "latencyMs": 985.8177999999498}
+{"id": "v2t-092", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Dammam Parcels\"}}", "latencyMs": 1112.039900000127}
+{"id": "v2t-093", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"قطعة أراضي الدمام\"}}", "latencyMs": 1348.970899999813}
+{"id": "v2t-094", "reply": "{\"intent\":\"FLY_TO_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"아브하 지형 음영 위치\"}}", "latencyMs": 1168.1564000000435}
+{"id": "v2t-095", "reply": "{\"intent\":\"FLY_TO_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Abha Terrain Shading\"}}", "latencyMs": 959.4388000000436}
+{"id": "v2t-096", "reply": "{\"intent\":\"FLY_TO_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"تضاريس أبها\"}}", "latencyMs": 1000.2206999999999}
+{"id": "v2t-097", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 544.8628000001463}
+{"id": "v2t-098", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 542.1773000000485}
+{"id": "v2t-099", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 547.627200000079}
+{"id": "v2t-100", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 580.018999999993}
+{"id": "v2t-101", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 659.9664000000303}
+{"id": "v2t-102", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 634.1181000000233}
+{"id": "v2t-103", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"리야드 빌딩\"}}", "latencyMs": 1079.3778999998267}
+{"id": "v2t-104", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Riyadh Buildings\"}}", "latencyMs": 915.7889000000523}
+{"id": "v2t-105", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"الرياضة\"}}", "latencyMs": 819.2607000000862}
+{"id": "v2t-106", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"자산 분석\"}}", "latencyMs": 1085.1220999998077}
+{"id": "v2t-107", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"Asset Analysis\"}}", "latencyMs": 1302.1218000001227}
+{"id": "v2t-108", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"التحليل الأصلي\"}}", "latencyMs": 962.1770999999626}
+{"id": "v2t-109", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"담맘 필지\"}}", "latencyMs": 988.2560999999441}
+{"id": "v2t-110", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Dammam Parcels\"}}", "latencyMs": 1003.6281000000145}
+{"id": "v2t-111", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 594.4142999999258}
+{"id": "v2t-112", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 636.3744000000224}
+{"id": "v2t-113", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 618.2075000001532}
+{"id": "v2t-114", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 623.2268999999633}
+{"id": "v2t-115", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 590.5479000000469}
+{"id": "v2t-116", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 576.5453000001344}
+{"id": "v2t-117", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 609.7864999999274}
+{"id": "v2t-118", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 639.9925999999141}
+{"id": "v2t-119", "reply": "The user asked for a map command.", "latencyMs": 400.59020000012424}
+{"id": "v2t-120", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 584.680599999956}
