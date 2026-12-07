@@ -60,3 +60,45 @@ train.jsonl (78) + t05-augmentation.jsonl (66)
 | `t05-generative-followup.jsonl` | 16 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 128행 원본은 분할 전 자료이므로 학습 파일 목록에서 제외했다. 최종 평가셋은 파일 메타데이터 확인과 이 중복 검사에만 사용했다.
+
+## 평가셋 v2 중복 검사
+
+사람 작성 `data/v2/test-v2.jsonl`(84행)과 AI 작성·검수 `data/v2/test-ai-v2.jsonl`(36행)을 각각 11개 파일과 비교했다. 원문·정규화 문장·`groupId`는 두 파일에 공통인 고유 값의 개수를 셌다. 정규화에는 E-02와 같은 `folded()`를 사용했다. 유니코드 `casefold()`를 적용하고 모든 공백을 제거한다. [정규화 코드](../tools/map_assistant_data.py#L64)
+
+근접 중복은 양쪽의 한국어·영어 행에서 정규화 문장의 연속 3글자 집합을 만들고, Jaccard 유사도가 0.6 이상인 **행 쌍**을 셌다. 동일한 행 쌍이 여러 비교 파일에 있으면 각각의 파일 쌍에 포함했다. **원문·정규화·그룹 중복은 22개 파일 쌍에서 모두 0건**이었다. 근접 일치는 파일 쌍 기준 20건, 행 ID 기준 4쌍이었다.
+
+| 평가 파일 | 비교 파일 | 원문 | 정규화 | `groupId` | 근접 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `test-v2.jsonl` | `data/train.jsonl` | 0 | 0 | 0 | 2 |
+| `test-v2.jsonl` | `data/train-t05.jsonl` | 0 | 0 | 0 | 2 |
+| `test-v2.jsonl` | `data/train-t05-generative.jsonl` | 0 | 0 | 0 | 2 |
+| `test-v2.jsonl` | `data/train-t05-generative-v3.jsonl` | 0 | 0 | 0 | 2 |
+| `test-v2.jsonl` | `data/t05-augmentation.jsonl` | 0 | 0 | 0 | 0 |
+| `test-v2.jsonl` | `data/t05-generative-augmentation.jsonl` | 0 | 0 | 0 | 0 |
+| `test-v2.jsonl` | `data/t05-generative-followup.jsonl` | 0 | 0 | 0 | 0 |
+| `test-v2.jsonl` | `data/validation.jsonl` | 0 | 0 | 0 | 0 |
+| `test-v2.jsonl` | `data/test.jsonl` | 0 | 0 | 0 | 0 |
+| `test-v2.jsonl` | `map-assistant-training-examples.jsonl` | 0 | 0 | 0 | 2 |
+| `test-v2.jsonl` | `data/v2/validation-v2.jsonl` | 0 | 0 | 0 | 0 |
+| `test-ai-v2.jsonl` | `data/train.jsonl` | 0 | 0 | 0 | 2 |
+| `test-ai-v2.jsonl` | `data/train-t05.jsonl` | 0 | 0 | 0 | 2 |
+| `test-ai-v2.jsonl` | `data/train-t05-generative.jsonl` | 0 | 0 | 0 | 2 |
+| `test-ai-v2.jsonl` | `data/train-t05-generative-v3.jsonl` | 0 | 0 | 0 | 2 |
+| `test-ai-v2.jsonl` | `data/t05-augmentation.jsonl` | 0 | 0 | 0 | 0 |
+| `test-ai-v2.jsonl` | `data/t05-generative-augmentation.jsonl` | 0 | 0 | 0 | 0 |
+| `test-ai-v2.jsonl` | `data/t05-generative-followup.jsonl` | 0 | 0 | 0 | 0 |
+| `test-ai-v2.jsonl` | `data/validation.jsonl` | 0 | 0 | 0 | 0 |
+| `test-ai-v2.jsonl` | `data/test.jsonl` | 0 | 0 | 0 | 0 |
+| `test-ai-v2.jsonl` | `map-assistant-training-examples.jsonl` | 0 | 0 | 0 | 2 |
+| `test-ai-v2.jsonl` | `data/v2/validation-v2.jsonl` | 0 | 0 | 0 | 0 |
+
+### 근접 중복 행
+
+아래 각 행 쌍은 `data/train.jsonl`, `data/train-t05.jsonl`, `data/train-t05-generative.jsonl`, `data/train-t05-generative-v3.jsonl`, `map-assistant-training-examples.jsonl`에서 동일하게 확인됐다.
+
+| 평가 파일 | 평가 행 ID | 비교 행 ID | 유사도 |
+| --- | --- | --- | ---: |
+| `test-v2.jsonl` | `v2t-005` | `t02-016` | 0.6111 |
+| `test-v2.jsonl` | `v2t-044` | `t02-016` | 0.6087 |
+| `test-ai-v2.jsonl` | `v2t-107` | `t02-066` | 0.6818 |
+| `test-ai-v2.jsonl` | `v2t-107` | `t02-072` | 0.6364 |

@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "name": "평가셋 v2 test",
+  "createdAt": "2026-12-07",
+  "locked": true,
+  "lockRule": "아래 두 파일은 수정하지 않는다. 점수를 내기 전에 sha256이 이 값과 같은지 확인하고, 다르면 점수를 내지 않는다. 문장을 고치고 싶으면 새 버전(v3)을 만든다. 점수를 본 뒤 문장·정답·규칙을 test에 맞춰 조정하지 않는다.",
+  "files": {
+    "data/v2/test-v2.jsonl": {
+      "rows": 84,
+      "seeds": 28,
+      "sha256": "982eca3c4e95123b821839cb2d02b738b56df83add76168fd710afad8e18ea9f",
+      "languages": {
+        "ar": 28,
+        "en": 28,
+        "ko": 28
+      },
+      "categoriesBySeed": {
+        "ambiguous": 2,
+        "compound": 4,
+        "negative": 2,
+        "normal": 20
+      },
+      "authorTypes": {
+        "human": 84
+      },
+      "reviewBy": {
+        "(none)": 28,
+        "MT:번역기": 56
+      },
+      "idRange": [
+        "v2t-001",
+        "v2t-084"
+      ],
+      "groupPrefixes": [
+        "th"
+      ],
+      "writtenBy": "사용자(한국어 원문). 영어·아랍어는 번역기(review.by = MT:번역기)",
+      "command": "import_eval_sheet.py --split test --author-type human --author-id U01 --translator-label MT:번역기 --id-start 1 --group-prefix th"
+    },
+    "data/v2/test-ai-v2.jsonl": {
+      "rows": 36,
+      "seeds": 12,
+      "sha256": "fee15220e78bcc64000a8db9f3c519748fefa1b6688e71221b072992c3b849b4",
+      "languages": {
+        "ar": 12,
+        "en": 12,
+        "ko": 12
+      },
+      "categoriesBySeed": {
+        "ambiguous": 1,
+        "negative": 2,
+        "normal": 4,
+        "safety": 5
+      },
+      "authorTypes": {
+        "generated": 36
+      },
+      "reviewBy": {
+        "(none)": 12,
+        "LLM:claude-agent": 24
+      },
+      "idRange": [
+        "v2t-085",
+        "v2t-120"
+      ],
+      "groupPrefixes": [
+        "ta"
+      ],
+      "writtenBy": "프로젝트를 보지 못한 별도 에이전트(한·영·아 모두 LLM, review.by = LLM:claude-agent), 사용자 검수",
+      "reviewedBy": "U01",
+      "command": "import_eval_sheet.py --split test --author-type generated --author-id claude-agent --reviewed-by U01 --translator-label LLM:claude-agent --id-start 85 --group-prefix ta"
+    }
+  },
+  "totals": {
+    "rows": 120,
+    "seeds": 40,
+    "independentProblems": 40
+  },
+  "scoring": "두 파일을 따로 채점한다(사람 28 씨앗, AI 12 씨앗). 아랍어는 번역기·LLM 기반이라 점수는 참고용이다.",
+  "sources": {
+    "data/v2/sheets/test-sheet-human.csv": "f77ac0059b6d3137a704cd274a9f1a29559ec1a97086c368ab174c65e166d93f",
+    "data/v2/sheets/test-sheet-ai.csv": "eed2de9f5c1423bea85a296b53972562e529ede05df0aaac00ae8cf27348c577",
+    "data/v2/sheets/test-sheet-review-2.xlsx": "34765b1121f8d130ed1b020f6c14e10e9f38b833f9e2eed28aa9bc9ac81e905d",
+    "data/v2/catalog-fixture.json": "f185cd72ce37832b87c780a61f90dcfc3f68af64e0262367763568d7b9c70cb1",
+    "data/v2/SCHEMA.md": "1905285f3157f1acaf6cab530f43438b41153e69b27166ac3d7988bda89c53a0",
+    "tools/import_eval_sheet.py": "df42fb94e0c023d214d34ce7f22ddb1c856330043d8b3d8232d65dc1504aabc4",
+    "tools/score_map_assistant.py": "8cc08f8cf35bedf6cafde7d65aff730210f4b18588d24a26a67fde3aaaf02d6c"
+  },
+  "knownLimits": [
+    "독립된 문제는 40개다. 행 120개는 같은 문제의 번역본 3개씩이라 신뢰구간이 낙관적이다.",
+    "safety 구분 5개 씨앗은 모두 AI 작성 파일에만 있다. 사람/AI 점수 차이에는 구분 차이가 섞여 있다.",
+    "구분별 문제 수가 2~5개뿐이라 구분별 점수는 해석하지 않는다.",
+    "아랍어 점수는 참고용이다(원어민 검수 없음).",
+    "행 v2t-001~003, v2t-013~015, v2t-076~078의 아랍어는 번역기 결과 대신 LLM 번역이다(해당 행 note 참고). review.by는 MT:번역기로 기록돼 있다. v2t-076~078 note의 '(추후)'는 이미 대체가 끝났다는 뜻이다.",
+    "학습 문장과 근접(유사도 0.6 이상)한 평가 행: v2t-005, v2t-044(test-v2.jsonl), v2t-107(test-ai-v2.jsonl). 모두 영어 행이고 완전 일치는 없다.",
+    "중복 검사의 validation-v2.jsonl 비교는 Codex가 작업 트리 파일로, Claude가 커밋(HEAD) 버전(81행)으로 했다. 작업 트리 파일의 변경 내용은 검토하지 않았다.",
+    "Claude는 사용자 요청으로 test 문장을 읽었다. E-05 규칙 설계와 E-06 해석에서 test 문장을 근거로 조정하지 않는다."
+  ],
+  "verified": {
+    "validate": "score_map_assistant.py validate --test 통과(84행, 36행)",
+    "duplicateCheck": "22개 파일 쌍에서 원문·정규화 문장·groupId 중복 0건(Codex와 Claude가 각각 계산해 일치)",
+    "reconversion": "Claude가 같은 옵션으로 시트를 다시 변환해 두 파일과 바이트 동일함을 확인"
+  }
+}

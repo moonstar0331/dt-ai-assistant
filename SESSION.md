@@ -28,7 +28,7 @@
 | --- | --- | --- | --- |
 | 1 | 통과 기준: D1 확정(한·영 ≥90%, 아랍어 ≥80%, 잘못된 실행 0건). P95 지연 목표는 과제 4 측정 후 확정 | 사람 | 일부 확정 |
 | 2 | 규칙 기반 기준선(키워드·별칭 매칭) 구현 후 같은 평가셋으로 비교 (설계서 W1, P1) | Codex | 착수 가능 |
-| 3 | 평가셋 v2(E-04): validation 34개 묶음·102행, test는 사용자 검수 후 사람·AI 파일을 분리 변환하고 해시 잠금 | 사용자+Codex | 1b-lite 구현·검증 완료, 사용자 최종 검수 대기 |
+| 3 | 평가셋 v2(E-04): validation 34개 묶음·102행, test 사람·AI 분리 변환과 중복 검사 | 사용자+Codex | 4~5단계 완료, Claude 검토·잠금 대기 |
 | 4 | 모델 비교(설계서 W2 매트릭스). 8GB VRAM 제약, 8B급은 4비트 양자화 필요할 수 있음(측정 필요). P1 이후 | Codex | 대기(P1) |
 | 5 | 서빙 구조 D3: 운영 배포가 없어 S2는 보류, PoC는 현재 Python 서버(S1) 유지. 배포가 결정되면 재개 | 사람 확인 | 보류(확인 요청) |
 | 6 | 레이어 별칭을 프론트 하드코딩에서 이전. D4: 초기 정적 파일(저장소 내) 레지스트리 | Claude | P4에서 착수 |
@@ -66,6 +66,25 @@
 | 2026-12-07 | 모든 task는 계획서 작성·사용자 승인 후 착수 | 사용자 요청 |
 
 ## 작업 로그 (최신이 위)
+
+### 2026-12-07 · Claude · E-04 4~5단계 검증과 6단계 잠금
+- 한 일: Codex의 test 변환·중복 검사를 독립 검증하고 `data/v2/manifest.json`으로 test를 잠갔다. `docs/plans.md` E-04를 완료로 표시했다.
+- 바꾼 파일: `data/v2/manifest.json`(신규), `docs/plans.md`, `SESSION.md`. Codex가 만든 `test-v2.jsonl`, `test-ai-v2.jsonl`, `data/MANIFEST.md`는 수정하지 않았다.
+- 검증: 시트 두 개를 같은 옵션으로 다시 변환해 두 test 파일과 바이트 동일. `validate --test` 두 파일 통과. 120행·40 씨앗·id 중복 0. 중복 검사 22개 쌍을 다시 계산해 원문·정규화·groupId 0건, 근접 4개 행 쌍이 Codex와 일치. 비교 대상 `validation-v2.jsonl`은 이 시점에 읽히지 않아 **커밋(HEAD) 버전 81행**으로 대신 비교했다(Codex는 작업 트리 파일을 읽었다). `manifest.json`은 작성 직후 해시를 다시 읽어 확인했다. `tools/`, 시트, 스키마, 카탈로그는 커밋 이후 변경 없음.
+- 제약: 이 세션의 Claude는 test 문장을 읽었다. E-05 규칙 설계와 E-06 해석에서 test 문장을 근거로 조정하지 않는다.
+- 다음에 할 일: E-05(규칙 기반 기준선, Codex). 그 전에 `validation-v2.jsonl`·`validation-sheet.csv`의 잠금을 풀고 변경 내용을 확인한다.
+- 결정 필요: validation 보완(짧고 지저분한 문장 추가) 여부.
+
+### 2026-12-07 15:10 · Codex · E-04 4~5단계 최종 평가셋 변환·중복 검사
+- 한 일: 확정된 사람·AI 시트를 지정한 작성자·검수자·ID 시작 번호·그룹 접두어로 각각 새 JSONL에 변환하고, 11개 비교 파일에 대한 중복 결과를 MANIFEST에 기록했다.
+- 바꾼 파일: `data/v2/test-v2.jsonl`, `data/v2/test-ai-v2.jsonl`(신규), `data/MANIFEST.md`, `SESSION.md`.
+- 검증(실행한 것만): `import_eval_sheet.py`로 각각 84행·36행을 생성했다. `score_map_assistant.py validate --test`가 두 파일을 모두 통과시켰다. 합계 120행·40개 그룹이며 두 파일 사이의 `id`와 `groupId` 겹침은 각각 0건이다.
+- 집계(사람 작성 84행): ko·en·ar 각 28행. normal 60, negative 6, ambiguous 6, safety 0, compound 12. `human` 84행. `review.by`는 `MT:번역기` 56행, 미기재 28행.
+- 집계(AI 작성·검수 36행): ko·en·ar 각 12행. normal 12, negative 6, ambiguous 3, safety 15, compound 0. `generated` 36행. `review.by`는 `LLM:claude-agent` 24행, 미기재 12행.
+- 집계(합계 120행): ko·en·ar 각 40행. normal 72, negative 12, ambiguous 9, safety 15, compound 12. `human` 84행, `generated` 36행. `review.by` 미기재 40행.
+- 검증(실행한 것만): v2 validation을 포함한 22개 파일 쌍의 원문·정규화 문장·`groupId` 중복이 전부 0건이다. 한국어·영어 3-gram Jaccard 0.6 이상은 파일 쌍 기준 20건, 고유 평가·비교 행 ID 쌍 4건이다. 비교 건너뜀 0건이며 MANIFEST에는 ID와 유사도만 기록했다.
+- 다음에 할 일: Claude가 집계·중복 결과를 검토한 뒤 6단계 잠금을 진행한다.
+- 결정 필요: 없음.
 
 ### 2026-12-07 15:02 · Codex · E-04 1b-lite 검수 표기와 파일별 ID 지원
 - 한 일: 규칙 7을 적용해 test의 사람 작성 행과 `reviewedBy`가 있는 AI 작성 행을 검증한다. 변환기에 `--reviewed-by`, `--id-start`, `--group-prefix`를 추가하고, 번역 출처는 작성자 종류와 무관하게 `MT:`와 `LLM:`을 받는다.
