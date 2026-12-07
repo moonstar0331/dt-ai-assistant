@@ -32,15 +32,13 @@
 | 4 | 모델 비교(설계서 W2 매트릭스). 8GB VRAM 제약, 8B급은 4비트 양자화 필요할 수 있음(측정 필요). P1 이후 | Codex | 대기(P1) |
 | 5 | 서빙 구조 D3=S2(추론 엔진 + 얇은 Spring 서비스) 방침 확정. 엔진 제품·서비스 이름·API 계약은 P3에서 설계 후 재승인 | Claude 설계, 사람 승인 | 방침 확정 |
 | 6 | 레이어 별칭을 프론트 하드코딩에서 이전. D4: 초기 정적 파일(저장소 내) 레지스트리 | Claude | P4에서 착수 |
-| 7 | 데이터 파일 파생 관계 문서화, `tools/__pycache__` 제외 | Codex | 미착수 |
+| 7 | 데이터 파일 파생 관계 문서화(E-02) | Codex | 완료 |
 | 8 | 설계서와 PoC 문서의 복합 요청 처리 불일치 정리. D5: 한 단계씩 반복, 최대 4단계 | Claude | P4에서 착수 |
 | 11 | 운영 서버 GPU 여부·사양 확인 | 사람 | 확인 대기 |
 | 9 | Asset 소스 정본 위치 확인(`asset-analysis/` 대 `dt-partner-front/`) | 사람 확인 | 확인 대기 |
 
 ## 데이터 파생 관계 (확인된 것만)
-- 원본 128 → `train` 78 / `validation` 22 / `test` 28 (`split-manifest.json`, `groupId` 기준)
-- 보강 후 `train-t05-generative-v3.jsonl` 184 (v3와 test·validation 사이 문장·그룹 중복 없음, 2026-12-07 확인)
-- `train-t05`, `train-t05-generative`, augmentation/followup 파일 사이의 정확한 파생 순서는 **미확인** → 과제 7
+파일별 해시·원본·생성 방법과 파생 그래프, 검증·최종 평가 데이터 중복 검사 결과는 [data/MANIFEST.md](data/MANIFEST.md)에서 관리한다.
 
 ## 발견 사항 (고치지 않고 기록만)
 - `D:\dt-cloud\.ai-pocenv`(T04용 구형 가상환경)는 다른 프로세스가 잡고 있어 이동하지 못하고 옛 위치에 남아 있다. 현재 코드는 쓰지 않는다. 프로세스를 닫은 뒤 사용자가 삭제하거나 옮긴다.
@@ -60,6 +58,13 @@
 | 2026-12-07 | 모든 task는 계획서 작성·사용자 승인 후 착수 | 사용자 요청 |
 
 ## 작업 로그 (최신이 위)
+
+### 2026-12-07 10:44 · Codex · E-02 데이터 파생 관계와 중복 검사 정리
+- 한 일: 아카이브와 학습 도구의 기본값을 대조해 v1 데이터 표와 파생 그래프를 작성했다. 세 보강 학습 파일의 결합 순서를 원시 바이트로 확인했다. 보강 예문 작성 도구와 생성형 결합 파일의 당시 생성 명령은 미확인으로 기록했다.
+- 바꾼 파일: `data/MANIFEST.md`(신규), `SESSION.md`.
+- 검증(실행한 것만): 프로젝트 루트의 `.\.ai-poc\llm-venv\Scripts\python.exe`로 읽기 전용 스크립트를 실행했다. 기존 데이터 10개와 루트 원본의 작업 전후 SHA-256이 모두 일치했다. 학습·보강 파일 7개와 검증·최종 평가셋의 14개 조합에서 원문·정규화 문장·그룹 중복이 모두 0건이었다. 분할 근거, 세 결합 결과, MANIFEST의 행 수·해시·링크를 재확인했다.
+- 다음에 할 일: E-03 채점기 작업에서 MANIFEST를 v1 입력 파일의 출처·용도 기준으로 사용한다.
+- 결정 필요: 없음.
 
 ### 2026-12-07 · Claude · E-01 평가셋 v2 스키마·작성 가이드·카탈로그 구현
 - 한 일: `data/v2/`에 `SCHEMA.md`, `AUTHORING.md`, `catalog-fixture.json` 작성. Q1은 권고안(c)로 진행(P1은 모델 수준만 채점, 안전 사례는 문장·형식까지만). 계획서와 다르게 정한 두 가지: ① `expected` 묶음 대신 v1과 같은 최상위 `intent`/`target` 유지(기존 채점 코드 재사용), ② `expectedOutcome.status`는 프론트 `LookupResult` 상태값(`ready`/`choose`/`targetRequired`/`previousMissing`/`unavailable`/`unsupported`/`multipleActions`) 사용. E-03 범위에 오프셋 채우기 기능 추가. 계획서(`docs/plans.md`) E-01 절에 결과 기록.
