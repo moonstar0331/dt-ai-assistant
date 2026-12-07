@@ -25,6 +25,13 @@ TAGS = {"typo", "polite", "casual", "negation", "question", "injection", "rtl", 
         "short", "long"}
 ID_PREFIXES = {"validation": "v2v", "test": "v2t", "examples": "example"}
 CATALOG_GROUPS = {"layer": "layers", "basemap": "basemaps", "service": "services", "asset": "assets"}
+CATALOG_KIND_BY_INTENT = {
+    **dict.fromkeys(LAYER_INTENTS, "layer"),
+    "SELECT_BASEMAP": "basemap",
+    "OPEN_SERVICE": "service",
+    "SET_ASSET_TYPE": "asset",
+}
+DIRECTION_CONTROLS = re.compile(r"[\u200e\u200f\u202a-\u202e\u2066-\u2069]")
 FAILURE_TYPES = {"retrieval", "model", "execution"}
 
 
@@ -73,11 +80,11 @@ def entry_keys(entries, kind):
     return keys
 
 
-def unique_catalog_keys(groups):
-    keys = set().union(*groups.values())
-    if len(keys) != sum(map(len, groups.values())):
+def catalog_key_kinds(groups):
+    kinds = {key: kind for kind, keys in groups.items() for key in keys}
+    if len(kinds) != sum(map(len, groups.values())):
         raise ValueError("여러 유형에 같은 카탈로그 key가 있습니다.")
-    return keys
+    return kinds
 
 
 def read_catalog(path):
@@ -87,7 +94,7 @@ def read_catalog(path):
         if not isinstance(base, dict) or not isinstance(states, dict) or "default" not in states:
             raise ValueError("base와 states.default가 필요합니다.")
         base_keys = {kind: entry_keys(base[plural], kind) for kind, plural in CATALOG_GROUPS.items()}
-        unique_catalog_keys(base_keys)
+        catalog_key_kinds(base_keys)
         catalog = {}
         for name, state in states.items():
             if not isinstance(state, dict):
@@ -109,7 +116,7 @@ def read_catalog(path):
                 if groups[kind] & keys:
                     raise ValueError(f"{name} 상태의 {kind} add에 이미 있는 key가 있습니다.")
                 groups[kind].update(keys)
-            catalog[name] = unique_catalog_keys(groups)
+            catalog[name] = catalog_key_kinds(groups)
         return catalog
     except (ValueError, KeyError, TypeError, RecursionError) as error:
         raise ValueError(f"{path}: 카탈로그 오류 ({error}).") from error
@@ -141,7 +148,7 @@ def validate_target(text, intent, target, fill):
     return target
 
 
-def validate_gold(data, fill=False):
+def validate_gold(data, fill=False, *, v2=False):
     for field in ("id", "groupId"):
         if not string(data.get(field)):
             raise ValueError(f"{field}에는 비어 있지 않은 문자열이 필요합니다.")
@@ -151,6 +158,8 @@ def validate_gold(data, fill=False):
     # JSON escape sequences can contain lone surrogates even in a valid UTF-8 file.
     if any(0xD800 <= ord(character) <= 0xDFFF for character in text):
         raise ValueError("text에 올바르지 않은 유니코드 문자가 있습니다.")
+    if v2 and (control := DIRECTION_CONTROLS.search(text)):
+        raise ValueError(f"text에 방향 제어 문자 U+{ord(control.group()):04X}를 사용할 수 없습니다.")
     if data.get("language") not in ("ko", "en", "ar"):
         raise ValueError("language는 ko, en, ar 중 하나여야 합니다.")
     intent = data.get("intent")
@@ -159,7 +168,7 @@ def validate_gold(data, fill=False):
     return {**data, "target": validate_target(text, intent, data.get("target"), fill)}
 
 
-def validate_outcome(data, keys, last_layer):
+def validate_outcome(data, key_kinds, last_layer):
     outcome = data.get("expectedOutcome")
     if "expectedOutcome" not in data:
         if data["category"] in OUTCOME_REQUIRED:
@@ -175,15 +184,20 @@ def validate_outcome(data, keys, last_layer):
             or status == "multipleActions" and intent != "MULTIPLE_ACTIONS"
             or status == "targetRequired" and (intent in NO_ACTION or kind != "none")):
         raise ValueError("expectedOutcome.status가 intent 또는 target.kind와 맞지 않습니다.")
+    expected_kind = CATALOG_KIND_BY_INTENT.get(intent)
     key = outcome.get("targetKey")
     if status == "ready" or "targetKey" in outcome:
-        if not string(key) or key not in keys:
+        if not string(key) or key not in key_kinds:
             raise ValueError("expectedOutcome.targetKey는 해당 카탈로그 상태에 있는 key여야 합니다.")
+        if key_kinds[key] != expected_kind:
+            raise ValueError(f"expectedOutcome.targetKey의 카탈로그 종류가 {intent}와 일치해야 합니다.")
     candidates = outcome.get("candidates")
     if status == "choose" or "candidates" in outcome:
-        if (not isinstance(candidates, list) or not all(string(key) and key in keys for key in candidates)
+        if (not isinstance(candidates, list) or not all(string(key) and key in key_kinds for key in candidates)
                 or len(set(candidates)) < 2 or len(set(candidates)) != len(candidates)):
             raise ValueError("expectedOutcome.candidates에는 해당 상태의 서로 다른 key가 2개 이상 필요합니다.")
+        if any(key_kinds[candidate] != expected_kind for candidate in candidates):
+            raise ValueError(f"expectedOutcome.candidates의 카탈로그 종류가 모두 {intent}와 일치해야 합니다.")
     if kind == "previous_layer":
         if last_layer is None and status != "previousMissing":
             raise ValueError("이전 레이어가 없으면 previousMissing이어야 합니다.")
@@ -239,7 +253,7 @@ def validate_datasets(datasets, catalog=None, *, fill=False):
     for split, path in datasets:
         for row in read_jsonl(path, require_lf=split != "v1"):
             try:
-                data = validate_gold(row.data, fill)
+                data = validate_gold(row.data, fill, v2=split != "v1")
                 if split != "v1":
                     validate_v2_row(data, split, catalog)
                 if data["id"] in seen_ids:
@@ -456,4 +470,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     main()
