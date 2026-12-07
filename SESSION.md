@@ -67,6 +67,13 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-07 · Claude · 커밋 마무리와 validation 보완 확인
+- 한 일: 커밋 `d4b04ce`(Claude, 스테이징된 5파일)와 `492dc0c`(사용자, validation 두 파일 포함)를 확인했다. 두 파일의 권한 잠금이 풀려 읽을 수 있게 되었다(원인은 `icacls`로도 조회가 거부되던 ACL 문제, Codex가 수정한 파일에서 발생한 것으로 추정). validation 보완 7줄을 검토했다. `manifest.json`의 낡은 한 줄(validation 비교 범위)만 갱신했다(test 두 파일의 sha256은 불변, 재확인).
+- 바꾼 파일: `data/v2/manifest.json`(한 줄), `docs/plans.md`, `SESSION.md`
+- 검증: `validate --validation` 102행 통과. 기존 81행 내용 변경 0건, 추가 21행(7 씨앗): normal 6 + ambiguous 1, 태그 casual 7·short 7·abbreviation 5·typo 4, 한국어 10~11자, 학습 v3와 일치 0건, L111~L116 미사용. test 두 파일 × validation 102행 비교에서 원문·정규화·groupId·근접 중복 0건. test 두 파일의 sha256이 `manifest.json`과 같음을 재확인.
+- 다음에 할 일: E-05(규칙 기반 기준선, Codex). 규칙 수정 상한 5회 확인 후 요청.
+- 결정 필요: 규칙 수정 상한(제안 5회).
+
 ### 2026-12-07 · Claude · E-04 4~5단계 검증과 6단계 잠금
 - 한 일: Codex의 test 변환·중복 검사를 독립 검증하고 `data/v2/manifest.json`으로 test를 잠갔다. `docs/plans.md` E-04를 완료로 표시했다.
 - 바꾼 파일: `data/v2/manifest.json`(신규), `docs/plans.md`, `SESSION.md`. Codex가 만든 `test-v2.jsonl`, `test-ai-v2.jsonl`, `data/MANIFEST.md`는 수정하지 않았다.
