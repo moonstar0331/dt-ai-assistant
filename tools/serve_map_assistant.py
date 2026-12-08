@@ -73,6 +73,18 @@ def session_verifier(auth_url):
     return verify
 
 
+def make_hybrid_infer(model_infer):
+    from hybrid_map_assistant import encode_result, repair_reply, trusted_rule
+
+    def infer(text):
+        result = trusted_rule(text)
+        if result is None:
+            result = repair_reply(text, model_infer(text))
+        return encode_result(result)
+
+    return infer
+
+
 def create_server(address, verify_session, infer):
     inference_slot = BoundedSemaphore(1)
 
@@ -170,6 +182,7 @@ def main():
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8012)
     parser.add_argument("--auth-url", required=True)
+    parser.add_argument("--mode", choices=("v3", "hybrid"), default="v3")
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--base", type=Path, default=BASE)
     parser.add_argument("--checkpoint", type=Path, default=WORK / "checkpoints" / "t05-llm-v3")
@@ -183,11 +196,16 @@ def main():
         torch.set_num_threads(6)
         model, tokenizer, prompt = load_inference_model(device, args.checkpoint, args.base)
 
-        def infer(text):
+        def model_infer(text):
             return generate_reply(model, tokenizer, text, prompt, device, max_time=INFERENCE_TIMEOUT)[0]
 
+        infer = make_hybrid_infer(model_infer) if args.mode == "hybrid" else model_infer
         with create_server((args.host, args.port), verify, infer) as server:
-            print(f"Map assistant ready at http://{args.host}:{server.server_port} ({device}, {args.checkpoint.name})", flush=True)
+            print(
+                f"Map assistant ready at http://{args.host}:{server.server_port} "
+                f"({device}, {args.checkpoint.name}, {args.mode})",
+                flush=True,
+            )
             server.serve_forever()
     except KeyboardInterrupt:
         pass
@@ -196,4 +214,6 @@ def main():
 
 
 if __name__ == "__main__":
+    # The frozen repair helper imports the parser by this module name.
+    sys.modules.setdefault("serve_map_assistant", sys.modules[__name__])
     main()

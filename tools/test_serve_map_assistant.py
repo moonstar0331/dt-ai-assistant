@@ -3,12 +3,44 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from threading import Event, Thread
 import unittest
+from unittest.mock import Mock
 
-from serve_map_assistant import ApiError, create_server, session_verifier
+from serve_map_assistant import ApiError, create_server, make_hybrid_infer, parse_answer, session_verifier
 
 
 VALID_REPLY = '{"intent":"SHOW_LAYER","target":{"kind":"named","text":"메디나 빌딩"}}'
 TEXT = "메디나 빌딩을 보여줘"
+
+
+class HybridInferTest(unittest.TestCase):
+    def test_trusted_rule_skips_the_model(self):
+        model = Mock()
+        infer = make_hybrid_infer(model)
+
+        self.assertEqual(parse_answer(infer(TEXT)), json.loads(VALID_REPLY))
+        model.assert_not_called()
+
+    def test_model_reply_is_repaired(self):
+        text = "Show Cedar Valley."
+        model = Mock(return_value='{"intent":"SHOW_LAYER","target":{"kind":"named","text":"cedar valley"}}')
+        infer = make_hybrid_infer(model)
+
+        self.assertEqual(parse_answer(infer(text)), {
+            "intent": "SHOW_LAYER",
+            "target": {"kind": "named", "text": "Cedar Valley"},
+        })
+        model.assert_called_once_with(text)
+
+    def test_model_timeout_propagates(self):
+        text = "Show Cedar Valley."
+        error = TimeoutError()
+        model = Mock(side_effect=error)
+        infer = make_hybrid_infer(model)
+
+        with self.assertRaises(TimeoutError) as failure:
+            infer(text)
+        self.assertIs(failure.exception, error)
+        model.assert_called_once_with(text)
 
 
 class ModelApiTest(unittest.TestCase):

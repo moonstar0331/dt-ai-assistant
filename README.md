@@ -45,7 +45,7 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 ```powershell
 & $py -m unittest discover -s tools -p "test_*.py"
 ```
-`Ran 4 tests ... OK`가 나오면 정상이다. (`-m unittest test_serve_map_assistant`처럼 모듈 이름만 쓰면 루트에서는 모듈을 찾지 못한다. 반드시 `discover -s tools`를 쓴다.)
+`Ran 7 tests ... OK`가 나오면 정상이다. (`-m unittest test_serve_map_assistant`처럼 모듈 이름만 쓰면 루트에서는 모듈을 찾지 못한다. 반드시 `discover -s tools`를 쓴다.)
 
 ### 2. 모델만 단독으로 확인
 서버나 지도 없이 모델이 문장을 어떻게 해석하는지만 본다.
@@ -60,7 +60,8 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 ```powershell
 & $py tools\serve_map_assistant.py --device auto --auth-url http://localhost:8000/dt-back-auth/api/get/user-context
 ```
-`Map assistant ready at http://127.0.0.1:8012 (cuda, t05-llm-v3)`가 보이면 준비된 것이다. `--auth-url`은 지도 앱이 쓰는 인증 게이트웨이의 `user-context` 주소와 같아야 한다. 종료는 `Ctrl+C`.
+`Map assistant ready at http://127.0.0.1:8012 (cuda, t05-llm-v3, v3)`가 보이면 준비된 것이다. `--auth-url`은 지도 앱이 쓰는 인증 게이트웨이의 `user-context` 주소와 같아야 한다. 종료는 `Ctrl+C`.
+기본 모드는 `v3`다. 결합 모드를 쓰려면 위 명령에 `--mode hybrid`를 붙인다. v3로 돌아가려면 서버를 끈 뒤 이 옵션을 빼거나 `--mode v3`로 실행한다.
 
 상태 확인(다른 터미널):
 ```powershell
