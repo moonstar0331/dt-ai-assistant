@@ -1,0 +1,65 @@
+{
+  "note": "E-13 결승: 후보×파일 각 1회 실행. 출력 파일이 이미 있으면 도구가 덮어쓰지 않는다.",
+  "runs": [
+    {
+      "candidate": "A-k5-s3",
+      "file": "data\\v2\\test-v2.jsonl",
+      "output": "data\\v2\\reports\\p2-predictions\\A-k5-s3-human.jsonl",
+      "startedAt": "2026-12-08 13:43:18",
+      "finishedAt": "2026-12-08 13:44:11",
+      "gpuUsedBeforeMiB": 4578,
+      "returnCode": 0,
+      "predictionSha256": "3a4e0593586ebde00e6427aabff490567316e43f7455c95e6ad6c5f07e44cc8f"
+    },
+    {
+      "candidate": "A-k5-s3",
+      "file": "data\\v2\\test-ai-v2.jsonl",
+      "output": "data\\v2\\reports\\p2-predictions\\A-k5-s3-ai.jsonl",
+      "startedAt": "2026-12-08 13:44:11",
+      "finishedAt": "2026-12-08 13:44:34",
+      "gpuUsedBeforeMiB": 4348,
+      "returnCode": 0,
+      "predictionSha256": "1dfa7e878f33a70c4cb908b90fdbf6d4f9d9a5ad918ba20f562a2a973acacddd"
+    },
+    {
+      "candidate": "hybrid",
+      "file": "data\\v2\\test-v2.jsonl",
+      "output": "data\\v2\\reports\\p2-predictions\\hybrid-human.jsonl",
+      "startedAt": "2026-12-08 13:44:34",
+      "finishedAt": "2026-12-08 13:45:19",
+      "gpuUsedBeforeMiB": 4372,
+      "returnCode": 0,
+      "predictionSha256": "cbc76b6be96f68064261d0e2badc3771e093263a938b82dc8bf0e62a45a634b8"
+    },
+    {
+      "candidate": "hybrid",
+      "file": "data\\v2\\test-ai-v2.jsonl",
+      "output": "data\\v2\\reports\\p2-predictions\\hybrid-ai.jsonl",
+      "startedAt": "2026-12-08 13:45:19",
+      "finishedAt": "2026-12-08 13:45:24",
+      "gpuUsedBeforeMiB": 4372,
+      "returnCode": 0,
+      "predictionSha256": "587f5b135fdb835605d1b5f3dcb8ffb2c3ac639c452e21232a91c10c0868d4a9"
+    },
+    {
+      "candidate": "combo",
+      "file": "data\\v2\\test-v2.jsonl",
+      "output": "data\\v2\\reports\\p2-predictions\\combo-human.jsonl",
+      "startedAt": "2026-12-08 13:45:24",
+      "finishedAt": "2026-12-08 13:45:49",
+      "gpuUsedBeforeMiB": 4481,
+      "returnCode": 0,
+      "predictionSha256": "550ae19fd2ca723e52080517a2b2b0258727b7c241d2302f7217a1325b00190a"
+    },
+    {
+      "candidate": "combo",
+      "file": "data\\v2\\test-ai-v2.jsonl",
+      "output": "data\\v2\\reports\\p2-predictions\\combo-ai.jsonl",
+      "startedAt": "2026-12-08 13:45:49",
+      "finishedAt": "2026-12-08 13:45:49",
+      "gpuUsedBeforeMiB": 4481,
+      "returnCode": 0,
+      "predictionSha256": "60f7f6eb12f6e2dae6b85f1819ee4d05bc33c4b368606422298d68b72d4b18e3"
+    }
+  ]
+}

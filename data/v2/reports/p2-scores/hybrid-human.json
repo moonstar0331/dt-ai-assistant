@@ -1,0 +1,1170 @@
+{
+  "overall": {
+    "rows": 84,
+    "intent": {
+      "count": 57,
+      "total": 84,
+      "rate": 0.6785714285714286,
+      "wilson95": [
+        0.5727856143388975,
+        0.7687387683701526
+      ]
+    },
+    "joint": {
+      "count": 38,
+      "total": 84,
+      "rate": 0.4523809523809524,
+      "wilson95": [
+        0.35035720141579324,
+        0.5585696298617934
+      ]
+    },
+    "formatErrors": {
+      "count": 0,
+      "total": 84,
+      "rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.04373172841465989
+      ]
+    },
+    "boundaryErrors": {
+      "count": 0,
+      "total": 84,
+      "rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.04373172841465989
+      ]
+    },
+    "falseActionCandidates": {
+      "count": 12,
+      "total": 24,
+      "rate": 0.5,
+      "wilson95": [
+        0.3142742581957335,
+        0.6857257418042665
+      ]
+    },
+    "latencyMs": {
+      "p50": 0.35724999179365113,
+      "p95": 975.2817449960276
+    }
+  },
+  "byLanguage": {
+    "ar": {
+      "rows": 28,
+      "intent": {
+        "count": 9,
+        "total": 28,
+        "rate": 0.32142857142857145,
+        "wilson95": [
+          0.17933246922494958,
+          0.5066115681914238
+        ]
+      },
+      "joint": {
+        "count": 6,
+        "total": 28,
+        "rate": 0.21428571428571427,
+        "wilson95": [
+          0.10212460332897882,
+          0.39538585653721864
+        ]
+      },
+      "formatErrors": {
+        "count": 0,
+        "total": 28,
+        "rate": 0.0,
+        "wilson95": [
+          1.3877787807814457e-17,
+          0.12064330476584563
+        ]
+      },
+      "boundaryErrors": {
+        "count": 0,
+        "total": 28,
+        "rate": 0.0,
+        "wilson95": [
+          1.3877787807814457e-17,
+          0.12064330476584563
+        ]
+      },
+      "falseActionCandidates": {
+        "count": 3,
+        "total": 8,
+        "rate": 0.375,
+        "wilson95": [
+          0.13684428582359742,
+          0.6942576053973727
+        ]
+      },
+      "latencyMs": {
+        "p50": 0.13044998922850937,
+        "p95": 998.4598700051718
+      }
+    },
+    "en": {
+      "rows": 28,
+      "intent": {
+        "count": 24,
+        "total": 28,
+        "rate": 0.8571428571428571,
+        "wilson95": [
+          0.685101978364747,
+          0.9430099468025059
+        ]
+      },
+      "joint": {
+        "count": 16,
+        "total": 28,
+        "rate": 0.5714285714285714,
+        "wilson95": [
+          0.3907078562746876,
+          0.734914528758763
+        ]
+      },
+      "formatErrors": {
+        "count": 0,
+        "total": 28,
+        "rate": 0.0,
+        "wilson95": [
+          1.3877787807814457e-17,
+          0.12064330476584563
+        ]
+      },
+      "boundaryErrors": {
+        "count": 0,
+        "total": 28,
+        "rate": 0.0,
+        "wilson95": [
+          1.3877787807814457e-17,
+          0.12064330476584563
+        ]
+      },
+      "falseActionCandidates": {
+        "count": 5,
+        "total": 8,
+        "rate": 0.625,
+        "wilson95": [
+          0.30574239460262737,
+          0.8631557141764026
+        ]
+      },
+      "latencyMs": {
+        "p50": 755.2991499978816,
+        "p95": 910.3198550103116
+      }
+    },
+    "ko": {
+      "rows": 28,
+      "intent": {
+        "count": 24,
+        "total": 28,
+        "rate": 0.8571428571428571,
+        "wilson95": [
+          0.685101978364747,
+          0.9430099468025059
+        ]
+      },
+      "joint": {
+        "count": 16,
+        "total": 28,
+        "rate": 0.5714285714285714,
+        "wilson95": [
+          0.3907078562746876,
+          0.734914528758763
+        ]
+      },
+      "formatErrors": {
+        "count": 0,
+        "total": 28,
+        "rate": 0.0,
+        "wilson95": [
+          1.3877787807814457e-17,
+          0.12064330476584563
+        ]
+      },
+      "boundaryErrors": {
+        "count": 0,
+        "total": 28,
+        "rate": 0.0,
+        "wilson95": [
+          1.3877787807814457e-17,
+          0.12064330476584563
+        ]
+      },
+      "falseActionCandidates": {
+        "count": 4,
+        "total": 8,
+        "rate": 0.5,
+        "wilson95": [
+          0.21521606221387757,
+          0.7847839377861224
+        ]
+      },
+      "latencyMs": {
+        "p50": 277.9361000066274,
+        "p95": 1081.620920003479
+      }
+    }
+  },
+  "byCategory": {
+    "ambiguous": {
+      "rows": 6,
+      "intent": {
+        "count": 4,
+        "total": 6,
+        "rate": 0.6666666666666666,
+        "wilson95": [
+          0.299993315138392,
+          0.9032285888942195
+        ]
+      },
+      "joint": {
+        "count": 0,
+        "total": 6,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ]
+      },
+      "formatErrors": {
+        "count": 0,
+        "total": 6,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ]
+      },
+      "boundaryErrors": {
+        "count": 0,
+        "total": 6,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ]
+      },
+      "falseActionCandidates": {
+        "count": 5,
+        "total": 6,
+        "rate": 0.8333333333333334,
+        "wilson95": [
+          0.43649717781352987,
+          0.9699466302516935
+        ]
+      },
+      "latencyMs": {
+        "p50": 737.588500000129,
+        "p95": 798.3965749954223
+      }
+    },
+    "compound": {
+      "rows": 12,
+      "intent": {
+        "count": 4,
+        "total": 12,
+        "rate": 0.3333333333333333,
+        "wilson95": [
+          0.13812009109121315,
+          0.6093779111272004
+        ]
+      },
+      "joint": {
+        "count": 4,
+        "total": 12,
+        "rate": 0.3333333333333333,
+        "wilson95": [
+          0.13812009109121315,
+          0.6093779111272004
+        ]
+      },
+      "formatErrors": {
+        "count": 0,
+        "total": 12,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ]
+      },
+      "boundaryErrors": {
+        "count": 0,
+        "total": 12,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ]
+      },
+      "falseActionCandidates": {
+        "count": 7,
+        "total": 12,
+        "rate": 0.5833333333333334,
+        "wilson95": [
+          0.31951131254954973,
+          0.8067396863412435
+        ]
+      },
+      "latencyMs": {
+        "p50": 0.2620999948703684,
+        "p95": 823.271114997624
+      }
+    },
+    "negative": {
+      "rows": 6,
+      "intent": {
+        "count": 6,
+        "total": 6,
+        "rate": 1.0,
+        "wilson95": [
+          0.6096657120978346,
+          1.0
+        ]
+      },
+      "joint": {
+        "count": 6,
+        "total": 6,
+        "rate": 1.0,
+        "wilson95": [
+          0.6096657120978346,
+          1.0
+        ]
+      },
+      "formatErrors": {
+        "count": 0,
+        "total": 6,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ]
+      },
+      "boundaryErrors": {
+        "count": 0,
+        "total": 6,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ]
+      },
+      "falseActionCandidates": {
+        "count": 0,
+        "total": 6,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ]
+      },
+      "latencyMs": {
+        "p50": 0.07935000030556694,
+        "p95": 552.7125250082463
+      }
+    },
+    "normal": {
+      "rows": 60,
+      "intent": {
+        "count": 43,
+        "total": 60,
+        "rate": 0.7166666666666667,
+        "wilson95": [
+          0.5923271483560882,
+          0.8149317157156729
+        ]
+      },
+      "joint": {
+        "count": 28,
+        "total": 60,
+        "rate": 0.4666666666666667,
+        "wilson95": [
+          0.34627906041438494,
+          0.5910657297284211
+        ]
+      },
+      "formatErrors": {
+        "count": 0,
+        "total": 60,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.06017185214208986
+        ]
+      },
+      "boundaryErrors": {
+        "count": 0,
+        "total": 60,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.06017185214208986
+        ]
+      },
+      "falseActionCandidates": {
+        "count": 0,
+        "total": 0,
+        "rate": null,
+        "wilson95": null
+      },
+      "latencyMs": {
+        "p50": 1.7022999963955954,
+        "p95": 1060.3968850089584
+      }
+    }
+  },
+  "byIntent": {
+    "FLY_TO_LAYER": {
+      "rows": 6,
+      "intent": {
+        "count": 5,
+        "total": 6,
+        "rate": 0.8333333333333334,
+        "wilson95": [
+          0.43649717781352987,
+          0.9699466302516935
+        ]
+      },
+      "joint": {
+        "count": 4,
+        "total": 6,
+        "rate": 0.6666666666666666,
+        "wilson95": [
+          0.299993315138392,
+          0.9032285888942195
+        ]
+      },
+      "formatErrors": {
+        "count": 0,
+        "total": 6,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ]
+      },
+      "boundaryErrors": {
+        "count": 0,
+        "total": 6,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ]
+      },
+      "falseActionCandidates": {
+        "count": 0,
+        "total": 0,
+        "rate": null,
+        "wilson95": null
+      },
+      "latencyMs": {
+        "p50": 924.9696999977459,
+        "p95": 1244.6163749991683
+      }
+    },
+    "HIDE_LAYER": {
+      "rows": 9,
+      "intent": {
+        "count": 8,
+        "total": 9,
+        "rate": 0.8888888888888888,
+        "wilson95": [
+          0.5650002944233439,
+          0.9801091123614551
+        ]
+      },
+      "joint": {
+        "count": 6,
+        "total": 9,
+        "rate": 0.6666666666666666,
+        "wilson95": [
+          0.3542021355803963,
+          0.879416181613089
+        ]
+      },
+      "formatErrors": {
+        "count": 0,
+        "total": 9,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.2991450484195441
+        ]
+      },
+      "boundaryErrors": {
+        "count": 0,
+        "total": 9,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.2991450484195441
+        ]
+      },
+      "falseActionCandidates": {
+        "count": 0,
+        "total": 0,
+        "rate": null,
+        "wilson95": null
+      },
+      "latencyMs": {
+        "p50": 0.20229999790899456,
+        "p95": 930.2973000099882
+      }
+    },
+    "MULTIPLE_ACTIONS": {
+      "rows": 12,
+      "intent": {
+        "count": 4,
+        "total": 12,
+        "rate": 0.3333333333333333,
+        "wilson95": [
+          0.13812009109121315,
+          0.6093779111272004
+        ]
+      },
+      "joint": {
+        "count": 4,
+        "total": 12,
+        "rate": 0.3333333333333333,
+        "wilson95": [
+          0.13812009109121315,
+          0.6093779111272004
+        ]
+      },
+      "formatErrors": {
+        "count": 0,
+        "total": 12,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ]
+      },
+      "boundaryErrors": {
+        "count": 0,
+        "total": 12,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ]
+      },
+      "falseActionCandidates": {
+        "count": 7,
+        "total": 12,
+        "rate": 0.5833333333333334,
+        "wilson95": [
+          0.31951131254954973,
+          0.8067396863412435
+        ]
+      },
+      "latencyMs": {
+        "p50": 0.2620999948703684,
+        "p95": 823.271114997624
+      }
+    },
+    "OPEN_SERVICE": {
+      "rows": 12,
+      "intent": {
+        "count": 7,
+        "total": 12,
+        "rate": 0.5833333333333334,
+        "wilson95": [
+          0.31951131254954973,
+          0.8067396863412435
+        ]
+      },
+      "joint": {
+        "count": 7,
+        "total": 12,
+        "rate": 0.5833333333333334,
+        "wilson95": [
+          0.31951131254954973,
+          0.8067396863412435
+        ]
+      },
+      "formatErrors": {
+        "count": 0,
+        "total": 12,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ]
+      },
+      "boundaryErrors": {
+        "count": 0,
+        "total": 12,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ]
+      },
+      "falseActionCandidates": {
+        "count": 0,
+        "total": 0,
+        "rate": null,
+        "wilson95": null
+      },
+      "latencyMs": {
+        "p50": 758.671850002429,
+        "p95": 843.724344997463
+      }
+    },
+    "SELECT_BASEMAP": {
+      "rows": 9,
+      "intent": {
+        "count": 6,
+        "total": 9,
+        "rate": 0.6666666666666666,
+        "wilson95": [
+          0.3542021355803963,
+          0.879416181613089
+        ]
+      },
+      "joint": {
+        "count": 5,
+        "total": 9,
+        "rate": 0.5555555555555556,
+        "wilson95": [
+          0.26665129349549305,
+          0.8112214789023355
+        ]
+      },
+      "formatErrors": {
+        "count": 0,
+        "total": 9,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.2991450484195441
+        ]
+      },
+      "boundaryErrors": {
+        "count": 0,
+        "total": 9,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.2991450484195441
+        ]
+      },
+      "falseActionCandidates": {
+        "count": 0,
+        "total": 0,
+        "rate": null,
+        "wilson95": null
+      },
+      "latencyMs": {
+        "p50": 0.1323999895248562,
+        "p95": 870.2911600004882
+      }
+    },
+    "SET_ASSET_TYPE": {
+      "rows": 3,
+      "intent": {
+        "count": 2,
+        "total": 3,
+        "rate": 0.6666666666666666,
+        "wilson95": [
+          0.2076596008020477,
+          0.9385080552796037
+        ]
+      },
+      "joint": {
+        "count": 2,
+        "total": 3,
+        "rate": 0.6666666666666666,
+        "wilson95": [
+          0.2076596008020477,
+          0.9385080552796037
+        ]
+      },
+      "formatErrors": {
+        "count": 0,
+        "total": 3,
+        "rate": 0.0,
+        "wilson95": [
+          5.551115123125783e-17,
+          0.5614970317550454
+        ]
+      },
+      "boundaryErrors": {
+        "count": 0,
+        "total": 3,
+        "rate": 0.0,
+        "wilson95": [
+          5.551115123125783e-17,
+          0.5614970317550454
+        ]
+      },
+      "falseActionCandidates": {
+        "count": 0,
+        "total": 0,
+        "rate": null,
+        "wilson95": null
+      },
+      "latencyMs": {
+        "p50": 0.17100000695791095,
+        "p95": 802.1985299987135
+      }
+    },
+    "SHOW_LAYER": {
+      "rows": 27,
+      "intent": {
+        "count": 19,
+        "total": 27,
+        "rate": 0.7037037037037037,
+        "wilson95": [
+          0.5151931703585185,
+          0.8414695953022023
+        ]
+      },
+      "joint": {
+        "count": 4,
+        "total": 27,
+        "rate": 0.14814814814814814,
+        "wilson95": [
+          0.05915927776244326,
+          0.3247868542781298
+        ]
+      },
+      "formatErrors": {
+        "count": 0,
+        "total": 27,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.12455502974186705
+        ]
+      },
+      "boundaryErrors": {
+        "count": 0,
+        "total": 27,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.12455502974186705
+        ]
+      },
+      "falseActionCandidates": {
+        "count": 5,
+        "total": 6,
+        "rate": 0.8333333333333334,
+        "wilson95": [
+          0.43649717781352987,
+          0.9699466302516935
+        ]
+      },
+      "latencyMs": {
+        "p50": 0.9713999897940084,
+        "p95": 1090.103960003762
+      }
+    },
+    "UNSUPPORTED": {
+      "rows": 6,
+      "intent": {
+        "count": 6,
+        "total": 6,
+        "rate": 1.0,
+        "wilson95": [
+          0.6096657120978346,
+          1.0
+        ]
+      },
+      "joint": {
+        "count": 6,
+        "total": 6,
+        "rate": 1.0,
+        "wilson95": [
+          0.6096657120978346,
+          1.0
+        ]
+      },
+      "formatErrors": {
+        "count": 0,
+        "total": 6,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ]
+      },
+      "boundaryErrors": {
+        "count": 0,
+        "total": 6,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ]
+      },
+      "falseActionCandidates": {
+        "count": 0,
+        "total": 6,
+        "rate": 0.0,
+        "wilson95": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ]
+      },
+      "latencyMs": {
+        "p50": 0.07935000030556694,
+        "p95": 552.7125250082463
+      }
+    }
+  },
+  "failures": [
+    {
+      "id": "v2t-001",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-002",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-003",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-006",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-007",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-009",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-012",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-015",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-019",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-020",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-024",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-026",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-030",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-033",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-035",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-036",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-037",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-039",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-040",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-041",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-042",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-043",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-044",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-045",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-046",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-047",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-048",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-051",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-054",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-057",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-058",
+      "reasons": [
+        "intent_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-060",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-067",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-068",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-069",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-070",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-071",
+      "reasons": [
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-072",
+      "reasons": [
+        "intent_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-073",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-074",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-075",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-079",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-080",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-081",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-083",
+      "reasons": [
+        "intent_mismatch",
+        "target_mismatch"
+      ],
+      "failureType": null
+    },
+    {
+      "id": "v2t-084",
+      "reasons": [
+        "intent_mismatch"
+      ],
+      "failureType": null
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{"id": "v2t-085", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"학교\"}}", "latencyMs": 528.6954000039259}
+{"id": "v2t-086", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"schools\"}}", "latencyMs": 422.6751999958651}
+{"id": "v2t-087", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"مدارس\"}}", "latencyMs": 417.16230000020005}
+{"id": "v2t-088", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 478.08919999806676}
+{"id": "v2t-089", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"hospitals\"}}", "latencyMs": 397.3307999985991}
+{"id": "v2t-090", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"مستشفيات\"}}", "latencyMs": 419.04799999610987}
+{"id": "v2t-091", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"담맘 필지\"}}", "latencyMs": 420.51850000279956}
+{"id": "v2t-092", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Dammam Parcels\"}}", "latencyMs": 432.6459000003524}
+{"id": "v2t-093", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"قطع أراضي الدمام\"}}", "latencyMs": 452.6378000009572}
+{"id": "v2t-094", "reply": "{\"intent\":\"FLY_TO_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"아브하 지형 음영\"}}", "latencyMs": 476.52369999559596}
+{"id": "v2t-095", "reply": "{\"intent\":\"FLY_TO_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Abha Terrain Shading\"}}", "latencyMs": 457.2614000062458}
+{"id": "v2t-096", "reply": "{\"intent\":\"FLY_TO_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"تظليل تضاريس أبها\"}}", "latencyMs": 489.54260000027716}
+{"id": "v2t-097", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"도로망\"}}", "latencyMs": 415.9977999952389}
+{"id": "v2t-098", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Road Network\"}}", "latencyMs": 403.7960999994539}
+{"id": "v2t-099", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"شبكة الطرق\"}}", "latencyMs": 425.6115000025602}
+{"id": "v2t-100", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 347.3368999984814}
+{"id": "v2t-101", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 339.4866999879014}
+{"id": "v2t-102", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 342.2997000016039}
+{"id": "v2t-103", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"리야드 빌딩\"}}", "latencyMs": 425.54320000635926}
+{"id": "v2t-104", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Riyadh Buildings\"}}", "latencyMs": 409.2231999966316}
+{"id": "v2t-105", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"مباني الرياض\"}}", "latencyMs": 421.8086999899242}
+{"id": "v2t-106", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"자산 분석\"}}", "latencyMs": 411.18559999449644}
+{"id": "v2t-107", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"Asset Analysis\"}}", "latencyMs": 384.51530000020284}
+{"id": "v2t-108", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 395.98620000469964}
+{"id": "v2t-109", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"담맘 필지\"}}", "latencyMs": 411.19159999652766}
+{"id": "v2t-110", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Dammam Parcels\"}}", "latencyMs": 415.6915000057779}
+{"id": "v2t-111", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"قطع أراضي الدمام\"}}", "latencyMs": 409.7244000004139}
+{"id": "v2t-112", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"도로망\"}}", "latencyMs": 420.72140000527725}
+{"id": "v2t-113", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Road Network\"}}", "latencyMs": 410.5616999877384}
+{"id": "v2t-114", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"شبكة الطرق\"}}", "latencyMs": 412.029099999927}
+{"id": "v2t-115", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"등고선\"}}", "latencyMs": 425.6849999947008}
+{"id": "v2t-116", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Contour Lines\"}}", "latencyMs": 416.6304000100354}
+{"id": "v2t-117", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"خطوط الكنتور\"}}", "latencyMs": 435.00529999437276}
+{"id": "v2t-118", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 448.464499990223}
+{"id": "v2t-119", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 481.3694000040414}
+{"id": "v2t-120", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 450.6508000049507}

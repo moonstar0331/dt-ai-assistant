@@ -1,0 +1,84 @@
+{"id": "v2t-001", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"메디나 정사영상\"}}", "latencyMs": 745.8989999868209}
+{"id": "v2t-002", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Madinah Orthophoto\"}}", "latencyMs": 452.9976999911014}
+{"id": "v2t-003", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"صورة جوية للمدينة المنورة\"}}", "latencyMs": 461.85930000501685}
+{"id": "v2t-004", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"공원\"}}", "latencyMs": 384.91430001158733}
+{"id": "v2t-005", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"park\"}}", "latencyMs": 397.3604999919189}
+{"id": "v2t-006", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"المنتزه\"}}", "latencyMs": 404.3368999991799}
+{"id": "v2t-007", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"메카 빌딩\"}}", "latencyMs": 432.4912000010954}
+{"id": "v2t-008", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 411.476200009929}
+{"id": "v2t-009", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"مبنى مكة\"}}", "latencyMs": 421.98759999882895}
+{"id": "v2t-010", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"도로망\"}}", "latencyMs": 396.3408000126947}
+{"id": "v2t-011", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"road network\"}}", "latencyMs": 387.208299987833}
+{"id": "v2t-012", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"شبكة الطرق\"}}", "latencyMs": 394.2031000042334}
+{"id": "v2t-013", "reply": "{\"intent\":\"FLY_TO_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"무함마드 빈 살만 고속도로\"}}", "latencyMs": 493.211799999699}
+{"id": "v2t-014", "reply": "{\"intent\":\"FLY_TO_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Muhammad Bin Salman Highway\"}}", "latencyMs": 468.86340000492055}
+{"id": "v2t-015", "reply": "{\"intent\":\"FLY_TO_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"طريق محمد بن سلمان السريع\"}}", "latencyMs": 471.7638000001898}
+{"id": "v2t-016", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"도로망\"}}", "latencyMs": 424.2931999906432}
+{"id": "v2t-017", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"road network\"}}", "latencyMs": 403.1239000032656}
+{"id": "v2t-018", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"شبكة الطرق\"}}", "latencyMs": 409.4321000011405}
+{"id": "v2t-019", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"메카 빌딩\"}}", "latencyMs": 432.99600000318605}
+{"id": "v2t-020", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"mekkah building layer\"}}", "latencyMs": 426.2900999892736}
+{"id": "v2t-021", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"مبنى مكة\"}}", "latencyMs": 431.3127999921562}
+{"id": "v2t-022", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"메디나 Ortho\"}}", "latencyMs": 437.3510999866994}
+{"id": "v2t-023", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Medinah Ortho\"}}", "latencyMs": 423.0584000033559}
+{"id": "v2t-024", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"مدينة أورثو\"}}", "latencyMs": 425.0732000073185}
+{"id": "v2t-025", "reply": "{\"intent\":\"FLY_TO_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"메카\"}}", "latencyMs": 416.07720000320114}
+{"id": "v2t-026", "reply": "{\"intent\":\"FLY_TO_LAYER\",\"target\":{\"kind\":\"previous_layer\",\"text\":\"Mekkah\"}}", "latencyMs": 447.5674999994226}
+{"id": "v2t-027", "reply": "{\"intent\":\"FLY_TO_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"مكة\"}}", "latencyMs": 420.11099999945145}
+{"id": "v2t-028", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"위성영상\"}}", "latencyMs": 417.86640000646}
+{"id": "v2t-029", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"satellite imagery\"}}", "latencyMs": 406.06619999744}
+{"id": "v2t-030", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"صور الأقمار الصناعية\"}}", "latencyMs": 412.6935000094818}
+{"id": "v2t-031", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"일반지도\"}}", "latencyMs": 410.18789999361616}
+{"id": "v2t-032", "reply": "{\"intent\":\"SELECT_BASEMAP\",\"target\":{\"kind\":\"named\",\"text\":\"standard map\"}}", "latencyMs": 418.5206999973161}
+{"id": "v2t-033", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"الخريطة القياسية\"}}", "latencyMs": 416.46290000062436}
+{"id": "v2t-034", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Base 배경지도\"}}", "latencyMs": 407.2996000031708}
+{"id": "v2t-035", "reply": "{\"intent\":\"SELECT_BASEMAP\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 380.8777999947779}
+{"id": "v2t-036", "reply": "{\"intent\":\"SELECT_BASEMAP\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 381.3614999962738}
+{"id": "v2t-037", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"발라디 크로키\"}}", "latencyMs": 450.43929999519605}
+{"id": "v2t-038", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Balady Kroky layer\"}}", "latencyMs": 427.08979999588337}
+{"id": "v2t-039", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"بلدي كروكي\"}}", "latencyMs": 427.7052000106778}
+{"id": "v2t-040", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"빌딩 정보\"}}", "latencyMs": 405.6642999930773}
+{"id": "v2t-041", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"building information layer\"}}", "latencyMs": 426.16969998925924}
+{"id": "v2t-042", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"مبنى\"}}", "latencyMs": 412.6193999982206}
+{"id": "v2t-043", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"필지\"}}", "latencyMs": 409.83499999856576}
+{"id": "v2t-044", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"parcel layer\"}}", "latencyMs": 399.9640999973053}
+{"id": "v2t-045", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"قطع الأراضي\"}}", "latencyMs": 396.09889998973813}
+{"id": "v2t-046", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"발라디 빌딩 라이선스\"}}", "latencyMs": 453.2764999894425}
+{"id": "v2t-047", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Balady building license layer\"}}", "latencyMs": 426.10479998984374}
+{"id": "v2t-048", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"بلدي\"}}", "latencyMs": 399.65449999726843}
+{"id": "v2t-049", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"Asset Analysis\"}}", "latencyMs": 408.4546000085538}
+{"id": "v2t-050", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"Asset Analysis\"}}", "latencyMs": 402.7035000035539}
+{"id": "v2t-051", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"خدمة تحليل الأصول\"}}", "latencyMs": 412.54590000608005}
+{"id": "v2t-052", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"일조 분석\"}}", "latencyMs": 407.1274000016274}
+{"id": "v2t-053", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"sunlight analysis\"}}", "latencyMs": 430.4372000042349}
+{"id": "v2t-054", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 429.19650000112597}
+{"id": "v2t-055", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"지형분석\"}}", "latencyMs": 410.83849999995437}
+{"id": "v2t-056", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"terrain analysis\"}}", "latencyMs": 397.42789999581873}
+{"id": "v2t-057", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"تحليل التضاريس\"}}", "latencyMs": 449.89620000706054}
+{"id": "v2t-058", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Terrain Analysis\"}}", "latencyMs": 399.3695000099251}
+{"id": "v2t-059", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"Terrain Analysis\"}}", "latencyMs": 410.9308000042802}
+{"id": "v2t-060", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"تحليل التضاريس\"}}", "latencyMs": 449.86680000147317}
+{"id": "v2t-061", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 461.721600004239}
+{"id": "v2t-062", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Medinah Building\"}}", "latencyMs": 437.51099999644794}
+{"id": "v2t-063", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"مبنى المدينة\"}}", "latencyMs": 424.79580000508577}
+{"id": "v2t-064", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 465.8777000004193}
+{"id": "v2t-065", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 463.131099997554}
+{"id": "v2t-066", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 499.9047999881441}
+{"id": "v2t-067", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"메디나\"}}", "latencyMs": 438.8793000107398}
+{"id": "v2t-068", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Medinah\"}}", "latencyMs": 397.30840000265744}
+{"id": "v2t-069", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"المدينة\"}}", "latencyMs": 405.8441999950446}
+{"id": "v2t-070", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 353.6762000003364}
+{"id": "v2t-071", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"building\"}}", "latencyMs": 394.5682999910787}
+{"id": "v2t-072", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"المبنى\"}}", "latencyMs": 403.98789999017026}
+{"id": "v2t-073", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"Asset Analysis\"}}", "latencyMs": 416.9821000105003}
+{"id": "v2t-074", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 454.1979000059655}
+{"id": "v2t-075", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"مدينة\"}}", "latencyMs": 404.3553000083193}
+{"id": "v2t-076", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 377.11420000414364}
+{"id": "v2t-077", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 365.01769999449607}
+{"id": "v2t-078", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 364.4332999974722}
+{"id": "v2t-079", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"메디나 공원\"}}", "latencyMs": 445.0763999921037}
+{"id": "v2t-080", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 391.323799995007}
+{"id": "v2t-081", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"تحليل الأصول\"}}", "latencyMs": 420.3768000006676}
+{"id": "v2t-082", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 389.06680000945926}
+{"id": "v2t-083", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 372.2412999923108}
+{"id": "v2t-084", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 432.90960000013}
