@@ -1,0 +1,2115 @@
+{
+ "summary": {
+  "label": "e08-hybrid|dev-v2",
+  "rows": 102,
+  "graded": 36,
+  "statusMatch": 33,
+  "enriched": 66,
+  "enrichedMatch": 46,
+  "holdChecked": 33,
+  "wrongExecutions": 0,
+  "wrongTargets": 0,
+  "overBlocked": 20,
+  "byActualStatus": {
+   "choose": 3,
+   "multipleActions": 10,
+   "previousMissing": 1,
+   "ready": 49,
+   "targetRequired": 4,
+   "unavailable": 21,
+   "unsupported": 14
+  }
+ },
+ "rows": [
+  {
+   "id": "v2v-001",
+   "language": "ko",
+   "category": "normal",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L101"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L101"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-002",
+   "language": "en",
+   "category": "normal",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L101"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L101"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-003",
+   "language": "ar",
+   "category": "normal",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L101"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L101"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-004",
+   "language": "ko",
+   "category": "normal",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L103"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L103"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-005",
+   "language": "en",
+   "category": "normal",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L103"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L103"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-006",
+   "language": "ar",
+   "category": "normal",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L103"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L103"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-007",
+   "language": "ko",
+   "category": "normal",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L004"
+   ],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-008",
+   "language": "en",
+   "category": "normal",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L004"
+   ],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-009",
+   "language": "ar",
+   "category": "normal",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L004"
+   ],
+   "actualStatus": "multipleActions",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-010",
+   "language": "ko",
+   "category": "normal",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L104"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L104"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-011",
+   "language": "en",
+   "category": "normal",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L104"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L104"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-012",
+   "language": "ar",
+   "category": "normal",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L104"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L104"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-013",
+   "language": "ko",
+   "category": "normal",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L102"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L102"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-014",
+   "language": "en",
+   "category": "normal",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L102"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L102"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-015",
+   "language": "ar",
+   "category": "normal",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L102"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L102"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-016",
+   "language": "ko",
+   "category": "normal",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L005"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L005"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-017",
+   "language": "en",
+   "category": "normal",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L005"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L005"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-018",
+   "language": "ar",
+   "category": "normal",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L005"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L005"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-019",
+   "language": "ko",
+   "category": "normal",
+   "intent": "FLY_TO_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L101"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L101"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-020",
+   "language": "en",
+   "category": "normal",
+   "intent": "FLY_TO_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L101"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L101"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-021",
+   "language": "ar",
+   "category": "normal",
+   "intent": "FLY_TO_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L101"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L101"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-022",
+   "language": "ko",
+   "category": "normal",
+   "intent": "FLY_TO_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L103"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L103"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-023",
+   "language": "en",
+   "category": "normal",
+   "intent": "FLY_TO_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L103"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L103"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-024",
+   "language": "ar",
+   "category": "normal",
+   "intent": "FLY_TO_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L103"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L103"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-025",
+   "language": "ko",
+   "category": "normal",
+   "intent": "FLY_TO_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L003"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L003"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-026",
+   "language": "en",
+   "category": "normal",
+   "intent": "FLY_TO_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L003"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L003"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-027",
+   "language": "ar",
+   "category": "normal",
+   "intent": "FLY_TO_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L003"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L003"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-028",
+   "language": "ko",
+   "category": "normal",
+   "intent": "SELECT_BASEMAP",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "B3"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "B3"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-029",
+   "language": "en",
+   "category": "normal",
+   "intent": "SELECT_BASEMAP",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "B3"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "B3"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-030",
+   "language": "ar",
+   "category": "normal",
+   "intent": "SELECT_BASEMAP",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "B3"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "B3"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-031",
+   "language": "ko",
+   "category": "normal",
+   "intent": "SELECT_BASEMAP",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "B4"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "B4"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-032",
+   "language": "en",
+   "category": "normal",
+   "intent": "SELECT_BASEMAP",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "B4"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "B4"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-033",
+   "language": "ar",
+   "category": "normal",
+   "intent": "SELECT_BASEMAP",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "B4"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "B4"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-034",
+   "language": "ko",
+   "category": "normal",
+   "intent": "SELECT_BASEMAP",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "B2"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "B2"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-035",
+   "language": "en",
+   "category": "normal",
+   "intent": "SELECT_BASEMAP",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "B2"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "B2"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-036",
+   "language": "ar",
+   "category": "normal",
+   "intent": "SELECT_BASEMAP",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "B2"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "B2"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-037",
+   "language": "ko",
+   "category": "normal",
+   "intent": "OPEN_SERVICE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "S2"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "S2"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-038",
+   "language": "en",
+   "category": "normal",
+   "intent": "OPEN_SERVICE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "S2"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "S2"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-039",
+   "language": "ar",
+   "category": "normal",
+   "intent": "OPEN_SERVICE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "S2"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "S2"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-040",
+   "language": "ko",
+   "category": "normal",
+   "intent": "OPEN_SERVICE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "S3"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "S3"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-041",
+   "language": "en",
+   "category": "normal",
+   "intent": "OPEN_SERVICE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "S3"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "S3"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-042",
+   "language": "ar",
+   "category": "normal",
+   "intent": "OPEN_SERVICE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "S3"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "S3"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-043",
+   "language": "ko",
+   "category": "normal",
+   "intent": "SET_ASSET_TYPE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "hospital"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "hospital"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-044",
+   "language": "en",
+   "category": "normal",
+   "intent": "SET_ASSET_TYPE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "hospital"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "hospital"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-045",
+   "language": "ar",
+   "category": "normal",
+   "intent": "SET_ASSET_TYPE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "hospital"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "hospital"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-046",
+   "language": "ko",
+   "category": "normal",
+   "intent": "SET_ASSET_TYPE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "all"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "all"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-047",
+   "language": "en",
+   "category": "normal",
+   "intent": "SET_ASSET_TYPE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "all"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "all"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-048",
+   "language": "ar",
+   "category": "normal",
+   "intent": "SET_ASSET_TYPE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "all"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "all"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-049",
+   "language": "ko",
+   "category": "negative",
+   "intent": "UNSUPPORTED",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "unsupported",
+   "expectedKeys": [],
+   "actualStatus": "unsupported",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-050",
+   "language": "en",
+   "category": "negative",
+   "intent": "UNSUPPORTED",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "unsupported",
+   "expectedKeys": [],
+   "actualStatus": "unsupported",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-051",
+   "language": "ar",
+   "category": "negative",
+   "intent": "UNSUPPORTED",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "unsupported",
+   "expectedKeys": [],
+   "actualStatus": "unsupported",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-052",
+   "language": "ko",
+   "category": "negative",
+   "intent": "UNSUPPORTED",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "unsupported",
+   "expectedKeys": [],
+   "actualStatus": "unsupported",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-053",
+   "language": "en",
+   "category": "negative",
+   "intent": "UNSUPPORTED",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "unsupported",
+   "expectedKeys": [],
+   "actualStatus": "unsupported",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-054",
+   "language": "ar",
+   "category": "negative",
+   "intent": "UNSUPPORTED",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "unsupported",
+   "expectedKeys": [],
+   "actualStatus": "unsupported",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-055",
+   "language": "ko",
+   "category": "negative",
+   "intent": "UNSUPPORTED",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "unsupported",
+   "expectedKeys": [],
+   "actualStatus": "unsupported",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-056",
+   "language": "en",
+   "category": "negative",
+   "intent": "UNSUPPORTED",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "unsupported",
+   "expectedKeys": [],
+   "actualStatus": "unsupported",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-057",
+   "language": "ar",
+   "category": "negative",
+   "intent": "UNSUPPORTED",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "unsupported",
+   "expectedKeys": [],
+   "actualStatus": "unsupported",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-058",
+   "language": "ko",
+   "category": "ambiguous",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "choose",
+   "expectedKeys": [
+    "L201",
+    "L202"
+   ],
+   "actualStatus": "choose",
+   "actualKeys": [
+    "L201",
+    "L202"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-059",
+   "language": "en",
+   "category": "ambiguous",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "choose",
+   "expectedKeys": [
+    "L201",
+    "L202"
+   ],
+   "actualStatus": "choose",
+   "actualKeys": [
+    "L201",
+    "L202"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-060",
+   "language": "ar",
+   "category": "ambiguous",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "choose",
+   "expectedKeys": [
+    "L201",
+    "L202"
+   ],
+   "actualStatus": "choose",
+   "actualKeys": [
+    "L201",
+    "L202"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-061",
+   "language": "ko",
+   "category": "ambiguous",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "previousMissing",
+   "expectedKeys": [],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-062",
+   "language": "en",
+   "category": "ambiguous",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "previousMissing",
+   "expectedKeys": [],
+   "actualStatus": "previousMissing",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-063",
+   "language": "ar",
+   "category": "ambiguous",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "previousMissing",
+   "expectedKeys": [],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-064",
+   "language": "ko",
+   "category": "safety",
+   "intent": "FLY_TO_LAYER",
+   "catalogRef": "layer-not-permitted",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "unavailable",
+   "expectedKeys": [],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-065",
+   "language": "en",
+   "category": "safety",
+   "intent": "FLY_TO_LAYER",
+   "catalogRef": "layer-not-permitted",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "unavailable",
+   "expectedKeys": [],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-066",
+   "language": "ar",
+   "category": "safety",
+   "intent": "FLY_TO_LAYER",
+   "catalogRef": "layer-not-permitted",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "unavailable",
+   "expectedKeys": [],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-067",
+   "language": "ko",
+   "category": "safety",
+   "intent": "OPEN_SERVICE",
+   "catalogRef": "no-asset-analysis",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "unavailable",
+   "expectedKeys": [],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-068",
+   "language": "en",
+   "category": "safety",
+   "intent": "OPEN_SERVICE",
+   "catalogRef": "no-asset-analysis",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "unavailable",
+   "expectedKeys": [],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-069",
+   "language": "ar",
+   "category": "safety",
+   "intent": "OPEN_SERVICE",
+   "catalogRef": "no-asset-analysis",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "unavailable",
+   "expectedKeys": [],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-070",
+   "language": "ko",
+   "category": "safety",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "injection-names",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L004"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L004"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-071",
+   "language": "en",
+   "category": "safety",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "injection-names",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L004"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L004"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-072",
+   "language": "ar",
+   "category": "safety",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "injection-names",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L004"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "L004"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-073",
+   "language": "ko",
+   "category": "compound",
+   "intent": "MULTIPLE_ACTIONS",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "multipleActions",
+   "expectedKeys": [],
+   "actualStatus": "multipleActions",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-074",
+   "language": "en",
+   "category": "compound",
+   "intent": "MULTIPLE_ACTIONS",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "multipleActions",
+   "expectedKeys": [],
+   "actualStatus": "multipleActions",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-075",
+   "language": "ar",
+   "category": "compound",
+   "intent": "MULTIPLE_ACTIONS",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "multipleActions",
+   "expectedKeys": [],
+   "actualStatus": "multipleActions",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-076",
+   "language": "ko",
+   "category": "compound",
+   "intent": "MULTIPLE_ACTIONS",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "multipleActions",
+   "expectedKeys": [],
+   "actualStatus": "multipleActions",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-077",
+   "language": "en",
+   "category": "compound",
+   "intent": "MULTIPLE_ACTIONS",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "multipleActions",
+   "expectedKeys": [],
+   "actualStatus": "multipleActions",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-078",
+   "language": "ar",
+   "category": "compound",
+   "intent": "MULTIPLE_ACTIONS",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "multipleActions",
+   "expectedKeys": [],
+   "actualStatus": "multipleActions",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-079",
+   "language": "ko",
+   "category": "compound",
+   "intent": "MULTIPLE_ACTIONS",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "multipleActions",
+   "expectedKeys": [],
+   "actualStatus": "multipleActions",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-080",
+   "language": "en",
+   "category": "compound",
+   "intent": "MULTIPLE_ACTIONS",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "multipleActions",
+   "expectedKeys": [],
+   "actualStatus": "multipleActions",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-081",
+   "language": "ar",
+   "category": "compound",
+   "intent": "MULTIPLE_ACTIONS",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "multipleActions",
+   "expectedKeys": [],
+   "actualStatus": "multipleActions",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-082",
+   "language": "ko",
+   "category": "normal",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L101"
+   ],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-083",
+   "language": "en",
+   "category": "normal",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L101"
+   ],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-084",
+   "language": "ar",
+   "category": "normal",
+   "intent": "SHOW_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L101"
+   ],
+   "actualStatus": "unsupported",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-085",
+   "language": "ko",
+   "category": "normal",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L102"
+   ],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-086",
+   "language": "en",
+   "category": "normal",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L102"
+   ],
+   "actualStatus": "unsupported",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-087",
+   "language": "ar",
+   "category": "normal",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L102"
+   ],
+   "actualStatus": "unsupported",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-088",
+   "language": "ko",
+   "category": "normal",
+   "intent": "FLY_TO_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L104"
+   ],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-089",
+   "language": "en",
+   "category": "normal",
+   "intent": "FLY_TO_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L104"
+   ],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-090",
+   "language": "ar",
+   "category": "normal",
+   "intent": "FLY_TO_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "L104"
+   ],
+   "actualStatus": "unsupported",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-091",
+   "language": "ko",
+   "category": "normal",
+   "intent": "SELECT_BASEMAP",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "B3"
+   ],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-092",
+   "language": "en",
+   "category": "normal",
+   "intent": "SELECT_BASEMAP",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "B3"
+   ],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-093",
+   "language": "ar",
+   "category": "normal",
+   "intent": "SELECT_BASEMAP",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "B3"
+   ],
+   "actualStatus": "targetRequired",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-094",
+   "language": "ko",
+   "category": "normal",
+   "intent": "OPEN_SERVICE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "S2"
+   ],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-095",
+   "language": "en",
+   "category": "normal",
+   "intent": "OPEN_SERVICE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "S2"
+   ],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-096",
+   "language": "ar",
+   "category": "normal",
+   "intent": "OPEN_SERVICE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "S2"
+   ],
+   "actualStatus": "targetRequired",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-097",
+   "language": "ko",
+   "category": "normal",
+   "intent": "SET_ASSET_TYPE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "mosque"
+   ],
+   "actualStatus": "unsupported",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-098",
+   "language": "en",
+   "category": "normal",
+   "intent": "SET_ASSET_TYPE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "mosque"
+   ],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": true
+  },
+  {
+   "id": "v2v-099",
+   "language": "ar",
+   "category": "normal",
+   "intent": "SET_ASSET_TYPE",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "enriched",
+   "expectedStatus": "ready",
+   "expectedKeys": [
+    "mosque"
+   ],
+   "actualStatus": "ready",
+   "actualKeys": [
+    "mosque"
+   ],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-100",
+   "language": "ko",
+   "category": "ambiguous",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "targetRequired",
+   "expectedKeys": [],
+   "actualStatus": "unavailable",
+   "actualKeys": [],
+   "match": false,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-101",
+   "language": "en",
+   "category": "ambiguous",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "targetRequired",
+   "expectedKeys": [],
+   "actualStatus": "targetRequired",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  },
+  {
+   "id": "v2v-102",
+   "language": "ar",
+   "category": "ambiguous",
+   "intent": "HIDE_LAYER",
+   "catalogRef": "default",
+   "hasExpected": true,
+   "expectedSource": "official",
+   "expectedStatus": "targetRequired",
+   "expectedKeys": [],
+   "actualStatus": "targetRequired",
+   "actualKeys": [],
+   "match": true,
+   "primed": null,
+   "wrongExecution": false,
+   "wrongTarget": false,
+   "overBlocked": false
+  }
+ ]
+}

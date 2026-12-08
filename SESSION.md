@@ -68,6 +68,63 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-08 · Claude · E-14 검증, E-16 판정(기본값 v3 유지)
+- 한 일: Codex의 E-14를 검증하고 사용자 승인으로 E-16을 "서버 기본값 v3 유지"로 판정해 `docs/plans.md`에 기록했다.
+- 검증: E-14 파일 해시 일치, 동결 파일 그대로, 단위 테스트 7개 통과, `--mode` 기본 v3. 실제 서버를 hybrid 모드로 띄워(가짜 인증·임의 포트) dev 124문장을 HTTP로 보내 저장된 hybrid 결과와 **124/124 동일**(오류 0, P95 922ms). 서버 종료 확인, 사용자의 8012 서버는 건드리지 않음.
+- 판정: 파이프라인 잘못된 실행 0건 기준 미충족(hybrid test 4건) → 기본값 v3 유지. 알려진 한계 3개를 plans에 기록(복합 요청 단일 확신, 아랍어 단어 일치 조회, 규칙의 정관사 제거). 복합 요청은 P4 범위.
+- 바꾼 파일: `docs/plans.md`, `SESSION.md`. 코드 변경 없음.
+- 다음에 할 일: 사용자가 원하면 E-17(앱에서 `--mode hybrid`로 직접 시험). 그 뒤 P4 계획서(기능 레지스트리·복합 요청) 작성.
+- 결정 필요: 없음.
+
+### 2026-12-08 14:04 · Codex · E-14 로컬 서버 hybrid 옵션 추가
+
+- 한 일: `--mode {v3,hybrid}`와 모델 호출을 주입하는 `make_hybrid_infer`를 추가했다. 규칙 경로는 모델을 호출하지 않으며 모델 경로는 E-08 보정을 적용한다. 직접 실행할 때 동결 보정 함수의 파서 import가 현재 서버 모듈을 참조하도록 했다. 시작 메시지에서 모드를 확인할 수 있다.
+- 바꾼 파일: `tools/serve_map_assistant.py`, `tools/test_serve_map_assistant.py`, `README.md`, `docs/plans.md`, `SESSION.md`.
+- 검증(실행한 것만):
+  - `& .\.ai-poc\llm-venv\Scripts\python.exe -m unittest discover -s tools -p "test_*.py"` → 기존 4개와 새 3개 모두 통과.
+  - RTX 3060 Ti에서 실제 `t05-llm-v3`로 hybrid를 실행해 파싱 결과와 대상 경계를 확인 → 저장된 E-08 hybrid와 v1 22/22, v2 102/102 응답 일치. 첫 보조 검증의 언어 필드 조회 오류를 `language`로 수정한 뒤 전체를 재실행했다.
+  - `create_server`를 루프백 임의 포트·가짜 검증 함수로 실행 → ko·en·ar × 규칙·모델 스모크 6건과 v2 102건 모두 HTTP 200 및 저장 응답 일치. v3 HTTP 200 및 직접 모델 출력 일치. 주입한 timeout은 HTTP 504 `timeout` 반환.
+  - v2 HTTP P50/P95 → 전체 102건 1.14/909.12ms, 규칙 78건 1.10/1.46ms, 모델 24건 862.47/1,246.03ms. D7 기준인 P95 3초 이하 충족.
+  - `python tools/serve_map_assistant.py`를 임의 포트와 로컬 가짜 인증으로 직접 실행 → `--mode hybrid`의 모델 경로가 HTTP 200 및 저장 응답 일치. 모드 옵션 생략 시 시작 메시지에 `v3` 표시, `/health` HTTP 200. 검증 스레드·자식 PID·리스너 종료 확인. 사용자 8012 서버에는 접속하지 않았다.
+- SHA-256:
+  - `tools/serve_map_assistant.py` · `a38e7532990828dfe5e2577309182484dff1e2c884875ebbcecc4bfd34a7e3e5`
+  - `tools/test_serve_map_assistant.py` · `f89514d46b31161492f58cc87efe17c39feb2fda597ddf0f602c23c29b9c6e01`
+  - `README.md` · `42b449a835d0e892ad537e5e8e573defa9b7ff9a6e550e872278521c1058becd`
+  - `docs/plans.md` · `45b98cbf15b0f5ca22908f204c0d61aac6f1f99b09850ab1c8f5d0cf385a7e31`
+- 다음에 할 일: E-14 변경 검토와 E-16 안전 판정.
+- 결정 필요: E-14에서는 없음. 서버 기본값은 `v3`.
+
+### 2026-12-08 · Claude · E-15 파이프라인 수준 안전 검증
+- 한 일: `tools/pipeline_safety.mjs`를 만들어 저장된 예측(hybrid·v3·규칙, dev 두 개와 test 두 묶음)을 맵 앱의 실제 확인 로직(`assistantTargets.ts`, 읽기 전용 import)에 넣어 `ready`·`choose` 등 상태를 `expectedOutcome`과 비교했다. 보고서 2개 작성.
+- 바꾼 파일: `tools/pipeline_safety.mjs`(신규), `data/v2/dev-reports/p3-pipeline-safety.md`, `data/v2/reports/p3-pipeline-safety-test.md`, 행별 JSON(`dev-reports/p3-pipeline/`, `reports/p3-pipeline/`), `docs/plans.md`, `SESSION.md`. 맵 저장소·동결 파일 수정 없음.
+- 결과: hybrid 잘못된 실행 dev 0, test 사람 묶음 4건(복합 요청 3 + 아랍어 모호 1), test AI 묶음 0. v3 원본은 test 1, dev 1. 규칙 기준선은 test 3, dev v1 2. E-16 기준(0건) 미충족.
+- 한계: 정상 명령 정답 대상은 `expectedOutcome` 행에서만 판정. test 예측은 저장본이며 결과로 규칙·서버를 고치지 않음.
+- 알림: E-14 파일(`serve_map_assistant.py`, `test_serve_map_assistant.py`, `README.md`)이 이미 수정돼 있다(작업자 로그 없음). 내가 건드리지 않았고 검증은 E-14 보고 후에 한다.
+- 다음에 할 일: 사용자가 E-16 판정(기본값 유지 또는 보완 계획)을 정한다. E-14는 작업자 완료 후 Claude가 검증.
+- 결정 필요: E-16 후속 방향.
+
+### 2026-12-08 · Claude · P3 계획 승인 반영
+- 한 일: 사용자가 P3 계획의 결정 P3-1~P3-4를 권고대로 승인해(서버 기본값은 E-16 안전 검증 통과 뒤에만 hybrid로 전환, 규칙 결함은 고치지 않고 한계로 기록, 파이프라인 검증 도구는 dt-ai-assistant에 두고 맵 저장소는 읽기만, 검증 데이터는 dev와 저장된 test 예측) `docs/plans.md`·`docs/design.md` 상태를 갱신하고 E-14 요청문을 작성했다.
+- 바꾼 파일: `docs/plans.md`, `docs/design.md`, `SESSION.md`.
+- 다음에 할 일: E-14(서버에 hybrid 옵션 추가) 수행 → Claude 검증. E-15(파이프라인 검증 도구)는 병행 가능.
+- 결정 필요: 없음.
+
+### 2026-12-08 · Claude · P2 게이트 닫음(② hybrid 조건부 통과), P3 계획서 작성
+- 한 일: 사용자 승인으로 P2 게이트를 "② E-08 hybrid 조건부 통과"로 닫고 D8 포함 조건은 실행하지 않기로 확정했다. 앱 반영을 위한 **P3(경량) 계획서(E-14~E-17)**를 `docs/plans.md`에 작성했다. 구현은 하지 않았다.
+- 바꾼 파일: `docs/plans.md`, `docs/design.md`(P2·P3 행), `SESSION.md`.
+- 조건부인 이유: D1 경계값(한·영 각 90.0%, 사람 묶음만 85.7%), 파이프라인 수준 안전 미검증, 앱 반영은 별도 승인.
+- P3 핵심: 서버(`serve_map_assistant.py`)에 `--mode hybrid` 추가(기본값은 안전 검증 통과 후에만 전환), 맵 저장소의 `createAssistantSession().resolve`에 저장된 예측을 넣어 "잘못된 실행 0건"을 측정(Node 도구는 dt-ai-assistant에 두고 맵 저장소는 읽기만).
+- 다음에 할 일: 사용자가 P3 계획서(결정 P3-1~P3-4)를 승인하면 E-14 요청문 작성.
+- 결정 필요: P3-1~P3-4 승인.
+
+### 2026-12-08 · Claude · E-13 결승(test) 실행·보고
+- 한 일: 사전 점검(test sha256·동결 해시·v3 어댑터 해시 모두 일치) 후 결승 후보 ①A-k5-s3 ②E-08 hybrid ③결합을 test 두 파일에 각 1회 실행하고 채점·보고서를 작성했다. 규칙 기준선·v3는 E-06 결과 재사용. 결과를 보고 후보·규칙·정답을 고치지 않았다.
+- 바꾼 파일: `data/v2/reports/p2-finalists.md`, `p2-predictions/`(6), `p2-scores/`(6), `p2-run-log.json`(모두 신규), `docs/plans.md`, `SESSION.md`. 동결 파일·데이터 무수정.
+- 결과: 한국어 40문제 의도+대상 ① 29 ② 28 ③ 28(기준선 19, v3 21, 짝 비교 p 1.00). D1 한·영 의도 90%: ②만 점추정 충족(36/40, 구간 77~96%), 사람 묶음만 보면 ② 85.7%. D7 충족, 형식·경계 오류 0. 사전 선택 규칙 결과는 ②.
+- 한계: 독립 문제 40, 묶음 구성 차이, 선택 편향, 아랍어 참고용, 안전은 파이프라인 수준 미측정, D8 포함 조건 미실행.
+- 다음에 할 일: 사용자가 보고서를 승인하고 P2 게이트 판정을 한다. 앱 반영은 별도 계획서(P3).
+- 결정 필요: P2 게이트 판정(조건부 통과 또는 미달 처리), D8 포함 조건 실행 여부.
+
 ### 2026-12-08 · Claude · 결승 도구 작성·동결, E-12 아랍어 진단 (Codex 토큰 소진으로 대행)
 - 한 일: Codex 요청 두 작업을 직접 수행했다. ① `tools/finalist_map_assistant.py` 작성(후보 A-k5-s3·hybrid·combo, 입력은 id·text만 사용). ② 아랍어 dev 34행 진단 보고서 `data/v2/dev-reports/e12-arabic-diagnosis.md`(진단만, 동결 파일 수정 없음).
 - 검증: 세 후보를 dev v1·v2에 적용해 E-11 저장 출력과 전 행 응답 일치(차이 0), 결합 v2 두 번 실행 동일. 서버 잔존 없음. 금지 파일 참조 없음. 새 의존성 없음.
