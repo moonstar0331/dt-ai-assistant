@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "description": "플랫폼 지도 앱에서 챗봇이 호출할 수 있는 기능 목록 초안(E-18). 지도 앱의 챗봇 코드는 feature/ai-poc 브랜치에만 있고, 자산 분석 앱은 develop 브랜치를 읽었다. 모든 항목은 읽기만 했고 실행해 보지 않았다.",
+  "features": [
+    {
+      "id": "layer.show",
+      "status": "wired",
+      "title": {"ko": "레이어 표시", "en": "Show layer", "ar": "إظهار الطبقة"},
+      "aliases": {
+        "ko": ["레이어 켜기", "레이어 표시", "레이어를 보여줘"],
+        "en": ["show layer", "turn on layer", "display layer"],
+        "ar": ["أظهر الطبقة", "شغّل الطبقة"]
+      },
+      "arabicReviewed": false,
+      "intent": "SHOW_LAYER",
+      "input": [
+        {"name": "layer", "type": "catalogKey", "required": true, "description": "사용자 카탈로그의 레이어 키. 문장 속 이름을 실행 시점에 조회한다"}
+      ],
+      "result": ["layerShown", "layerAlreadyShown", "unavailable", "applyFailed"],
+      "preconditions": ["로그인한 사용자의 레이어 목록에 대상이 있어야 한다"],
+      "handler": {"repo": "KSA-MFA/ksa-platform-front-map", "ref": "feature/ai-poc", "path": "map-sdk/src/components/shell/AssistantChat/assistantCommands.ts", "symbol": "showLayerById", "note": "applyAssistantCommand의 set_layer_visibility(visible=true) 분기. 표시 뒤 카메라 이동(centerOnly)을 함께 시작한다"},
+      "sources": [
+        {"repo": "KSA-MFA/ksa-platform-front-map", "ref": "feature/ai-poc", "path": "map-sdk/src/components/shell/AssistantChat/assistantTargets.ts", "symbol": "set_layer_visibility"},
+        {"repo": "KSA-MFA/ksa-platform-front-map", "ref": "feature/ai-poc", "path": "map-sdk/src/state/layerStore.ts", "symbol": "showLayerById"}
+      ],
+      "safety": "readOnly",
+      "notes": "지도 앱의 단일 명령 6종 중 하나. 앱의 이름 조회는 철자 변형을 보정하지 않는다(E-15)."
+    },
+    {
+      "id": "layer.hide",
+      "status": "wired",
+      "title": {"ko": "레이어 숨김", "en": "Hide layer", "ar": "إخفاء الطبقة"},
+      "aliases": {
+        "ko": ["레이어 끄기", "레이어 숨기기", "레이어를 꺼줘"],
+        "en": ["hide layer", "turn off layer", "remove layer from view"],
+        "ar": ["أخف الطبقة", "أطفئ الطبقة"]
+      },
+      "arabicReviewed": false,
+      "intent": "HIDE_LAYER",
+      "input": [
+        {"name": "layer", "type": "catalogKey", "required": true, "description": "사용자 카탈로그의 레이어 키"}
+      ],
+      "result": ["layerHidden", "layerAlreadyHidden", "unavailable", "applyFailed"],
+      "preconditions": ["로그인한 사용자의 레이어 목록에 대상이 있어야 한다"],
+      "handler": {"repo": "KSA-MFA/ksa-platform-front-map", "ref": "feature/ai-poc", "path": "map-sdk/src/components/shell/AssistantChat/assistantCommands.ts", "symbol": "hideLayerById", "note": "applyAssistantCommand의 set_layer_visibility(visible=false) 분기"},
+      "sources": [
+        {"repo": "KSA-MFA/ksa-platform-front-map", "ref": "feature/ai-poc", "path": "map-sdk/src/state/layerStore.ts", "symbol": "hideLayerById"}
+      ],
+      "safety": "readOnly",
+      "notes": ""
+    },
+    {
+      "id": "layer.flyTo",
+      "status": "wired",
+      "title": {"ko": "레이어 위치로 이동", "en": "Move camera to layer", "ar": "الانتقال إلى الطبقة"},
+      "aliases": {
+        "ko": ["레이어 위치로 이동", "레이어 쪽으로 카메라 이동", "화면 중심을 옮겨줘"],
+        "en": ["fly to layer", "move the camera to layer", "center on layer"],
+        "ar": ["انتقل إلى الطبقة", "حرّك الكاميرا إلى الطبقة"]
+      },
+      "arabicReviewed": false,
+      "intent": "FLY_TO_LAYER",
+      "input": [
+        {"name": "layer", "type": "catalogKey", "required": true, "description": "사용자 카탈로그의 레이어 키"}
+      ],
+      "result": ["cameraStarted", "positionUnavailable", "unavailable"],
+      "preconditions": ["레이어에 위치 정보가 있어야 한다"],
+      "handler": {"repo": "KSA-MFA/ksa-platform-front-map", "ref": "feature/ai-poc", "path": "map-sdk/src/components/shell/AssistantChat/assistantCommands.ts", "symbol": "flyToLayer", "note": "startCameraFlight → map-sdk/src/layer/flyToLayer.ts"},
+      "sources": [
+        {"repo": "KSA-MFA/ksa-platform-front-map", "ref": "feature/ai-poc", "path": "map-sdk/src/layer/flyToLayer.ts", "symbol": "flyToLayer"}
+      ],
+      "safety": "readOnly",
+      "notes": ""
+    },
+    {
+      "id": "basemap.select",
+      "status": "wired",
+      "title": {"ko": "배경 지도 선택", "en": "Select base map", "ar": "اختيار خريطة الأساس"},
+      "aliases": {
+        "ko": ["배경 지도를 바꿔줘", "배경으로 깔아줘", "바탕을 바꿔줘"],
+        "en": ["change the base map", "switch basemap", "set the background map"],
+        "ar": ["غيّر خريطة الأساس", "بدّل الخلفية"]
+      },
+      "arabicReviewed": false,
+      "intent": "SELECT_BASEMAP",
+      "input": [
+        {"name": "basemap", "type": "catalogKey", "required": true, "description": "사용자 카탈로그의 배경 지도 키"}
+      ],
+      "result": ["basemapSelected", "basemapAlreadySelected", "unavailable", "applyFailed"],
+      "preconditions": [],
+      "handler": {"repo": "KSA-MFA/ksa-platform-front-map", "ref": "feature/ai-poc", "path": "map-sdk/src/layer/initializeBasemaps.ts", "symbol": "selectBasemap", "note": "applyAssistantCommand의 select_basemap 분기"},
+      "sources": [
+        {"repo": "KSA-MFA/ksa-platform-front-map", "ref": "feature/ai-poc", "path": "map-sdk/src/components/shell/AssistantChat/assistantCommands.ts", "symbol": "selectBasemap"}
+      ],
+      "safety": "readOnly",
+      "notes": "'배경', 'basemap' 같은 일반어만 있으면 앱이 대상을 되묻는다(targetRequired)."
+    },
+    {
+      "id": "service.open",
+      "status": "wired",
+      "title": {"ko": "서비스 열기", "en": "Open service", "ar": "فتح الخدمة"},
+      "aliases": {
+        "ko": ["서비스를 열어줘", "분석 창 열기", "서비스 창으로 들어가줘"],
+        "en": ["open the service", "launch the service", "open the analysis panel"],
+        "ar": ["افتح الخدمة", "شغّل لوحة التحليل"]
+      },
+      "arabicReviewed": false,
+      "intent": "OPEN_SERVICE",
+      "input": [
+        {"name": "service", "type": "catalogKey", "required": true, "description": "사용자 카탈로그의 서비스 키(권한이 있는 서비스만 목록에 나온다)"}
+      ],
+      "result": ["serviceRequested", "servicePreview", "unavailable"],
+      "preconditions": ["서비스가 로그인한 사용자의 권한 목록에 있어야 한다"],
+      "handler": {"repo": "KSA-MFA/ksa-platform-front-map", "ref": "feature/ai-poc", "path": "map-sdk/src/components/shell/useOpenServiceMenu.tsx", "symbol": "serviceRequested", "note": "useOpenServiceMenu가 돌려주는 OpenAuthorizedService(key, signal). 미리보기가 설정된 서비스는 servicePreview"},
+      "sources": [
+        {"repo": "KSA-MFA/ksa-platform-front-map", "ref": "feature/ai-poc", "path": "map-sdk/src/components/shell/serviceMenu.ts", "symbol": "authorizedServiceEntries"}
+      ],
+      "safety": "readOnly",
+      "notes": "서비스가 실제로 열렸는지(서비스 진입이 끝났는지)를 기다리는 신호는 이 경로가 돌려주지 않는다. 복합 요청의 다음 단계(도시 선택)에 필요하며 E-20에서 확인한다."
+    },
+    {
+      "id": "asset.setFacilityType",
+      "status": "discovered",
+      "title": {"ko": "시설 유형 필터", "en": "Filter facility type", "ar": "تصفية نوع المرفق"},
+      "aliases": {
+        "ko": ["시설 유형을 제한해줘", "시설만 보여줘", "시설 유형으로 거르기"],
+        "en": ["filter by facility type", "show only facilities of type", "limit facility type"],
+        "ar": ["صفِّ حسب نوع المرفق", "اعرض نوع المرفق فقط"]
+      },
+      "arabicReviewed": false,
+      "intent": "SET_ASSET_TYPE",
+      "input": [
+        {"name": "assetType", "type": "enum", "required": true, "description": "park, school, hospital, mosque, all"}
+      ],
+      "result": ["assetTypeApplied", "assetServiceLoading", "assetServiceChooseCity", "assetServiceClosed", "assetServicePreview", "assetServiceUnavailable", "unavailable"],
+      "preconditions": ["Asset Analysis 서비스가 열려 있어야 한다", "도시(아마나)가 선택되어 있어야 한다(없으면 assetServiceChooseCity)"],
+      "handler": {"repo": "KSA-MFA/ksa-platform-front-map", "ref": "feature/ai-poc", "path": "map-sdk/src/components/shell/assetAnalysisControls.ts", "symbol": "applyAssetAnalysisType", "note": "지도 앱 쪽은 자산 분석 앱이 등록한 changeType 콜백을 호출한다. 자산 앱의 실제 화면 핸들러는 RightPanel.tsx의 handleTypeChange(useAssetStore.setFilter)"},
+      "sources": [
+        {"repo": "KSA-MFA/ksa-platform-front-map", "ref": "feature/ai-poc", "path": "map-sdk/src/components/shared/MfePluginRenderer.tsx", "symbol": "registerAssetTypeChange"},
+        {"repo": "dt-partner-front/ksa-platform-front-asset", "ref": "develop", "path": "src/components/AssetMonitoring/panels/RightPanel.tsx", "symbol": "handleTypeChange"},
+        {"repo": "dt-partner-front/ksa-platform-front-asset", "ref": "develop", "path": "src/store/assetStore.ts", "symbol": "setFilter"}
+      ],
+      "safety": "readOnly",
+      "notes": "지도 앱은 registerAssetTypeChange 콜백을 자산 분석 앱에 넘기지만, 자산 분석 앱(develop, 전 브랜치 이력 검색 결과 없음)에는 이를 받아 등록하는 코드가 없다. 따라서 이 명령은 끝까지 실행되지 않고 assetServiceLoading으로 끝난다. 연결하려면 자산 앱 수정이 필요하다."
+    },
+    {
+      "id": "asset.selectCity",
+      "status": "discovered",
+      "title": {"ko": "도시 선택", "en": "Select city", "ar": "اختيار المدينة"},
+      "aliases": {
+        "ko": ["도시를 선택해줘", "도시로 이동해줘", "아마나를 골라줘"],
+        "en": ["select the city", "choose the city", "pick the municipality"],
+        "ar": ["اختر المدينة", "حدّد الأمانة"]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {"name": "amana", "type": "catalogKey", "required": true, "description": "사용자가 선택할 수 있는 아마나(현재 Makkah 002001, Madinah 003001). 후보는 실행 시점에 getSelectableAmanas로 조회한다"}
+      ],
+      "result": ["cityApplied", "cityLoading", "cityUnavailable", "cityChoose"],
+      "preconditions": ["Asset Analysis 서비스가 열려 있어야 한다", "사용자 도시 범위(effectiveCity)에 해당 도시가 포함되어야 한다"],
+      "handler": {"repo": "dt-partner-front/ksa-platform-front-asset", "ref": "develop", "path": "src/utils/loadCity.ts", "symbol": "loadCity", "note": "RightPanel.tsx의 handleSelectAmana가 loadCity(amana)를 부른다. loadCity는 이전 요청을 취소하고, 로딩바를 띄우고, 에셋 목록을 받아 캐시한다. 이 함수를 외부(지도 앱)에서 부를 진입점은 현재 없다"},
+      "sources": [
+        {"repo": "dt-partner-front/ksa-platform-front-asset", "ref": "develop", "path": "src/components/AssetMonitoring/panels/RightPanel.tsx", "symbol": "handleSelectAmana"},
+        {"repo": "dt-partner-front/ksa-platform-front-asset", "ref": "develop", "path": "src/services/municipality.ts", "symbol": "getSelectableAmanas"},
+        {"repo": "dt-partner-back/ksa-platform-back-asset", "ref": "develop", "path": "src/main/java/com/partner/assetanlsservice/controller/AssetController.java", "symbol": "/list"}
+      ],
+      "safety": "readOnly",
+      "notes": "result의 city* 상태는 앱에 아직 없는 제안 이름이다. 도시 선택 뒤 에셋 목록을 받는 동안(수십 MB) 완료를 기다리는 신호가 필요하다. 백엔드 호출은 모두 조회(POST /api/asset/list, GET /api/municipalities/city)이며 데이터를 바꾸지 않는다."
+    }
+  ]
+}
