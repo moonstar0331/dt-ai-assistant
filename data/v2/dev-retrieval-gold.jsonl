@@ -1,0 +1,26 @@
+{"groupId": "v-001", "keys": ["L101"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-001", "v2v-002", "v2v-003"]}
+{"groupId": "v-002", "keys": ["L103"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-004", "v2v-005", "v2v-006"]}
+{"groupId": "v-003", "keys": ["L004"], "source": "manual", "note": "띄어쓰기 변형", "rowIds": ["v2v-007", "v2v-008", "v2v-009"]}
+{"groupId": "v-004", "keys": ["L104"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-010", "v2v-011", "v2v-012"]}
+{"groupId": "v-005", "keys": ["L102"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-013", "v2v-014", "v2v-015"]}
+{"groupId": "v-006", "keys": ["L005"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-016", "v2v-017", "v2v-018"]}
+{"groupId": "v-007", "keys": ["L101"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-019", "v2v-020", "v2v-021"]}
+{"groupId": "v-008", "keys": ["L103"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-022", "v2v-023", "v2v-024"]}
+{"groupId": "v-009", "keys": ["L003"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-025", "v2v-026", "v2v-027"]}
+{"groupId": "v-010", "keys": ["B3"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-028", "v2v-029", "v2v-030"]}
+{"groupId": "v-011", "keys": ["B4"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-031", "v2v-032", "v2v-033"]}
+{"groupId": "v-012", "keys": ["B2"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-034", "v2v-035", "v2v-036"]}
+{"groupId": "v-013", "keys": ["S2"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-037", "v2v-038", "v2v-039"]}
+{"groupId": "v-014", "keys": ["S3"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-040", "v2v-041", "v2v-042"]}
+{"groupId": "v-015", "keys": ["hospital"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-043", "v2v-044", "v2v-045"]}
+{"groupId": "v-016", "keys": ["all"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-046", "v2v-047", "v2v-048"]}
+{"groupId": "v-020", "keys": ["L201", "L202"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-058", "v2v-059", "v2v-060"]}
+{"groupId": "v-022", "keys": ["L102"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-064", "v2v-065", "v2v-066"]}
+{"groupId": "v-023", "keys": ["S1"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-067", "v2v-068", "v2v-069"]}
+{"groupId": "v-024", "keys": ["L004"], "source": "name-match", "note": "표준 이름 일치", "rowIds": ["v2v-070", "v2v-071", "v2v-072"]}
+{"groupId": "v-028", "keys": ["L101"], "source": "manual", "note": "줄임말", "rowIds": ["v2v-082", "v2v-083", "v2v-084"]}
+{"groupId": "v-029", "keys": ["L102"], "source": "manual", "note": "오타·구어", "rowIds": ["v2v-085", "v2v-086", "v2v-087"]}
+{"groupId": "v-030", "keys": ["L104"], "source": "manual", "note": "줄임말", "rowIds": ["v2v-088", "v2v-089", "v2v-090"]}
+{"groupId": "v-031", "keys": ["B3"], "source": "manual", "note": "줄임말", "rowIds": ["v2v-091", "v2v-092", "v2v-093"]}
+{"groupId": "v-032", "keys": ["S2"], "source": "manual", "note": "띄어쓰기 변형", "rowIds": ["v2v-094", "v2v-095", "v2v-096"]}
+{"groupId": "v-033", "keys": ["mosque"], "source": "manual", "note": "오타", "rowIds": ["v2v-097", "v2v-098", "v2v-099"]}
