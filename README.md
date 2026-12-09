@@ -34,7 +34,7 @@ KSA 디지털 트윈 플랫폼에서 사용자가 자연어로 지도 기능을 
 
 ## 실행 명령 (PowerShell)
 
-**모든 명령은 프로젝트 루트 `D:\dt-cloud\dt-ai-assistant`에서 실행한다.** 상대 경로(`.ai-poc`)가 루트 기준이라서 `tools\` 같은 다른 폴더에서 실행하면 "경로를 찾을 수 없다"는 오류가 난다. 터미널을 열 때마다 아래 두 줄을 먼저 입력한다.
+**모든 명령은 프로젝트 루트 `D:\dt-cloud\dt-ai-assistant`에서 실행한다.** 상대 경로(`.ai-poc`)가 루트 기준이라서 `tools\` 같은 다른 폴더에서 실행하면 "경로를 찾을 수 없다"는 오류가 난다. 터미널을 열 때마다 아래 두 줄을 먼저 입력한다. **PowerShell 전용이다.** Git Bash에서는 `&`가 문법 오류가 되고, `$py` 줄을 건너뛰면 PowerShell에서도 `& $py`가 "잘못된 개체를 생성했습니다" 오류를 낸다. 두 줄 없이 쓰려면 `$py` 자리에 `.\.ai-poc\llm-venv\Scripts\python.exe`를 그대로 적는다(Git Bash는 `./.ai-poc/llm-venv/Scripts/python.exe`, 서버는 `-u`를 붙인다).
 
 ```powershell
 cd D:\dt-cloud\dt-ai-assistant
@@ -125,6 +125,8 @@ pnpm dev
 ### 4. 자주 만나는 오류
 | 증상 | 원인과 해결 |
 | --- | --- |
+| `bash: syntax error near unexpected token '&'` | Git Bash에서 PowerShell 명령(`& $py ...`)을 실행했다. PowerShell을 쓰거나 위 안내대로 Bash 형태(`./.ai-poc/llm-venv/Scripts/python.exe ...`)로 바꾼다. |
+| `파이프라인 요소의 '&' 뒤에 있는 식이 잘못된 개체를 생성했습니다` | `$py`가 비어 있다. 새 터미널에서 `$py = ".\.ai-poc\llm-venv\Scripts\python.exe"`를 먼저 실행하지 않았다. |
 | `.ai-poc\...` 경로를 찾을 수 없다 | 현재 폴더가 프로젝트 루트가 아니다. 위 두 줄(`cd`, `$py`)을 먼저 실행한다. |
 | 채팅창에 "서버에 연결할 수 없다" 류의 오류 | 추론 서버가 꺼져 있다. `/health`를 확인하고 터미널 A를 다시 실행한다. |
 | 채팅창에 "요청을 처리하지 못했습니다. 같은 요청을 다시 보내 주세요" | 서버가 응답은 했지만 거절했다는 뜻이다(연결 실패는 위 "연결할 수 없다" 문구). 브라우저 F12 → Network → `plan` 요청의 Status와 Response를 본다. `401 unauthorized`는 로그인 또는 `--auth-url`, `400 invalid_input`은 **옛 서버가 8012를 잡고 있는 경우**가 가장 흔하다(위 "서버 코드를 수정하면 반드시 재시작한다" 참고). |
