@@ -45,7 +45,7 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 ```powershell
 & $py -m unittest discover -s tools -p "test_*.py"
 ```
-`Ran 13 tests ... OK`가 나오면 정상이다. (`-m unittest test_serve_map_assistant`처럼 모듈 이름만 쓰면 루트에서는 모듈을 찾지 못한다. 반드시 `discover -s tools`를 쓴다.)
+`Ran 15 tests ... OK`가 나오면 정상이다. (`-m unittest test_serve_map_assistant`처럼 모듈 이름만 쓰면 루트에서는 모듈을 찾지 못한다. 반드시 `discover -s tools`를 쓴다.)
 
 ### 2. 모델만 단독으로 확인
 서버나 지도 없이 모델이 문장을 어떻게 해석하는지만 본다.

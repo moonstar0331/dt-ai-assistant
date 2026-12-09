@@ -172,7 +172,7 @@ class ModelApiTest(unittest.TestCase):
                 {"name": "day", "type": "date", "description": "Analysis day"},
                 {"name": "time", "type": "time", "description": "Start time"},
             ]),
-            ("terrain.clear", []),
+            ("terrain.testClear", []),
         ):
             features.append({"id": tool, "surface": "terrain", "safety": "readOnly", "status": "wired",
                              "input": fields, "title": {"en": "Terrain tool"}})
@@ -212,7 +212,7 @@ class ModelApiTest(unittest.TestCase):
         self.assertIn("meters (number 1..1000:", messages[0]["content"])
         tools = {entry["properties"]["tool"]["enum"][0]: entry["properties"]["args"]
                  for entry in schema["properties"]["steps"]["items"]["anyOf"]}
-        self.assertEqual(tools["terrain.clear"]["properties"], {})
+        self.assertEqual(tools["terrain.testClear"]["properties"], {})
         self.assertIn("pattern", tools["terrain.setRange"]["properties"]["meters"])
 
         asset_key = '["analysis",100,1]'
@@ -241,7 +241,7 @@ class ModelApiTest(unittest.TestCase):
     def test_plan_validates_three_and_zero_arguments_against_registry(self):
         port, llama, _, body = self.setup_planner()
         args = {"meters": "1000", "day": "2028-02-29", "time": "23:59"}
-        steps = [{"tool": "terrain.setRange", "args": args}, {"tool": "terrain.clear", "args": {}}]
+        steps = [{"tool": "terrain.setRange", "args": args}, {"tool": "terrain.testClear", "args": {}}]
         expected = self.fake_plan(llama, steps)
         self.assertEqual(self.post(port, body, path="/plan"), (200, expected))
         for invalid in ({"meters": "1000.1"}, {"meters": "NaN"}, {"meters": 10}, {"time": "24:00"},
@@ -251,7 +251,7 @@ class ModelApiTest(unittest.TestCase):
 
     def test_plan_allows_refusal_without_steps_and_preserves_timeout(self):
         port, llama, _, body = self.setup_planner()
-        self.fake_plan(llama, [{"tool": "terrain.clear", "args": {}}], decision="refuse")
+        self.fake_plan(llama, [{"tool": "terrain.testClear", "args": {}}], decision="refuse")
         self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
         refusal = self.fake_plan(llama, decision="refuse")
         self.assertEqual(self.post(port, body, path="/plan"), (200, refusal))
@@ -264,6 +264,146 @@ class ModelApiTest(unittest.TestCase):
         port = self.start(create_server(("127.0.0.1", 0), self.verify, lambda _text: VALID_REPLY))
         self.assertEqual(self.post(port, {}, path="/plan"), (404, {"error": "not_found"}))
         self.assertEqual(self.post(port, {"text": TEXT}), (200, json.loads(VALID_REPLY)))
+
+    def test_korean_move_spacing_produces_the_same_search_and_prompt(self):
+        port, llama, encoder, body = self.setup_planner()
+        body["catalog"]["layers"][0]["names"] = ["메카 빌딩", "Library"]
+        expected = self.fake_plan(llama, [{"tool": "layer.flyTo", "args": {"layer": "L1"}}])
+        canonical = "메카 빌딩으로 이동해 줘"
+        for text in ("메카 빌딩으로 이동해줘", canonical):
+            self.assertEqual(self.post(port, {**body, "text": text}, path="/plan"), (200, expected))
+            self.assertTrue(llama.complete.call_args.args[0][-1]["content"].endswith(f"Message: {canonical}"))
+        self.assertEqual(llama.complete.call_args_list[0], llama.complete.call_args_list[1])
+        self.assertEqual([call.args[0] for call in encoder.scores.call_args_list], [canonical, canonical])
+
+    def test_terrain_preview_uses_the_live_menu_key_and_active_panel(self):
+        from map_planner import Planner
+
+        llama = Mock()
+        planner = Planner(llama, examples=[])
+        port = self.start(create_server(("127.0.0.1", 0), self.verify, plan=planner.plan))
+        key = '["analysis",10,22]'
+        body = {"text": "토공량 분석을 열고 기준고를 120으로 설정해 줘", "surface": "map",
+                "state": {"assetServiceOpen": False, "selectedCity": None, "today": "2026-12-09"},
+                "catalog": {"layers": [], "basemaps": [],
+                            "services": [{"key": key, "names": ["Cut and Fill", "토공량 분석"], "terrainMenu": "earthwork"}]}}
+        steps = [{"tool": "service.open", "args": {"service": key}},
+                 {"tool": "terrain.setBaseHeight", "args": {"meters": "120"}}]
+        expected = self.fake_plan(llama, steps)
+        self.assertEqual(self.post(port, body, path="/plan"), (200, expected))
+        messages, _ = llama.complete.call_args.args
+        self.assertFalse(any("EXAMPLE_EARTHWORK" in entry["content"] for entry in messages))
+        self.assertTrue(any(entry["role"] == "assistant"
+                            and json.loads(entry["content"])["steps"][0]["args"].get("service") == key
+                            for entry in messages if entry["role"] == "assistant"))
+        run = self.fake_plan(llama, [{"tool": "terrain.run", "args": {}}])
+        body["text"] = "분석 실행해 줘"
+        self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
+        body["state"]["activeTerrainMenu"] = "profile"
+        self.assertEqual(self.post(port, body, path="/plan"), (200, run))
+        body["text"] = "분석을 초기화해 줘"
+        llama.complete.reset_mock()
+        self.assertEqual(self.post(port, body, path="/plan"), (200, {
+            "decision": "plan", "steps": [{"tool": "terrain.clear", "args": {}}], "candidates": [],
+        }))
+        llama.complete.assert_not_called()
+        body["text"] = "서버 데이터를 지워 줘"
+        refused = self.fake_plan(llama, decision="refuse")
+        self.assertEqual(self.post(port, body, path="/plan"), (200, refused))
+        llama.complete.assert_called_once()
+        body["text"] = "기준고를 120으로 바꿔 줘"
+        self.fake_plan(llama, steps[1:])
+        self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
+        body["state"]["activeTerrainMenu"] = "earthwork"
+        self.fake_plan(llama, [{"tool": "terrain.setBaseHeight", "args": {"meters": "9000.1"}}])
+        self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
+
+    def test_sunlight_plan_uses_live_menu_and_valid_settings(self):
+        from map_planner import Planner
+
+        llama = Mock()
+        planner = Planner(llama, examples=[])
+        port = self.start(create_server(("127.0.0.1", 0), self.verify, plan=planner.plan))
+        key = '["analysis",10,25]'
+        body = {"text": "일조 분석 열고 내일 10시부터 15시, 격자 5로 설정해줘", "surface": "map",
+                "state": {"assetServiceOpen": False, "selectedCity": None, "today": "2026-12-31"},
+                "catalog": {"layers": [], "basemaps": [],
+                            "services": [{"key": key, "names": ["일조 분석", "Sunlight Analysis"], "sunlight": True}]}}
+        settings = [
+            {"tool": "sunlight.setDate", "args": {"date": "2027-01-01"}},
+            {"tool": "sunlight.setTimeRange", "args": {"start": "10:00", "end": "15:00"}},
+            {"tool": "sunlight.setGrid", "args": {"size": "5"}},
+        ]
+        steps = [{"tool": "service.open", "args": {"service": key}}, *settings]
+        expected = self.fake_plan(llama, steps)
+        self.assertEqual(self.post(port, body, path="/plan"), (200, expected))
+        messages, _ = llama.complete.call_args.args
+        self.assertFalse(any("EXAMPLE_SUNLIGHT" in message["content"] for message in messages))
+        preview = json.loads(messages[2]["content"])
+        self.assertEqual(preview["steps"][0]["args"], {"service": key})
+        self.assertIn("today=2026-12-31", messages[-1]["content"])
+        self.assertIn("tomorrow=2027-01-01", messages[-1]["content"])
+        self.fake_plan(llama, settings)
+        self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
+
+        body["state"]["activeSunlight"] = True
+        body["text"] = "분석 실행해줘"
+        expected = self.fake_plan(llama, [{"tool": "sunlight.run", "args": {}}])
+        self.assertEqual(self.post(port, body, path="/plan"), (200, expected))
+        for tool, args in (
+            ("sunlight.setDate", {"date": "2026-02-29"}),
+            ("sunlight.setTimeRange", {"start": "24:00", "end": "10:00"}),
+            ("sunlight.setTimeRange", {"start": "15:00", "end": "10:00"}),
+            ("sunlight.setGrid", {"size": "21"}),
+            ("sunlight.setGrid", {"size": "3.5"}),
+        ):
+            with self.subTest(tool=tool, args=args):
+                self.fake_plan(llama, [{"tool": tool, "args": args}])
+                self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
+        body["state"]["activeSunlight"] = "true"
+        self.assertEqual(self.post(port, body, path="/plan"), (400, {"error": "invalid_input"}))
+
+    def test_visibility_plan_checks_each_menu_and_argument(self):
+        from map_planner import Planner
+
+        llama = Mock()
+        planner = Planner(llama, examples=[])
+        port = self.start(create_server(("127.0.0.1", 0), self.verify, plan=planner.plan))
+        body = {"text": "가시권 분석 열고 가시거리 300미터, 수평각 90도로 맞춰줘", "surface": "map",
+                "state": {"assetServiceOpen": False, "selectedCity": None, "today": "2026-12-09"},
+                "catalog": {"layers": [], "basemaps": [], "services": [
+                    {"key": "live-v", "names": ["Viewshed Analysis"], "visibilityMenu": "viewshed"},
+                    {"key": "live-s", "names": ["Skyline Analysis"], "visibilityMenu": "skyline"},
+                    {"key": "live-p", "names": ["Viewpoint Analysis"], "visibilityMenu": "viewpoint"},
+                ]}}
+        viewshed = {"tool": "service.open", "args": {"service": "live-v"}}
+        distance = {"tool": "visibility.setDistance", "args": {"meters": "300"}}
+        heading = {"tool": "visibility.setHeading", "args": {"degrees": "90"}}
+        reply = self.fake_plan(llama, [viewshed, distance, heading])
+        self.assertEqual(self.post(port, body, path="/plan"), (200, reply))
+        messages, _ = llama.complete.call_args.args
+        self.assertNotIn("EXAMPLE_VIEWSHED", str(messages))
+        self.assertEqual(json.loads(messages[2]["content"])["steps"][0], viewshed)
+
+        clear = {"tool": "visibility.clear", "args": {}}
+        run = {"tool": "visibility.run", "args": {}}
+        height = {"tool": "visibility.setHeight", "args": {"meters": "1000.0"}}
+        for menu, steps in (("viewshed", [distance, clear]), ("skyline", [height, run, clear])):
+            body["state"]["activeVisibilityMenu"] = menu
+            expected = self.fake_plan(llama, steps)
+            self.assertEqual(self.post(port, body, path="/plan"), (200, expected))
+        rejected = (("viewshed", run), ("skyline", heading), ("viewpoint", clear),
+                    ("viewshed", {"tool": "visibility.setHeading", "args": {"degrees": "360.1"}}),
+                    ("viewshed", {"tool": "visibility.setDistance", "args": {"meters": "0"}}),
+                    ("viewshed", {"tool": "visibility.setFov", "args": {"horizontal": "90", "vertical": "90.1"}}),
+                    ("skyline", {"tool": "visibility.setHeight", "args": {"meters": "-1"}}))
+        for menu, step in rejected:
+            with self.subTest(menu=menu, step=step):
+                body["state"]["activeVisibilityMenu"] = menu
+                self.fake_plan(llama, [step])
+                self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
+        body["state"]["activeVisibilityMenu"] = "unknown"
+        self.assertEqual(self.post(port, body, path="/plan"), (400, {"error": "invalid_input"}))
 
     def test_map_tools_only_use_registered_arguments_and_mentioned_locations(self):
         port, llama, _, body = self.setup_planner()

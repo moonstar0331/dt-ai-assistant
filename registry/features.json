@@ -1057,6 +1057,888 @@
         }
       ],
       "safety": "readOnly"
+    },
+    {
+      "id": "terrain.setBaseHeight",
+      "surface": "terrain",
+      "status": "discovered",
+      "title": {
+        "ko": "토공 분석 기준고 설정",
+        "en": "Set earthwork reference elevation",
+        "ar": "ضبط المنسوب المرجعي للحفر والردم"
+      },
+      "aliases": {
+        "ko": [
+          "기준고 설정"
+        ],
+        "en": [
+          "set cut and fill base height"
+        ],
+        "ar": [
+          "ضبط ارتفاع الأساس"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {
+          "name": "meters",
+          "type": "number",
+          "min": -500,
+          "max": 9000,
+          "required": true,
+          "description": "Earthwork reference elevation in meters"
+        }
+      ],
+      "result": [
+        "done",
+        "invalid",
+        "unavailable",
+        "failed"
+      ],
+      "preconditions": [
+        "현재 열려 있는 권한 있는 Terrain 메뉴에 해당 도구가 등록되어 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-terrain",
+        "ref": "worktree",
+        "path": "src/utils/terrainServiceTools.ts",
+        "symbol": "terrain.setBaseHeight",
+        "note": "로컬 브라우저 검증 대기"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-terrain",
+          "ref": "worktree",
+          "path": "src/components/EarthworkQuantity/EarthworkQuantity.tsx",
+          "symbol": "useTerrainTools"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-terrain",
+          "ref": "worktree",
+          "path": "src/plugin/TerrainPlugin.tsx",
+          "symbol": "TerrainPlugin"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "terrain.run",
+      "surface": "terrain",
+      "status": "discovered",
+      "title": {
+        "ko": "선택한 지형 분석 실행",
+        "en": "Run active Terrain analysis",
+        "ar": "تشغيل تحليل التضاريس المفتوح"
+      },
+      "aliases": {
+        "ko": [
+          "지형 분석 실행"
+        ],
+        "en": [
+          "run terrain analysis"
+        ],
+        "ar": [
+          "تشغيل تحليل التضاريس"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [],
+      "result": [
+        "done",
+        "invalid",
+        "needsInput",
+        "unavailable",
+        "failed"
+      ],
+      "preconditions": [
+        "현재 열려 있는 권한 있는 Terrain 메뉴에 해당 도구가 등록되어 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-terrain",
+        "ref": "worktree",
+        "path": "src/utils/terrainServiceTools.ts",
+        "symbol": "terrain.run",
+        "note": "로컬 브라우저 검증 대기"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-terrain",
+          "ref": "worktree",
+          "path": "src/components/EarthworkQuantity/EarthworkQuantity.tsx",
+          "symbol": "useTerrainTools"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-terrain",
+          "ref": "worktree",
+          "path": "src/components/SlopeAnalysis/SlopeAnalysis.tsx",
+          "symbol": "useTerrainTools"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-terrain",
+          "ref": "worktree",
+          "path": "src/components/SlopeDirectionAnalysis/SlopeDirectionAnalysis.tsx",
+          "symbol": "useTerrainTools"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-terrain",
+          "ref": "worktree",
+          "path": "src/components/SectionAnalysis/SectionAnalysis.tsx",
+          "symbol": "useTerrainTools"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-terrain",
+          "ref": "worktree",
+          "path": "src/plugin/TerrainPlugin.tsx",
+          "symbol": "TerrainPlugin"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "terrain.clear",
+      "surface": "terrain",
+      "status": "discovered",
+      "title": {
+        "ko": "지형 분석 결과·선택 초기화",
+        "en": "Clear active Terrain selection and results",
+        "ar": "مسح نتائج وتحديد تحليل التضاريس"
+      },
+      "aliases": {
+        "ko": [
+          "지형 분석 초기화"
+        ],
+        "en": [
+          "clear terrain analysis"
+        ],
+        "ar": [
+          "مسح تحليل التضاريس"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [],
+      "result": [
+        "done",
+        "invalid",
+        "unavailable",
+        "failed"
+      ],
+      "preconditions": [
+        "현재 열려 있는 권한 있는 Terrain 메뉴에 해당 도구가 등록되어 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-terrain",
+        "ref": "worktree",
+        "path": "src/utils/terrainServiceTools.ts",
+        "symbol": "terrain.clear",
+        "note": "로컬 브라우저 검증 대기"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-terrain",
+          "ref": "worktree",
+          "path": "src/components/EarthworkQuantity/EarthworkQuantity.tsx",
+          "symbol": "useTerrainTools"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-terrain",
+          "ref": "worktree",
+          "path": "src/components/SlopeAnalysis/SlopeAnalysis.tsx",
+          "symbol": "useTerrainTools"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-terrain",
+          "ref": "worktree",
+          "path": "src/components/SlopeDirectionAnalysis/SlopeDirectionAnalysis.tsx",
+          "symbol": "useTerrainTools"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-terrain",
+          "ref": "worktree",
+          "path": "src/components/SectionAnalysis/SectionAnalysis.tsx",
+          "symbol": "useTerrainTools"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-terrain",
+          "ref": "worktree",
+          "path": "src/plugin/TerrainPlugin.tsx",
+          "symbol": "TerrainPlugin"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "sunlight.setDate",
+      "surface": "sunlight",
+      "status": "discovered",
+      "title": {
+        "ko": "일조 분석 날짜 설정",
+        "en": "Set sunlight analysis date",
+        "ar": "ضبط تاريخ تحليل ضوء الشمس"
+      },
+      "aliases": {
+        "ko": [
+          "일조 날짜 바꾸기"
+        ],
+        "en": [
+          "change sunlight date"
+        ],
+        "ar": [
+          "تغيير تاريخ التحليل الشمسي"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {
+          "name": "date",
+          "type": "date",
+          "required": true,
+          "description": "Analysis date in YYYY-MM-DD, relative to today when specified"
+        }
+      ],
+      "result": [
+        "done",
+        "invalid",
+        "unavailable",
+        "failed"
+      ],
+      "preconditions": [
+        "현재 열려 있는 권한 있는 일조 분석 메뉴에 도구가 등록되어 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-sunlight",
+        "ref": "worktree",
+        "path": "src/components/SunlightAnalysis/sunlightServiceTools.ts",
+        "symbol": "sunlight.setDate",
+        "note": "로컬 브라우저 검증 대기"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-sunlight",
+          "ref": "worktree",
+          "path": "src/components/SunlightAnalysis/SunlightAnalysis.tsx",
+          "symbol": "registerServiceControls"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-sunlight",
+          "ref": "worktree",
+          "path": "src/plugin/SunlightPlugin.tsx",
+          "symbol": "SunlightAnalysis"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "sunlight.setTimeRange",
+      "surface": "sunlight",
+      "status": "discovered",
+      "title": {
+        "ko": "일조 분석 시간 범위 설정",
+        "en": "Set sunlight analysis time range",
+        "ar": "ضبط فترة تحليل ضوء الشمس"
+      },
+      "aliases": {
+        "ko": [
+          "일조 시간 설정"
+        ],
+        "en": [
+          "change sunlight hours"
+        ],
+        "ar": [
+          "تغيير ساعات تحليل الشمس"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {
+          "name": "start",
+          "type": "time",
+          "required": true,
+          "description": "Start time on a 24-hour clock, before end"
+        },
+        {
+          "name": "end",
+          "type": "time",
+          "required": true,
+          "description": "End time on a 24-hour clock, after start"
+        }
+      ],
+      "result": [
+        "done",
+        "invalid",
+        "unavailable",
+        "failed"
+      ],
+      "preconditions": [
+        "현재 열려 있는 권한 있는 일조 분석 메뉴에 도구가 등록되어 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-sunlight",
+        "ref": "worktree",
+        "path": "src/components/SunlightAnalysis/sunlightServiceTools.ts",
+        "symbol": "sunlight.setTimeRange",
+        "note": "로컬 브라우저 검증 대기"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-sunlight",
+          "ref": "worktree",
+          "path": "src/components/SunlightAnalysis/SunlightAnalysis.tsx",
+          "symbol": "registerServiceControls"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-sunlight",
+          "ref": "worktree",
+          "path": "src/plugin/SunlightPlugin.tsx",
+          "symbol": "SunlightAnalysis"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "sunlight.setGrid",
+      "surface": "sunlight",
+      "status": "discovered",
+      "title": {
+        "ko": "일조 분석 격자 설정",
+        "en": "Set sunlight analysis grid",
+        "ar": "ضبط شبكة تحليل ضوء الشمس"
+      },
+      "aliases": {
+        "ko": [
+          "일조 격자 크기 변경"
+        ],
+        "en": [
+          "change sunlight grid size"
+        ],
+        "ar": [
+          "تغيير حجم الشبكة الشمسية"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {
+          "name": "size",
+          "type": "number",
+          "required": true,
+          "min": 1,
+          "max": 20,
+          "description": "Integer grid size used for both width and height"
+        }
+      ],
+      "result": [
+        "done",
+        "invalid",
+        "unavailable",
+        "failed"
+      ],
+      "preconditions": [
+        "현재 열려 있는 권한 있는 일조 분석 메뉴에 도구가 등록되어 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-sunlight",
+        "ref": "worktree",
+        "path": "src/components/SunlightAnalysis/sunlightServiceTools.ts",
+        "symbol": "sunlight.setGrid",
+        "note": "로컬 브라우저 검증 대기"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-sunlight",
+          "ref": "worktree",
+          "path": "src/components/SunlightAnalysis/SunlightAnalysis.tsx",
+          "symbol": "registerServiceControls"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-sunlight",
+          "ref": "worktree",
+          "path": "src/plugin/SunlightPlugin.tsx",
+          "symbol": "SunlightAnalysis"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "sunlight.run",
+      "surface": "sunlight",
+      "status": "discovered",
+      "title": {
+        "ko": "일조 분석 실행",
+        "en": "Run sunlight analysis",
+        "ar": "تشغيل تحليل ضوء الشمس"
+      },
+      "aliases": {
+        "ko": [
+          "일조 계산 시작"
+        ],
+        "en": [
+          "calculate sun exposure"
+        ],
+        "ar": [
+          "احسب التعرض للشمس"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [],
+      "result": [
+        "done",
+        "invalid",
+        "needsInput",
+        "unavailable",
+        "failed"
+      ],
+      "preconditions": [
+        "현재 열려 있는 권한 있는 일조 분석 메뉴에 도구가 등록되어 있어야 한다.",
+        "사용자가 지도에서 분석 영역을 지정하고 시작 시각이 종료 시각보다 빨라야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-sunlight",
+        "ref": "worktree",
+        "path": "src/components/SunlightAnalysis/sunlightServiceTools.ts",
+        "symbol": "sunlight.run",
+        "note": "로컬 브라우저 검증 대기"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-sunlight",
+          "ref": "worktree",
+          "path": "src/components/SunlightAnalysis/SunlightAnalysis.tsx",
+          "symbol": "registerServiceControls"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-sunlight",
+          "ref": "worktree",
+          "path": "src/plugin/SunlightPlugin.tsx",
+          "symbol": "SunlightAnalysis"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "sunlight.clear",
+      "surface": "sunlight",
+      "status": "discovered",
+      "title": {
+        "ko": "일조 분석 영역·결과 지우기",
+        "en": "Clear sunlight analysis area and results",
+        "ar": "مسح منطقة تحليل ضوء الشمس ونتائجه"
+      },
+      "aliases": {
+        "ko": [
+          "일조 분석 초기화"
+        ],
+        "en": [
+          "reset sunlight analysis"
+        ],
+        "ar": [
+          "إعادة تعيين تحليل الشمس"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [],
+      "result": [
+        "done",
+        "unavailable",
+        "failed"
+      ],
+      "preconditions": [
+        "현재 열려 있는 권한 있는 일조 분석 메뉴에 도구가 등록되어 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-sunlight",
+        "ref": "worktree",
+        "path": "src/components/SunlightAnalysis/sunlightServiceTools.ts",
+        "symbol": "sunlight.clear",
+        "note": "로컬 브라우저 검증 대기"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-sunlight",
+          "ref": "worktree",
+          "path": "src/components/SunlightAnalysis/SunlightAnalysis.tsx",
+          "symbol": "registerServiceControls"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-sunlight",
+          "ref": "worktree",
+          "path": "src/plugin/SunlightPlugin.tsx",
+          "symbol": "SunlightAnalysis"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "visibility.setHeading",
+      "surface": "visibility",
+      "status": "discovered",
+      "title": {
+        "ko": "가시권 수평각 설정",
+        "en": "Set viewshed heading",
+        "ar": "ضبط الاتجاه الأفقي لتحليل مجال الرؤية"
+      },
+      "aliases": {
+        "ko": [
+          "가시권 방향 조정"
+        ],
+        "en": [
+          "change viewshed bearing"
+        ],
+        "ar": [
+          "تغيير اتجاه مجال الرؤية"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {
+          "name": "degrees",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 360,
+          "description": "Horizontal sensor heading in degrees"
+        }
+      ],
+      "result": [
+        "done",
+        "invalid",
+        "unavailable",
+        "failed"
+      ],
+      "preconditions": [
+        "권한 있는 가시권 메뉴가 열려 있고 도구가 등록되어 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-visibility",
+        "ref": "worktree",
+        "path": "src/components/visibility/visibilityServiceTools.ts",
+        "symbol": "visibility.setHeading",
+        "note": "로컬 브라우저 검증 대기"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-visibility",
+          "ref": "worktree",
+          "path": "src/components/visibility/ViewshedPanel.tsx",
+          "symbol": "registerServiceControls"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-visibility",
+          "ref": "worktree",
+          "path": "src/plugin/VisibilityPlugin.tsx",
+          "symbol": "VisibilityPlugin"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "visibility.setDistance",
+      "surface": "visibility",
+      "status": "discovered",
+      "title": {
+        "ko": "가시권 가시거리 설정",
+        "en": "Set viewshed visible distance",
+        "ar": "ضبط مسافة تحليل مجال الرؤية"
+      },
+      "aliases": {
+        "ko": [
+          "가시거리 변경"
+        ],
+        "en": [
+          "change viewshed range"
+        ],
+        "ar": [
+          "تغيير مدى مجال الرؤية"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {
+          "name": "meters",
+          "type": "number",
+          "required": true,
+          "min": 1,
+          "max": 1000,
+          "description": "Sensor radius in meters"
+        }
+      ],
+      "result": [
+        "done",
+        "invalid",
+        "unavailable",
+        "failed"
+      ],
+      "preconditions": [
+        "권한 있는 가시권 메뉴가 열려 있고 도구가 등록되어 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-visibility",
+        "ref": "worktree",
+        "path": "src/components/visibility/visibilityServiceTools.ts",
+        "symbol": "visibility.setDistance",
+        "note": "로컬 브라우저 검증 대기"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-visibility",
+          "ref": "worktree",
+          "path": "src/components/visibility/ViewshedPanel.tsx",
+          "symbol": "registerServiceControls"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-visibility",
+          "ref": "worktree",
+          "path": "src/plugin/VisibilityPlugin.tsx",
+          "symbol": "VisibilityPlugin"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "visibility.setFov",
+      "surface": "visibility",
+      "status": "discovered",
+      "title": {
+        "ko": "가시권 수평·수직 시야각 설정",
+        "en": "Set viewshed horizontal and vertical field of view",
+        "ar": "ضبط زاويتي مجال الرؤية الأفقية والعمودية"
+      },
+      "aliases": {
+        "ko": [
+          "가시권 시야각 조정"
+        ],
+        "en": [
+          "change viewshed FOV"
+        ],
+        "ar": [
+          "تغيير زاويتي مجال الرؤية"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {
+          "name": "horizontal",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 90,
+          "description": "Horizontal half-angle in degrees"
+        },
+        {
+          "name": "vertical",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 90,
+          "description": "Vertical half-angle in degrees"
+        }
+      ],
+      "result": [
+        "done",
+        "invalid",
+        "unavailable",
+        "failed"
+      ],
+      "preconditions": [
+        "권한 있는 가시권 메뉴가 열려 있고 도구가 등록되어 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-visibility",
+        "ref": "worktree",
+        "path": "src/components/visibility/visibilityServiceTools.ts",
+        "symbol": "visibility.setFov",
+        "note": "로컬 브라우저 검증 대기"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-visibility",
+          "ref": "worktree",
+          "path": "src/components/visibility/ViewshedPanel.tsx",
+          "symbol": "registerServiceControls"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-visibility",
+          "ref": "worktree",
+          "path": "src/plugin/VisibilityPlugin.tsx",
+          "symbol": "VisibilityPlugin"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "visibility.setHeight",
+      "surface": "visibility",
+      "status": "discovered",
+      "title": {
+        "ko": "스카이라인 높이 설정",
+        "en": "Set skyline observer height",
+        "ar": "ضبط ارتفاع الراصد لتحليل خط الأفق"
+      },
+      "aliases": {
+        "ko": [
+          "스카이라인 관측 높이 변경"
+        ],
+        "en": [
+          "change skyline height"
+        ],
+        "ar": [
+          "تغيير ارتفاع الراصد لخط الأفق"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {
+          "name": "meters",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 1000,
+          "description": "Height offset in meters; decimals allowed"
+        }
+      ],
+      "result": [
+        "done",
+        "invalid",
+        "unavailable",
+        "failed"
+      ],
+      "preconditions": [
+        "권한 있는 스카이라인 메뉴가 열려 있고 도구가 등록되어 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-visibility",
+        "ref": "worktree",
+        "path": "src/components/visibility/visibilityServiceTools.ts",
+        "symbol": "visibility.setHeight",
+        "note": "로컬 브라우저 검증 대기"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-visibility",
+          "ref": "worktree",
+          "path": "src/components/visibility/SkylineAnalysis.tsx",
+          "symbol": "registerServiceControls"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-visibility",
+          "ref": "worktree",
+          "path": "src/plugin/VisibilityPlugin.tsx",
+          "symbol": "VisibilityPlugin"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "visibility.run",
+      "surface": "visibility",
+      "status": "discovered",
+      "title": {
+        "ko": "스카이라인 분석 실행",
+        "en": "Run skyline analysis",
+        "ar": "تشغيل تحليل خط الأفق"
+      },
+      "aliases": {
+        "ko": [
+          "스카이라인 계산 시작"
+        ],
+        "en": [
+          "start skyline analysis"
+        ],
+        "ar": [
+          "ابدأ تحليل خط الأفق"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [],
+      "result": [
+        "done",
+        "needsInput",
+        "unavailable",
+        "failed"
+      ],
+      "preconditions": [
+        "권한 있는 스카이라인 메뉴가 열려 있고 도구가 등록되어 있어야 한다.",
+        "관측점을 지도에서 먼저 지정해야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-visibility",
+        "ref": "worktree",
+        "path": "src/components/visibility/visibilityServiceTools.ts",
+        "symbol": "visibility.run",
+        "note": "로컬 브라우저 검증 대기"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-visibility",
+          "ref": "worktree",
+          "path": "src/components/visibility/SkylineAnalysis.tsx",
+          "symbol": "registerServiceControls"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-visibility",
+          "ref": "worktree",
+          "path": "src/plugin/VisibilityPlugin.tsx",
+          "symbol": "VisibilityPlugin"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "visibility.clear",
+      "surface": "visibility",
+      "status": "discovered",
+      "title": {
+        "ko": "가시권·스카이라인 분석 초기화",
+        "en": "Clear active Viewshed or Skyline analysis",
+        "ar": "مسح تحليل مجال الرؤية أو خط الأفق الحالي"
+      },
+      "aliases": {
+        "ko": [
+          "가시성 결과 초기화"
+        ],
+        "en": [
+          "reset visibility results"
+        ],
+        "ar": [
+          "إعادة تعيين نتائج الرؤية"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [],
+      "result": [
+        "done",
+        "unavailable",
+        "failed"
+      ],
+      "preconditions": [
+        "권한 있는 가시권 또는 스카이라인 메뉴가 열려 있고 도구가 등록되어 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-visibility",
+        "ref": "worktree",
+        "path": "src/components/visibility/visibilityServiceTools.ts",
+        "symbol": "visibility.clear",
+        "note": "로컬 브라우저 검증 대기"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-visibility",
+          "ref": "worktree",
+          "path": "src/components/visibility/ViewshedPanel.tsx",
+          "symbol": "registerServiceControls"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-visibility",
+          "ref": "worktree",
+          "path": "src/components/visibility/SkylineAnalysis.tsx",
+          "symbol": "registerServiceControls"
+        },
+        {
+          "repo": "KSA-MFA/ksa-platform-front-visibility",
+          "ref": "worktree",
+          "path": "src/plugin/VisibilityPlugin.tsx",
+          "symbol": "VisibilityPlugin"
+        }
+      ],
+      "safety": "readOnly"
     }
   ]
 }

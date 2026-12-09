@@ -1,0 +1,62 @@
+[
+  {
+    "text": "새 토공량 분석을 열어서 기준면 높이를 135.5미터로 맞춰 줘.",
+    "state": {"assetServiceOpen": false, "selectedCity": null, "activeTerrainMenu": null},
+    "openTerrainMenu": "earthwork",
+    "note": "EXAMPLE_EARTHWORK is an example key. The planner replaces it with the user's earthwork menu key.",
+    "output": {"decision": "plan", "steps": [
+      {"tool": "service.open", "args": {"service": "EXAMPLE_EARTHWORK"}},
+      {"tool": "terrain.setBaseHeight", "args": {"meters": "135.5"}}
+    ], "candidates": []}
+  },
+  {
+    "text": "지금 지정해 둔 구역에 대해 경사 계산을 시작해 줘.",
+    "state": {"assetServiceOpen": false, "selectedCity": null, "activeTerrainMenu": "slope"},
+    "output": {"decision": "plan", "steps": [{"tool": "terrain.run", "args": {}}], "candidates": []}
+  },
+  {
+    "text": "현재 단면 분석의 선택과 결과를 지워 줘.",
+    "state": {"assetServiceOpen": false, "selectedCity": null, "activeTerrainMenu": "profile"},
+    "output": {"decision": "plan", "steps": [{"tool": "terrain.clear", "args": {}}], "candidates": []}
+  },
+  {
+    "service": "sunlight",
+    "text": "일조 분석 열고 내일 오전 10시부터 오후 3시까지, 격자는 5로 설정해줘",
+    "state": {"assetServiceOpen": false, "selectedCity": null, "today": "2026-12-09", "activeSunlight": false},
+    "openSunlight": true,
+    "note": "EXAMPLE_SUNLIGHT is an example key replaced by the request's Sunlight catalog key. Tomorrow is calculated from this example's today.",
+    "output": {"decision": "plan", "steps": [
+      {"tool": "service.open", "args": {"service": "EXAMPLE_SUNLIGHT"}},
+      {"tool": "sunlight.setDate", "args": {"date": "2026-12-10"}},
+      {"tool": "sunlight.setTimeRange", "args": {"start": "10:00", "end": "15:00"}},
+      {"tool": "sunlight.setGrid", "args": {"size": "5"}}
+    ], "candidates": []}
+  },
+  {
+    "service": "sunlight",
+    "text": "그려 둔 구역에서 이제 햇빛 노출을 계산해 줘",
+    "state": {"assetServiceOpen": false, "selectedCity": null, "today": "2026-12-09", "activeSunlight": true},
+    "output": {"decision": "plan", "steps": [{"tool": "sunlight.run", "args": {}}], "candidates": []}
+  },
+  {
+    "service": "visibility",
+    "text": "가시권 분석 열고 가시거리 300미터, 수평각 90도로 맞춰줘",
+    "state": {"assetServiceOpen": false, "selectedCity": null, "today": "2026-12-09", "activeVisibilityMenu": null},
+    "openVisibilityMenu": "viewshed",
+    "note": "EXAMPLE_VIEWSHED is an example key replaced by the live Viewshed menu key.",
+    "output": {"decision": "plan", "steps": [
+      {"tool": "service.open", "args": {"service": "EXAMPLE_VIEWSHED"}},
+      {"tool": "visibility.setDistance", "args": {"meters": "300"}},
+      {"tool": "visibility.setHeading", "args": {"degrees": "90"}}
+    ], "candidates": []}
+  },
+  {
+    "service": "visibility",
+    "text": "지금 잡아 둔 관측점에서 스카이라인 높이를 120.5m로 바꾼 뒤 돌려 줘",
+    "state": {"assetServiceOpen": false, "selectedCity": null, "today": "2026-12-09", "activeVisibilityMenu": "skyline"},
+    "output": {"decision": "plan", "steps": [
+      {"tool": "visibility.setHeight", "args": {"meters": "120.5"}},
+      {"tool": "visibility.run", "args": {}}
+    ], "candidates": []}
+  }
+]

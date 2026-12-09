@@ -1,5 +1,6 @@
 """Planner engine for the local map assistant: prompt from the client's catalog, llama-server call, key validation."""
 
+from datetime import date, timedelta
 from decimal import Decimal
 import hashlib
 import json
@@ -18,6 +19,26 @@ LAYER_CANDIDATES = 8
 PROMPT_VERSION = "F1"
 SURFACES = {"map"}
 TOOL_SURFACES = {"map", "asset", "terrain", "sunlight", "visibility"}
+TERRAIN_MENUS = {"slope", "direction", "profile", "earthwork"}
+TERRAIN_TOOLS = {"terrain.setBaseHeight", "terrain.run", "terrain.clear"}
+SUNLIGHT_TOOLS = {"sunlight.setDate", "sunlight.setTimeRange", "sunlight.setGrid", "sunlight.run", "sunlight.clear"}
+SUNLIGHT_HINTS = ("일조", "일광", "햇빛", "sunlight", "sun exposure", "solar exposure", "ضوء الشمس", "أشعة الشمس", "ضوء شمس")
+SUNLIGHT_GRID = re.compile(r"(?:[1-9]|1[0-9]|20)")
+VISIBILITY_MENU_TOOLS = {
+    "viewshed": {"visibility.setHeading", "visibility.setDistance", "visibility.setFov", "visibility.clear"},
+    "skyline": {"visibility.setHeight", "visibility.run", "visibility.clear"},
+    "viewpoint": set(),
+}
+VISIBILITY_TOOLS = set().union(*VISIBILITY_MENU_TOOLS.values())
+VISIBILITY_HINTS = ("가시권", "가시성", "가시거리", "스카이라인", "시선 분석", "viewshed", "skyline",
+                    "visibility", "viewpoint", "مجال الرؤية", "خط الأفق", "نقطة الرؤية", "تحليل الرؤية")
+TERRAIN_HINTS = ("terrain", "earthwork", "cut and fill", "slope", "aspect", "profile", "토공", "지형", "경사",
+                 "사면향", "단면", "절토", "성토", "기준고", "التضاريس", "الانحدار", "المقطع", "الحفر", "الردم")
+TERRAIN_RESET = re.compile(
+    r"(?:(?:현재|지금)\s*)?(?:(?:지형|단면|경사|토공량)\s*)?"
+    r"(?:(?:분석(?:\s*결과)?|결과|선택)(?:을|를)?\s*)?"
+    r"초기화(?:해\s*(?:줘요?|주세요)|해)?[.!?…]?"
+)
 ASSET_NAMES = {"asset analysis", "asset monitoring analysis", "자산 분석", "시설 분석", "تحليل الأصول", "تحليل مراقبة الأصول"}
 CITY_ALIASES = {
     "002001": ("makkah", "mecca", "메카", "مكة"),
@@ -29,6 +50,7 @@ PLACE_ALIASES = (
     ("jeddah", "제다", "جدة"),
 )
 CONTROL = re.compile(r"[\x00-\x1f\x7f‎‏‪-‮⁦-⁩]")
+KOREAN_MOVE_REQUEST = re.compile(r"(이동해)[ \t]*(줘요?|주세요)(?!\w)")
 OPACITY_LABEL = r"불투명도|투명도|\bopacity\b|\btransparency\b"
 PERCENT_VALUE = r"(?P<percent>-?[0-9]+(?:\.[0-9]+)?)\s*[%٪]"
 OPACITY_PATTERNS = (
@@ -80,8 +102,16 @@ def sanitize(name):
 def user_message(text, state):
     cities = detect_cities(text)
     today = f", today={state['today']}" if "today" in state else ""
+    terrain = f", activeTerrainMenu={state.get('activeTerrainMenu') or 'null'}" if "activeTerrainMenu" in state else ""
+    visibility = (f", activeVisibilityMenu={state['activeVisibilityMenu'] or 'null'}"
+                  if "activeVisibilityMenu" in state else "")
+    sunlight = f", activeSunlight={str(state['activeSunlight']).lower()}" if "activeSunlight" in state else ""
+    if sunlight and today:
+        day = date.fromisoformat(state["today"])
+        if day < date.max:
+            sunlight += f", tomorrow={(day + timedelta(days=1)).isoformat()}"
     return (f"State: assetServiceOpen={str(state['assetServiceOpen']).lower()}, selectedCity={state['selectedCity'] or 'null'}, "
-            f"cityNames={json.dumps(cities)}{today}\nMessage: {text}")
+            f"cityNames={json.dumps(cities)}{today}{terrain}{sunlight}{visibility}\nMessage: {text}")
 
 
 def tools_text(features):
@@ -120,6 +150,48 @@ def system_prompt(block, features=None, asset_key=None):
             "For a named layer use the matching layer key. Opening measuring, drawing or screenshot tools "
             "only opens their panels. The user handles points, drawing and saving."
         )
+    tool_ids = {feature["id"] for feature in features}
+    if tool_ids & (TERRAIN_TOOLS | SUNLIGHT_TOOLS | VISIBILITY_TOOLS):
+        temporary = []
+        if "terrain.run" in tool_ids:
+            temporary.append("Resetting the current Terrain analysis or clearing its on-screen results is terrain.clear.")
+        if "sunlight.run" in tool_ids:
+            temporary.append("Clearing the active Sunlight area and its temporary results is sunlight.clear.")
+        if "visibility.clear" in tool_ids:
+            temporary.append("Clearing the active Viewshed or Skyline analysis is visibility.clear.")
+        system = system.replace(
+            "If the user asks to change or delete data, use decision refuse with no steps.",
+            "If the user asks to change or delete persisted platform data, use decision refuse with no steps. "
+            + " ".join(temporary),
+        )
+    if "terrain.run" in tool_ids:
+        navigation += (
+            "\nTerrain: use service.open with the real menu key if opening a menu or switching to another analysis. "
+            "Use terrain.setBaseHeight only for the earthwork menu. If a Terrain menu is already active, "
+            "run or clear it without reopening it. The user selects the area or the profile points on the map. "
+            "Do not add a run step when only a setting is requested. Clearing temporary Terrain selections "
+            "and analysis results is a read-only terrain.clear action."
+        )
+    if "sunlight.run" in tool_ids:
+        navigation += (
+            "\nSunlight: open it with service.open and the matching key marked [Sunlight menu]. "
+            "If activeSunlight=true, apply settings, run, or clear without reopening. "
+            "Use today from the final message's state for relative dates. When the user asks for tomorrow, "
+            "use tomorrow from that state. "
+            "If a date, time range, or grid size is requested, add a separate step for each requested setting. "
+            "Use 24-hour HH:mm for start and end and integer grid sizes. "
+            "Use sunlight.clear to clear its area and temporary results. The user draws the analysis area. "
+            "Use sunlight.run only when the user asks to run the analysis."
+        )
+    if tool_ids & VISIBILITY_TOOLS:
+        navigation += (
+            "\nVisibility: service.open uses the actual key for the requested [Visibility menu]. "
+            "In Viewshed, heading is horizontal direction, distance is in meters, and field of view takes "
+            "both horizontal and vertical half-angles. Use setHeading, setDistance and setFov there, respectively. "
+            "Only Skyline can set height or run. If the relevant menu is active, do not reopen it. "
+            "Only the user places the observation point. Treat Viewpoint as a menu that can be opened only. "
+            "Use visibility.clear only for the current Viewshed or Skyline analysis."
+        )
     return Template(system + rules + RULE_10 + navigation).substitute(
         tools=tools_text(features), catalog=f"{block}\n{asset}\n"
         "For the final user message, use the key next to the requested name in this request's catalog. "
@@ -156,6 +228,12 @@ def reply_schema(features):
 def candidate_block(layers, basemaps, services):
     def entry(item):
         names = " / ".join(map(sanitize, item["names"]))
+        if "terrainMenu" in item:
+            names += f" [Terrain menu: {item['terrainMenu']}]"
+        if item.get("sunlight"):
+            names += " [Sunlight menu]"
+        if "visibilityMenu" in item:
+            names += f" [Visibility menu: {item['visibilityMenu']}]"
         return f"{item['key']} = {names}"
     return "\n".join([DATA_NOTICE, "<catalog>", "layers: " + "; ".join(map(entry, layers)),
                       "base maps: " + "; ".join(map(entry, basemaps)), "services: " + "; ".join(map(entry, services)), "</catalog>"])
@@ -175,16 +253,32 @@ def parse_catalog(raw):
         for item in entries:
             names = item.get("names") if isinstance(item, dict) else None
             key = item.get("key") if isinstance(item, dict) else None
+            menu = item.get("terrainMenu") if isinstance(item, dict) else None
+            visibility = item.get("visibilityMenu") if isinstance(item, dict) else None
+            fields = {"key", "names"}
+            if kind == "services" and isinstance(menu, str) and menu in TERRAIN_MENUS:
+                fields.add("terrainMenu")
+            if kind == "services" and isinstance(item, dict) and item.get("sunlight") is True and menu is None:
+                fields.add("sunlight")
+            if kind == "services" and len(fields) == 2 and isinstance(visibility, str) and visibility in VISIBILITY_MENU_TOOLS:
+                fields.add("visibilityMenu")
             if (not isinstance(key, str) or not 0 < len(key) <= 64 or key != key.strip()
                     or CONTROL.search(key) or any(c in key for c in "<>")
-                    or key in seen or item.keys() != {"key", "names"}
+                    or key in seen or item.keys() != fields
                     or not isinstance(names, list) or not 1 <= len(names) <= 3
                     or not all(isinstance(n, str) and len(n) <= 100 and sanitize(n)
                                and not any(0xD800 <= ord(char) <= 0xDFFF for char in n) for n in names)
                     or any(0xD800 <= ord(char) <= 0xDFFF for char in key)):
                 raise PlanError("invalid_input")
             seen.add(key)
-            clean.append({"key": key, "names": names})
+            cleaned = {"key": key, "names": names}
+            if "terrainMenu" in fields:
+                cleaned["terrainMenu"] = menu
+            if "sunlight" in fields:
+                cleaned["sunlight"] = True
+            if "visibilityMenu" in fields:
+                cleaned["visibilityMenu"] = visibility
+            clean.append(cleaned)
         result[kind] = clean
     return result
 
@@ -197,9 +291,20 @@ def parse_body(body):
             or any(0xD800 <= ord(char) <= 0xDFFF for char in text)
             or not isinstance(body["surface"], str) or body["surface"] not in SURFACES):
         raise PlanError("invalid_input")
-    if not isinstance(state, dict) or state.keys() != {"assetServiceOpen", "selectedCity", "today"} \
+    fields = {"assetServiceOpen", "selectedCity", "today"}
+    optional = {"activeTerrainMenu", "activeSunlight", "activeVisibilityMenu"}
+    if not isinstance(state, dict) or not fields <= state.keys() or state.keys() - fields - optional \
             or not isinstance(state["assetServiceOpen"], bool) or state["selectedCity"] not in (None, *pe.v4.CITIES) \
             or not valid_date(state["today"]):
+        raise PlanError("invalid_input")
+    terrain = state.get("activeTerrainMenu")
+    if terrain is not None and (not isinstance(terrain, str) or terrain not in TERRAIN_MENUS):
+        raise PlanError("invalid_input")
+    sunlight = state.get("activeSunlight", False)
+    visibility = state.get("activeVisibilityMenu")
+    if (not isinstance(sunlight, bool)
+            or (visibility is not None and (not isinstance(visibility, str) or visibility not in VISIBILITY_MENU_TOOLS))
+            or sum(map(bool, (terrain, sunlight, visibility))) > 1):
         raise PlanError("invalid_input")
     return text.strip(), state, parse_catalog(body["catalog"])
 
@@ -211,7 +316,30 @@ class Planner:
         registry = Registry.load() if registry is None else registry
         self.features = {feature["id"]: feature for feature in registry.features
                          if feature["surface"] in TOOL_SURFACES and feature["safety"] == "readOnly"
-                         and feature["status"] in {"wired", "verified"}}
+                         and feature["status"] in {"wired", "verified"}
+                         and feature["id"] not in TERRAIN_TOOLS | SUNLIGHT_TOOLS | VISIBILITY_TOOLS}
+        # Preview tools are exposed for the corresponding service context.
+        # The browser rechecks the current, authorized panel and its registered handlers.
+        self.terrain_preview = {
+            feature["id"]: feature for feature in registry.features
+            if feature["surface"] == "terrain" and feature["safety"] == "readOnly"
+            and feature["id"] in TERRAIN_TOOLS and feature["status"] in {"discovered", "wired", "verified"}
+        }
+        self.sunlight_preview = {
+            feature["id"]: feature for feature in registry.features
+            if feature["surface"] == "sunlight" and feature["safety"] == "readOnly"
+            and feature["id"] in SUNLIGHT_TOOLS and feature["status"] in {"discovered", "wired", "verified"}
+        }
+        self.visibility_preview = {
+            feature["id"]: feature for feature in registry.features
+            if feature["surface"] == "visibility" and feature["safety"] == "readOnly"
+            and feature["id"] in VISIBILITY_TOOLS and feature["status"] in {"discovered", "wired", "verified"}
+        }
+        service_examples = (json.loads((pe.PROMPTS / "examples_service.json").read_text(encoding="utf-8"))
+                            if self.terrain_preview or self.sunlight_preview or self.visibility_preview else [])
+        self.terrain_examples = [row for row in service_examples if row.get("service", "terrain") == "terrain"]
+        self.sunlight_examples = [row for row in service_examples if row.get("service") == "sunlight"]
+        self.visibility_examples = [row for row in service_examples if row.get("service") == "visibility"]
         self.schema = reply_schema(self.features)
         self._encoder = encoder
         self._indexes = {}
@@ -238,24 +366,69 @@ class Planner:
 
     def plan(self, body):
         text, state, catalog = parse_body(body)
+        text = KOREAN_MOVE_REQUEST.sub(r"\1 \2", text)
         layers = self.candidates(text, catalog["layers"])
         asset_key = next((item["key"] for item in catalog["services"]
                           if any(normalize(name) in ASSET_NAMES for name in item["names"])), None)
+        terrain_keys = {item["key"]: item["terrainMenu"] for item in catalog["services"] if "terrainMenu" in item}
+        sunlight_keys = [item["key"] for item in catalog["services"] if item.get("sunlight")]
+        visibility_keys = {item["key"]: item["visibilityMenu"] for item in catalog["services"] if "visibilityMenu" in item}
+        active_terrain = state.get("activeTerrainMenu")
+        active_sunlight = state.get("activeSunlight", False)
+        active_visibility = state.get("activeVisibilityMenu")
+        normalized = normalize(text)
+        if active_terrain and "terrain.clear" in self.terrain_preview and TERRAIN_RESET.fullmatch(normalized):
+            return {"decision": "plan", "steps": [{"tool": "terrain.clear", "args": {}}], "candidates": []}
+        terrain_requested = bool(active_terrain or (terrain_keys and any(hint in normalized for hint in TERRAIN_HINTS)))
+        sunlight_requested = active_sunlight or (sunlight_keys and any(hint in normalized for hint in SUNLIGHT_HINTS))
+        visibility_requested = (active_visibility in {"viewshed", "skyline"}
+                                or (visibility_keys and any(hint in normalized for hint in VISIBILITY_HINTS)))
+        features = self.features
+        service_examples = []
+        if terrain_requested and self.terrain_preview:
+            features = {**features, **self.terrain_preview}
+            service_examples.extend(self.terrain_examples)
+            state = {**state, "activeTerrainMenu": active_terrain}
+        if sunlight_requested and self.sunlight_preview:
+            features = {**features, **self.sunlight_preview}
+            service_examples.extend(self.sunlight_examples)
+            state = {**state, "activeSunlight": active_sunlight}
+        if visibility_requested and self.visibility_preview:
+            features = {**features, **self.visibility_preview}
+            service_examples.extend(self.visibility_examples)
+            state = {**state, "activeVisibilityMenu": active_visibility}
+        schema = self.schema if features is self.features else reply_schema(features)
+        examples = self.examples[:9 - len(service_examples)] + service_examples
         block = candidate_block(layers, catalog["basemaps"], catalog["services"])
-        messages = [{"role": "system", "content": system_prompt(block, self.features.values(), asset_key)}]
-        for example in self.examples:
-            messages.append({"role": "user", "content": user_message(example["text"], example["state"])})
+        messages = [{"role": "system", "content": system_prompt(block, features.values(), asset_key)}]
+        for example in examples:
             output = example["output"]
+            example_menu = example.get("openTerrainMenu")
+            visibility_menu = example.get("openVisibilityMenu")
+            if example_menu or visibility_menu or example.get("openSunlight"):
+                if example_menu:
+                    example_key = next((key for key, menu in terrain_keys.items() if menu == example_menu), None)
+                elif visibility_menu:
+                    example_key = next((key for key, menu in visibility_keys.items() if menu == visibility_menu), None)
+                else:
+                    example_key = next(iter(sunlight_keys), None)
+                if not example_key:
+                    continue
+                output = {**output, "steps": [
+                    {**step, "args": {"service": example_key}} if step["tool"] == "service.open" else step
+                    for step in output["steps"]
+                ]}
             if asset_key:
                 output = {**output, "steps": [
                     {**step, "args": {"service": asset_key}}
                     if step["tool"] == "service.open" and step["args"].get("service") == pe.v4.ASSET_SERVICE else step
                     for step in output["steps"]
                 ]}
+            messages.append({"role": "user", "content": user_message(example["text"], example["state"])})
             messages.append({"role": "assistant", "content": json.dumps(output, ensure_ascii=False, separators=(",", ":"))})
         messages.append({"role": "user", "content": user_message(text, state)})
         try:
-            completion = self.llama.complete(messages, self.schema)
+            completion = self.llama.complete(messages, schema)
         except TimeoutError:
             raise
         except Exception as error:
@@ -286,7 +459,7 @@ class Planner:
             if not isinstance(step, dict) or step.keys() != {"tool", "args"} or not isinstance(step["tool"], str):
                 raise PlanError("invalid_reply")
             tool, args = step["tool"], step["args"]
-            feature = self.features.get(tool)
+            feature = features.get(tool)
             if tool == "layer.setOpacity" and isinstance(args, dict) and isinstance(args.get("percent"), str):
                 args["percent"] = args["percent"].strip().rstrip("%٪").strip()
             if feature is None or not valid_arguments(feature["input"], args, allowed):
@@ -305,6 +478,18 @@ class Planner:
             if tool == "service.open":
                 opened = args["service"] == asset_key
                 selected_city = state["selectedCity"] if opened else None
+                active_terrain = terrain_keys.get(args["service"])
+                active_sunlight = args["service"] in sunlight_keys
+                active_visibility = visibility_keys.get(args["service"])
+            if tool in self.terrain_preview and (not active_terrain or
+                    tool == "terrain.setBaseHeight" and active_terrain != "earthwork"):
+                raise PlanError("invalid_reply")
+            if tool in self.sunlight_preview:
+                if (not active_sunlight or tool == "sunlight.setGrid" and not SUNLIGHT_GRID.fullmatch(args["size"])
+                        or tool == "sunlight.setTimeRange" and args["start"] >= args["end"]):
+                    raise PlanError("invalid_reply")
+            if tool in self.visibility_preview and tool not in VISIBILITY_MENU_TOOLS.get(active_visibility, ()):
+                raise PlanError("invalid_reply")
             if tool in pe.v4.ASSET_TOOLS and not opened:
                 raise PlanError("invalid_reply")
             if tool == "asset.selectCity":

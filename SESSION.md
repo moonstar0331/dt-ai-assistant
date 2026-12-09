@@ -68,6 +68,154 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-10 · Claude · Codex 요청 1~4(M0·map-sdk 기능·Terrain·Sunlight·Visibility) 검증
+- 한 일: Codex 완료 보고(요청 4까지)를 독립 검증했다. 다섯 저장소(dt-ai-assistant, 지도 앱, terrain, sunlight, visibility)의 브랜치·변경·커밋을 확인하고 시험·타입 검사를 다시 실행했다. 지도 앱·서비스 저장소 변경은 이미 사용자가 `feature/ai-poc`에 커밋했다(작성자 사용자, 커밋 `cd301ec`·`237c5e9`·`520b8c8`·`55d8a44`, 서비스 저장소 각 1개). dt-ai-assistant는 M0·1B 서버 변경이 커밋(`0513b3f`, `07e162b`)이고 M1~M3 레지스트리·예시·서버 시험은 미커밋.
+- 결과: dt-ai-assistant 시험 17개·레지스트리 검사(기능 32개: wired 18, discovered 14, 소스 36개)·P4 dev 검증·**test 잠금 해시 일치**·동결 파일 해시 그대로. 지도 앱 `tsc -b`·`map-sdk` 타입 검사 통과, Node 시험 38개 통과, ESLint 오류는 기존 코드(blame으로 확인). terrain·sunlight·visibility `tsc -b` 통과. 서버 로그는 오류 종류 이름만(문장 미저장 D6 유지). 서비스 예시 7개는 dev·test 한국어 문장과 3-gram 자카드 0.10 이하.
+- **실제 모델 확인(Claude):** 300개 레이어 카탈로그·클라이언트가 보내는 서비스 메타데이터(`sunlight`, `terrainMenu`, `visibilityMenu`)로 6문장을 서버 플래너에 보내 모두 기대한 계획: 일조(내일 날짜 `2026-12-11`, 10:00~15:00, 격자 5), 토공(기준고 120), 가시권(가시거리 300·수평각 90), 스카이라인(높이 50), 그림자+15:00. 프롬프트 약 2,190토큰(컨텍스트 4,096 이내). 처음에 서비스 메타데이터 없이 보냈을 때 서비스 도구가 보이지 않아 실패한 것은 설계(서비스 도구는 클라이언트 메타데이터가 있어야 노출)이며 오류가 아니다.
+- 지적(미해결): ① `TimeControl.tsx`의 시각 갱신 코드를 `setRiyadhMinutes`로 바꿔 **플래그가 꺼져 있어도** 날짜 계산이 리야드 기준으로 달라졌다(기존은 UTC 날짜 기준이라 리야드 00~03시에 전날로 계산). 더 정확하지만 기존 동작 변경이다. ② Sunlight 분석 실행 흐름(타이머 → 비동기)을 다시 써서 기존 수동 흐름(영역 → 분석 → 결과)을 브라우저에서 확인해야 한다. ③ 브라우저 확인은 아직 없다(모든 Codex 보고서가 "남음"으로 적음). ④ 지도 앱·terrain 커밋 메시지에 conventional 접두어가 없다.
+- 바꾼 파일: `SESSION.md`. 코드 변경 없음.
+- 다음에 할 일: dt-ai-assistant 미커밋 변경 커밋, 브라우저 확인(서버 `--engine planner`, 지도 앱 `VITE_MAP_ASSISTANT_PLANNER=true`), 확인 결과에 따른 수정.
+- 결정 필요: TimeControl 시각 계산 변경을 유지할지(권고: 유지하되 인지), 커밋.
+
+### 2026-12-09 13:52 · Codex · M3 Visibility Analysis 도구 연결
+
+- 한 일: Visibility에서 `develop` 기준으로 `feature/ai-poc`를 만들었다. 가시권은 수평각·거리·두 시야각 반각·초기화, 스카이라인은 높이·실행·초기화 도구를 마운트 시 등록하고 언마운트 시 해제한다. 가시권의 기존 입력값과 센서 변경 경로를 공유한다. 스카이라인은 관측점이 없으면 `observerRequired`를 반환하며, 카메라 이동과 결과 표시가 끝나면 완료한다. 시선 분석은 도구 없이도 패널 준비를 알리도록 연결했다. 레지스트리에 `discovered` 도구 6개와 플래너 예시 2개를 추가했다.
+- 바꾼 파일
+  - Visibility: `src/components/visibility/ViewshedPanel.tsx`, `SkylineAnalysis.tsx`, `ViewpointAnalysis.tsx`, `visibilityServiceTools.ts`(신규). 기존 `src/plugin/VisibilityPlugin.tsx`의 메뉴 연결을 사용했다.
+  - 지도 앱: `map-sdk/src/components/shell/serviceControls.ts`, `AssistantChat/assistantCatalog.ts`, `AssistantChat/assistantPlanDeps.ts`, `AssistantChat/assistantTargets.ts`, `map-sdk/src/services/mapAssistant.ts`, `map-sdk/src/i18n/messages.ts`.
+  - AI 서버: `registry/features.json`, `tools/map_planner.py`, `tools/planner_prompts/examples_service.json`, `tools/test_serve_map_assistant.py`, `docs/plans.md`, `SESSION.md`.
+- 검증
+  - Visibility `pnpm build` 통과. 변경 파일 ESLint를 브랜치 기준과 대조해 신규 진단 0건, 기존 13건 확인. 임시 Vite preview에서 `remoteEntry.js` HTTP 200, 지도 앱 출처의 CORS, `./VisibilityPlugin` 노출 확인.
+  - 지도 앱 `npx tsc -b`, `npx tsc -p map-sdk/tsconfig.json --noEmit`, `node --test tests/map-assistant-*.test.mjs` 38개와 변경 파일 ESLint 통과.
+  - Node에서 실제 메뉴 컴포넌트와 `applyServiceTool`을 모의 Cesium·권한 스토어로 연결했다. 가시권의 관측점 선택 전 90°·300m·60°/30°를 저장하고, 선택을 시작한 뒤 거리를 350m로 바꿔 클릭하자 새 센서가 90°·350m·60°/30°를 받았다. 이미 생성된 센서의 설정 갱신, 범위 밖 입력 거부, 초기화, 관측점 누락, 스카이라인 완료 대기·취소·예외, 세션 변경 차단과 등록 해제, 시선 메뉴 준비와 도구 호출 차단을 확인했다.
+  - Python `-m unittest discover -s tools -p 'test_*.py'` 17개, `tools/check_registry.py --check-sources` 32기능·36소스, `tools/validate_p4_set.py validate --split dev` 24그룹 통과. 새 예시 두 개의 한국어 dev 대비 최대 문자 3-gram 자카드는 각각 0.0606과 0.0000. 평가용 test와의 유사도는 검사하지 않았다.
+  - 가짜 인증을 넣은 임시 루프백 HTTP 서버와 기존 로컬 Qwen3.5-4B로 합성 요청 5건 확인. 가시권 열기→300m→90° 1,402ms, 반각 60°/30° 설정 1,074ms, 스카이라인 120.5m→실행 1,096ms, 활성 스카이라인 초기화 939ms, 시선 분석 열기 969ms였다. HTTP 응답은 모두 200, 프롬프트 최대 2,437토큰. 임시 HTTP 서버와 preview는 종료했다.
+- 다음에 할 일: 아래 절차로 로그인한 지도 앱에서 실제 센서와 스카이라인 렌더링을 확인한다. 기존 8012 서버를 재시작해 최신 플래너를 로드해야 한다.
+- 결정 필요: 브라우저 확인 전까지 도구 6개의 레지스트리 상태는 `discovered`다.
+
+#### Visibility 브라우저 확인 절차
+
+1. AI 서버를 재시작한다. `dt-ai-assistant` 루트에서 기존 인증 주소를 사용해 `.\.ai-poc\llm-venv\Scripts\python.exe tools/serve_map_assistant.py --engine planner --auth-url '<기존 인증 주소>'`를 실행한다. 지도 앱 저장소에서는 PowerShell로 `$env:VITE_USE_LOCAL_SDK='true'; $env:VITE_MAP_ASSISTANT_PLANNER='true'; pnpm dev`를 실행하고 권한 있는 계정으로 로그인한다.
+2. 메뉴에서 이전 Visibility 빌드를 불러오면 Visibility 저장소에서 `pnpm build`를 실행한 뒤 `pnpm exec vite preview --host localhost --port 5004 --strictPort`를 실행한다. 지도 앱을 새로고침하고 해당 메뉴를 열기 전에 브라우저 콘솔에서 로컬 플러그인을 로드한다.
+
+   ```js
+   const { pluginLoaderService } = await import('/map-sdk/src/plugin/PluginLoaderService.ts');
+   await pluginLoaderService.ensureLoaded({
+     pluginId: 'visibility',
+     remoteName: 'visibility',
+     remoteUrl: 'http://localhost:5004/remoteEntry.js',
+     remoteModule: './VisibilityPlugin',
+   });
+   ```
+
+3. **Time Control → AI Assistant**에서 “가시권 분석 열고 가시거리 300미터, 수평각 90도로 맞춰줘”를 보내고 미리보기에서 실행한다. 관측점이 없는 상태에서도 두 입력값이 바뀌는지 확인한다. “수평 시야각 60도, 수직 시야각 30도로 바꿔 줘”를 보낸 뒤 가시권 패널에서 관측점 선택을 누르고 지도 점을 직접 클릭한다. 센서가 설정값으로 생성되는지 확인하고 초기화한다.
+4. 스카이라인 메뉴를 연다. “분석 실행해줘”를 먼저 보내 관측점 안내가 뜨는지 확인한다. 관측점을 직접 클릭한 뒤 “관측 높이를 120.5미터로 설정하고 분석 실행해줘”를 보내고 미리보기에서 실행한다. 결과가 표시되고 완료 응답이 오는지 확인한 뒤 “스카이라인 분석을 초기화해줘”를 보낸다.
+5. “시선 분석을 열어줘”로 패널 열기를 확인한다. 시선 지점은 화면에서 직접 선택한다.
+
+### 2026-12-09 13:43 · Codex · M2 Sunlight Analysis 도구 연결
+
+- 한 일: Sunlight 저장소에서 `develop` 기준으로 `feature/ai-poc` 브랜치를 만들었다. 기존 SunlightPlugin 메뉴 컴포넌트에 optional 서비스 도구 등록과 해제를 연결했다. 날짜 선택기는 기존 화면과 값 하나를 공유하고, 시간은 `HH:mm`, 격자는 양축에 같은 1~20 정수를 받는다. 영역 누락 시 `areaRequired`를 반환하고, 실행 중 취소는 기존 분석기의 `cancel()`로 전달한다. 초기화는 영역·격자·결과를 지운다. 지도 앱에서 권한 있는 메뉴와 활성된 패널을 식별하고 한국어·영어·아랍어 미리보기 및 완료 문구를 추가했다.
+- 바꾼 파일
+  - Sunlight: `src/components/SunlightAnalysis/SunlightAnalysis.tsx`, `src/components/SunlightAnalysis/sunlightServiceTools.ts`(신규), `src/i18n/sunlightI18n.ts`.
+  - 지도 앱: `map-sdk/src/components/shell/AssistantChat/assistantCatalog.ts`, `assistantPlanDeps.ts`, `assistantTargets.ts`, `map-sdk/src/services/mapAssistant.ts`, `map-sdk/src/i18n/messages.ts`.
+  - AI 서버: `registry/features.json`, `tools/map_planner.py`, `tools/planner_prompts/examples_service.json`, `tools/test_serve_map_assistant.py`, `docs/plans.md`, `SESSION.md`.
+- 검증
+  - Sunlight `pnpm build` 통과. 변경 파일 ESLint를 브랜치 기준과 대조해 신규 진단 0건, `sunlightI18n.ts`의 기존 조건부 훅 오류 1건 확인. 임시 Vite preview에서 `remoteEntry.js` HTTP 200, 지도 앱 출처의 CORS, `./SunlightPlugin` 노출 확인.
+  - 지도 앱 `npx tsc -b`, `npx tsc -p map-sdk/tsconfig.json --noEmit`, `node --test tests/map-assistant-*.test.mjs` 38개와 변경 파일 ESLint 통과. Node에서 모의 Cesium·권한 스토어를 사용해 실제 컴포넌트 등록과 `applyServiceTool`을 연결하여 입력 검증, 영역 누락, 완료까지 대기, 취소·예외 시 로딩 종료, 초기화, 세션 변경 차단 및 등록 해제를 확인했다.
+  - Python `-m unittest discover -s tools -p 'test_*.py'` 16개 통과. `tools/check_registry.py --check-sources` 26기능·32소스, `tools/validate_p4_set.py validate --split dev` 24그룹 통과. 새 예시 두 개의 한국어 dev 대비 최대 문자 3-gram 자카드는 0.0968과 0.0000. 평가용 test와의 유사도는 검사하지 않았다.
+  - 가짜 인증을 넣은 임시 루프백 HTTP 서버와 기존 로컬 Qwen3.5-4B로 합성 요청 4건이 모두 200. `today=2026-12-31`에서 메뉴 열기→`2027-01-01`→`10:00–15:00`→5×5는 1,919ms, 활성 패널에서 실행 계획은 912ms, 초기화는 897ms, 명시적 윤일 설정은 996ms였다. 프롬프트 최대 2,427토큰. 스모크용 서버와 preview는 종료했다.
+- 다음에 할 일: 아래 절차로 실제 로그인 브라우저에서 일조 분석을 확인한다. 기존 로컬 8012 서버를 재시작해 수정된 플래너를 로드해야 한다. 이후 순서는 Visibility다.
+- 결정 필요: 브라우저 확인 전까지 도구 5개의 레지스트리 상태는 `discovered`다.
+
+#### Sunlight 브라우저 확인 절차
+
+1. AI 서버를 재시작한다. `dt-ai-assistant` 루트에서 아래처럼 실행하고, 인증 주소는 지금 사용하는 값으로 넣는다.
+
+   ```powershell
+   .\.ai-poc\llm-venv\Scripts\python.exe tools/serve_map_assistant.py --engine planner --auth-url '<기존 인증 주소>'
+   ```
+
+2. 지도 앱 저장소에서 PowerShell로 `$env:VITE_USE_LOCAL_SDK='true'; $env:VITE_MAP_ASSISTANT_PLANNER='true'; pnpm dev`를 실행한다. 일조 분석 메뉴에 접근할 권한이 있는 계정으로 로그인한다.
+3. 메뉴에서 이전 Sunlight 빌드를 불러오면 Sunlight 저장소에서 `pnpm build` 후 `pnpm exec vite preview --host localhost --port 5003 --strictPort`를 실행한다. 지도 앱을 새로고침하고 일조 분석 메뉴를 열기 전에 브라우저 콘솔에서 로컬 플러그인을 로드한다.
+
+   ```js
+   const { pluginLoaderService } = await import('/map-sdk/src/plugin/PluginLoaderService.ts');
+   await pluginLoaderService.ensureLoaded({
+     pluginId: 'sunlight',
+     remoteName: 'sunlight',
+     remoteUrl: 'http://localhost:5003/remoteEntry.js',
+     remoteModule: './SunlightPlugin',
+   });
+   ```
+
+4. **Time Control → AI Assistant**에서 “일조 분석 열고 내일 10시부터 15시, 격자 5로 설정해줘”를 보내고 네 단계 미리보기에서 실행을 누른다. 날짜가 다음 날, 시간이 10:00–15:00, W와 H가 각각 5로 표시되는지 확인한다.
+5. 영역을 고르기 전에 “분석 실행해줘”를 보내면 지도에서 영역을 지정해 달라는 안내가 나오는지 확인한다. 일조 패널의 영역 선택 버튼을 누르고 지도에서 3점 이상을 찍은 뒤 우클릭으로 확정한다. 다시 실행을 요청해 결과 표시와 챗봇 완료 응답을 확인한다. 마지막으로 “일조 분석 영역과 결과를 지워 줘”를 보내 두 항목이 함께 지워지는지 확인한다.
+
+### 2026-12-09 · Claude · map-sdk 기능 단계 Codex 요청문(요청 1B) 작성
+- 사용자가 순서를 M0 → map-sdk 기능 → Terrain → Sunlight → Visibility로 고쳤고(`docs/plans.md` "map-sdk 내장 기능의 연결 순서"), 그 단계의 Codex 요청문을 `docs/codex-requests-m0-m3.md`에 "요청 1B"로 추가했다.
+- 구조: 셸 내부 도구 레지스트리 `mapControls.ts`(셸 컴포넌트가 마운트 시 등록, 응답은 `ServiceToolReply`에 `options` 추가), 도구는 기존 버튼과 같은 함수 호출. 1단계 `map.zoom`·`map.view`·`map.goToPlace`(후보 여러 개면 선택), 2단계 `layer.setOpacity`·`time.setTime`·`time.setShadow`·`map.split`(연결 가능할 때), 3단계 `map.openTool`(측정·그리기·스크린샷 패널 열기, 지도 입력은 사람). 코드 근거: `cameraManager.zoomIn/zoomOut`·`sceneManager.switchView`·`searchManager.search/showLocation`·`layerManager.setOpacity`·`TimeControl`의 `shadowEnabled`/`currentMinutes`.
+- 알림: 작업 중 `registry/`, `tools/validate_p4_set.py`, `tools/map_planner.py` 등이 디스크에서 바뀌어 있었다(Codex가 요청 1을 시작한 것으로 보임). 건드리지 않았다.
+- 바꾼 파일: `docs/codex-requests-m0-m3.md`, `SESSION.md`. 코드 변경 없음.
+- 다음에 할 일: 요청 1 완료 후 요청 1B 전달, 완료 보고 시 검증.
+- 결정 필요: 없음.
+
+### 2026-12-09 12:50 · Codex · M1 Terrain Analysis 도구 연결
+
+- 한 일: Terrain `develop`에서 `feature/ai-poc`를 만들었다. 네 메뉴에서 공통 채널을 등록하고 언마운트 시 해제한다. 기준고 설정은 토공량에서만 허용하며 `-500~9000m`를 검증한다. 경사·사면향·토공량은 영역, 단면은 확정된 두 점이 있어야 실행한다. 기존 실행·초기화 함수를 공유하고 취소 시 주소 조회를 중단하며 단면 지형 샘플의 늦은 결과를 버린다.
+- 바꾼 파일:
+  - Terrain: `src/components/SlopeAnalysis/SlopeAnalysis.tsx`, `src/components/SlopeDirectionAnalysis/SlopeDirectionAnalysis.tsx`, `src/components/EarthworkQuantity/EarthworkQuantity.tsx`, `src/components/SectionAnalysis/SectionAnalysis.tsx`, `src/utils/terrainServiceTools.ts`, `src/utils/baladyAddress.ts`, `src/i18n/terrainI18n.ts`. `TerrainPlugin.tsx`의 기존 컴포넌트 매핑은 그대로 사용했다.
+  - 지도 앱: `map-sdk/src/components/shell/serviceControls.ts`, `AssistantChat/assistantTargets.ts`, `AssistantChat/assistantCatalog.ts`, `AssistantChat/assistantPlanDeps.ts`, `map-sdk/src/services/mapAssistant.ts`, `map-sdk/src/i18n/messages.ts`.
+  - AI 서버: `registry/features.json`, `tools/map_planner.py`, `tools/test_serve_map_assistant.py`, `tools/planner_prompts/examples_service.json`, `README.md`, `docs/plans.md`, `SESSION.md`.
+- 검증:
+  - Terrain `pnpm build` 통과. 변경 소스 7개 ESLint 진단은 기준과 동일한 13건. 지도 앱 타입 검사 두 종류와 Node 시험 38개, 변경 지도 파일 ESLint를 통과했다.
+  - Node 모의 등록으로 `applyServiceTool('terrain.run', …)`의 `needsInput`, 완료 대기, 취소, 등록 해제와 세션 검사 확인. 기준고 음수·소수, 범위 초과, 다른 메뉴에서 기준고 호출 거부, 분석 초기화도 확인했다.
+  - Python 단위 시험 15개와 `check_registry.py --check-sources` 기능 21개·소스 29개 확인, P4 dev 24그룹 검증 통과. 새 예시와 한국어 dev의 최대 자카드는 각각 0.0732, 0.0213, 0.0000. 실제 평가용 test는 열람 금지에 따라 검사하지 않았다.
+  - 실제 모델과 합성 카탈로그에서 서비스 열기→기준고 120 및 열린 분석 실행 확인. 열린 Terrain의 단독 초기화 요청은 현재 결과만 지우는 계획으로 확인했다. 로컬 Vite preview가 Terrain의 `remoteEntry.js`를 지도 앱 출처에 CORS로 제공하고, 지도 앱의 SDK 플러그인 로더 모듈이 응답하는 것도 확인했다.
+- 다음에 할 일: 아래 절차로 실제 브라우저에서 확인한다. 그다음 Sunlight를 진행한다.
+- 결정 필요: 브라우저 미확인으로 레지스트리 상태는 `discovered`다. 로컬 planner의 Terrain 문맥에서 제공하고 실제 실행은 열린 패널의 등록 여부와 권한을 확인한다.
+
+#### Terrain 브라우저 확인 절차
+
+1. AI 서버에서 기존 로컬 추론 서버를 종료한 뒤, 이전과 같은 인증 주소를 사용하여 `tools/serve_map_assistant.py --engine planner --auth-url <기존 인증 주소>`를 프로젝트의 Python으로 실행한다. 지도 앱은 PowerShell에서 `$env:VITE_USE_LOCAL_SDK='true'`, `$env:VITE_MAP_ASSISTANT_PLANNER='true'`로 `pnpm dev`를 실행한다.
+2. 수정한 Terrain 빌드를 사용할 수 있게 한다. 테스트 환경의 Terrain 메뉴가 이 빌드를 가리키지 않으면 Terrain 저장소에서 `pnpm build` 후 `pnpm exec vite preview --host localhost --port 5001 --strictPort`를 실행한다. 지도 앱을 새로고침하고 Terrain 메뉴를 열기 전에 브라우저 개발자 도구 콘솔에서 SDK의 로컬 빌드를 다음과 같이 등록한다. 지도 및 Terrain 메뉴 권한은 기존 앱에서 확인한다.
+
+   ```js
+   const { pluginLoaderService } = await import('/map-sdk/src/plugin/PluginLoaderService.ts');
+   await pluginLoaderService.ensureLoaded({
+     pluginId: 'terrain',
+     remoteName: 'terrain',
+     remoteUrl: 'http://localhost:5001/remoteEntry.js',
+     remoteModule: './TerrainPlugin',
+   });
+   ```
+
+3. **Time Control → AI Assistant**에서 “토공량 분석 열고 기준고 120으로 설정해줘”를 보내고 미리보기에서 실행한다. 토공량 패널이 열리고 기준고가 120인지 확인한다. 메뉴 자체의 서비스 미리보기가 열리면 먼저 화면의 서비스 진입 버튼을 누른다.
+4. 영역 없이 “분석 실행해줘”를 보내면 영역 입력 안내가 나오는지 확인한다. 지도에서 직접 영역을 지정하고 같은 명령을 보내 결과가 표시된 뒤 완료 응답이 오는지 확인한다. “분석을 초기화해 줘”로 현재 선택과 결과를 비운다. 단면은 화면에서 두 점을 먼저 확정한다.
+
+### 2026-12-09 12:36 · Codex · 플래너 완료 응답과 한국어 이동 명령 보완
+
+- 한 일: 플래너의 단일 성공 응답에 동작과 대상이 담긴 문구를 표시한다. 복합 계획은 성공한 작업을 나열하고, 중단 시 성공한 작업과 중단 이유를 표시한다. `이동해줘`와 `이동해 줘`는 후보 검색·모델 호출 전에 같은 표현으로 통일한다.
+- 바꾼 파일: `tools/map_planner.py`, `tools/test_serve_map_assistant.py`, `README.md`, `SESSION.md`, 지도 앱의 `AssistantChat.tsx`, `assistantResponse.ts`, `map-sdk/src/i18n/messages.ts`, `tests/map-assistant-response.test.mjs`.
+- 검증: Python 단위 시험 14개, 지도 앱 Node 시험 38개, 두 타입 검사와 변경 UI 파일 ESLint 통과. 실제 로컬 모델의 합성 카탈로그로 “메카 빌딩으로 이동해줘”와 “메카 빌딩으로 이동해 줘”가 동일한 `layer.flyTo`·`L002` 계획을 반환했다. Vite에서 새 응답 모듈을 제공하는 것을 확인했다. 플래너 재시작 후 PID 9132, `/health`의 `ready`, 지도 앱을 통한 인증 없는 `/plan`의 HTTP 401을 확인했다.
+- 다음에 할 일: 로그인한 지도 앱에서 이동 명령과 완료 문구를 확인한다.
+- 결정 필요: 없음.
+
+### 2026-12-09 12:24 · Codex · 로컬 지도 앱의 플래너 옵션 적용
+
+- 한 일: 추론 서버는 planner로 실행 중이었지만 지도 앱에 플래너 옵션이 전달되지 않아 기존 `/interpret` 요청이 503을 받았다. `localhost:5000`의 지도 앱을 `VITE_USE_LOCAL_SDK=true`, `VITE_MAP_ASSISTANT_PLANNER=true`로 재시작했다(PID 52380).
+- 바꾼 파일: `SESSION.md`에 실행 기록을 추가했다.
+- 검증: 지도 앱 페이지 HTTP 200, 제공된 AssistantChat 모듈에서 두 플래그 활성화, 추론 서버 `/health`의 `ready`, 지도 앱 프록시를 통한 인증 없는 `/plan` 요청의 HTTP 401을 확인했다.
+- 다음에 할 일: 브라우저 페이지를 새로고침해 로그인된 Time Control 대화창에서 지도 명령을 확인한다.
+- 결정 필요: 없음.
+
+### 2026-12-09 12:21 · Codex · 로컬 AI Assistant planner 실행
+
+- 한 일: `127.0.0.1:8012`를 사용하던 AI Assistant 프로세스(PID 2728)를 확인하고 종료했다. 기존 인증 주소를 재사용해 같은 포트에 `--engine planner`로 실행했다.
+- 바꾼 파일: `SESSION.md`에 실행 기록을 추가했다.
+- 검증: 새 리스너 PID 55684, `GET /health`의 `ready`, 인증 없는 `POST /plan`의 HTTP 401, `POST /interpret`의 HTTP 503을 확인했다.
+- 다음에 할 일: 플래너 옵션이 켜진 지도 앱의 Time Control에서 실제 명령을 확인한다.
+- 결정 필요: 없음.
+
 ### 2026-12-09 · Codex · map-sdk 내장 지도 기능 11개 연결
 
 - 한 일: 확대·축소, 2D·3D 보기, 장소 검색·이동, 영상 레이어 불투명도, 분할 비교, 시각·그림자, 측정·그리기·스크린샷 패널을 연결했다. 장소 선택과 카메라 도착을 기다린 뒤 다음 단계를 실행한다. 도구 인자 형식은 레지스트리로 생성하고, 장소 별칭과 불투명도의 명시적인 수치를 입력 문장과 확인했다.
