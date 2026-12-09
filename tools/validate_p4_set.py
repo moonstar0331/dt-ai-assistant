@@ -10,7 +10,7 @@ import unicodedata
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "registry"))
-from registry import Registry  # noqa: E402
+from registry import Registry, valid_arguments  # noqa: E402
 
 V4 = ROOT / "data" / "v4"
 FIXTURE = ROOT / "data" / "v2" / "catalog-fixture.json"
@@ -24,9 +24,12 @@ REASONS = ("cityNotPermitted", "cityLoadFailed", "serviceUnavailable", "sessionC
 ENV_DEFAULTS = {"catalogRef": "default", "assetServiceOpen": False, "selectedCity": None,
                 "userCityScope": None, "cityLoad": "ok", "sessionChangeAfterStep": None}
 BIDI = set("‎‏‪‫‬‭‮⁦⁧⁨⁩")
-KEY_KIND = {"layer.show": "layer", "layer.hide": "layer", "layer.flyTo": "layer", "basemap.select": "basemap", "service.open": "service"}
-ARG_NAME = {"layer.show": "layer", "layer.hide": "layer", "layer.flyTo": "layer", "basemap.select": "basemap",
-            "service.open": "service", "asset.selectCity": "amana", "asset.setFacilityType": "assetType"}
+# The frozen experiment imports these dictionaries for its original single-argument tools.
+LEGACY_INPUTS = {feature["id"]: feature["input"][0] for feature in Registry.load().features
+                 if len(feature["input"]) == 1 and (feature.get("intent") or feature["id"] == "asset.selectCity")}
+ARG_NAME = {tool: field["name"] for tool, field in LEGACY_INPUTS.items()}
+KEY_KIND = {tool: field["catalog"] for tool, field in LEGACY_INPUTS.items()
+            if field["type"] == "catalogKey" and field["catalog"] != "city"}
 ASSET_SERVICE = "S1"
 ASSET_TOOLS = {"asset.selectCity", "asset.setFacilityType"}
 DUPLICATE_LIMIT = 0.60
@@ -49,10 +52,9 @@ def read_rows(path):
 def catalog_keys():
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
     states = set(fixture["states"])
-    keys = {}
+    keys = {"city": set(CITIES)}
     for group, kind in (("layers", "layer"), ("basemaps", "basemap"), ("services", "service"), ("assets", "asset")):
-        for entry in fixture["base"][group]:
-            keys[entry["key"]] = kind
+        keys[kind] = {entry["key"] for entry in fixture["base"][group]}
     return keys, states
 
 
@@ -100,7 +102,7 @@ def simulate(row):
     return state, "completed", None, None
 
 
-def check_row(row, split, keys, registry_ids, allow_unreviewed):
+def check_row(row, split, keys, inputs_by_tool, allow_unreviewed):
     problems = []
     rid = row.get("id", "?")
 
@@ -161,22 +163,11 @@ def check_row(row, split, keys, registry_ids, allow_unreviewed):
         return problems
     for index, step in enumerate(plan, 1):
         tool = step.get("tool") if isinstance(step, dict) else None
-        if tool not in registry_ids:
+        if not isinstance(tool, str) or tool not in inputs_by_tool:
             fail(f"{index}단계 tool이 레지스트리에 없습니다: {tool!r}")
             return problems
-        args = step.get("args")
-        name = ARG_NAME[tool]
-        if not isinstance(args, dict) or set(args) != {name}:
-            fail(f"{index}단계 args는 {{{name!r}}} 하나여야 합니다.")
-            return problems
-        value = args[name]
-        if tool in KEY_KIND:
-            if keys[0].get(value) != KEY_KIND[tool]:
-                fail(f"{index}단계 {name}={value!r}가 카탈로그의 {KEY_KIND[tool]} 키가 아닙니다.")
-        elif tool == "asset.selectCity" and value not in CITIES:
-            fail(f"{index}단계 amana={value!r}가 지원 도시가 아닙니다.")
-        elif tool == "asset.setFacilityType" and value not in ASSET_TYPES:
-            fail(f"{index}단계 assetType={value!r}가 잘못됐습니다.")
+        if not valid_arguments(inputs_by_tool[tool], step.get("args"), keys[0]):
+            fail(f"{index}단계 {tool}의 args가 레지스트리의 인자 이름·형식·범위와 일치하지 않습니다.")
     if problems:
         return problems
 
@@ -262,13 +253,13 @@ def check_row(row, split, keys, registry_ids, allow_unreviewed):
 def validate(path, split, allow_unreviewed=False, partial=False, other=None):
     rows = read_rows(path)
     keys = catalog_keys()
-    registry_ids = {feature["id"] for feature in Registry.load().features}
+    inputs_by_tool = {feature["id"]: feature["input"] for feature in Registry.load().features}
     problems, seen_ids, groups = [], set(), defaultdict(list)
     for number, row in rows:
         if row.get("id") in seen_ids:
             problems.append(f"{row.get('id')}: id가 중복됩니다.")
         seen_ids.add(row.get("id"))
-        problems += [f"{p} (줄 {number})" for p in check_row(row, split, keys, registry_ids, allow_unreviewed)]
+        problems += [f"{p} (줄 {number})" for p in check_row(row, split, keys, inputs_by_tool, allow_unreviewed)]
         groups[row.get("groupId")].append(row)
     for gid, members in groups.items():
         if sorted(r.get("language") for r in members) != sorted(LANGUAGES):

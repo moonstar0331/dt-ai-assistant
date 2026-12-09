@@ -1,5 +1,7 @@
 """Read access to the feature registry. Callers use this interface, not the JSON layout."""
 
+from datetime import date
+from decimal import Decimal
 import json
 from pathlib import Path
 import re
@@ -7,6 +9,43 @@ import unicodedata
 
 DEFAULT_PATH = Path(__file__).resolve().with_name("features.json")
 LANGUAGES = ("ko", "en", "ar")
+CATALOG_KINDS = {"layer", "basemap", "service", "city"}
+INPUT_NAME = re.compile(r"[a-z][a-zA-Z0-9]*")
+NUMBER = re.compile(r"-?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)")
+DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+TIME = re.compile(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]")
+
+
+def valid_date(value):
+    if not isinstance(value, str) or not DATE.fullmatch(value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def valid_argument(field, value, catalog):
+    if not isinstance(value, str) or not value.strip():
+        return False
+    kind = field["type"]
+    if kind == "catalogKey":
+        return value in catalog[field["catalog"]]
+    if kind == "enum":
+        return value in field["values"]
+    if kind == "number":
+        return bool(NUMBER.fullmatch(value)) and Decimal(str(field["min"])) <= Decimal(value) <= Decimal(str(field["max"]))
+    if kind == "date":
+        return valid_date(value)
+    if kind == "time":
+        return bool(TIME.fullmatch(value))
+    return kind == "string"
+
+
+def valid_arguments(fields, args, catalog):
+    return (isinstance(args, dict) and len(args) <= 3 and args.keys() == {field["name"] for field in fields}
+            and all(valid_argument(field, args[field["name"]], catalog) for field in fields))
 
 
 def normalize(text):

@@ -81,8 +81,9 @@ class Completion:
 
 
 class LlamaServer:
-    def __init__(self, model):
+    def __init__(self, model, *, request_timeout=90):
         self.model = model
+        self.request_timeout = request_timeout
         self.process = self.worker = None
         self.diagnostics = deque(maxlen=15)
 
@@ -138,7 +139,8 @@ class LlamaServer:
                 "chat_template_kwargs": {"enable_thinking": False}, "reasoning_effort": "none",
                 "response_format": {"type": "json_schema",
                                     "json_schema": {"name": "map_command", "strict": True, "schema": schema}}}
-        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=90)
+        started = perf_counter()
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=self.request_timeout)
         chunks, usage, timings = [], {}, {}
         finish, thinking = None, False
         try:
@@ -148,6 +150,8 @@ class LlamaServer:
             if response.status != 200:
                 raise RuntimeError(f"로컬 완료 요청 실패 (HTTP {response.status})")
             for line in response:
+                if perf_counter() - started >= self.request_timeout:
+                    raise TimeoutError("Local completion exceeded its time limit")
                 if not line.startswith(b"data:"):
                     continue
                 payload = line[5:].strip()

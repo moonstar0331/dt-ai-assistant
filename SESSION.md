@@ -68,6 +68,59 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-09 11:41 · Codex · M0 서버 플래너와 지도 앱 단계 실행 연결
+
+- 한 일: `--engine planner`에서 로컬 Qwen3.5-4B를 자식 프로세스로 운영하는 `POST /plan`, 요청 날짜·후보 키·레지스트리 인자 검사, 지도 앱 플래그·계획 미리보기·확인·단계 실행·도시 후보 선택과 공통 서비스 도구 채널을 연결했다. 예시 9개를 유지하고 예시의 Asset Analysis 서비스 키를 실제 요청에 맞춰 넣었다.
+- 바꾼 파일:
+  - 서버 저장소: `tools/serve_map_assistant.py`, `tools/measure_llama_server.py`, `tools/map_planner.py`, `tools/check_registry.py`, `tools/validate_p4_set.py`, `tools/test_serve_map_assistant.py`, `registry/registry.py`, `registry/features.json`, `registry/SCHEMA.md`, `README.md`, `docs/plans.md`, `SESSION.md`.
+  - 지도 앱: `vite.config.ts`, `map-sdk/src/services/mapAssistant.ts`, `map-sdk/src/state/uiStore.ts`, `map-sdk/src/i18n/messages.ts`, `map-sdk/src/components/shared/MfePluginRenderer.tsx`, `map-sdk/src/components/shell/`의 `serviceControls.ts`, `serviceMenu.ts`, `useOpenServiceMenu.tsx`, `BottomPanel/BottomControl.tsx`, `AssistantChat/`의 `AssistantChat.tsx`, `AssistantChat.css`, `assistantPlan.ts`, `assistantPlanApp.ts`, `assistantPlanDeps.ts`. `tests/map-assistant-plan.test.mjs`, `tests/map-assistant-plan-app.test.mjs`를 확장했다. 두 Node 시험 파일은 기존 `.gitignore`의 `/tests/**/*.test.mjs` 대상이다.
+- 검증(실행한 것만):
+  - `& .\.ai-poc\llm-venv\Scripts\python.exe -m unittest discover -s tools -p "test_*.py"` → 12개 통과. 기본 서버의 `/plan` 404, planner의 `/interpret` 503, 인증, 범위 밖 숫자, 후보 밖 키, 거부, 타임아웃과 정상 계획을 확인했다.
+  - 설치된 `tsc -b`와 `tsc -p map-sdk/tsconfig.json --noEmit` → 둘 다 통과. `node --test tests/map-assistant-*.test.mjs` → 34개 통과. 변경 파일 ESLint는 기존과 같은 8개 오류·2개 경고가 남았음을 HEAD와 대조했다.
+  - `tools/check_registry.py --check-sources` → 기능 7개·소스 19개 통과. `tools/validate_p4_set.py validate --split dev` → 24그룹 통과. 임시 합성 자료로 0개·3개 인자와 잘못된 날짜 검사, `validate --split test`·`verify`를 확인했다. 실제 평가용 test 파일은 열지 않았다.
+  - 가짜 인증·임의 포트에서 실제 llama-server로 `/plan` 5개를 한 세트 실행 → 최종 5개 모두 HTTP 200(764~1,964ms). 초기에는 Asset Analysis의 앱 서비스 키를 거부해 예시 서비스 키 연결을 보완하고 다시 검증했다. 최종에는 위성영상→메디나 빌딩 요청만 마카 빌딩을 골랐다. 후보 검색 1위는 메디나 빌딩이었고 서버는 마카 키도 유효한 후보로 확인했다. [실제 모델 계획과 지연](docs/plans.md#최신-결과--m0-공통-연결-2026-12-09). 두 실행 모두 자식 프로세스 종료를 확인했다.
+- 실행 방법: 서버 프로젝트의 PowerShell에서 `$py = ".\.ai-poc\llm-venv\Scripts\python.exe"`를 설정하고 `& $py tools\serve_map_assistant.py --engine planner --auth-url http://localhost:8000/dt-back-auth/api/get/user-context`를 실행한다. 지도 앱의 PowerShell에서 `$env:VITE_USE_LOCAL_SDK='true'`와 `$env:VITE_MAP_ASSISTANT_PLANNER='true'`를 지정하고 `pnpm dev`로 띄운다. 되돌릴 때는 `--engine v3`와 `$env:VITE_MAP_ASSISTANT_PLANNER='false'`로 각각 다시 실행한다.
+- 다음에 할 일: 사용자가 Time Control에서 계획 미리보기·실행을 확인한다. 이후 map-sdk 내장 기능을 추가하고 Terrain → Sunlight → Visibility 순서로 진행한다.
+- 결정 필요: 브라우저 확인은 남아 있다. 실제 모델에서 대상 오답이 관찰되어 기본 엔진은 v3로 유지한다.
+
+### 2026-12-09 · Codex · map-sdk 다음 Terrain·Sunlight·Visibility 순서 확정
+
+- 한 일: 사용자 지시에 따라 M0 공통 연결 → map-sdk 기능 추가 및 화면 확인 → Terrain → Sunlight → Visibility 순서를 확정했다. Terrain 작업의 선행 조건에도 지도 기능 확인을 넣었다.
+- 바꾼 파일: `docs/plans.md`, `docs/codex-requests-m0-m3.md`, `docs/p4-usecase-services.md`, `SESSION.md`.
+- 검증(실행한 것만): PowerShell과 `rg`로 세 문서가 같은 실행 순서를 가리키는지 확인했다.
+- 다음에 할 일: M0 공통 연결 뒤 map-sdk 내장 기능을 추가한다.
+- 결정 필요: 없음.
+
+### 2026-12-09 · Codex · map-sdk 내장 지도 기능 우선순위 반영
+
+- 한 일: map-sdk 내장 기능을 기본 usecase 서비스보다 먼저 다루도록 P4 계획을 갱신했다. 확대·축소, 2D·3D 전환, 장소 검색·이동을 첫 추가 범위로 정리했다. 레이어 투명도·분할 보기·시간·그림자와 측정·그리기·캡처는 뒤 단계로 적었다.
+- 바꾼 파일: `docs/plans.md`, `SESSION.md`.
+- 검증(실행한 것만): `rg`와 소스 읽기로 레지스트리의 도구와 `assistantPlanApp.ts`의 연결을 대조했다. `RightNavCtrl.tsx`, `LocationSearch.tsx`, `LayerManager.ts`, `TimeControl.tsx`, `MeasureManager.ts`에서 내장 기능의 기존 호출 경로를 확인했다. 문서 작업으로 브라우저 검증은 실행하지 않았다.
+- 다음에 할 일: M0에서 기존 지도 도구의 복합 명령을 화면으로 확인하고, 확대·축소·2D·3D 전환·장소 검색 연결의 구현 계획을 확정한다.
+- 결정 필요: 세부 구현 범위는 첫 추가 단계 계획에서 확정.
+
+### 2026-12-09 · Claude · 세 서비스 저장소 변경 승인, Codex 요청문 작성
+- 사용자 결정: Terrain·Sunlight·Visibility에 `feature/ai-poc` 브랜치를 만들어 진행, 순서는 M0 → Terrain → Sunlight → Visibility, 영역·관측점은 사람이 지정(권고대로). 토큰 사정으로 구현은 Codex에 맡기기로 해 요청문 4개를 `docs/codex-requests-m0-m3.md`에 작성했다.
+- 요청문 핵심: 요청 1(M0) = 서버 `/plan`·`--engine planner`, 도구 인자 0~3개 확장(레지스트리 기반 검증, `number`·`date`·`time` 타입), 지도 앱 공통 서비스 도구 채널(`serviceControls.ts`)·단계 실행기 어댑터·챗봇 연결(플래그, 미리보기·확인, i18n). 요청 2~4 = 서비스 저장소에 `registerServiceControls` 등록(도구 id: `terrain.setBaseHeight/run/clear`, `sunlight.setDate/setTimeRange/setGrid/run/clear`, `visibility.setHeading/setDistance/setFov/setHeight/run/clear`), 지도 클릭이 필요한 동작은 등록하지 않고 `needsInput`으로 응답.
+- 바꾼 파일: `docs/codex-requests-m0-m3.md`(신규), `docs/plans.md`, `SESSION.md`. 코드 변경 없음.
+- 다음에 할 일: 사용자가 요청 1을 Codex에 전달 → 완료 보고 시 Claude가 검증 → 요청 2~4 순서대로.
+- 결정 필요: 없음.
+
+### 2026-12-09 · Claude · 세 usecase 서비스 인벤토리, M0~M3 제안(승인 대기)
+- 한 일: 읽기 전용 에이전트 3개로 Sunlight·Terrain·Visibility 마이크로프론트엔드를 조사하고 `docs/p4-usecase-services.md`에 정리했다. 결론: 세 서비스 모두 Zustand도 외부 호출 함수도 없고 상태가 컴포넌트 내부에 있으며, 서버 데이터를 바꾸는 동작은 없다. 영역·관측점 지정은 지도 클릭이 필요해 사람이 하고, 파라미터 설정·실행·초기화는 챗봇이 맡을 수 있다.
+- 제안: M0 백본(서버 `/plan` + 지도 앱 계획 미리보기·확인, 기존 도구로 복합 요청) → M1 Sunlight → M2 Terrain → M3 Visibility. 도구 인자 규칙을 1개에서 0~3개로 넓혀야 하고 플래너 입력에 `today`가 필요.
+- 바꾼 파일: `docs/p4-usecase-services.md`(신규), `docs/plans.md`, `SESSION.md`. 다른 저장소 수정 없음.
+- 다음에 할 일: 사용자 승인(세 서비스 저장소의 `feature/ai-poc` 브랜치와 컨트롤 등록 코드) 후 M0부터. M0는 추가 승인 없이 시작 가능.
+- 결정 필요: 서비스 저장소 변경 승인, 순서.
+
+### 2026-12-09 · Claude · 방향 전환(Sunlight·Terrain·Visibility 우선), F1 빠른 dev 확인, 서버용 플래너 모듈
+- 사용자 지시: 실험은 최소로, 화면으로 빠르게 확인하고 싶고 자산 분석에 치우치지 말고 기본 usecase 서비스인 **Terrain Analysis·Visibility Analysis·Sunlight Analysis를 먼저** 진행하기로 했다. 후속 선택지 중 1번(설계 조정)은 최소 실험으로만 진행한다.
+- 한 일: 직전 E-23 결과를 커밋(`0ee7ff0`). 도시 이름 사전으로 계산한 `cityNames` 한 줄을 플래너 입력에 더한 F1 프롬프트를 dev v4에서 **한 번만** 확인: 종단 68/72(K1 dev 66/72), 계획 66/72, 단일 17/18·복합 23/24·막힘 16/18·보류 10/12, **잘못된 실행 2건(`v4v-028`, `v4v-029`)**(K1 dev 0건). 확정 개선이 아니므로 더 파지 않았다. 서버용 모듈 `tools/map_planner.py`(요청 카탈로그 파싱·후보 좁히기·키 검증·프롬프트 F1)와 `tools/planner_f1_dev.py`를 만들었다.
+- 세 서비스 소스를 읽기 전용 에이전트로 조사 중(Sunlight·Terrain·Visibility). Visibility 결과: 서비스에 Zustand 스토어도 외부 호출 가능한 함수도 없고 전부 컴포넌트 내부 상태와 마우스 클릭 기반, 서버 호출 없음(Cesium 클라이언트 연산).
+- 바꾼 파일: `tools/map_planner.py`, `tools/planner_f1_dev.py`(신규, 미커밋), `SESSION.md`.
+- 다음에 할 일: 세 서비스 조사 결과로 챗봇이 할 수 있는 기능을 고르고 화면에서 가장 빠르게 확인할 경로를 제안.
+- 결정 필요: 세 서비스 중 첫 데모 범위(조사 후 제안).
+
 ### 2026-12-09 · Claude · E-23 P4 결승(test) 실행·보고 — 게이트 미달
 - 한 일: 사전 점검(test 잠금·동결 해시·모델·실행 파일 해시) 통과 후 K1과 hybrid(기준)를 잠긴 P4 test 72행에 각 1회 실행하고 보고서 `data/v4/reports/p4-finalists.md`를 썼다. 도구는 `id`·`text`·시작 상태만 읽었고 결과로 아무것도 고치지 않았다.
 - 결과: K1 종단 59/72, 잘못된 실행 3건, 요청하지 않은 단계 4행, 단일 17/18, 복합 17/24(한국어 6/8 기준에 4/8), 막힘 행 필터 적용 0건, P95 1.07초. hybrid 종단 26/72, 잘못된 실행 15건, 복합 0/24. **게이트 기준 ①·③ 미달 → 게이트를 닫지 않음.**

@@ -2,19 +2,21 @@
 
 import argparse
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "registry"))
-from registry import ID_PATTERN, LANGUAGES, normalize  # noqa: E402
+from registry import CATALOG_KINDS, ID_PATTERN, INPUT_NAME, LANGUAGES, normalize  # noqa: E402
 
 WORKSPACE = ROOT.parent
 STATUSES = {"discovered", "wired", "verified"}
-SURFACES = {"map", "asset", "management"}  # extended when a new app surface is registered
+SURFACES = {"map", "asset", "terrain", "sunlight", "visibility", "management"}
 SAFETY = {"readOnly"}  # "mutating" is not registered in P4 (design W4-5)
-INPUT_TYPES = {"string", "catalogKey", "enum"}
+TYPE_FIELDS = {"string": set(), "catalogKey": {"catalog"}, "enum": {"values"}, "number": {"min", "max"},
+               "date": set(), "time": set()}
 INTENTS = {"SHOW_LAYER", "HIDE_LAYER", "FLY_TO_LAYER", "SELECT_BASEMAP", "OPEN_SERVICE", "SET_ASSET_TYPE"}
 REQUIRED = ("id", "status", "surface", "title", "aliases", "arabicReviewed", "input", "result", "preconditions",
             "handler", "sources", "safety")
@@ -23,6 +25,26 @@ SECRET_HINTS = ("password", "secret", "token", "apikey", "api_key", "bearer ")
 
 def string_list(value):
     return isinstance(value, list) and all(isinstance(item, str) and item.strip() for item in value)
+
+
+def valid_input(item):
+    if not isinstance(item, dict) or not isinstance(item.get("type"), str):
+        return False
+    kind = item["type"]
+    if kind not in TYPE_FIELDS or set(item) != {"name", "type", "required", "description"} | TYPE_FIELDS[kind]:
+        return False
+    if not isinstance(item["name"], str) or not INPUT_NAME.fullmatch(item["name"]) \
+            or not isinstance(item["required"], bool) or not isinstance(item["description"], str) \
+            or not item["description"].strip():
+        return False
+    if kind == "catalogKey":
+        return isinstance(item["catalog"], str) and item["catalog"] in CATALOG_KINDS
+    if kind == "enum":
+        return string_list(item["values"]) and bool(item["values"]) and len(item["values"]) == len(set(item["values"]))
+    if kind == "number":
+        low, high = item["min"], item["max"]
+        return all(type(value) is int or type(value) is float and math.isfinite(value) for value in (low, high)) and low <= high
+    return True
 
 
 def check_feature(feature, problems):
@@ -62,13 +84,17 @@ def check_feature(feature, problems):
         fail("preconditions는 문장 목록이어야 합니다.")
     if not string_list(feature["result"]) or not feature["result"]:
         fail("result는 상태 이름 목록이어야 합니다.")
-    if not isinstance(feature["input"], list):
-        fail("input은 목록이어야 합니다.")
+    if not isinstance(feature["input"], list) or len(feature["input"]) > 3:
+        fail("input은 인자 0~3개의 목록이어야 합니다.")
     else:
+        names = set()
         for item in feature["input"]:
-            if not isinstance(item, dict) or set(item) != {"name", "type", "required", "description"} \
-                    or item["type"] not in INPUT_TYPES or not isinstance(item["required"], bool):
+            if not valid_input(item):
                 fail(f"input 항목 형식이 잘못됐습니다: {item!r}")
+                continue
+            if item["name"] in names:
+                fail(f"input 이름이 중복됩니다: {item['name']}")
+            names.add(item["name"])
     refs = [feature["handler"], *feature["sources"]]
     for ref in refs:
         if not isinstance(ref, dict) or not all(isinstance(ref.get(key), str) and ref[key] for key in ("repo", "ref", "path")):

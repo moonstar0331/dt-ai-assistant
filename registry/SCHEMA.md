@@ -15,19 +15,32 @@
 | 필드 | 필수 | 설명 |
 | --- | --- | --- |
 | `id` | 필수 | `영역.동작` 형식의 유일한 식별자(예: `service.open`). 소문자와 점, camelCase만 |
-| `surface` | 필수 | 이 기능을 실행하는 앱 영역: `map`(메인 지도 셸), `asset`(자산 분석 등 usecase 서비스, 지도 셸 안의 마이크로프론트엔드), `management`(관리자 콘솔) 등. 같은 서버·같은 플래너를 쓰되 실행기는 영역마다 있다(2026-12-09) |
+| `surface` | 필수 | 실행 영역. `map`(메인 지도), `asset`, `terrain`, `sunlight`, `visibility`(지도 셸 안의 서비스), `management`(관리자 콘솔) |
 | `status` | 필수 | `discovered`(소스에서 발견) → `wired`(앱 쪽 실행 경로가 연결됨) → `verified`(자동 시험으로 확인됨). 확인하지 못한 항목은 `discovered`로 둔다 |
 | `title` | 필수 | `{ko, en, ar}` 사용자에게 보이는 기능 이름 |
 | `aliases` | 필수 | `{ko, en, ar}` 각 언어의 호출 표현 목록(3언어 모두 비어 있으면 안 된다. 아랍어는 번역기 기반이면 `arabicReviewed: false`) |
 | `arabicReviewed` | 필수 | 아랍어 별칭을 원어민이 검수했는지(현재 모두 `false`) |
 | `intent` | 선택 | 기존 단일 명령 의도(`SHOW_LAYER` 등)에 대응하면 그 이름 |
-| `input` | 필수 | 입력 인자 목록. 각 항목 `{name, type, required, description}`, `type`은 `string`, `catalogKey`, `enum` 중 하나 |
+| `input` | 필수 | 0~3개 인자 목록. 각 항목에 `name`, `type`, `required`, `description`이 필요하다. 인자가 없는 `run`·`clear` 등은 빈 목록을 쓴다. |
 | `result` | 필수 | 앱이 돌려주는 결과 상태 이름 목록(앱 코드의 실제 상태 문자열) |
 | `preconditions` | 필수 | 실행 전에 만족해야 하는 조건 설명 목록(문장). 비어 있을 수 있다 |
 | `handler` | 필수 | 앱 안의 실제 실행 경로: `{repo, ref, path, symbol, note}`. 검사 스크립트가 `git show <ref>:<path>`로 파일이 있고 `symbol`이 들어 있는지 확인한다 |
 | `sources` | 필수 | 근거 소스 목록 `{repo, ref, path, symbol?}`. 읽기만 한 파일 |
 | `safety` | 필수 | `readOnly`(서버 데이터를 바꾸지 않음) 또는 `mutating`. **`mutating`은 P4 범위에서 등록하지 않는다** |
 | `notes` | 선택 | 알려진 한계, 미연결 사항 |
+
+## 인자 형식
+
+플래너 출력의 `args`는 레지스트리에 선언된 인자 이름과 값(문자열)을 담는다. 이름은 소문자로 시작하는 camelCase이며 한 도구 안에서 중복될 수 없다.
+
+| `type` | 추가 필드와 검증 |
+| --- | --- |
+| `string` | 비어 있지 않은 문자열 |
+| `catalogKey` | `catalog` 필수. `layer`, `basemap`, `service`는 모델에 제시한 후보 키, `city`는 자산 분석의 지원 도시 코드 |
+| `enum` | `values`에 허용 문자열을 중복 없이 선언 |
+| `number` | 유한한 숫자 `min`·`max` 필수. 양 끝을 포함하며 입력은 십진수 문자열 |
+| `date` | 유효한 달력 날짜 `YYYY-MM-DD` |
+| `time` | 24시간제 `HH:mm` |
 
 ## 상태 정의
 - `discovered`: 소스에서 호출 경로를 찾았지만 끝까지 연결되지 않았거나 확인하지 못했다.

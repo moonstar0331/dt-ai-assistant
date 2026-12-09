@@ -33,6 +33,7 @@
         {
           "name": "layer",
           "type": "catalogKey",
+          "catalog": "layer",
           "required": true,
           "description": "사용자 카탈로그의 레이어 키. 문장 속 이름을 실행 시점에 조회한다"
         }
@@ -101,6 +102,7 @@
         {
           "name": "layer",
           "type": "catalogKey",
+          "catalog": "layer",
           "required": true,
           "description": "사용자 카탈로그의 레이어 키"
         }
@@ -163,6 +165,7 @@
         {
           "name": "layer",
           "type": "catalogKey",
+          "catalog": "layer",
           "required": true,
           "description": "사용자 카탈로그의 레이어 키"
         }
@@ -224,6 +227,7 @@
         {
           "name": "basemap",
           "type": "catalogKey",
+          "catalog": "basemap",
           "required": true,
           "description": "사용자 카탈로그의 배경 지도 키"
         }
@@ -284,6 +288,7 @@
         {
           "name": "service",
           "type": "catalogKey",
+          "catalog": "service",
           "required": true,
           "description": "사용자 카탈로그의 서비스 키(권한이 있는 서비스만 목록에 나온다)"
         }
@@ -345,6 +350,7 @@
         {
           "name": "assetType",
           "type": "enum",
+          "values": ["park", "school", "hospital", "mosque", "all"],
           "required": true,
           "description": "park, school, hospital, mosque, all"
         }
@@ -428,6 +434,7 @@
         {
           "name": "amana",
           "type": "catalogKey",
+          "catalog": "city",
           "required": true,
           "description": "사용자가 선택할 수 있는 아마나(현재 Makkah 002001, Madinah 003001). 후보는 실행 시점에 getSelectableAmanas로 조회한다"
         }

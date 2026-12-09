@@ -45,7 +45,7 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 ```powershell
 & $py -m unittest discover -s tools -p "test_*.py"
 ```
-`Ran 7 tests ... OK`가 나오면 정상이다. (`-m unittest test_serve_map_assistant`처럼 모듈 이름만 쓰면 루트에서는 모듈을 찾지 못한다. 반드시 `discover -s tools`를 쓴다.)
+`Ran 12 tests ... OK`가 나오면 정상이다. (`-m unittest test_serve_map_assistant`처럼 모듈 이름만 쓰면 루트에서는 모듈을 찾지 못한다. 반드시 `discover -s tools`를 쓴다.)
 
 ### 2. 모델만 단독으로 확인
 서버나 지도 없이 모델이 문장을 어떻게 해석하는지만 본다.
@@ -76,6 +76,27 @@ $env:VITE_USE_LOCAL_SDK = "true"
 pnpm dev
 ```
 브라우저에서 `http://localhost:5000`에 접속해 로그인한 뒤 **Time Control → AI Assistant**에서 "메디나 빌딩을 보여줘"를 보낸다. 프론트 dev 서버가 `/ksa-msa/map-assistant/interpret` 요청을 `http://127.0.0.1:8012`의 추론 서버로 전달한다. 서버 주소나 포트를 바꿨다면 `$env:MAP_ASSISTANT_URL = "http://127.0.0.1:<포트>"`를 설정한다.
+
+### 선택 실행 — 복합 요청 플래너 (M0)
+
+터미널 A에서 기존 서버를 종료한 뒤, 설치된 로컬 4B 모델로 플래너를 실행한다.
+
+```powershell
+& $py tools\serve_map_assistant.py --engine planner --auth-url http://localhost:8000/dt-back-auth/api/get/user-context
+```
+
+터미널 B에서 로컬 SDK와 플래너 옵션을 켜고 지도 앱을 다시 실행한다.
+
+```powershell
+cd D:\dt-cloud\KSA-MFA\ksa-platform-front-map
+$env:VITE_USE_LOCAL_SDK = "true"
+$env:VITE_MAP_ASSISTANT_PLANNER = "true"
+pnpm dev
+```
+
+**Time Control → AI Assistant**에서 “타이프 정사영상을 켜고 도로망은 꺼 줘”처럼 현재 레이어 목록에 있는 대상으로 확인한다. 두 단계 이상이면 미리보기에 나온 대상과 동작을 확인한 뒤 실행한다.
+
+기본 방식으로 돌아가려면 서버를 `--engine v3`로 재시작하고, 지도 앱을 띄운 PowerShell에서 `$env:VITE_MAP_ASSISTANT_PLANNER = "false"`로 설정한 뒤 `pnpm dev`를 다시 실행한다.
 
 ### 4. 자주 만나는 오류
 | 증상 | 원인과 해결 |

@@ -2,6 +2,7 @@ import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from threading import Event, Thread
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock
 
@@ -52,13 +53,13 @@ class ModelApiTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         return server.server_port
 
-    def post(self, port, data, token="valid", **headers):
+    def post(self, port, data, token="valid", *, path="/interpret", **headers):
         connection = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
         try:
             values = {"Content-Type": "application/json", **headers}
             if token is not None:
                 values["Cookie"] = f"JWT-TOKEN={token}; XSRF-TOKEN=other"
-            connection.request("POST", "/interpret", json.dumps(data, ensure_ascii=False).encode("utf-8"), values)
+            connection.request("POST", path, json.dumps(data, ensure_ascii=False).encode("utf-8"), values)
             response = connection.getresponse()
             return response.status, json.loads(response.read())
         finally:
@@ -159,6 +160,107 @@ class ModelApiTest(unittest.TestCase):
             worker.join(3)
         self.assertEqual(replies[0][0], 200)
         self.assertEqual(self.post(port, {"text": TEXT})[0], 200)
+
+    def setup_planner(self):
+        from map_planner import Planner
+        from registry import Registry
+
+        features = list(Registry.load().features)
+        for tool, fields in (
+            ("terrain.setRange", [
+                {"name": "meters", "type": "number", "min": 1, "max": 1000, "description": "Height in meters"},
+                {"name": "day", "type": "date", "description": "Analysis day"},
+                {"name": "time", "type": "time", "description": "Start time"},
+            ]),
+            ("terrain.clear", []),
+        ):
+            features.append({"id": tool, "surface": "terrain", "safety": "readOnly", "status": "wired",
+                             "input": fields, "title": {"en": "Terrain tool"}})
+        llama = Mock()
+        encoder = Mock()
+        encoder.encode.side_effect = lambda names, _prefix: names
+        encoder.scores.side_effect = lambda _text, names: [1.0 if name == "Library" else -1.0 for name in names]
+        planner = Planner(llama, examples=[], encoder=encoder, registry=Registry(features))
+        port = self.start(create_server(("127.0.0.1", 0), self.verify, plan=planner.plan))
+        body = {"text": "Show the Library and switch to Satellite", "surface": "map",
+                "state": {"assetServiceOpen": False, "selectedCity": None, "today": "2028-02-29"},
+                "catalog": {"layers": [{"key": "L1", "names": ["Library"]}]
+                            + [{"key": f"X{i}", "names": [f"Tower {i}"]} for i in range(9)],
+                            "basemaps": [{"key": "B1", "names": ["Satellite"]}], "services": []}}
+        return port, llama, encoder, body
+
+    @staticmethod
+    def fake_plan(llama, steps=(), decision="plan", candidates=()):
+        reply = {"decision": decision, "steps": list(steps), "candidates": list(candidates)}
+        llama.complete.return_value = SimpleNamespace(reply=json.dumps(reply))
+        return reply
+
+    def test_plan_returns_a_valid_plan_and_uses_catalog_search(self):
+        port, llama, encoder, body = self.setup_planner()
+        result = self.fake_plan(llama, [
+            {"tool": "layer.show", "args": {"layer": "L1"}},
+            {"tool": "basemap.select", "args": {"basemap": "B1"}},
+        ])
+        self.assertEqual(self.post(port, {"text": TEXT}), (503, {"error": "unavailable"}))
+        self.assertEqual(self.post(port, body, token=None, path="/plan"), (401, {"error": "unauthorized"}))
+        llama.complete.assert_not_called()
+        self.assertEqual(self.post(port, body, path="/plan"), (200, result))
+        encoder.encode.assert_called_once()
+        encoder.scores.assert_called_once()
+        messages, schema = llama.complete.call_args.args
+        self.assertIn("today=2028-02-29", messages[-1]["content"])
+        self.assertIn("meters (number 1..1000:", messages[0]["content"])
+        self.assertIn("terrain.clear", schema["properties"]["steps"]["items"]["properties"]["tool"]["enum"])
+
+        asset_key = '["analysis",100,1]'
+        body["catalog"]["services"] = [{"key": asset_key, "names": ["Asset Analysis"]}]
+        steps = [
+            {"tool": "service.open", "args": {"service": asset_key}},
+            {"tool": "asset.selectCity", "args": {"amana": "003001"}},
+            {"tool": "asset.setFacilityType", "args": {"assetType": "park"}},
+        ]
+        expected = self.fake_plan(llama, steps)
+        self.assertEqual(self.post(port, body, path="/plan"), (200, expected))
+        self.fake_plan(llama, steps[1:])
+        self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
+
+    def test_plan_rejects_bad_input_and_unknown_candidate(self):
+        port, llama, _, body = self.setup_planner()
+        for state in ({}, {**body["state"], "today": "2026-02-29"}):
+            self.assertEqual(self.post(port, {**body, "state": state}, path="/plan"), (400, {"error": "invalid_input"}))
+        self.assertEqual(self.post(port, {**body, "surface": []}, path="/plan"), (400, {"error": "invalid_input"}))
+        self.assertEqual(self.post(port, {**body, "catalog": {}}, path="/plan"), (400, {"error": "invalid_input"}))
+        self.assertEqual(self.post(port, {**body, "text": "x" * 65_536}, path="/plan"), (413, {"error": "invalid_input"}))
+        llama.complete.assert_not_called()
+        self.fake_plan(llama, [{"tool": "layer.show", "args": {"layer": "X8"}}])
+        self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
+
+    def test_plan_validates_three_and_zero_arguments_against_registry(self):
+        port, llama, _, body = self.setup_planner()
+        args = {"meters": "1000", "day": "2028-02-29", "time": "23:59"}
+        steps = [{"tool": "terrain.setRange", "args": args}, {"tool": "terrain.clear", "args": {}}]
+        expected = self.fake_plan(llama, steps)
+        self.assertEqual(self.post(port, body, path="/plan"), (200, expected))
+        for invalid in ({"meters": "1000.1"}, {"meters": "NaN"}, {"meters": 10}, {"time": "24:00"},
+                        {"day": "2028-02-30"}, {"extra": "bad"}):
+            self.fake_plan(llama, [{"tool": "terrain.setRange", "args": {**args, **invalid}}])
+            self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
+
+    def test_plan_allows_refusal_without_steps_and_preserves_timeout(self):
+        port, llama, _, body = self.setup_planner()
+        self.fake_plan(llama, [{"tool": "terrain.clear", "args": {}}], decision="refuse")
+        self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
+        refusal = self.fake_plan(llama, decision="refuse")
+        self.assertEqual(self.post(port, body, path="/plan"), (200, refusal))
+        llama.complete.side_effect = TimeoutError()
+        self.assertEqual(self.post(port, body, path="/plan"), (504, {"error": "timeout"}))
+        llama.complete.side_effect = None
+        self.assertEqual(self.post(port, body, path="/plan"), (200, refusal))
+
+    def test_plan_is_unavailable_in_the_default_server(self):
+        port = self.start(create_server(("127.0.0.1", 0), self.verify, lambda _text: VALID_REPLY))
+        self.assertEqual(self.post(port, {}, path="/plan"), (404, {"error": "not_found"}))
+        self.assertEqual(self.post(port, {"text": TEXT}), (200, json.loads(VALID_REPLY)))
 
 
 if __name__ == "__main__":
