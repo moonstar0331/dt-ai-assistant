@@ -60,10 +60,11 @@ LAYER_TYPE_ALIASES = (
     ("orthophoto", "정사영상", "정사 영상", "صورة جوية", "الصور الجوية"),
 )
 ASSET_REQUEST = re.compile(
-    r"학교|병원|공원|모스크|자산\s*분석|시설\s*분석"
-    r"|\b(?:schools?|hospitals?|parks?|mosques?|asset (?:monitoring )?analysis)\b"
-    r"|\b(?:[وبلف]?(?:ال)?(?:مدرسة|مدارس|مستشفى|مستشفيات|حديقة|حدائق|منتزه|متنزه|مسجد|مساجد)"
-    r"|تحليل (?:مراقبة )?[اأ]ل[اأ]صول|لوص[اأ]لا ليلحت)\b"
+    r"학교|병원|공원|모스크|자산\s*분석|시설(?:물)?"
+    r"|\b(?:schools?|hospitals?|parks?|mosques?|facilit(?:y|ies)|asset (?:monitoring )?analysis)\b"
+    r"|\b(?:(?:[وبلفك]?(?:ال)?|[وف]?لل)"
+    r"(?:مدرسة|مدارس|مستشفى|مستشفيات|حديقة|حدائق|منتزه|متنزه|مسجد|مساجد|مرفق|مرافق|منش[أا]ة|منش[آاأ]ت)"
+    r"|تحليل (?:مراقبة )?[اأ]ل[اأ]صول|لوص[اأ]لا ليلحت|ة[أا]شنم|قفارم(?:لا)?)\b"
 )
 CONTROL = re.compile(r"[\x00-\x1f\x7f‎‏‪-‮⁦-⁩]")
 KOREAN_MOVE_REQUEST = re.compile(r"(이동해)[ \t]*(줘요?|주세요)(?!\w)")
@@ -148,6 +149,17 @@ def explicit_layer_step(text, layers):
         if len(matches) == 1:
             return {"tool": tool, "args": {"layer": matches[0]}}
     return None
+
+
+def is_all_facilities_without_open(text, steps):
+    cities = layer_cities(text)
+    if len(cities) != 1:
+        return False
+    city = next(iter(cities))
+    return city in pe.v4.CITIES and steps == [
+        {"tool": "asset.selectCity", "args": {"amana": city}},
+        {"tool": "asset.setFacilityType", "args": {"assetType": "all"}},
+    ]
 
 
 def place_query(query, text):
@@ -274,7 +286,7 @@ def system_prompt(block, features=None, asset_key=None):
         "A key in an example does not identify a target in the final message.")
 
 
-def reply_schema(features, *, non_asset_services=None, layer_step=None):
+def reply_schema(features, *, layer_step=None):
     formats = {"number": NUMBER, "date": DATE, "time": TIME}
 
     def argument(field):
@@ -292,11 +304,6 @@ def reply_schema(features, *, non_asset_services=None, layer_step=None):
             if tool_id != layer_step["tool"]:
                 continue
             args["layer"] = {"type": "string", "enum": [layer_step["args"]["layer"]]}
-        if non_asset_services is not None:
-            if tool_id.startswith("asset.") or (tool_id == "service.open" and not non_asset_services):
-                continue
-            if tool_id == "service.open":
-                args["service"] = {"type": "string", "enum": non_asset_services}
         tools.append({
             "type": "object",
             "properties": {
@@ -493,12 +500,8 @@ class Planner:
             layer_step = None
         if layer_step is not None:
             schema = reply_schema(features, layer_step=layer_step)
-        elif asset_requested:
-            schema = self.schema if features is self.features else reply_schema(features)
         else:
-            # Constrain generation without changing the prompt or trusting the decoder alone.
-            non_asset_services = [item["key"] for item in catalog["services"] if item["key"] not in asset_keys]
-            schema = reply_schema(features, non_asset_services=non_asset_services)
+            schema = self.schema if features is self.features else reply_schema(features)
         examples = self.examples[:9 - len(service_examples)] + service_examples
         block = candidate_block(layers, catalog["basemaps"], catalog["services"])
         messages = [{"role": "system", "content": system_prompt(block, features.values(), asset_key)}]
@@ -555,6 +558,8 @@ class Planner:
         allowed = {"layer": {l["key"] for l in layers}, "basemap": {b["key"] for b in catalog["basemaps"]},
                    "service": {s["key"] for s in catalog["services"]}, "city": set(pe.v4.CITIES)}
         opened, selected_city = state["assetServiceOpen"], state["selectedCity"]
+        if asset_requested and not opened and is_all_facilities_without_open(text, steps):
+            return {"decision": "no_action", "steps": [], "candidates": []}
         single_opacity = sum(isinstance(step, dict) and step.get("tool") == "layer.setOpacity" for step in steps) == 1
         for step in steps:
             if not isinstance(step, dict) or step.keys() != {"tool", "args"} or not isinstance(step["tool"], str):

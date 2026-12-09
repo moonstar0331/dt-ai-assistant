@@ -45,7 +45,7 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 ```powershell
 & $py -m unittest discover -s tools -p "test_*.py"
 ```
-`Ran 15 tests ... OK`가 나오면 정상이다. (`-m unittest test_serve_map_assistant`처럼 모듈 이름만 쓰면 루트에서는 모듈을 찾지 못한다. 반드시 `discover -s tools`를 쓴다.)
+`Ran 25 tests ... OK`가 나오면 정상이다(개수는 시험을 추가하면 늘어난다). (`-m unittest test_serve_map_assistant`처럼 모듈 이름만 쓰면 루트에서는 모듈을 찾지 못한다. 반드시 `discover -s tools`를 쓴다.)
 
 ### 2. 모델만 단독으로 확인
 서버나 지도 없이 모델이 문장을 어떻게 해석하는지만 본다.
@@ -79,13 +79,22 @@ pnpm dev
 
 ### 선택 실행 — 복합 요청 플래너 (M0)
 
-터미널 A에서 기존 서버를 종료한 뒤, 설치된 로컬 4B 모델로 플래너를 실행한다.
+터미널 A에서 기존 서버를 종료한 뒤, 설치된 로컬 4B 모델로 플래너를 실행한다. 플래너는 `.ai-poc\llama-cpp\b13056-cuda-12.4-x64\llama-server.exe`와 `.ai-poc\llm-gguf\Qwen3.5-4B-Q4_K_M.gguf`가 있어야 한다(둘 다 `.gitignore` 대상이라 저장소에는 없다). 이 모드에서는 `--mode`, `--device`, `--checkpoint`를 쓰지 않는다.
 
 ```powershell
 & $py tools\serve_map_assistant.py --engine planner --auth-url http://localhost:8000/dt-back-auth/api/get/user-context
 ```
 
-서버 코드를 수정하면 서버를 재시작한다. `Get-NetTCPConnection -LocalPort 8012 -State Listen`으로 이전 프로세스가 포트를 계속 사용 중인지 확인한다.
+`Map assistant ready at http://127.0.0.1:8012 (planner)`가 보이면 준비된 것이다. 모델을 올리느라 시작에 수십 초 걸릴 수 있다.
+
+**서버 코드를 수정하면 반드시 재시작한다.** 서버는 시작할 때 코드를 한 번만 읽는다. 옛 서버가 포트 8012를 계속 잡고 있으면(Windows는 같은 포트에 둘이 붙을 수 있다) 새 서버를 띄워도 요청이 옛 서버로 가서 옛 동작이 나온다. 재시작 전에 확인한다.
+
+```powershell
+Get-NetTCPConnection -LocalPort 8012 -State Listen -ErrorAction SilentlyContinue | Select-Object OwningProcess
+Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Select-Object ProcessId, CreationDate, CommandLine
+```
+
+서버를 끈 상태에서는 아무것도 출력되지 않는 것이 정상이다. 새 서버를 띄운 뒤에는 `serve_map_assistant.py`를 실행하는 프로세스가 하나(부모와 자식 쌍)만 보여야 한다. 더 오래된 프로세스가 보이면 종료하고(`Stop-Process -Id <번호>`) 다시 띄운다.
 
 터미널 B에서 로컬 SDK와 플래너 옵션을 켜고 지도 앱을 다시 실행한다.
 
@@ -96,7 +105,7 @@ $env:VITE_MAP_ASSISTANT_PLANNER = "true"
 pnpm dev
 ```
 
-**Time Control → AI Assistant**에서 “타이프 정사영상을 켜고 도로망은 꺼 줘”처럼 현재 레이어 목록에 있는 대상으로 확인한다. 두 단계 이상이면 미리보기에 나온 대상과 동작을 확인한 뒤 실행한다.
+**Time Control → AI Assistant**에서 “타이프 정사영상을 켜고 도로망은 꺼 줘”처럼 현재 레이어 목록에 있는 대상으로 확인한다. 두 단계 이상이면 미리보기에 나온 대상과 동작을 확인한 뒤 실행한다. 레이어 이름은 로그인한 사용자의 카탈로그에 있는 것만 통한다(예: “메디나 빌딩 보여줘”는 `Madinah Buildings`).
 
 | 지도 기능 | 입력 예시 |
 | --- | --- |
@@ -105,6 +114,11 @@ pnpm dev
 | 레이어·분할 보기 | “타이프 정사영상의 불투명도를 40%로 바꿔 줘”, “분할 화면 비교를 켜 줘”. 불투명도는 현재 표시 중인 영상 레이어에 적용된다. |
 | 시간·그림자 | “지도의 시간을 오후 3시 30분으로 맞추고 그림자를 켜 줘”. 시각은 리야드 기준이다. |
 | 지도 도구 | “거리 측정 도구를 열어 줘”, “그리기 도구를 열어 줘”, “스크린샷 설정을 열어 줘”. 점 지정·그리기·다운로드는 열린 도구에서 진행한다. |
+| Terrain 분석 | “토공량 분석 열고 기준고 120으로 설정해줘”. 영역은 지도에서 직접 지정한 뒤 “분석 실행해줘”. 영역이 없으면 “영역을 먼저 지정해 주세요” 안내가 나온다. |
+| Sunlight 분석 | “일조 분석 열고 내일 10시부터 15시, 격자 5로 설정해줘”. 영역을 그린 뒤 “분석 실행해줘”. |
+| Visibility 분석 | “가시권 분석 열고 가시거리 300미터, 수평각 90도로 맞춰줘”, “스카이라인 분석 열고 높이 50미터로 설정해줘”. 관측점은 지도에서 직접 지정한다. |
+
+서비스 문장은 지도 앱이 보내는 서비스 목록에 해당 분석 메뉴가 있어야 통한다. 서비스 이름은 카탈로그 기준이라 화면에서는 `Shadow Analysis`(Sunlight 메뉴)처럼 영어 이름으로 열릴 수 있다. 영역·관측점 지정은 사람이 하고, 어시스턴트는 입력값 설정과 실행만 한다.
 
 기본 방식으로 돌아가려면 서버를 `--engine v3`로 재시작하고, 지도 앱을 띄운 PowerShell에서 `$env:VITE_MAP_ASSISTANT_PLANNER = "false"`로 설정한 뒤 `pnpm dev`를 다시 실행한다.
 
@@ -113,14 +127,15 @@ pnpm dev
 | --- | --- |
 | `.ai-poc\...` 경로를 찾을 수 없다 | 현재 폴더가 프로젝트 루트가 아니다. 위 두 줄(`cd`, `$py`)을 먼저 실행한다. |
 | 채팅창에 "서버에 연결할 수 없다" 류의 오류 | 추론 서버가 꺼져 있다. `/health`를 확인하고 터미널 A를 다시 실행한다. |
+| 채팅창에 "요청을 처리하지 못했습니다. 같은 요청을 다시 보내 주세요" | 서버가 응답은 했지만 거절했다는 뜻이다(연결 실패는 위 "연결할 수 없다" 문구). 브라우저 F12 → Network → `plan` 요청의 Status와 Response를 본다. `401 unauthorized`는 로그인 또는 `--auth-url`, `400 invalid_input`은 **옛 서버가 8012를 잡고 있는 경우**가 가장 흔하다(위 "서버 코드를 수정하면 반드시 재시작한다" 참고). |
 | 로그인했는데 `unauthorized` | 서버는 로그인 세션 쿠키(`JWT-TOKEN`)를 인증 게이트웨이로 검증한다. `--auth-url`이 지도 앱이 쓰는 게이트웨이와 같은지, 게이트웨이가 떠 있는지 확인한다. |
 | `busy` (503) | 추론은 한 번에 1건만 처리한다(현재 설계). 잠시 후 다시 보낸다. |
 | CUDA 관련 오류, GPU를 못 찾는다 | `--device cpu`를 붙여 실행한다. 느려지고 8초 생성 제한에 걸릴 수 있다. |
 | 포트 8012가 이미 사용 중 | `--port 8013`으로 서버를 띄우고 `$env:MAP_ASSISTANT_URL`을 맞춘다. |
 
 ### 5. 이 문서에서 직접 확인한 것과 하지 않은 것
-- 확인함: 서버 테스트 4개 통과, `predict` 명령의 JSON 출력, 추론 서버가 CUDA로 기동하고 `/health`가 `ready`로 응답함.
-- 확인하지 않음: 프론트 `pnpm dev` 실행과 지도에서의 실제 동작, 로그인 세션을 포함한 `/interpret` 호출. 인증 게이트웨이(`localhost:8000`)가 로컬에서 떠 있어야 해서 이 문서 작성 중에는 시험하지 못했다.
+- 확인함(2026-12-10): 서버 테스트 25개 통과, 플래너 서버(`--engine planner`)가 8012에서 `/health` `ready`로 응답, 인증 없는 `/plan` 호출이 401, 지도 앱 dev 서버(5000)의 `/ksa-msa/map-assistant/plan` 프록시가 같은 서버로 전달됨. 가짜 인증을 붙인 임시 서버에서 실제 카탈로그로 `/plan`이 200과 올바른 계획을 반환함. 과거 `predict` 명령의 JSON 출력과 v3 서버의 CUDA 기동도 확인했다.
+- 확인하지 않음: 로그인 상태의 브라우저에서 계획 미리보기·실행이 화면에 반영되는지(영역·관측점 지정 후 분석 실행 포함), v3 서버를 이번에 다시 띄우는 것. 인증 게이트웨이(`localhost:8000`)가 로컬에서 떠 있어야 해서 문서 작성 중에는 시험하지 못했다.
 - 재학습(`train`)과 `tools\map_assistant_data.py`의 `split`/`baseline`은 `data\` 파일을 만들거나 바꿀 수 있으니 계획서(E-02) 승인 전에는 실행하지 않는다. 학습이 필요하면 출력 폴더를 새 이름으로 지정한다.
 
 ## 이름 규칙

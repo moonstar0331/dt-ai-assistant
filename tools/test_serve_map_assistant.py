@@ -244,13 +244,16 @@ class ModelApiTest(unittest.TestCase):
             self.fake_plan(llama, [show, unexpected])
             self.assertEqual(self.post(port, {**body, "text": "메디나 정사영상 켜줘"}, path="/plan"),
                              (502, {"error": "invalid_reply"}))
-        self.assertEqual(self.post(port, {**body, "text": "메디나 정사영상 켜고 확대해줘"}, path="/plan"),
-                         (502, {"error": "invalid_reply"}))
+        for text in ("메디나 정사영상 켜고 확대해줘", "메디나 전체 보여줘", "모두 보여줘", "Show all in Madinah"):
+            self.fake_plan(llama, [show, open_asset, select])
+            self.assertEqual(self.post(port, {**body, "text": text}, path="/plan"),
+                             (502, {"error": "invalid_reply"}))
         _, schema = llama.complete.call_args.args
         tools = {item["properties"]["tool"]["enum"][0]: item["properties"]["args"]["properties"]
                  for item in schema["properties"]["steps"]["items"]["anyOf"]}
-        self.assertNotIn("asset.selectCity", tools)
-        self.assertNotIn(asset, tools["service.open"]["service"]["enum"])
+        self.assertIn("asset.selectCity", tools)
+        self.assertIn("asset.setFacilityType", tools)
+        self.assertIn("service", tools["service.open"])
 
     def test_plan_constrains_only_unambiguous_single_layer_commands(self):
         port, llama, body = self.setup_real_catalog_planner(["30", "45", "51"])
@@ -282,6 +285,42 @@ class ModelApiTest(unittest.TestCase):
         expected = self.fake_plan(llama, [{"tool": "service.open", "args": {"service": asset}}])
         for text in ("자산 분석 열어줘", "Open Asset Analysis", "افتح تحليل الأصول", "لوصألا ليلحت"):
             self.assertEqual(self.post(port, {**body, "text": text}, path="/plan"), (200, expected))
+
+    def test_plan_accepts_general_facility_terms_in_supported_languages(self):
+        port, llama, body = self.setup_real_catalog_planner([])
+        asset = next(item["key"] for item in body["catalog"]["services"] if "Asset Analysis" in item["names"])
+        for text, city in (
+            ("메디나 시설 전체 보여줘", "003001"), ("메디나 시설물 보여줘", "003001"),
+            ("Show all facilities in Makkah", "002001"), ("Show the facility in Makkah", "002001"),
+            ("اعرض جميع المرافق في مكة", "002001"), ("اعرض منشأة في مكة", "002001"),
+            ("قفارملا", "002001"), ("ةأشنم", "002001"),
+        ):
+            expected = self.fake_plan(llama, [
+                {"tool": "service.open", "args": {"service": asset}},
+                {"tool": "asset.selectCity", "args": {"amana": city}},
+                {"tool": "asset.setFacilityType", "args": {"assetType": "all"}},
+            ])
+            self.assertEqual(self.post(port, {**body, "text": text}, path="/plan"), (200, expected))
+
+    def test_plan_takes_no_action_when_all_facilities_plan_omits_opening_the_panel(self):
+        port, llama, body = self.setup_real_catalog_planner([])
+        text = "Show all facilities in Makkah"
+        steps = [
+            {"tool": "asset.selectCity", "args": {"amana": "002001"}},
+            {"tool": "asset.setFacilityType", "args": {"assetType": "all"}},
+        ]
+        expected = self.fake_plan(llama, steps)
+        body["state"]["assetServiceOpen"] = False
+        self.assertEqual(self.post(port, {**body, "text": text}, path="/plan"),
+                         (200, {"decision": "no_action", "steps": [], "candidates": []}))
+        self.assertEqual(self.post(port, {**body, "text": "Show all in Makkah"}, path="/plan"),
+                         (502, {"error": "invalid_reply"}))
+        self.fake_plan(llama, [*steps, {"tool": "map.zoomIn", "args": {}}])
+        self.assertEqual(self.post(port, {**body, "text": text}, path="/plan"),
+                         (502, {"error": "invalid_reply"}))
+        self.fake_plan(llama, steps)
+        body["state"]["assetServiceOpen"] = True
+        self.assertEqual(self.post(port, {**body, "text": text}, path="/plan"), (200, expected))
 
     def test_plan_returns_a_valid_plan_and_uses_catalog_search(self):
         port, llama, encoder, body = self.setup_planner()
