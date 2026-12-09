@@ -1,0 +1,21 @@
+[
+  {
+    "text": "Switch to Makkah and show only the mosques.",
+    "state": {"assetServiceOpen": true, "selectedCity": "003001"},
+    "output": {"decision": "plan", "steps": [
+      {"tool": "asset.selectCity", "args": {"amana": "002001"}},
+      {"tool": "asset.setFacilityType", "args": {"assetType": "mosque"}}], "candidates": []}
+  },
+  {
+    "text": "أظهر خطوط الكنتور",
+    "state": {"assetServiceOpen": false, "selectedCity": null},
+    "output": {"decision": "plan", "steps": [
+      {"tool": "layer.show", "args": {"layer": "L005"}}], "candidates": []}
+  },
+  {
+    "text": "배경 지도를 밝은 지도로 돌려 줘",
+    "state": {"assetServiceOpen": false, "selectedCity": null},
+    "output": {"decision": "plan", "steps": [
+      {"tool": "basemap.select", "args": {"basemap": "B3"}}], "candidates": []}
+  }
+]
