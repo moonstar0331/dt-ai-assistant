@@ -210,7 +210,10 @@ class ModelApiTest(unittest.TestCase):
         messages, schema = llama.complete.call_args.args
         self.assertIn("today=2028-02-29", messages[-1]["content"])
         self.assertIn("meters (number 1..1000:", messages[0]["content"])
-        self.assertIn("terrain.clear", schema["properties"]["steps"]["items"]["properties"]["tool"]["enum"])
+        tools = {entry["properties"]["tool"]["enum"][0]: entry["properties"]["args"]
+                 for entry in schema["properties"]["steps"]["items"]["anyOf"]}
+        self.assertEqual(tools["terrain.clear"]["properties"], {})
+        self.assertIn("pattern", tools["terrain.setRange"]["properties"]["meters"])
 
         asset_key = '["analysis",100,1]'
         body["catalog"]["services"] = [{"key": asset_key, "names": ["Asset Analysis"]}]
@@ -261,6 +264,39 @@ class ModelApiTest(unittest.TestCase):
         port = self.start(create_server(("127.0.0.1", 0), self.verify, lambda _text: VALID_REPLY))
         self.assertEqual(self.post(port, {}, path="/plan"), (404, {"error": "not_found"}))
         self.assertEqual(self.post(port, {"text": TEXT}), (200, json.loads(VALID_REPLY)))
+
+    def test_map_tools_only_use_registered_arguments_and_mentioned_locations(self):
+        port, llama, _, body = self.setup_planner()
+        body["text"] = "Go to Madinah and zoom in"
+        plan = [{"tool": "map.findPlace", "args": {"query": "Madinah"}}, {"tool": "map.zoomIn", "args": {}}]
+        reply = self.fake_plan(llama, plan)
+        self.assertEqual(self.post(port, body, path="/plan"), (200, reply))
+        body["text"] = "메디나를 찾아서 이동해 줘"
+        self.fake_plan(llama, [{"tool": "map.findPlace", "args": {"query": "Madinah"}}])
+        self.assertEqual(self.post(port, body, path="/plan"), (200, {
+            "decision": "plan", "steps": [{"tool": "map.findPlace", "args": {"query": "메디나"}}], "candidates": [],
+        }))
+        body["text"] = "타이프 정사영상의 불투명도를 40%로 바꿔 줘"
+        self.fake_plan(llama, [{"tool": "layer.setOpacity", "args": {"layer": "L1", "percent": "40%"}}])
+        self.assertEqual(self.post(port, body, path="/plan"), (200, {
+            "decision": "plan", "steps": [{"tool": "layer.setOpacity", "args": {"layer": "L1", "percent": "40"}}],
+            "candidates": [],
+        }))
+        for phrase, predicted, expected in (("불투명도를 40%", "60", "40"), ("투명도를 40%", "40", "60"),
+                                            ("opacity to 40%", "60", "40")):
+            body["text"] = f"Change the imagery layer {phrase}"
+            self.fake_plan(llama, [{"tool": "layer.setOpacity", "args": {"layer": "L1", "percent": predicted}}])
+            status, output = self.post(port, body, path="/plan")
+            self.assertEqual(status, 200)
+            self.assertEqual(output["steps"][0]["args"]["percent"], expected)
+        for step in (
+            {"tool": "map.findPlace", "args": {"query": "Riyadh"}},
+            {"tool": "map.setView", "args": {"mode": "4D"}},
+            {"tool": "map.setTime", "args": {"time": "24:00"}},
+            {"tool": "layer.setOpacity", "args": {"layer": "L1", "percent": "101"}},
+        ):
+            self.fake_plan(llama, [step])
+            self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
 
 
 if __name__ == "__main__":

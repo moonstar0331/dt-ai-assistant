@@ -68,6 +68,19 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-09 · Codex · map-sdk 내장 지도 기능 11개 연결
+
+- 한 일: 확대·축소, 2D·3D 보기, 장소 검색·이동, 영상 레이어 불투명도, 분할 비교, 시각·그림자, 측정·그리기·스크린샷 패널을 연결했다. 장소 선택과 카메라 도착을 기다린 뒤 다음 단계를 실행한다. 도구 인자 형식은 레지스트리로 생성하고, 장소 별칭과 불투명도의 명시적인 수치를 입력 문장과 확인했다.
+- 바꾼 파일:
+  - 서버 저장소: `registry/features.json`, `tools/map_planner.py`, `tools/test_serve_map_assistant.py`, `README.md`, `docs/plans.md`, `SESSION.md`.
+  - 지도 앱: `map-sdk/src/components/shell/AssistantChat/`의 `AssistantChat.tsx`, `assistantMapTools.ts`, `assistantToolbar.ts`, `assistantPlan.ts`, `assistantPlanApp.ts`, `assistantPlanDeps.ts`; `map-sdk/src/components/shell/`의 `RightNavCtrl/RightNavCtrl.tsx`, `BottomPanel/TimeControl.tsx`, `BottomPanel/TimeControl.utils.ts`; `map-sdk/src/managers/CameraManager.ts`, `map-sdk/src/managers/SearchManager.ts`, `map-sdk/src/services/common.ts`, `map-sdk/src/i18n/messages.ts`, `tests/map-assistant-plan-app.test.mjs`. Node 시험 파일은 기존 gitignore 대상이다.
+- 검증(실행한 것만):
+  - 로컬 Python 단위 시험 13개, Node 어시스턴트 시험 36개, `tsc -b`·`tsc -p map-sdk/tsconfig.json --noEmit` 통과. 변경 TypeScript 파일의 ESLint 오류 6개는 기존 코드와 동일했다.
+  - 레지스트리 기능 18개·소스 23개 및 P4 dev 24그룹 통과. 모의 Viewer/툴바/검색으로 지도 도구 전달·미등록 레이어 거부·장소 후보 선택과 도착 후 완료 확인.
+  - 실제 llama-server를 가짜 인증과 임의 루프백 포트에서 띄워 합성 요청 11개 실행. 최종 11/11 HTTP 200 및 계획 일치(927~1,842ms). 중간 실행에서 타임아웃 2건을 확인했다. 최종 llama-server 프로세스 종료를 확인했다.
+- 다음에 할 일: 로그인된 브라우저에서 Time Control의 계획 미리보기, 실제 지도 조작, 위치 검색 후보 선택을 확인한다. 이후 Terrain → Sunlight → Visibility 순서로 진행한다.
+- 결정 필요: 없음. 서버 기본 엔진은 v3이며 지도 플래너 플래그로 실행한다.
+
 ### 2026-12-09 11:41 · Codex · M0 서버 플래너와 지도 앱 단계 실행 연결
 
 - 한 일: `--engine planner`에서 로컬 Qwen3.5-4B를 자식 프로세스로 운영하는 `POST /plan`, 요청 날짜·후보 키·레지스트리 인자 검사, 지도 앱 플래그·계획 미리보기·확인·단계 실행·도시 후보 선택과 공통 서비스 도구 채널을 연결했다. 예시 9개를 유지하고 예시의 Asset Analysis 서비스 키를 실제 요청에 맞춰 넣었다.

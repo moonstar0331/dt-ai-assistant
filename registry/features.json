@@ -498,6 +498,565 @@
       ],
       "safety": "readOnly",
       "notes": "2026-12-09 E-20에서 양쪽 앱에 채널을 추가했다(지도 앱·자산 앱 모두 아직 커밋되지 않은 작업 파일). 타입 검사와 모의 앱 시험은 통과했지만 브라우저에서 실행해 보지는 않았다. 도시를 고르기 전에는 서비스 패널이 popup 모드로 도시 선택 UI를 보여주며, 이 콜백은 그때도 등록되어 있다."
+    },
+    {
+      "id": "map.zoomIn",
+      "status": "wired",
+      "surface": "map",
+      "title": {
+        "ko": "지도 한 단계 확대",
+        "en": "Zoom in one step",
+        "ar": "تكبير الخريطة خطوة"
+      },
+      "aliases": {
+        "ko": [
+          "지도 확대"
+        ],
+        "en": [
+          "zoom in"
+        ],
+        "ar": [
+          "تكبير الخريطة"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [],
+      "result": [
+        "done",
+        "unavailable",
+        "invalidArgs"
+      ],
+      "preconditions": [
+        "로그인 세션과 현재 지도 Viewer를 사용할 수 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-map",
+        "ref": "worktree",
+        "path": "map-sdk/src/components/shell/AssistantChat/assistantMapTools.ts",
+        "symbol": "map.zoomIn",
+        "note": "플래너 옵션으로 연결한 작업 트리"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-map",
+          "ref": "worktree",
+          "path": "map-sdk/src/components/shell/RightNavCtrl/RightNavCtrl.tsx",
+          "symbol": "handleZoom"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "map.zoomOut",
+      "status": "wired",
+      "surface": "map",
+      "title": {
+        "ko": "지도 한 단계 축소",
+        "en": "Zoom out one step",
+        "ar": "تصغير الخريطة خطوة"
+      },
+      "aliases": {
+        "ko": [
+          "지도 축소"
+        ],
+        "en": [
+          "zoom out"
+        ],
+        "ar": [
+          "تصغير الخريطة"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [],
+      "result": [
+        "done",
+        "unavailable",
+        "invalidArgs"
+      ],
+      "preconditions": [
+        "로그인 세션과 현재 지도 Viewer를 사용할 수 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-map",
+        "ref": "worktree",
+        "path": "map-sdk/src/components/shell/AssistantChat/assistantMapTools.ts",
+        "symbol": "map.zoomOut",
+        "note": "플래너 옵션으로 연결한 작업 트리"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-map",
+          "ref": "worktree",
+          "path": "map-sdk/src/components/shell/RightNavCtrl/RightNavCtrl.tsx",
+          "symbol": "handleZoom"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "map.setView",
+      "status": "wired",
+      "surface": "map",
+      "title": {
+        "ko": "지도 2D·3D 보기 전환",
+        "en": "Switch the map between 2D and 3D views",
+        "ar": "تبديل عرض الخريطة ثنائي وثلاثي الأبعاد"
+      },
+      "aliases": {
+        "ko": [
+          "2D로 바꾸기"
+        ],
+        "en": [
+          "switch to 3D view"
+        ],
+        "ar": [
+          "تبديل عرض الخريطة"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": true,
+          "description": "Map view mode",
+          "values": [
+            "2D",
+            "3D"
+          ]
+        }
+      ],
+      "result": [
+        "done",
+        "unavailable",
+        "invalidArgs"
+      ],
+      "preconditions": [
+        "로그인 세션과 현재 지도 Viewer를 사용할 수 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-map",
+        "ref": "worktree",
+        "path": "map-sdk/src/components/shell/AssistantChat/assistantMapTools.ts",
+        "symbol": "map.setView",
+        "note": "플래너 옵션으로 연결한 작업 트리"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-map",
+          "ref": "worktree",
+          "path": "map-sdk/src/components/shell/RightNavCtrl/RightNavCtrl.tsx",
+          "symbol": "setView"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "map.findPlace",
+      "status": "wired",
+      "surface": "map",
+      "title": {
+        "ko": "장소나 주소로 이동",
+        "en": "Search for a place or address and move to it",
+        "ar": "البحث عن مكان أو عنوان والانتقال إليه"
+      },
+      "aliases": {
+        "ko": [
+          "장소 찾아서 이동"
+        ],
+        "en": [
+          "go to a place"
+        ],
+        "ar": [
+          "الانتقال إلى مكان"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": true,
+          "description": "Copy the place or address from the user message (up to 100 characters)"
+        }
+      ],
+      "result": [
+        "done",
+        "unavailable",
+        "invalidArgs"
+      ],
+      "preconditions": [
+        "로그인 세션과 현재 지도 Viewer를 사용할 수 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-map",
+        "ref": "worktree",
+        "path": "map-sdk/src/components/shell/AssistantChat/assistantMapTools.ts",
+        "symbol": "map.findPlace",
+        "note": "플래너 옵션으로 연결한 작업 트리"
+      },
+      "sources": [],
+      "safety": "readOnly"
+    },
+    {
+      "id": "layer.setOpacity",
+      "status": "wired",
+      "surface": "map",
+      "title": {
+        "ko": "영상 레이어 불투명도 설정",
+        "en": "Set visible imagery layer opacity",
+        "ar": "ضبط عتامة طبقة الصور المرئية"
+      },
+      "aliases": {
+        "ko": [
+          "레이어 불투명도"
+        ],
+        "en": [
+          "set layer opacity"
+        ],
+        "ar": [
+          "ضبط عتامة الطبقة"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {
+          "name": "layer",
+          "type": "catalogKey",
+          "required": true,
+          "description": "Visible imagery layer key",
+          "catalog": "layer"
+        },
+        {
+          "name": "percent",
+          "type": "number",
+          "required": true,
+          "description": "Opacity percent without the percent sign (0 transparent, 100 opaque); subtract requested transparency from 100",
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "result": [
+        "done",
+        "unavailable",
+        "invalidArgs"
+      ],
+      "preconditions": [
+        "로그인 세션과 현재 지도 Viewer를 사용할 수 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-map",
+        "ref": "worktree",
+        "path": "map-sdk/src/components/shell/AssistantChat/assistantMapTools.ts",
+        "symbol": "layer.setOpacity",
+        "note": "플래너 옵션으로 연결한 작업 트리"
+      },
+      "sources": [],
+      "safety": "readOnly"
+    },
+    {
+      "id": "map.setSplit",
+      "status": "wired",
+      "surface": "map",
+      "title": {
+        "ko": "분할 화면 비교 설정",
+        "en": "Enable or disable split-screen comparison",
+        "ar": "تشغيل مقارنة الشاشة المنقسمة أو إيقافها"
+      },
+      "aliases": {
+        "ko": [
+          "분할 비교"
+        ],
+        "en": [
+          "split-screen comparison"
+        ],
+        "ar": [
+          "مقارنة الشاشة المنقسمة"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {
+          "name": "enabled",
+          "type": "enum",
+          "required": true,
+          "description": "true enables, false disables",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "result": [
+        "done",
+        "unavailable",
+        "invalidArgs"
+      ],
+      "preconditions": [
+        "로그인 세션과 현재 지도 Viewer를 사용할 수 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-map",
+        "ref": "worktree",
+        "path": "map-sdk/src/components/shell/AssistantChat/assistantMapTools.ts",
+        "symbol": "map.setSplit",
+        "note": "플래너 옵션으로 연결한 작업 트리"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-map",
+          "ref": "worktree",
+          "path": "map-sdk/src/components/shell/RightNavCtrl/RightNavCtrl.tsx",
+          "symbol": "setSwipVisible"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "map.setTime",
+      "status": "wired",
+      "surface": "map",
+      "title": {
+        "ko": "지도 시각 설정",
+        "en": "Set map time in Riyadh (UTC+3)",
+        "ar": "ضبط وقت الخريطة بتوقيت الرياض"
+      },
+      "aliases": {
+        "ko": [
+          "지도 시간 변경"
+        ],
+        "en": [
+          "set map time"
+        ],
+        "ar": [
+          "ضبط وقت الخريطة"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {
+          "name": "time",
+          "type": "time",
+          "required": true,
+          "description": "Riyadh local time"
+        }
+      ],
+      "result": [
+        "done",
+        "unavailable",
+        "invalidArgs"
+      ],
+      "preconditions": [
+        "로그인 세션과 현재 지도 Viewer를 사용할 수 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-map",
+        "ref": "worktree",
+        "path": "map-sdk/src/components/shell/AssistantChat/assistantMapTools.ts",
+        "symbol": "map.setTime",
+        "note": "플래너 옵션으로 연결한 작업 트리"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-map",
+          "ref": "worktree",
+          "path": "map-sdk/src/components/shell/BottomPanel/TimeControl.utils.ts",
+          "symbol": "setRiyadhMinutes"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "map.setShadows",
+      "status": "wired",
+      "surface": "map",
+      "title": {
+        "ko": "지도 그림자 설정",
+        "en": "Enable or disable map shadows",
+        "ar": "تشغيل ظلال الخريطة أو إيقافها"
+      },
+      "aliases": {
+        "ko": [
+          "지도 그림자"
+        ],
+        "en": [
+          "toggle map shadows"
+        ],
+        "ar": [
+          "ظلال الخريطة"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {
+          "name": "enabled",
+          "type": "enum",
+          "required": true,
+          "description": "true enables, false disables",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "result": [
+        "done",
+        "unavailable",
+        "invalidArgs"
+      ],
+      "preconditions": [
+        "로그인 세션과 현재 지도 Viewer를 사용할 수 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-map",
+        "ref": "worktree",
+        "path": "map-sdk/src/components/shell/AssistantChat/assistantMapTools.ts",
+        "symbol": "map.setShadows",
+        "note": "플래너 옵션으로 연결한 작업 트리"
+      },
+      "sources": [],
+      "safety": "readOnly"
+    },
+    {
+      "id": "map.openMeasurement",
+      "status": "wired",
+      "surface": "map",
+      "title": {
+        "ko": "측정 패널 열기",
+        "en": "Open the measurement panel; user selects points",
+        "ar": "فتح لوحة القياس"
+      },
+      "aliases": {
+        "ko": [
+          "거리 면적 측정"
+        ],
+        "en": [
+          "open measurement tools"
+        ],
+        "ar": [
+          "فتح أدوات القياس"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [],
+      "result": [
+        "done",
+        "unavailable",
+        "invalidArgs"
+      ],
+      "preconditions": [
+        "로그인 세션과 현재 지도 Viewer를 사용할 수 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-map",
+        "ref": "worktree",
+        "path": "map-sdk/src/components/shell/AssistantChat/assistantMapTools.ts",
+        "symbol": "map.openMeasurement",
+        "note": "플래너 옵션으로 연결한 작업 트리"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-map",
+          "ref": "worktree",
+          "path": "map-sdk/src/components/shell/BottomPanel/BottomPanel.tsx",
+          "symbol": "MeasurementBottomPanel"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "map.openDrawing",
+      "status": "wired",
+      "surface": "map",
+      "title": {
+        "ko": "그리기 패널 열기",
+        "en": "Open the drawing panel; user draws on the map",
+        "ar": "فتح لوحة الرسم"
+      },
+      "aliases": {
+        "ko": [
+          "그리기 도구 열기"
+        ],
+        "en": [
+          "open drawing tools"
+        ],
+        "ar": [
+          "فتح أدوات الرسم"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [],
+      "result": [
+        "done",
+        "unavailable",
+        "invalidArgs"
+      ],
+      "preconditions": [
+        "로그인 세션과 현재 지도 Viewer를 사용할 수 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-map",
+        "ref": "worktree",
+        "path": "map-sdk/src/components/shell/AssistantChat/assistantMapTools.ts",
+        "symbol": "map.openDrawing",
+        "note": "플래너 옵션으로 연결한 작업 트리"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-map",
+          "ref": "worktree",
+          "path": "map-sdk/src/components/shell/RightNavCtrl/RightNavCtrl.tsx",
+          "symbol": "DrawingPanel"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
+      "id": "map.openScreenshot",
+      "status": "wired",
+      "surface": "map",
+      "title": {
+        "ko": "스크린샷 패널 열기",
+        "en": "Open screenshot settings for the user",
+        "ar": "فتح إعدادات لقطة الشاشة"
+      },
+      "aliases": {
+        "ko": [
+          "캡처 패널 열기"
+        ],
+        "en": [
+          "open screenshot panel"
+        ],
+        "ar": [
+          "فتح لوحة لقطة الشاشة"
+        ]
+      },
+      "arabicReviewed": false,
+      "input": [],
+      "result": [
+        "done",
+        "unavailable",
+        "invalidArgs"
+      ],
+      "preconditions": [
+        "로그인 세션과 현재 지도 Viewer를 사용할 수 있어야 한다."
+      ],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-map",
+        "ref": "worktree",
+        "path": "map-sdk/src/components/shell/AssistantChat/assistantMapTools.ts",
+        "symbol": "map.openScreenshot",
+        "note": "플래너 옵션으로 연결한 작업 트리"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-map",
+          "ref": "worktree",
+          "path": "map-sdk/src/components/shell/RightNavCtrl/RightNavCtrl.tsx",
+          "symbol": "ScreenshotPanel"
+        }
+      ],
+      "safety": "readOnly"
     }
   ]
 }
