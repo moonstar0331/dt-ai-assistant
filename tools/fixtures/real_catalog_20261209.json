@@ -1,0 +1,61 @@
+{
+  "text": "",
+  "surface": "map",
+  "state": {"assetServiceOpen": false, "selectedCity": null, "today": "2026-12-09"},
+  "catalog": {
+    "layers": [
+      {"key": "30", "names": ["Madinah Orthophoto"]},
+      {"key": "31", "names": ["Makkah Orthophoto"]},
+      {"key": "32", "names": ["Jeddah Orthophoto"]},
+      {"key": "29", "names": ["Saudi Terrain"]},
+      {"key": "45", "names": ["Madinah Buildings"]},
+      {"key": "44", "names": ["Makkah Buildings"]},
+      {"key": "38", "names": ["Jeddah Buildings"]},
+      {"key": "70", "names": ["Riyadh Khuzam Buildings"]},
+      {"key": "51", "names": ["Building Height"]},
+      {"key": "52", "names": ["Balady Building Licenses"]},
+      {"key": "53", "names": ["Balady Kroky"]},
+      {"key": "54", "names": ["Subdivision Parcels"]},
+      {"key": "55", "names": ["Road Graph"]},
+      {"key": "56", "names": ["Building Info"]},
+      {"key": "72", "names": ["MBS Road Terrain"]},
+      {"key": "73", "names": ["MBS Road Traffic Lines"]}
+    ],
+    "basemaps": [
+      {"key": "78", "names": ["KSA basemap imagery (ArcGIS Online)", "Base"]},
+      {"key": "77", "names": ["KSA satellite imagery (ArcGIS Online)", "Aerial"]},
+      {"key": "126", "names": ["UT-TEST-KYS", "Aerial"]}
+    ],
+    "services": [
+      {"key": "[\"service\",5,9052]", "names": ["Asset Monitoring Analysis", "Asset Analysis", "تحليل الأصول"]},
+      {"key": "[\"service\",6,9053]", "names": ["Building Violation Detection", "كشف انتهاكات المباني"]},
+      {"key": "[\"service\",6,9054]", "names": ["Violation Statistics", "Building Violation Detection", "كشف انتهاكات المباني"]},
+      {"key": "[\"service\",6,9055]", "names": ["NCBM Dashboard", "Building Violation Detection", "كشف انتهاكات المباني"]},
+      {"key": "[\"service\",9]", "names": ["Factoring Service", "خدمة خصم الذمم المدينة"]},
+      {"key": "[\"service\",10]", "names": ["gwanmyoung console", "وحدة تحكم غوانميونغ"]},
+      {"key": "[\"service\",11]", "names": ["Asset Anls Test", "test"]},
+      {"key": "[\"service\",12]", "names": ["Dev Tools Demo Service"]},
+      {"key": "[\"service\",13]", "names": ["Urban Flood Simulation", "محاكاة الفيضانات الحضرية"]},
+      {"key": "[\"service\",14]", "names": ["Smart Parking Analytics", "تحليلات المواقف الذكية"]},
+      {"key": "[\"service\",15]", "names": ["Solar Potential Estimator", "مقدّر الإمكانات الشمسية"]},
+      {"key": "[\"service\",16]", "names": ["Construction Progress Monitor", "مراقب تقدّم البناء"]},
+      {"key": "[\"service\",17]", "names": ["Air Quality Heatmap", "خريطة حرارية لجودة الهواء"]},
+      {"key": "[\"service\",18]", "names": ["Asset Lifecycle Tracker", "متتبّع دورة حياة الأصول"]},
+      {"key": "[\"service\",9001]", "names": ["Flood Simulation", "خدمة تجريبية"]},
+      {"key": "[\"service\",9003]", "names": ["roletest", "test"]},
+      {"key": "[\"service\",9004]", "names": ["Sync Service", "خدمة المزامنة"]},
+      {"key": "[\"service\",9005,9045]", "names": ["menutest", "owner test service"]},
+      {"key": "[\"service\",9009]", "names": ["roletest", "1"]},
+      {"key": "[\"service\",9010,9050]", "names": ["demo analysis", "Demo Service", "خدمة تجريبية"]},
+      {"key": "[\"service\",9010,9051]", "names": ["demo flood", "Demo Service", "خدمة تجريبية"]},
+      {"key": "[\"analysis\",1,28]", "names": ["Slope Analysis", "Terrain Analysis", "تحليل التضاريس"], "terrainMenu": "slope"},
+      {"key": "[\"analysis\",1,29]", "names": ["Aspect Analysis", "Terrain Analysis", "تحليل التضاريس"], "terrainMenu": "direction"},
+      {"key": "[\"analysis\",1,30]", "names": ["Terrain Profile", "Terrain Analysis", "تحليل التضاريس"], "terrainMenu": "profile"},
+      {"key": "[\"analysis\",1,31]", "names": ["Cut and Fill Analysis", "Terrain Analysis", "تحليل التضاريس"], "terrainMenu": "earthwork"},
+      {"key": "[\"analysis\",2,32]", "names": ["Viewshed Analysis", "Visibility Analysis", "تحليل الرؤية"], "visibilityMenu": "viewshed"},
+      {"key": "[\"analysis\",2,33]", "names": ["Skyline Analysis", "Visibility Analysis", "تحليل الرؤية"], "visibilityMenu": "skyline"},
+      {"key": "[\"analysis\",2,34]", "names": ["Line of Sight(LOS) Analysis", "Visibility Analysis", "تحليل الرؤية"], "visibilityMenu": "viewpoint"},
+      {"key": "[\"analysis\",3,35]", "names": ["Shadow Analysis", "Sunlight Analysis", "تحليل ضوء الشمس"], "sunlight": true}
+    ]
+  }
+}

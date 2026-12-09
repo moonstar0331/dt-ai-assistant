@@ -1,6 +1,7 @@
 import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from pathlib import Path
 from threading import Event, Thread
 from types import SimpleNamespace
 import unittest
@@ -195,6 +196,93 @@ class ModelApiTest(unittest.TestCase):
         llama.complete.return_value = SimpleNamespace(reply=json.dumps(reply))
         return reply
 
+    def setup_real_catalog_planner(self, ranked_keys):
+        from map_planner import Planner
+
+        fixture = Path(__file__).with_name("fixtures") / "real_catalog_20261209.json"
+        body = json.loads(fixture.read_text(encoding="utf-8"))
+        layers = {item["key"]: item for item in body["catalog"]["layers"]}
+        llama = Mock()
+        planner = Planner(llama, examples=[])
+        planner.candidates = Mock(return_value=[layers[key] for key in ranked_keys])
+        port = self.start(create_server(("127.0.0.1", 0), self.verify, plan=planner.plan))
+        return port, llama, body
+
+    def test_plan_corrects_wrong_layer_city_using_candidate_order(self):
+        port, llama, body = self.setup_real_catalog_planner(["45", "30", "44"])
+        for text, tool in (("메디나 빌딩 보여줘", "layer.show"), ("Hide Madinah Buildings", "layer.hide"),
+                           ("انتقل إلى مباني المدينة المنورة", "layer.flyTo"),
+                           ("ةرونملا ةنيدملا ينابم ضرعا", "layer.show")):
+            with self.subTest(tool=tool):
+                self.fake_plan(llama, [{"tool": tool, "args": {"layer": "44"}}])
+                self.assertEqual(self.post(port, {**body, "text": text}, path="/plan"), (200, {
+                    "decision": "plan", "steps": [{"tool": tool, "args": {"layer": "45"}}], "candidates": [],
+                }))
+
+    def test_plan_rejects_wrong_city_without_a_matching_candidate(self):
+        port, llama, body = self.setup_real_catalog_planner(["44", "38", "51"])
+        self.fake_plan(llama, [{"tool": "layer.show", "args": {"layer": "44"}}])
+        self.assertEqual(self.post(port, {**body, "text": "메디나 빌딩 보여줘"}, path="/plan"),
+                         (502, {"error": "invalid_reply"}))
+
+    def test_plan_preserves_layers_without_an_unambiguous_city_mismatch(self):
+        port, llama, body = self.setup_real_catalog_planner(["45", "44", "51"])
+        for text, layer in (("메디나에서 Building Height 보여줘", "51"), ("Show the buildings", "44"),
+                            ("메디나와 메카 빌딩 보여줘", "44"), ("메디나와 제다 빌딩 보여줘", "44"),
+                            ("메디나 빌딩 보여줘", "45")):
+            expected = self.fake_plan(llama, [{"tool": "layer.show", "args": {"layer": layer}}])
+            self.assertEqual(self.post(port, {**body, "text": text}, path="/plan"), (200, expected))
+
+    def test_plan_rejects_unrequested_asset_stages(self):
+        port, llama, body = self.setup_real_catalog_planner(["30"])
+        asset = next(item["key"] for item in body["catalog"]["services"] if "Asset Analysis" in item["names"])
+        show = {"tool": "layer.show", "args": {"layer": "30"}}
+        open_asset = {"tool": "service.open", "args": {"service": asset}}
+        select = {"tool": "asset.selectCity", "args": {"amana": "003001"}}
+        body["state"]["assetServiceOpen"] = True
+        for unexpected in (open_asset, select):
+            self.fake_plan(llama, [show, unexpected])
+            self.assertEqual(self.post(port, {**body, "text": "메디나 정사영상 켜줘"}, path="/plan"),
+                             (502, {"error": "invalid_reply"}))
+        self.assertEqual(self.post(port, {**body, "text": "메디나 정사영상 켜고 확대해줘"}, path="/plan"),
+                         (502, {"error": "invalid_reply"}))
+        _, schema = llama.complete.call_args.args
+        tools = {item["properties"]["tool"]["enum"][0]: item["properties"]["args"]["properties"]
+                 for item in schema["properties"]["steps"]["items"]["anyOf"]}
+        self.assertNotIn("asset.selectCity", tools)
+        self.assertNotIn(asset, tools["service.open"]["service"]["enum"])
+
+    def test_plan_constrains_only_unambiguous_single_layer_commands(self):
+        port, llama, body = self.setup_real_catalog_planner(["30", "45", "51"])
+        show = {"tool": "layer.show", "args": {"layer": "30"}}
+        zoom = {"tool": "map.zoomIn", "args": {}}
+        combined = self.fake_plan(llama, [show, zoom])
+        self.assertEqual(self.post(port, {**body, "text": "메디나 정사영상 켜줘"}, path="/plan"),
+                         (502, {"error": "invalid_reply"}))
+        _, schema = llama.complete.call_args.args
+        steps = schema["properties"]["steps"]
+        self.assertEqual((steps["minItems"], steps["maxItems"]), (1, 1))
+        self.assertEqual(self.post(port, {**body, "text": "메디나 정사영상 켜고 확대해줘"}, path="/plan"),
+                         (200, combined))
+        neutral = self.fake_plan(llama, [{"tool": "layer.show", "args": {"layer": "51"}}, zoom])
+        self.assertEqual(self.post(port, {**body, "text": "Show Building Height"}, path="/plan"), (200, neutral))
+
+    def test_plan_allows_requested_asset_analysis_in_supported_languages(self):
+        port, llama, body = self.setup_real_catalog_planner([])
+        asset = next(item["key"] for item in body["catalog"]["services"] if "Asset Analysis" in item["names"])
+        for text, city, facility in (("메카 학교 보여줘", "002001", "school"), ("메디나 병원 보여줘", "003001", "hospital"),
+                                     ("Show parks in Madinah", "003001", "park"),
+                                     ("اعرض المساجد في مكة", "002001", "mosque")):
+            expected = self.fake_plan(llama, [
+                {"tool": "service.open", "args": {"service": asset}},
+                {"tool": "asset.selectCity", "args": {"amana": city}},
+                {"tool": "asset.setFacilityType", "args": {"assetType": facility}},
+            ])
+            self.assertEqual(self.post(port, {**body, "text": text}, path="/plan"), (200, expected))
+        expected = self.fake_plan(llama, [{"tool": "service.open", "args": {"service": asset}}])
+        for text in ("자산 분석 열어줘", "Open Asset Analysis", "افتح تحليل الأصول", "لوصألا ليلحت"):
+            self.assertEqual(self.post(port, {**body, "text": text}, path="/plan"), (200, expected))
+
     def test_plan_returns_a_valid_plan_and_uses_catalog_search(self):
         port, llama, encoder, body = self.setup_planner()
         result = self.fake_plan(llama, [
@@ -216,6 +304,7 @@ class ModelApiTest(unittest.TestCase):
         self.assertIn("pattern", tools["terrain.setRange"]["properties"]["meters"])
 
         asset_key = '["analysis",100,1]'
+        body["text"] = "Open Asset Analysis and show Madinah parks"
         body["catalog"]["services"] = [{"key": asset_key, "names": ["Asset Analysis"]}]
         steps = [
             {"tool": "service.open", "args": {"service": asset_key}},

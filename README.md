@@ -85,6 +85,8 @@ pnpm dev
 & $py tools\serve_map_assistant.py --engine planner --auth-url http://localhost:8000/dt-back-auth/api/get/user-context
 ```
 
+서버 코드를 수정하면 서버를 재시작한다. `Get-NetTCPConnection -LocalPort 8012 -State Listen`으로 이전 프로세스가 포트를 계속 사용 중인지 확인한다.
+
 터미널 B에서 로컬 SDK와 플래너 옵션을 켜고 지도 앱을 다시 실행한다.
 
 ```powershell

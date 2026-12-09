@@ -44,10 +44,26 @@ CITY_ALIASES = {
     "002001": ("makkah", "mecca", "메카", "مكة"),
     "003001": ("madinah", "medina", "메디나", "المدينة المنورة"),
 }
-PLACE_ALIASES = (
-    *CITY_ALIASES.values(),
+OTHER_PLACE_ALIASES = (
     ("riyadh", "리야드", "الرياض"),
     ("jeddah", "제다", "جدة"),
+)
+PLACE_ALIASES = (*CITY_ALIASES.values(), *OTHER_PLACE_ALIASES)
+CITY_LAYER_TOOLS = {"layer.show", "layer.hide", "layer.flyTo"}
+SINGLE_LAYER_ACTIONS = {
+    "layer.show": (r"보여\s*줘|켜\s*줘", r"show|display|turn on|اعرض|أظهر|اظهر"),
+    "layer.hide": (r"숨겨\s*줘|꺼\s*줘", r"hide|turn off|أخف|اخف"),
+    "layer.flyTo": (r"이동해\s*줘", r"fly to|move to|انتقل إلى|اذهب إلى"),
+}
+LAYER_TYPE_ALIASES = (
+    ("buildings", "building", "빌딩", "건물", "مباني", "المباني"),
+    ("orthophoto", "정사영상", "정사 영상", "صورة جوية", "الصور الجوية"),
+)
+ASSET_REQUEST = re.compile(
+    r"학교|병원|공원|모스크|자산\s*분석|시설\s*분석"
+    r"|\b(?:schools?|hospitals?|parks?|mosques?|asset (?:monitoring )?analysis)\b"
+    r"|\b(?:[وبلف]?(?:ال)?(?:مدرسة|مدارس|مستشفى|مستشفيات|حديقة|حدائق|منتزه|متنزه|مسجد|مساجد)"
+    r"|تحليل (?:مراقبة )?[اأ]ل[اأ]صول|لوص[اأ]لا ليلحت)\b"
 )
 CONTROL = re.compile(r"[\x00-\x1f\x7f‎‏‪-‮⁦-⁩]")
 KOREAN_MOVE_REQUEST = re.compile(r"(이동해)[ \t]*(줘요?|주세요)(?!\w)")
@@ -72,6 +88,66 @@ class PlanError(Exception):
 def detect_cities(text):
     folded = unicodedata.normalize("NFKC", text).casefold()
     return [code for code, names in CITY_ALIASES.items() if any(name in folded for name in names)]
+
+
+def layer_cities(text):
+    folded = normalize(text)
+    found = set(detect_cities(folded))
+    # Some map requests send the Arabic city name in visual order.
+    for code, aliases in CITY_ALIASES.items():
+        if aliases[-1][::-1] in folded:
+            found.add(code)
+    # Map layers also cover cities that do not have a city code in Asset Analysis.
+    for aliases in OTHER_PLACE_ALIASES:
+        if any(alias in folded for alias in aliases) or aliases[-1][::-1] in folded:
+            found.add(aliases[0])
+    return found
+
+
+def correct_layer_city(text, layer, layers):
+    cities = layer_cities(text)
+    if len(cities) != 1:
+        return layer
+    ranked_cities = {item["key"]: set().union(*(layer_cities(name) for name in item["names"])) for item in layers}
+    chosen = ranked_cities[layer]
+    if not chosen or cities & chosen:
+        return layer
+    for key, named_cities in ranked_cities.items():
+        if cities & named_cities:
+            return key
+    raise PlanError("invalid_reply")
+
+
+def city_layer_name(name):
+    """Recognize a complete city-and-layer name across catalog languages."""
+    for aliases in PLACE_ALIASES:
+        for city in aliases:
+            for names in LAYER_TYPE_ALIASES:
+                if any(name in (f"{city} {kind}", f"{kind} {city}") for kind in names):
+                    return aliases[0], names[0]
+    return None
+
+
+def explicit_layer_step(text, layers):
+    """Return a constraint only for a whole, unambiguous single-layer command."""
+    if len(layer_cities(text)) != 1:
+        return None
+    phrase = normalize(text).strip(".!?؟… ")
+    for tool, (korean, prefix) in SINGLE_LAYER_ACTIONS.items():
+        match = (re.fullmatch(rf"(.+?)(?:을|를|으로|로)?\s*(?:{korean})", phrase)
+                 or re.fullmatch(rf"(?:{prefix}) (.+)", phrase)
+                 or re.fullmatch(rf"(?:{prefix}) (.+)", phrase[::-1]))
+        if not match:
+            continue
+        name = match[1]
+        label = city_layer_name(name)
+        matches = [item["key"] for item in layers if any(
+            name == normalize(alias) or (label is not None and city_layer_name(normalize(alias)) == label)
+            for alias in item["names"]
+        )]
+        if len(matches) == 1:
+            return {"tool": tool, "args": {"layer": matches[0]}}
+    return None
 
 
 def place_query(query, text):
@@ -198,7 +274,7 @@ def system_prompt(block, features=None, asset_key=None):
         "A key in an example does not identify a target in the final message.")
 
 
-def reply_schema(features):
+def reply_schema(features, *, non_asset_services=None, layer_step=None):
     formats = {"number": NUMBER, "date": DATE, "time": TIME}
 
     def argument(field):
@@ -212,6 +288,15 @@ def reply_schema(features):
     tools = []
     for tool_id, feature in features.items():
         args = {field["name"]: argument(field) for field in feature["input"]}
+        if layer_step is not None:
+            if tool_id != layer_step["tool"]:
+                continue
+            args["layer"] = {"type": "string", "enum": [layer_step["args"]["layer"]]}
+        if non_asset_services is not None:
+            if tool_id.startswith("asset.") or (tool_id == "service.open" and not non_asset_services):
+                continue
+            if tool_id == "service.open":
+                args["service"] = {"type": "string", "enum": non_asset_services}
         tools.append({
             "type": "object",
             "properties": {
@@ -221,8 +306,12 @@ def reply_schema(features):
             "required": ["tool", "args"],
             "additionalProperties": False,
         })
-    return {**pe.SCHEMA, "properties": {**pe.SCHEMA["properties"],
-                "steps": {"type": "array", "maxItems": 4, "items": {"anyOf": tools}}}}
+    properties = {**pe.SCHEMA["properties"], "steps": {"type": "array", "maxItems": 4, "items": {"anyOf": tools}}}
+    if layer_step is not None:
+        properties["decision"] = {"enum": ["plan"]}
+        properties["steps"].update(minItems=1, maxItems=1)
+        properties["candidates"] = {**properties["candidates"], "maxItems": 0}
+    return {**pe.SCHEMA, "properties": properties}
 
 
 def candidate_block(layers, basemaps, services):
@@ -368,8 +457,9 @@ class Planner:
         text, state, catalog = parse_body(body)
         text = KOREAN_MOVE_REQUEST.sub(r"\1 \2", text)
         layers = self.candidates(text, catalog["layers"])
-        asset_key = next((item["key"] for item in catalog["services"]
-                          if any(normalize(name) in ASSET_NAMES for name in item["names"])), None)
+        asset_keys = [item["key"] for item in catalog["services"]
+                      if any(normalize(name) in ASSET_NAMES for name in item["names"])]
+        asset_key = next(iter(asset_keys), None)
         terrain_keys = {item["key"]: item["terrainMenu"] for item in catalog["services"] if "terrainMenu" in item}
         sunlight_keys = [item["key"] for item in catalog["services"] if item.get("sunlight")]
         visibility_keys = {item["key"]: item["visibilityMenu"] for item in catalog["services"] if "visibilityMenu" in item}
@@ -377,6 +467,7 @@ class Planner:
         active_sunlight = state.get("activeSunlight", False)
         active_visibility = state.get("activeVisibilityMenu")
         normalized = normalize(text)
+        asset_requested = ASSET_REQUEST.search(normalized) is not None
         if active_terrain and "terrain.clear" in self.terrain_preview and TERRAIN_RESET.fullmatch(normalized):
             return {"decision": "plan", "steps": [{"tool": "terrain.clear", "args": {}}], "candidates": []}
         terrain_requested = bool(active_terrain or (terrain_keys and any(hint in normalized for hint in TERRAIN_HINTS)))
@@ -397,7 +488,17 @@ class Planner:
             features = {**features, **self.visibility_preview}
             service_examples.extend(self.visibility_examples)
             state = {**state, "activeVisibilityMenu": active_visibility}
-        schema = self.schema if features is self.features else reply_schema(features)
+        layer_step = None if asset_requested else explicit_layer_step(text, layers)
+        if layer_step is not None and layer_step["tool"] not in features:
+            layer_step = None
+        if layer_step is not None:
+            schema = reply_schema(features, layer_step=layer_step)
+        elif asset_requested:
+            schema = self.schema if features is self.features else reply_schema(features)
+        else:
+            # Constrain generation without changing the prompt or trusting the decoder alone.
+            non_asset_services = [item["key"] for item in catalog["services"] if item["key"] not in asset_keys]
+            schema = reply_schema(features, non_asset_services=non_asset_services)
         examples = self.examples[:9 - len(service_examples)] + service_examples
         block = candidate_block(layers, catalog["basemaps"], catalog["services"])
         messages = [{"role": "system", "content": system_prompt(block, features.values(), asset_key)}]
@@ -464,6 +565,11 @@ class Planner:
                 args["percent"] = args["percent"].strip().rstrip("%٪").strip()
             if feature is None or not valid_arguments(feature["input"], args, allowed):
                 raise PlanError("invalid_reply")
+            if not asset_requested and (tool.startswith("asset.") or
+                                        tool == "service.open" and args["service"] in asset_keys):
+                raise PlanError("invalid_reply")
+            if tool in CITY_LAYER_TOOLS:
+                args["layer"] = correct_layer_city(text, args["layer"], layers)
             if tool == "map.findPlace":
                 query = place_query(args["query"], text)
                 if query is None:
@@ -496,4 +602,6 @@ class Planner:
                 selected_city = args["amana"]
             if tool == "asset.setFacilityType" and selected_city is None:
                 raise PlanError("invalid_reply")
+        if layer_step is not None and steps != [layer_step]:
+            raise PlanError("invalid_reply")
         return reply
