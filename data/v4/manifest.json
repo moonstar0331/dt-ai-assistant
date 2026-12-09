@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "name": "평가셋 P4",
+  "locked": true,
+  "lockRule": "아래 두 파일은 수정하지 않는다. 점수를 내기 전에 sha256이 이 값과 같은지 확인하고, 다르면 점수를 내지 않는다. 점수를 본 뒤 문장·정답·규칙을 test에 맞춰 조정하지 않는다.",
+  "files": {
+    "data/v4/validation-p4.jsonl": {
+      "rows": 72,
+      "groups": 24,
+      "categories": {
+        "multi": 8,
+        "blocked": 6,
+        "single": 6,
+        "hold": 4
+      },
+      "languages": {
+        "ko": 24,
+        "en": 24,
+        "ar": 24
+      },
+      "authorTypes": {
+        "generated": 72
+      },
+      "reviewedBy": {
+        "(none)": 72
+      },
+      "sha256": "b4322131ddf084c11a53766a2e6099dca72d40eec8623fa2923a52db6f946300"
+    },
+    "data/v4/test-p4.jsonl": {
+      "rows": 72,
+      "groups": 24,
+      "categories": {
+        "multi": 8,
+        "blocked": 6,
+        "single": 6,
+        "hold": 4
+      },
+      "languages": {
+        "ko": 24,
+        "en": 24,
+        "ar": 24
+      },
+      "authorTypes": {
+        "generated": 72
+      },
+      "reviewedBy": {
+        "U01": 72
+      },
+      "sha256": "4e4ffd6c644e090d6f16b04bfe100c7f006a9306cf2dc444df48557037d5e99e"
+    }
+  }
+}

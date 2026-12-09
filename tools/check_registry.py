@@ -12,10 +12,11 @@ from registry import ID_PATTERN, LANGUAGES, normalize  # noqa: E402
 
 WORKSPACE = ROOT.parent
 STATUSES = {"discovered", "wired", "verified"}
+SURFACES = {"map", "asset", "management"}  # extended when a new app surface is registered
 SAFETY = {"readOnly"}  # "mutating" is not registered in P4 (design W4-5)
 INPUT_TYPES = {"string", "catalogKey", "enum"}
 INTENTS = {"SHOW_LAYER", "HIDE_LAYER", "FLY_TO_LAYER", "SELECT_BASEMAP", "OPEN_SERVICE", "SET_ASSET_TYPE"}
-REQUIRED = ("id", "status", "title", "aliases", "arabicReviewed", "input", "result", "preconditions",
+REQUIRED = ("id", "status", "surface", "title", "aliases", "arabicReviewed", "input", "result", "preconditions",
             "handler", "sources", "safety")
 SECRET_HINTS = ("password", "secret", "token", "apikey", "api_key", "bearer ")
 
@@ -39,6 +40,8 @@ def check_feature(feature, problems):
         fail("id는 영역.동작 형식이어야 합니다.")
     if feature["status"] not in STATUSES:
         fail(f"status는 {sorted(STATUSES)} 중 하나여야 합니다.")
+    if feature["surface"] not in SURFACES:
+        fail(f"surface는 {sorted(SURFACES)} 중 하나여야 합니다.")
     if feature["safety"] not in SAFETY:
         fail("safety는 readOnly만 허용됩니다(mutating은 P4에서 등록하지 않음).")
     if not isinstance(feature["arabicReviewed"], bool):
@@ -84,9 +87,14 @@ def check_sources(features, problems):
         for ref in [feature["handler"], *feature["sources"]]:
             key = (ref["repo"], ref["ref"], ref["path"])
             if key not in seen:
-                result = subprocess.run(["git", "-C", str(WORKSPACE / ref["repo"]), "show", f"{ref['ref']}:{ref['path']}"],
-                                        capture_output=True, text=True, encoding="utf-8", errors="replace")
-                seen[key] = result.stdout if result.returncode == 0 else None
+                if ref["ref"] == "worktree":
+                    # Uncommitted work in progress: read the checked-out file directly.
+                    file = WORKSPACE / ref["repo"] / ref["path"]
+                    seen[key] = file.read_text(encoding="utf-8", errors="replace") if file.is_file() else None
+                else:
+                    result = subprocess.run(["git", "-C", str(WORKSPACE / ref["repo"]), "show", f"{ref['ref']}:{ref['path']}"],
+                                            capture_output=True, text=True, encoding="utf-8", errors="replace")
+                    seen[key] = result.stdout if result.returncode == 0 else None
             content = seen[key]
             if content is None:
                 problems.append(f"{feature['id']}: 소스를 읽을 수 없습니다 {ref['repo']}@{ref['ref']}:{ref['path']}")

@@ -68,6 +68,38 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-09 · Claude · E-20 도시 선택 채널·단계 실행기 구현, 모의 앱 적합성 검사
+- 한 일: 사용자 승인(D11, 변경 범위, 지도 앱 `feature/ai-poc`)과 자산 앱 커밋(`d2fc5c5`) 뒤 E-20을 구현했다. 지도 앱에 단계 실행기·어댑터·도시 선택 채널, 자산 앱에 `selectCityByCode`와 콜백 등록. 개발용 v4 24문제 중 실행 단계가 있는 19문제를 모의 앱에서 실행해 정답과 비교하는 `tools/plan_executor_check.mjs`를 만들었다.
+- 검증: 지도 앱·자산 앱 타입 검사 통과, Node 시험 29개(기존 14 + 신규 15) 통과, 적합성 검사 실패 0. 레지스트리 `asset.selectCity`를 wired로 갱신(7개 모두 wired).
+- 바꾼 파일: dt-ai-assistant `tools/plan_executor_check.mjs`(신규), `registry/features.json`, `docs/plans.md`, `SESSION.md`. 지도 앱(미커밋): `assistantPlan.ts`·`assistantPlanApp.ts`(신규), `assetAnalysisControls.ts`, `useOpenServiceMenu.tsx`, `MfePluginRenderer.tsx`, 시험 2개(gitignore 대상). 자산 앱(미커밋): `assistantCitySelect.ts`(신규), `index.tsx`, `assetTypeControls.ts`.
+- 한계: 브라우저 실행 확인 안 함, 챗 화면 미연결(E-22), `.env.local`(지도 앱)은 열지 않음.
+- 다음에 할 일: 사용자가 두 앱의 변경을 커밋(메시지 제안 가능)하고 필요하면 브라우저에서 확인. E-21(플래너 실험, dev만): 모델 구성 D10 결정이 걸려 있음.
+- 결정 필요: 두 앱 커밋, 브라우저 확인 여부, `.gitignore`의 `tests/**/*.test.mjs` 처리.
+
+### 2026-12-09 · Claude · E-19 test 검수 반영·잠금, E-20 착수(지도 앱 실행기)
+- 한 일: 사용자의 "E-19 test 검수 완료" 통보에 따라 test 72행에 `author.reviewedBy=U01`을 추가하고 `validate_p4_set.py lock`으로 `data/v4/manifest.json`을 만들었다(검증·해시 확인 통과). 검수 시트의 검수 열은 비어 있어 근거는 채팅 메시지다.
+- E-20 착수(사용자 승인: 변경 범위, 지도 앱은 `feature/ai-poc`): 지도 앱에 `assistantPlan.ts`(단계 실행기, 앱 import 없음)를 추가했다. 자산 앱의 커밋 메시지는 제안만 했다(커밋은 사용자).
+- 바꾼 파일: `data/v4/test-p4.jsonl`(reviewedBy 추가), `data/v4/manifest.json`, `docs/plans.md`, `SESSION.md`, 지도 앱 `map-sdk/src/components/shell/AssistantChat/assistantPlan.ts`(신규, 미커밋).
+- 다음에 할 일: 실행기 시험(`tests/map-assistant-plan.test.mjs`), 도시 선택 콜백 채널과 실제 앱 어댑터, v4 dev 24문제 적합성 검사(`tools/plan_executor_check.mjs`), 자산 앱 콜백(사용자가 미커밋 변경을 커밋한 뒤).
+- 결정 필요: 자산 앱 기존 변경 커밋(사용자), 수정이 필요한 test 문제가 있었는지 확인.
+
+### 2026-12-09 · Claude · D11 확정, E-18 정정(실제 자산 분석 앱 저장소), 적용 범위 확대 반영
+- 사용자 결정: D11 = 지도 앱 `feature/ai-poc`, 자산 분석 앱 `asset-analysis/partner-front-asset`에서 작업. 또한 AI assistant는 자산 분석뿐 아니라 메인 지도·usecase 서비스·management console 전체에서 쓸 수 있어야 한다는 요구를 받았다.
+- **정정:** E-18에서 자산 분석 앱으로 `dt-partner-front/ksa-platform-front-asset`(develop, 배포용 사본)을 읽어 "시설 유형 콜백이 없다"고 결론 냈으나 틀렸다. 실제 작업 저장소(`asset-analysis/partner-front-asset`, feature/ai-poc)에는 콜백 연결과 도시 로딩 상태(`getCityLoadStatus`)가 이미 있다(미커밋 작업 파일). 레지스트리(`asset.setFacilityType` wired, ref=worktree)·`docs/p4-inventory.md`·plans E-18 결과를 고쳤다.
+- 바꾼 파일: `registry/features.json`(+`surface` 필드, 정정), `registry/SCHEMA.md`, `tools/check_registry.py`(`worktree` ref, surface 검사), `docs/p4-inventory.md`, `docs/plans.md`(D11, E-18 정정, 적용 범위 절, E-20 변경 범위 보고), `SESSION.md`. 다른 저장소 수정 없음.
+- 검증: `check_registry.py --check-sources` 통과(기능 7개: wired 6, discovered 1, 소스 16개).
+- 적용 범위 방침(제안): 하나의 추론 서버·레지스트리·플래너를 공유하고 영역마다 얇은 대화창+실행기. P4는 지도+자산 분석으로 패턴을 증명하고 나머지는 P5. management console은 대부분 데이터 변경 작업이라 별도 설계(확인 UI·RBAC·개인정보) 선행.
+- 다음에 할 일: 사용자가 E-20 변경 범위(자산 앱 콜백 1개, 지도 앱 도시 선택 명령·단계 실행기·시험)와 자산 앱 미커밋 변경 처리 방식을 승인하면 E-20 착수. E-19 test 검수·잠금은 별도로 대기.
+- 결정 요청: E-20 변경 범위, 자산 앱 미커밋 변경 처리, 지도 앱 변경 브랜치, 적용 범위 방침(공유 서버 + 영역별 얇은 클라이언트).
+
+### 2026-12-09 · Claude · E-19 P4 평가셋 스키마·검증기·dev·test 작성
+- 한 일: D12 승인에 따라 `data/v4/`에 스키마·작성 가이드·dev(72행)·test(72행)를 만들고 검증기 `tools/validate_p4_set.py`(validate/lock/verify)를 작성했다. test 문장은 격리된 AI 작성자(읽을 수 있는 파일 4개로 제한)에게 맡겼고 Claude는 문장을 읽지 않았다. 사용자 검수 시트 `data/v4/sheets/test-review.csv`를 스크립트로 만들었다(열어 보지 않음).
+- 검증: 검증기를 일부러 깨뜨린 사본으로 시험해 오류 유형을 모두 검출. dev·test 모두 통과(24문제, multi 8/blocked 6/single 6/hold 4), dev–test 근접 중복 없음. 작성자 에이전트 보고(통과)를 직접 다시 확인.
+- 바꾼 파일: `data/v4/`(신규), `tools/validate_p4_set.py`(신규), `docs/plans.md`, `SESSION.md`. 동결 파일·다른 저장소 수정 없음.
+- 한계: 한국어 원문도 AI 작성. 아랍어 참고용. test는 `reviewedBy`가 없어 아직 잠기지 않음.
+- 다음에 할 일: 사용자가 `test-review.csv`를 검수 → `reviewedBy` 입력 → `lock`. 그 뒤 E-20 착수 전 D11(기준 브랜치, 자산 분석 앱 수정 범위) 승인.
+- 결정 필요: test 검수(사용자), D11.
+
 ### 2026-12-08 · Claude · P4 D4 확정(B), E-18 기능 인벤토리와 레지스트리 스키마
 - 한 일: 사용자 승인으로 D4=B(JSON 정본 + `Registry` 인터페이스)를 확정하고 E-18을 수행했다. 레지스트리 스키마·초안(기능 7개)·접근 코드·검사 스크립트·인벤토리 문서를 만들었다. 소스는 읽기만 했다.
 - 바꾼 파일: `registry/SCHEMA.md`, `registry/features.json`, `registry/registry.py`, `tools/check_registry.py`(신규), `docs/p4-inventory.md`, `docs/plans.md`, `SESSION.md`. 다른 저장소·동결 파일 수정 없음, 새 의존성 없음.
