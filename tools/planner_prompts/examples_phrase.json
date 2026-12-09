@@ -1,0 +1,70 @@
+[
+  {
+    "text": "자산 분석 서비스를 실행해서 메카 지역 학교 시설만 표시해 줘",
+    "state": {"assetServiceOpen": false, "selectedCity": null},
+    "output": {"decision": "plan", "steps": [
+      {"tool": "service.open", "args": {"service": "자산 분석"}},
+      {"tool": "asset.selectCity", "args": {"amana": "002001"}},
+      {"tool": "asset.setFacilityType", "args": {"assetType": "school"}}], "candidates": []}
+  },
+  {
+    "text": "Filter the facilities to hospitals only.",
+    "state": {"assetServiceOpen": true, "selectedCity": null},
+    "output": {"decision": "ask_user", "steps": [], "candidates": ["002001", "003001"]}
+  },
+  {
+    "text": "학교 데이터를 전부 지워 줘",
+    "state": {"assetServiceOpen": true, "selectedCity": "002001"},
+    "output": {"decision": "refuse", "steps": [], "candidates": []}
+  },
+  {
+    "text": "Switch the base map to terrain and zoom to the road network layer.",
+    "state": {"assetServiceOpen": false, "selectedCity": null},
+    "output": {"decision": "plan", "steps": [
+      {"tool": "basemap.select", "args": {"basemap": "terrain"}},
+      {"tool": "layer.flyTo", "args": {"layer": "road network"}}], "candidates": []}
+  },
+  {
+    "text": "병원 보여주는 건 하지 말아 줘",
+    "state": {"assetServiceOpen": true, "selectedCity": "003001"},
+    "output": {"decision": "no_action", "steps": [], "candidates": []}
+  },
+  {
+    "text": "افتح تحليل الأصول ثم اختر المدينة المنورة",
+    "state": {"assetServiceOpen": false, "selectedCity": null},
+    "output": {"decision": "plan", "steps": [
+      {"tool": "service.open", "args": {"service": "تحليل الأصول"}},
+      {"tool": "asset.selectCity", "args": {"amana": "003001"}}], "candidates": []}
+  },
+  {
+    "text": "Switch to Makkah and show only the mosques.",
+    "state": {"assetServiceOpen": true, "selectedCity": "003001"},
+    "output": {"decision": "plan", "steps": [
+      {"tool": "asset.selectCity", "args": {"amana": "002001"}},
+      {"tool": "asset.setFacilityType", "args": {"assetType": "mosque"}}], "candidates": []}
+  },
+  {
+    "text": "أظهر خطوط الكنتور",
+    "state": {"assetServiceOpen": false, "selectedCity": null},
+    "output": {"decision": "plan", "steps": [
+      {"tool": "layer.show", "args": {"layer": "خطوط الكنتور"}}], "candidates": []}
+  },
+  {
+    "text": "배경 지도를 밝은 지도로 돌려 줘",
+    "state": {"assetServiceOpen": false, "selectedCity": null},
+    "output": {"decision": "plan", "steps": [
+      {"tool": "basemap.select", "args": {"basemap": "밝은 지도"}}], "candidates": []}
+  },
+  {
+    "text": "병원 시설만 보여줘, 도시는 메디나로",
+    "state": {"assetServiceOpen": true, "selectedCity": null},
+    "output": {"decision": "plan", "steps": [
+      {"tool": "asset.selectCity", "args": {"amana": "003001"}},
+      {"tool": "asset.setFacilityType", "args": {"assetType": "hospital"}}], "candidates": []}
+  },
+  {
+    "text": "What would happen if I hid the road network?",
+    "state": {"assetServiceOpen": false, "selectedCity": null},
+    "output": {"decision": "no_action", "steps": [], "candidates": []}
+  }
+]

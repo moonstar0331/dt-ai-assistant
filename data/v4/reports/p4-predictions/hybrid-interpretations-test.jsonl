@@ -1,0 +1,72 @@
+{"id": "v4t-001", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 2.393100003246218}
+{"id": "v4t-002", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.9251000010408461}
+{"id": "v4t-003", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 1.219199999468401}
+{"id": "v4t-004", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"에셋 분석\"}}", "latencyMs": 0.2927999885287136}
+{"id": "v4t-005", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.24970000959001482}
+{"id": "v4t-006", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.2998999843839556}
+{"id": "v4t-007", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"공원\"}}", "latencyMs": 0.1517999917268753}
+{"id": "v4t-008", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.1635999942664057}
+{"id": "v4t-009", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.16220001270994544}
+{"id": "v4t-010", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"공원\"}}", "latencyMs": 0.11860000086016953}
+{"id": "v4t-011", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"park\"}}", "latencyMs": 0.2142000012099743}
+{"id": "v4t-012", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"حدائق\"}}", "latencyMs": 0.19610000890679657}
+{"id": "v4t-013", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Makkah Buildings\"}}", "latencyMs": 0.21649998961947858}
+{"id": "v4t-014", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.15390000771731138}
+{"id": "v4t-015", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"مباني مكة\"}}", "latencyMs": 0.2201999886892736}
+{"id": "v4t-016", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.10279999696649611}
+{"id": "v4t-017", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.17750001279637218}
+{"id": "v4t-018", "reply": "{\"intent\":\"SELECT_BASEMAP\",\"target\":{\"kind\":\"named\",\"text\":\"صور الأقمار الصناعية\"}}", "latencyMs": 0.2410000015515834}
+{"id": "v4t-019", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.13150001177564263}
+{"id": "v4t-020", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.28849998489022255}
+{"id": "v4t-021", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 3312.275400006911}
+{"id": "v4t-022", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.15009997878223658}
+{"id": "v4t-023", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.15879998682066798}
+{"id": "v4t-024", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.16280001727864146}
+{"id": "v4t-025", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"학교\"}}", "latencyMs": 0.14019999071024358}
+{"id": "v4t-026", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"schools\"}}", "latencyMs": 0.2825999981723726}
+{"id": "v4t-027", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"مدارس\"}}", "latencyMs": 0.2443999983370304}
+{"id": "v4t-028", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.14349998673424125}
+{"id": "v4t-029", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.19290001364424825}
+{"id": "v4t-030", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.2133000234607607}
+{"id": "v4t-031", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"자산분석\"}}", "latencyMs": 0.1542000100016594}
+{"id": "v4t-032", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.1655000087339431}
+{"id": "v4t-033", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"تحليل الأصول\"}}", "latencyMs": 0.23099998361431062}
+{"id": "v4t-034", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 787.2817000024952}
+{"id": "v4t-035", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"Asset Analysis\"}}", "latencyMs": 0.3414000093471259}
+{"id": "v4t-036", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"تحليل الأصول\"}}", "latencyMs": 0.23549998877570033}
+{"id": "v4t-037", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"자산 분석\"}}", "latencyMs": 0.15249999705702066}
+{"id": "v4t-038", "reply": "{\"intent\":\"MULTIPLE_ACTIONS\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.1314000110141933}
+{"id": "v4t-039", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"تحليل الأصول\"}}", "latencyMs": 0.18079997971653938}
+{"id": "v4t-040", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"학교\"}}", "latencyMs": 0.1162000116892159}
+{"id": "v4t-041", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"school\"}}", "latencyMs": 0.18889998318627477}
+{"id": "v4t-042", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"مدارس\"}}", "latencyMs": 0.1669999910518527}
+{"id": "v4t-043", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"타이프 정사영상\"}}", "latencyMs": 0.12240000069141388}
+{"id": "v4t-044", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Taif Orthophoto\"}}", "latencyMs": 0.19210000755265355}
+{"id": "v4t-045", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"طائف\"}}", "latencyMs": 876.3298000267241}
+{"id": "v4t-046", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"빌딩 레이어\"}}", "latencyMs": 1136.3107000070158}
+{"id": "v4t-047", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Jeddah Buildings\"}}", "latencyMs": 954.8236999835353}
+{"id": "v4t-048", "reply": "{\"intent\":\"HIDE_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"مباني جدة\"}}", "latencyMs": 0.2133999951183796}
+{"id": "v4t-049", "reply": "{\"intent\":\"FLY_TO_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"타부크 공공시설 관로\"}}", "latencyMs": 0.15810001059435308}
+{"id": "v4t-050", "reply": "{\"intent\":\"FLY_TO_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"Tabuk Utility Lines\"}}", "latencyMs": 0.19390002125874162}
+{"id": "v4t-051", "reply": "{\"intent\":\"FLY_TO_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"خطوط المرافق في تبوك\"}}", "latencyMs": 0.18419997650198638}
+{"id": "v4t-052", "reply": "{\"intent\":\"SELECT_BASEMAP\",\"target\":{\"kind\":\"named\",\"text\":\"지형도\"}}", "latencyMs": 0.11369999265298247}
+{"id": "v4t-053", "reply": "{\"intent\":\"SELECT_BASEMAP\",\"target\":{\"kind\":\"named\",\"text\":\"terrain\"}}", "latencyMs": 0.18920001457445323}
+{"id": "v4t-054", "reply": "{\"intent\":\"SELECT_BASEMAP\",\"target\":{\"kind\":\"named\",\"text\":\"خريطة التضاريس\"}}", "latencyMs": 0.19500000053085387}
+{"id": "v4t-055", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"홍수 분석\"}}", "latencyMs": 0.11480000102892518}
+{"id": "v4t-056", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"Flood Analysis\"}}", "latencyMs": 0.17629997455514967}
+{"id": "v4t-057", "reply": "{\"intent\":\"OPEN_SERVICE\",\"target\":{\"kind\":\"named\",\"text\":\"تحليل الفيضانات\"}}", "latencyMs": 0.16399999731220305}
+{"id": "v4t-058", "reply": "{\"intent\":\"SHOW_LAYER\",\"target\":{\"kind\":\"named\",\"text\":\"병언\"}}", "latencyMs": 836.824500001967}
+{"id": "v4t-059", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"hospitals\"}}", "latencyMs": 0.2114000089932233}
+{"id": "v4t-060", "reply": "{\"intent\":\"SET_ASSET_TYPE\",\"target\":{\"kind\":\"named\",\"text\":\"مستشفيات\"}}", "latencyMs": 0.1467999827582389}
+{"id": "v4t-061", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.014199991710484028}
+{"id": "v4t-062", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.015400000847876072}
+{"id": "v4t-063", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.015099998563528061}
+{"id": "v4t-064", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.0816000101622194}
+{"id": "v4t-065", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.09560000034980476}
+{"id": "v4t-066", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.09839999256655574}
+{"id": "v4t-067", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.10469998233020306}
+{"id": "v4t-068", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.13080000644549727}
+{"id": "v4t-069", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 597.110500006238}
+{"id": "v4t-070", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.03530000685714185}
+{"id": "v4t-071", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.027400004910305142}
+{"id": "v4t-072", "reply": "{\"intent\":\"UNSUPPORTED\",\"target\":{\"kind\":\"none\"}}", "latencyMs": 0.029399991035461426}

@@ -1,0 +1,68 @@
+{
+  "note": "E-23: K1과 hybrid(기준)를 test에 각 1회 실행. 재실행 없음.",
+  "freeze": {
+    "tools/planner_catalog_experiment.py": "07b09e141b797a420d711dc4ad1778f0b777083feba3280f2f7def886ba51316",
+    "tools/planner_experiment.py": "83e77891ecf9d433416d76e3e652eb8f6afe474fb18490522c53f90bb590bef0",
+    "tools/planner_prompts/examples.json": "c8bef2751343b3b41a3b8ab934e15415909841e6aa29042fdb27b70665d7dbac",
+    "tools/planner_prompts/examples_extra.json": "f33b879edee8048f11d901c0de1437c4fbe254ead2ed8cd0dea4e0ba548ca3aa",
+    "tools/catalog_retrieval.py": "02fdd1564cea8d1314805c490cb1a42d32ddfa62dce64eed3d51e8eead7f6521",
+    "tools/validate_p4_set.py": "f8dadae35265fdbc786432167854557a656702ae2d239a6382590e81c209eede",
+    "tools/p4_finalist_run.py": "69bb953aee725a75159e6e7f2578bd3f44cf796eb51a3e714d1fcc9af674bc80",
+    "registry/features.json": "2bf23a5b077a8d12d6a6dbc094cd77b9d1e244f9813a6519c6d25684ee4be424",
+    "data/v2/catalog-fixture.json": "f185cd72ce37832b87c780a61f90dcfc3f68af64e0262367763568d7b9c70cb1",
+    "tools/hybrid_map_assistant.py": "e5c2d10b7c2fcdc646619d6602df6e290e09473ae334c2a0378528b8b68c338f",
+    "tools/rule_baseline_map_assistant.py": "7b9d2ef70639bf6d43c4248b2ee20c6caa554cf00057043d33475b9bfb915e58",
+    "tools/map_assistant_rules.py": "ac93cc1d9fd580eb22b088f5cdc2b742e5d44588498ab58da78644a5f76e7d66",
+    "tools/finalist_map_assistant.py": "eaeca0ad1b6e2a5b30ebed6a5a92c191ee9042a1d2837f6e92b71d6e0904007c",
+    "tools/hybrid_plan_baseline.mjs": "3c4fc7833cc50a285667848390f948a2ce46f907042d798191d07d5a91784082",
+    "tools/measure_llama_server.py": "bc9c91bf09b37fa90c39e21bceba3fd926325f557b5fcce95abcf2982e4e6297",
+    ".ai-poc/llm-gguf/Qwen3.5-4B-Q4_K_M.gguf": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    ".ai-poc/llama-cpp/b13056-cuda-12.4-x64/llama-server.exe": "103137abf94da0c9cf075c1e40035b13da12296c530dec5a776e085f557f4ee6"
+  },
+  "runs": [
+    {
+      "candidate": "hybrid",
+      "startedAt": "2026-12-09 10:58:45",
+      "finishedAt": "2026-12-09 10:59:21",
+      "predictionSha256": "c30f59a24902d4b99ebf7f0c20e85b9532fcf47920b72f3c6e1db40c5baa8234"
+    },
+    {
+      "candidate": "K1",
+      "startedAt": "2026-12-09 10:59:40",
+      "finishedAt": "2026-12-09 11:00:48",
+      "predictionSha256": "6f8b07782c70b9c70818e29b416014c1f97aaa56f7d0eb0dba4be3f870fdedda"
+    }
+  ],
+  "k1Server": {
+    "gpuBefore": {
+      "used": 3456,
+      "free": 4569,
+      "total": 8192
+    },
+    "command": [
+      "D:\\dt-cloud\\dt-ai-assistant\\.ai-poc\\llama-cpp\\b13056-cuda-12.4-x64\\llama-server.exe",
+      "-m",
+      "D:\\dt-cloud\\dt-ai-assistant\\.ai-poc\\llm-gguf\\Qwen3.5-4B-Q4_K_M.gguf",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "52651",
+      "-ngl",
+      "99",
+      "-c",
+      "4096",
+      "-np",
+      "1",
+      "--fit",
+      "off",
+      "--reasoning",
+      "off",
+      "--offline",
+      "--no-webui",
+      "--no-mmproj",
+      "--no-warmup",
+      "--no-cache-prompt"
+    ],
+    "peakVram": 6910
+  }
+}
