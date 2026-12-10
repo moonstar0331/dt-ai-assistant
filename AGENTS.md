@@ -29,7 +29,8 @@ SESSION.md "작업 로그"에 항목을 **맨 위에** 추가한다. 형식은 �
 
 ## 실행 환경
 - Python: `.ai-poc\llm-venv\Scripts\python.exe` (프로젝트 루트 기준. 모델·가상환경은 프로젝트 안 `.ai-poc`에 있고 `.gitignore`로 원격에서 제외된다. 커밋하지 않는다. 가상환경은 `python -m pip`로 쓴다)
-- 모델 기반: `.ai-poc/pretrained/qwen3-0.6b`, 현재 어댑터: `.ai-poc/checkpoints/t05-llm-v3` (체크포인트의 `adapter_config.json`에는 옛 절대 경로가 남아 있지만 코드가 `--base`를 직접 지정해 영향 없다. 체크포인트 파일은 수정하지 않는다)
+- 지도 서버 실행 모델은 `.ai-poc/llm-gguf/Qwen3.5-4B-Q4_K_M.gguf`이고 지도 앱은 `/plan`을 호출한다. 서버 실행과 필요한 llama.cpp 파일은 README를 따른다.
+- 초기 v3 평가 재현에는 `.ai-poc/pretrained/qwen3-0.6b`와 `.ai-poc/checkpoints/t05-llm-v3`를 사용한다. 체크포인트의 `adapter_config.json`에 옛 경로가 남아 있지만 평가 코드는 `--base`를 직접 지정한다. 체크포인트 파일은 수정하지 않는다.
 - 서버 테스트(프로젝트 루트에서): `& $py -m unittest discover -s tools -p "test_*.py"` (`$py = ".\.ai-poc\llm-venv\Scripts\python.exe"`). 전체 실행 명령은 [README.md](README.md#실행-명령-powershell)
 - 학습 CLI: `tools/train_generative_map_assistant.py` 의 `example` / `train` / `predict` / `compare` (`--help` 참고)
 - 프론트: `KSA-MFA/ksa-platform-front-map`에서 `VITE_USE_LOCAL_SDK=true pnpm dev`, 변경 후 `pnpm lint`, `pnpm build`

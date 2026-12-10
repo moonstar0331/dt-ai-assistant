@@ -76,7 +76,7 @@ Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Select-Object Proces
 
 **터미널 B: 지도 프론트**
 
-작업 트리의 Map SDK로 개발할 때 `VITE_USE_LOCAL_SDK=true`를 설정한다. 새 PowerShell에서는 플래너 선택 옵션 없이 실행한다. 이전 세션에서 복구 옵션을 사용했다면 `Remove-Item Env:VITE_MAP_ASSISTANT_PLANNER -ErrorAction SilentlyContinue`로 해당 PowerShell의 설정을 지운 뒤 다시 실행한다.
+지도 앱은 `/plan`을 호출한다. 작업 트리의 Map SDK로 개발할 때 `VITE_USE_LOCAL_SDK=true`를 설정한다.
 
 ```powershell
 cd D:\dt-cloud\KSA-MFA\ksa-platform-front-map
@@ -101,7 +101,7 @@ pnpm dev
 
 서비스 문장은 지도 앱이 보내는 서비스 목록에 해당 분석 메뉴가 있어야 통한다. 서비스 이름은 카탈로그 기준이라 화면에서는 `Shadow Analysis`(Sunlight 메뉴)처럼 영어 이름으로 열릴 수 있다. 영역·관측점 지정은 사람이 하고, 어시스턴트는 입력값 설정과 실행만 한다.
 
-기존 단일 명령 경로로 복구하려면 서버를 `--engine v3 --mode v3`로 재시작하고, 지도 앱을 띄운 PowerShell에서 `$env:VITE_MAP_ASSISTANT_PLANNER = "false"`로 설정한 뒤 `pnpm dev`를 다시 실행한다. 이 조합으로 두 프로세스를 함께 전환한다.
+**과거 평가 재현**은 HTTP 서버와 별도로 실행한다. v3 단독 예측은 위 2단계의 `predict` 명령을 쓴다. hybrid 개발용 예측은 `tools/hybrid_map_assistant.py --mode hybrid`로 만들고 `tools/score_map_assistant.py score`로 채점한다. 데이터·체크포인트와 평가 도구가 쓰는 기존 파서 경로가 남아 있으므로, 예전 저장 결과도 다시 채점할 수 있다.
 
 ### 4. 자주 만나는 오류
 | 증상 | 원인과 해결 |
@@ -113,12 +113,11 @@ pnpm dev
 | 채팅창에 "요청을 처리하지 못했습니다. 같은 요청을 다시 보내 주세요" | 서버가 응답은 했지만 거절했다는 뜻이다(연결 실패는 위 "연결할 수 없다" 문구). 브라우저 F12 → Network → `plan` 요청의 Status와 Response를 본다. `401 unauthorized`는 로그인 또는 `--auth-url`, `400 invalid_input`은 **옛 서버가 8012를 잡고 있는 경우**가 가장 흔하다(위 "서버 코드를 수정하면 반드시 재시작한다" 참고). |
 | 로그인했는데 `unauthorized` | 서버는 로그인 세션 쿠키(`JWT-TOKEN`)를 인증 게이트웨이로 검증한다. `--auth-url`이 지도 앱이 쓰는 게이트웨이와 같은지, 게이트웨이가 떠 있는지 확인한다. |
 | `busy` (503) | 추론은 한 번에 1건만 처리한다(현재 설계). 잠시 후 다시 보낸다. |
-| 플래너 CUDA 오류 또는 GPU 메모리 부족 | 로컬 llama.cpp CUDA 빌드와 모델 실행 환경을 확인한다. 기존 v3 경로를 복구할 때만 `--engine v3 --device cpu`로 CPU 실행을 선택할 수 있다. |
+| 플래너 CUDA 오류 또는 GPU 메모리 부족 | 로컬 llama.cpp CUDA 빌드와 모델 실행 환경, 다른 프로세스의 GPU 메모리 사용량을 확인한다. |
 | 포트 8012가 이미 사용 중 | `--port 8013`으로 서버를 띄우고 `$env:MAP_ASSISTANT_URL`을 맞춘다. |
 
-### 5. 기본값 전환 검증
-- 엔진 옵션 없이 기동한 임시 서버에서 기존 로컬 Qwen에 연결해 `/health` 준비 상태와 `/plan`의 레이어 표시 계획을 확인했다. 지도 앱 빌드 시험에서는 플래너 플래그를 생략하면 `/plan`, `false`로 지정하면 `/interpret`를 호출했다.
-- 로그인한 지도 앱의 브라우저 확인은 사용자가 별도로 진행했다. 전환 및 로컬 복구 검증 기록은 [플래너 단일화 계획](docs/planner-unification-plan.md)에 있다.
+### 5. 전환 검증 기록
+지도 앱의 플래너 계획 실행과 기존 평가의 재현성 검증은 [플래너 단일화 계획](docs/planner-unification-plan.md)에 있다.
 - 재학습(`train`)과 `tools\map_assistant_data.py`의 `split`/`baseline`은 `data\` 파일을 만들거나 바꿀 수 있으니 계획서(E-02) 승인 전에는 실행하지 않는다. 학습이 필요하면 출력 폴더를 새 이름으로 지정한다.
 
 ## 이름 규칙
@@ -128,4 +127,4 @@ pnpm dev
 | 배포가 결정될 경우의 서빙 서비스(현재 계획 없음) | 소스 `ksa-platform-back-assistant`, 배포 `dt-back-assistant` |
 | 화면 메뉴 | AI Assistant |
 
-지도 앱의 기본 API 경로는 `/ksa-msa/map-assistant/plan`이다. 기존 v3 경로로 복구할 때는 `/ksa-msa/map-assistant/interpret`를 사용한다.
+지도 앱의 API 경로는 `/ksa-msa/map-assistant/plan`이다.

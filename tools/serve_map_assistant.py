@@ -1,4 +1,4 @@
-"""Serve the T05 LoRA through a session-authenticated map assistant API."""
+"""Serve the local map planner through a session-authenticated API."""
 
 import argparse
 from http import HTTPStatus
@@ -6,23 +6,27 @@ from http.client import HTTPException
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
-from pathlib import Path
 import sys
 from threading import BoundedSemaphore
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
-from analyze_map_assistant import has_target_boundary
-from train_generative_map_assistant import (
-    BASE, WORK, generate_reply, load_inference_model, parse_answer, torch,
-)
-
-
-MAX_INPUT_LENGTH = 256
-MAX_REQUEST_BYTES = 2048
 MAX_PLAN_REQUEST_BYTES = 64 * 1024
 INFERENCE_TIMEOUT = 8
+
+
+def __getattr__(name):
+    # Frozen offline evaluators use these imports. Serving does not load the legacy modules.
+    if name == "parse_answer":
+        from train_generative_map_assistant import parse_answer
+
+        return parse_answer
+    if name == "has_target_boundary":
+        from analyze_map_assistant import has_target_boundary
+
+        return has_target_boundary
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 class ApiError(Exception):
@@ -74,30 +78,10 @@ def session_verifier(auth_url):
     return verify
 
 
-def make_hybrid_infer(model_infer):
-    from hybrid_map_assistant import encode_result, repair_reply, trusted_rule
+def create_server(address, verify_session, *, plan):
+    from map_planner import PlanError
 
-    def infer(text):
-        result = trusted_rule(text)
-        if result is None:
-            result = repair_reply(text, model_infer(text))
-        return encode_result(result)
-
-    return infer
-
-
-def create_server(address, verify_session, infer=None, *, plan=None):
     inference_slot = BoundedSemaphore(1)
-    if plan is not None:
-        from map_planner import PlanError
-
-    def build_plan(body):
-        try:
-            return plan(body)
-        except PlanError as error:
-            status = {"invalid_input": HTTPStatus.BAD_REQUEST, "invalid_reply": HTTPStatus.BAD_GATEWAY,
-                      "unavailable": HTTPStatus.SERVICE_UNAVAILABLE}[error.code]
-            raise ApiError(status, error.code) from error
 
     class AssistantHandler(BaseHTTPRequestHandler):
         def setup(self):
@@ -125,46 +109,34 @@ def create_server(address, verify_session, infer=None, *, plan=None):
 
         def do_POST(self):
             try:
-                if self.path == "/interpret":
-                    if infer is None:
-                        raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "unavailable")
-                    payload = self.read_text()
-                    run = infer
-                elif self.path == "/plan" and plan is not None:
-                    payload = self.read_json(MAX_PLAN_REQUEST_BYTES)
-                    run = build_plan
-                else:
+                if self.path != "/plan":
                     raise ApiError(HTTPStatus.NOT_FOUND, "not_found")
+                payload = self.read_json()
                 verify_session(self.session_token())
                 if not inference_slot.acquire(blocking=False):
                     raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "busy")
                 try:
-                    raw = run(payload)
+                    result = plan(payload)
                 except TimeoutError as error:
                     raise ApiError(HTTPStatus.GATEWAY_TIMEOUT, "timeout") from error
+                except PlanError as error:
+                    status = {"invalid_input": HTTPStatus.BAD_REQUEST, "invalid_reply": HTTPStatus.BAD_GATEWAY,
+                              "unavailable": HTTPStatus.SERVICE_UNAVAILABLE}[error.code]
+                    raise ApiError(status, error.code) from error
                 except ApiError:
-                    if self.path == "/plan":
-                        raise
-                    raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "unavailable") from None
+                    raise
                 except Exception as error:
                     print(f"Map assistant inference failed ({type(error).__name__})", file=sys.stderr)
                     raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "unavailable") from error
                 finally:
                     inference_slot.release()
-                if self.path == "/plan":
-                    self.send_json(HTTPStatus.OK, raw)
-                    return
-                result = parse_answer(raw)
-                phrase = result["target"].get("text") if result else None
-                if result is None or (phrase is not None and not has_target_boundary(payload, phrase)):
-                    raise ApiError(HTTPStatus.BAD_GATEWAY, "invalid_reply")
                 self.send_json(HTTPStatus.OK, result)
             except ApiError as error:
                 self.send_json(error.status, {"error": error.code})
             except (BrokenPipeError, ConnectionResetError, TimeoutError):
                 pass
 
-        def read_json(self, limit):
+        def read_json(self):
             # The browser uses a same-origin JSON request; this endpoint does not grant CORS access.
             if self.headers.get("Sec-Fetch-Site") not in (None, "none", "same-origin"):
                 raise ApiError(HTTPStatus.FORBIDDEN, "invalid_origin")
@@ -172,20 +144,11 @@ def create_server(address, verify_session, infer=None, *, plan=None):
                 raise ApiError(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "invalid_input")
             try:
                 size = int(self.headers.get("Content-Length", "0"))
-                if not 0 < size <= limit:
+                if not 0 < size <= MAX_PLAN_REQUEST_BYTES:
                     raise ApiError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "invalid_input")
                 return json.loads(self.rfile.read(size).decode("utf-8"))
             except (ValueError, RecursionError):
                 raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input") from None
-
-        def read_text(self):
-            data = self.read_json(MAX_REQUEST_BYTES)
-            if not isinstance(data, dict) or data.keys() != {"text"} or not isinstance(data["text"], str):
-                raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input")
-            text = data["text"].strip()
-            if not 0 < len(text) <= MAX_INPUT_LENGTH or any(0xD800 <= ord(char) <= 0xDFFF for char in text):
-                raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input")
-            return text
 
         def session_token(self):
             cookie = SimpleCookie()
@@ -210,52 +173,20 @@ def main():
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8012)
     parser.add_argument("--auth-url", required=True)
-    parser.add_argument("--engine", choices=("v3", "planner"), default="planner",
-                        help="Planner by default; select v3 for the legacy interpret endpoint.")
-    parser.add_argument("--mode", choices=("v3", "hybrid"), default="v3")
-    parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
-    parser.add_argument("--base", type=Path, default=BASE)
-    parser.add_argument("--checkpoint", type=Path, default=WORK / "checkpoints" / "t05-llm-v3")
     args = parser.parse_args()
     address = (args.host, args.port)
 
-    if args.engine == "planner":
-        from map_planner import Planner
-        from measure_llama_server import LlamaServer
-
-        try:
-            verify = session_verifier(args.auth_url)
-            torch.set_num_threads(6)
-            with LlamaServer("A", request_timeout=INFERENCE_TIMEOUT) as llama:
-                with create_server(address, verify, plan=Planner(llama).plan) as server:
-                    print(f"Map assistant ready at http://{args.host}:{server.server_port} (planner)", flush=True)
-                    server.serve_forever()
-        except KeyboardInterrupt:
-            pass
-        except (OSError, ValueError, KeyError, RuntimeError) as error:
-            parser.exit(1, f"{error}\n")
-        return
-
-    device = args.device if args.device != "auto" else ("cuda" if torch.cuda.is_available() else "cpu")
-    if device == "cuda" and not torch.cuda.is_available():
-        parser.error("CUDA is unavailable in this environment")
+    import torch
+    from map_planner import Planner
+    from measure_llama_server import LlamaServer
 
     try:
         verify = session_verifier(args.auth_url)
         torch.set_num_threads(6)
-        model, tokenizer, prompt = load_inference_model(device, args.checkpoint, args.base)
-
-        def model_infer(text):
-            return generate_reply(model, tokenizer, text, prompt, device, max_time=INFERENCE_TIMEOUT)[0]
-
-        infer = make_hybrid_infer(model_infer) if args.mode == "hybrid" else model_infer
-        with create_server(address, verify, infer) as server:
-            print(
-                f"Map assistant ready at http://{args.host}:{server.server_port} "
-                f"({device}, {args.checkpoint.name}, {args.mode})",
-                flush=True,
-            )
-            server.serve_forever()
+        with LlamaServer("A", request_timeout=INFERENCE_TIMEOUT) as llama:
+            with create_server(address, verify, plan=Planner(llama).plan) as server:
+                print(f"Map assistant ready at http://{args.host}:{server.server_port} (planner)", flush=True)
+                server.serve_forever()
     except KeyboardInterrupt:
         pass
     except (OSError, ValueError, KeyError, RuntimeError) as error:
@@ -263,6 +194,4 @@ def main():
 
 
 if __name__ == "__main__":
-    # The frozen repair helper imports the parser by this module name.
-    sys.modules.setdefault("serve_map_assistant", sys.modules[__name__])
     main()

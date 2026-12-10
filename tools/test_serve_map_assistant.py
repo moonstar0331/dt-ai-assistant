@@ -1,4 +1,4 @@
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import StringIO
@@ -12,61 +12,61 @@ from unittest.mock import Mock, patch
 
 import serve_map_assistant
 
-from serve_map_assistant import ApiError, create_server, make_hybrid_infer, parse_answer, session_verifier
+from serve_map_assistant import ApiError, create_server, session_verifier
 
 
 VALID_REPLY = '{"intent":"SHOW_LAYER","target":{"kind":"named","text":"메디나 빌딩"}}'
 TEXT = "메디나 빌딩을 보여줘"
+VALID_PLAN = {"decision": "plan", "steps": [{"tool": "layer.show", "args": {"layer": "45"}}], "candidates": []}
 
 
 class ServerEngineTest(unittest.TestCase):
-    def test_default_engine_uses_plan_and_explicit_v3_uses_interpret(self):
+    def test_cli_serves_the_planner(self):
         argv = ["serve_map_assistant.py", "--auth-url", "http://127.0.0.1:8000/dt-back-auth/api/get/user-context"]
-        for flags in ([], ["--engine", "v3", "--device", "cpu"]):
-            with self.subTest(flags=flags), patch.object(sys, "argv", argv + flags), redirect_stdout(StringIO()), \
-                    patch.object(serve_map_assistant, "create_server") as server, \
-                    patch.object(serve_map_assistant, "load_inference_model", return_value=(None, None, None)) as load_v3, \
-                    patch("measure_llama_server.LlamaServer") as llama:
+        with patch.object(sys, "argv", argv), redirect_stdout(StringIO()), \
+                patch.object(serve_map_assistant, "create_server") as server, \
+                patch("measure_llama_server.LlamaServer") as llama:
+            serve_map_assistant.main()
+            server.assert_called_once()
+            llama.assert_called_once_with("A", request_timeout=serve_map_assistant.INFERENCE_TIMEOUT)
+            self.assertTrue(callable(server.call_args.kwargs["plan"]))
+
+    def test_cli_rejects_removed_engine_flags(self):
+        argv = ["serve_map_assistant.py", "--auth-url", "http://127.0.0.1:8000/dt-back-auth/api/get/user-context"]
+        for flag, value in (("--engine", "v3"), ("--mode", "hybrid"), ("--device", "cpu"),
+                            ("--base", "local"), ("--checkpoint", "local")):
+            with self.subTest(flag=flag), patch.object(sys, "argv", argv + [flag, value]), \
+                    redirect_stderr(StringIO()) as stderr, self.assertRaises(SystemExit) as failure:
                 serve_map_assistant.main()
-                server.assert_called_once()
-                if flags:
-                    load_v3.assert_called_once()
-                    llama.assert_not_called()
-                    self.assertTrue(callable(server.call_args.args[2]))
-                else:
-                    llama.assert_called_once_with("A", request_timeout=serve_map_assistant.INFERENCE_TIMEOUT)
-                    load_v3.assert_not_called()
-                    self.assertTrue(callable(server.call_args.kwargs["plan"]))
+            self.assertEqual(failure.exception.code, 2)
+            self.assertIn(flag, stderr.getvalue())
 
 
-class HybridInferTest(unittest.TestCase):
+class OfflineEvaluatorCompatibilityTest(unittest.TestCase):
+    def test_legacy_parser_and_boundary_imports(self):
+        from serve_map_assistant import has_target_boundary, parse_answer
+
+        self.assertEqual(parse_answer(VALID_REPLY), json.loads(VALID_REPLY))
+        self.assertTrue(has_target_boundary(TEXT, "메디나 빌딩"))
+        self.assertFalse(has_target_boundary(TEXT, "제다 빌딩"))
+        self.assertIsNone(parse_answer('{"intent":"HIDE_LAYER",' + VALID_REPLY[1:]))
+
     def test_trusted_rule_skips_the_model(self):
-        model = Mock()
-        infer = make_hybrid_infer(model)
+        from hybrid_map_assistant import predict
 
-        self.assertEqual(parse_answer(infer(TEXT)), json.loads(VALID_REPLY))
+        model = Mock()
+        self.assertEqual(json.loads(predict(TEXT, "hybrid", model)), json.loads(VALID_REPLY))
         model.assert_not_called()
 
     def test_model_reply_is_repaired(self):
+        from hybrid_map_assistant import predict
+
         text = "Show Cedar Valley."
         model = Mock(return_value='{"intent":"SHOW_LAYER","target":{"kind":"named","text":"cedar valley"}}')
-        infer = make_hybrid_infer(model)
-
-        self.assertEqual(parse_answer(infer(text)), {
+        self.assertEqual(json.loads(predict(text, "hybrid", model)), {
             "intent": "SHOW_LAYER",
             "target": {"kind": "named", "text": "Cedar Valley"},
         })
-        model.assert_called_once_with(text)
-
-    def test_model_timeout_propagates(self):
-        text = "Show Cedar Valley."
-        error = TimeoutError()
-        model = Mock(side_effect=error)
-        infer = make_hybrid_infer(model)
-
-        with self.assertRaises(TimeoutError) as failure:
-            infer(text)
-        self.assertIs(failure.exception, error)
         model.assert_called_once_with(text)
 
 
@@ -79,7 +79,7 @@ class ModelApiTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         return server.server_port
 
-    def post(self, port, data, token="valid", *, path="/interpret", **headers):
+    def post(self, port, data, token="valid", *, path="/plan", **headers):
         connection = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
         try:
             values = {"Content-Type": "application/json", **headers}
@@ -118,26 +118,24 @@ class ModelApiTest(unittest.TestCase):
         path = "/dt-back-auth/api/get/user-context"
         verify = session_verifier(f"http://127.0.0.1:{auth_port}{path}")
 
-        def infer(text):
-            prompts.append(text)
-            return VALID_REPLY
+        def plan(body):
+            prompts.append(body["text"])
+            return VALID_PLAN
 
-        port = self.start(create_server(("127.0.0.1", 0), verify, infer))
+        port = self.start(create_server(("127.0.0.1", 0), verify, plan=plan))
         self.assertEqual(self.post(port, {"text": TEXT}, token=None)[0], 401)
         self.assertEqual(self.post(port, {"text": TEXT}, token="invalid")[0], 401)
-        self.assertEqual(self.post(port, {"text": TEXT}), (200, json.loads(VALID_REPLY)))
+        self.assertEqual(self.post(port, {"text": TEXT}), (200, VALID_PLAN))
         self.assertEqual(prompts, [TEXT])
         self.assertEqual(seen, [(path, "JWT-TOKEN=invalid"), (path, "JWT-TOKEN=valid")])
 
-    def test_invalid_requests_and_model_replies(self):
-        output = [VALID_REPLY]
-        port = self.start(create_server(("127.0.0.1", 0), self.verify, lambda _text: output[0]))
-        self.assertEqual(self.post(port, {"text": TEXT, "memberId": 10})[0], 400)
-        self.assertEqual(self.post(port, {"text": "a" * 257})[0], 400)
-        self.assertEqual(self.post(port, {"text": TEXT}, **{"Sec-Fetch-Site": "cross-site"})[0], 403)
-        self.assertEqual(self.post(port, {"text": "제다 빌딩을 보여줘"}), (502, {"error": "invalid_reply"}))
-        output[0] = '{"intent":"HIDE_LAYER",' + VALID_REPLY[1:]
-        self.assertEqual(self.post(port, {"text": TEXT}), (502, {"error": "invalid_reply"}))
+    def test_invalid_requests_are_rejected_before_inference(self):
+        port, llama, _, body = self.setup_planner()
+        self.assertEqual(self.post(port, {**body, "memberId": 10})[0], 400)
+        self.assertEqual(self.post(port, {**body, "text": "a" * 257})[0], 400)
+        self.assertEqual(self.post(port, body, **{"Sec-Fetch-Site": "cross-site"})[0], 403)
+        self.assertEqual(self.post(port, body, **{"Content-Type": "text/plain"})[0], 415)
+        llama.complete.assert_not_called()
 
     def test_authentication_redirect_does_not_forward_the_session(self):
         requested = []
@@ -164,16 +162,15 @@ class ModelApiTest(unittest.TestCase):
         started = Event()
         release = Event()
 
-        def infer(text):
-            if text == "timeout":
+        def plan(body):
+            if body["text"] == "timeout":
                 raise TimeoutError()
-            if text == "busy":
+            if body["text"] == "busy":
                 started.set()
                 release.wait(2)
-                return '{"intent":"UNSUPPORTED","target":{"kind":"none"}}'
-            return VALID_REPLY
+            return VALID_PLAN
 
-        port = self.start(create_server(("127.0.0.1", 0), self.verify, infer))
+        port = self.start(create_server(("127.0.0.1", 0), self.verify, plan=plan))
         self.assertEqual(self.post(port, {"text": "timeout"}), (504, {"error": "timeout"}))
         replies = []
         worker = Thread(target=lambda: replies.append(self.post(port, {"text": "busy"})), daemon=True)
@@ -463,7 +460,6 @@ class ModelApiTest(unittest.TestCase):
             {"tool": "layer.show", "args": {"layer": "L1"}},
             {"tool": "basemap.select", "args": {"basemap": "B1"}},
         ])
-        self.assertEqual(self.post(port, {"text": TEXT}), (503, {"error": "unavailable"}))
         self.assertEqual(self.post(port, body, token=None, path="/plan"), (401, {"error": "unauthorized"}))
         llama.complete.assert_not_called()
         self.assertEqual(self.post(port, body, path="/plan"), (200, result))
@@ -523,10 +519,12 @@ class ModelApiTest(unittest.TestCase):
         llama.complete.side_effect = None
         self.assertEqual(self.post(port, body, path="/plan"), (200, refusal))
 
-    def test_plan_is_unavailable_in_the_v3_server(self):
-        port = self.start(create_server(("127.0.0.1", 0), self.verify, lambda _text: VALID_REPLY))
-        self.assertEqual(self.post(port, {}, path="/plan"), (404, {"error": "not_found"}))
-        self.assertEqual(self.post(port, {"text": TEXT}), (200, json.loads(VALID_REPLY)))
+    def test_legacy_interpret_route_is_unavailable(self):
+        plan = Mock(return_value=VALID_PLAN)
+        port = self.start(create_server(("127.0.0.1", 0), self.verify, plan=plan))
+        self.assertEqual(self.post(port, {"text": TEXT}, path="/interpret"), (404, {"error": "not_found"}))
+        plan.assert_not_called()
+        self.assertEqual(self.post(port, {"text": TEXT}), (200, VALID_PLAN))
 
     def test_korean_move_spacing_produces_the_same_search_and_prompt(self):
         port, llama, encoder, body = self.setup_planner()

@@ -68,6 +68,13 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-10 11:34 · Codex · E-24.5 지도 앱·서버 플래너 단일화 완료
+- 한 일: 지도 앱의 구형 채팅 분기·프록시·플래그와 서버의 `/interpret`·기존 실행 옵션을 정리했다. 평가용 Python 파서·경계 검사 import 경로와 지도 SDK의 평가용 대상 해석기 경로를 보존했다. README와 공유용 HTML은 현재 실행 구조와 과거 평가 재현 방법을 설명한다.
+- 바꾼 파일: 서버 `tools/serve_map_assistant.py`, `tools/test_serve_map_assistant.py`, `README.md`, `AGENTS.md`, `docs/map-assistant-architecture.html`, `docs/planner-unification-plan.md`, `docs/plans.md`, `SESSION.md`. 지도 앱 `mapAssistant.ts`, `AssistantChat.tsx`, `TimeControl.tsx`, `vite.config.ts`.
+- 검증(실행한 것만): Python 36개·Node 41개·앱/SDK 타입 검사·레지스트리 32개 통과. 실제 Qwen 임시 스모크 `/health` 200·`/plan` 200·`/interpret` 404. Vite 빌드 모듈은 구형 플래그 미설정·false 모두 `/plan`을 호출했다. 기존 v3 개발 예측 22행의 전체 채점 보고서 바이트 일치(의도 20/22, 의도+대상 19/22), 동결 Node 해석기 합성 사례 통과, 동결·평가 도구 14개 해시 일치. ESLint 2건은 변경 전과 같았다. 브라우저 제어 연결이 없어 이번 단계 로그인 화면은 직접 확인하지 못했다.
+- 다음에 할 일: 실행 중인 로컬 서버는 다음 재시작부터 단일 경로 코드를 사용한다.
+- 결정 필요: 없음.
+
 ### 2026-12-10 11:25 · Codex · E-24.4 플래너 기본값 전환 완료
 - 한 일: 사용자의 브라우저 확인 통보 뒤 검증된 서버·지도 앱 패치를 함께 적용했다. 지도 앱 기본값과 Time Control은 플래너 설정을 공유하고, Python은 옵션 없이 플래너를 시작한다.
 - 바꾼 파일: 서버 `tools/serve_map_assistant.py`, `tools/test_serve_map_assistant.py`, `README.md`, `docs/planner-unification-plan.md`, `docs/plans.md`, `SESSION.md`. 지도 앱 `mapAssistant.ts`, `AssistantChat.tsx`, `TimeControl.tsx`.
