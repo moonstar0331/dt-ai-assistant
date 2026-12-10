@@ -1,0 +1,100 @@
+---
+{
+  "id": "map-measure",
+  "kind": "map",
+  "title": {
+    "ko": "지도 측정",
+    "en": "Map Measurement"
+  },
+  "service": null,
+  "related_tools": [
+    "map.openMeasurement"
+  ],
+  "reviewed": false,
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "sources": [
+    "dt-ai-assistant/registry/features.json",
+    "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantMapTools.ts",
+    "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/BottomPanel/Panels/MeasurementBottomPanel.tsx"
+  ]
+}
+---
+
+## 한국어
+
+### 무엇을 알려 주나
+
+지도에서 고른 지점이나 영역을 바탕으로 거리, 면적, 고도 등을 확인한다.
+
+### 언제 쓰나
+
+지도에서 거리나 영역의 크기를 확인하고 싶을 때 쓴다.
+
+### 사용 순서
+
+측정 메뉴를 열고 필요한 측정 유형을 고른 뒤 지도에서 점이나 영역을 지정한다.
+
+### 입력과 제한
+
+사용 가능한 측정 유형은 현재 메뉴에 따라 달라진다.
+
+<!-- generated:start facts -->
+- **측정 패널 열기** (`map.openMeasurement`)
+  - 입력 · 없음
+  - 사전 조건 · 현재 지도를 사용할 수 있어야 한다.
+<!-- generated:end facts -->
+
+### 결과 읽기
+
+선택한 측정 유형과 지도에 표시된 측정 결과를 함께 확인한다.
+
+### 한계
+
+채팅은 측정 메뉴를 열고 측정 입력은 화면에서 한다.
+
+TODO(감수): 지도에서 표시한 측정값을 실무에 인용할 때 어떤 정확도 안내가 필요한가?
+
+### 이렇게 물어볼 수 있다
+
+- 지도에서 거리나 면적은 어떻게 재?
+- 특정 지점의 지형 고도는 어디서 봐?
+- 측정할 점을 직접 골라야 해?
+
+## English
+
+### What it shows
+
+Measures items such as distance, area, and elevation using points or areas picked on the map.
+
+### When to use it
+
+Use it to inspect a distance or the size of an area on the map.
+
+### How to use it
+
+Open the measurement menu, choose a measurement type, and pick points or an area on the map.
+
+### Inputs and limits
+
+Available measurement types depend on the menu.
+
+<!-- generated:start facts -->
+- **Open the measurement panel; user selects points** (`map.openMeasurement`)
+  - Inputs · none
+  - Prerequisites · The current map must be available.
+<!-- generated:end facts -->
+
+### Reading the result
+
+Read the selected measurement type alongside the result displayed on the map.
+
+### Limitations
+
+Chat opens the measurement menu. Supply measurement input on the map.
+
+### Questions you can ask
+
+- How do I measure distance or area on the map?
+- Where do I check elevation at a point?
+- Do I need to pick the measurement points?

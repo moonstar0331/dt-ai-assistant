@@ -68,6 +68,49 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-10 15:21 · Codex · E-25.1a 지도 지식 카드와 생성·검사 도구
+- 한 일: 사용자 확정 범위대로 한국어·영어 카드 20장(분석 서비스 9장, 지도 기능 9장, 도우미 2장)을 작성했다. 머리글은 JSON, 입력과 제한의 자동 블록은 레지스트리 기준으로 생성한다. 연결된 도구는 레지스트리 32개 전체를 포함한다. 모든 카드는 `reviewed: false`이며 검사 도구가 형식·출처 경로·분량·감수 상태를 확인한다.
+- 바꾼 파일: `knowledge/cards/*.md` 20개, `knowledge/README.md`, `knowledge/REVIEW.md`, `tools/build_knowledge_cards.py`, `tools/test_knowledge_cards.py`, `.gitignore`, `docs/plans.md`, `SESSION.md`. 검토 목록 `knowledge/REVIEW.md`는 재생성할 수 있어 Git에서 제외했다. 카드와 사용 안내서는 Git 대상이다.
+- 검증(실행한 것만): `python -m unittest discover -s tools -p "test_*.py"` 48개 통과. 임시 레지스트리의 허용 범위 변경을 `--check`가 감지했고, BOM·CRLF가 있는 카드의 자동 블록 밖 바이트도 보존했다. `--write` 연속 2회 모두 갱신 0장과 카드 해시 동일, `--check` 통과, `--review` 생성 및 무수정 확인. `check_registry.py --check-sources` 기능 32개·소스 36개 통과, `validate_p4_set.py verify` 잠금 일치, 동결 도구·잠금·예시 등 보호 파일 20개 SHA-256 일치.
+- 감수와 한계: [REVIEW.md](knowledge/REVIEW.md)의 질문은 총 11개다. 경사·단면·토공·일조·가시권·스카이라인·시점 결과의 실무 해석과 정확도, 시설 자료의 포함 범위와 갱신 시점, 지도 측정값 활용, 목적이 겹치는 분석의 선택 기준을 확인해야 한다. 지형의 면적·셀 제한과 스크린샷 해상도처럼 레지스트리에 구조화하지 않은 수치는 자동 칸에 넣지 않았다. 상한 초과로 줄인 카드는 없다. 실제 토큰 길이는 E-25.3에서 측정한다.
+- 다음에 할 일: 사용자가 카드 설명과 감수 질문을 확인한다. E-25.2 검색은 별도 요청에서 시작한다.
+- 결정 필요: 없음. 카드의 감수 상태는 사용자 검토 후 바꾼다.
+
+| 카드 ID | 종류 | 출처 수 | 남은 감수 질문 |
+| --- | --- | ---: | ---: |
+| `analysis-chooser` | assistant | 5 | 1 |
+| `asset-analysis` | service | 4 | 1 |
+| `assistant-usage` | assistant | 4 | 0 |
+| `map-basemap` | map | 3 | 0 |
+| `map-draw` | map | 3 | 0 |
+| `map-layers` | map | 3 | 0 |
+| `map-measure` | map | 3 | 1 |
+| `map-place-search` | map | 3 | 0 |
+| `map-screenshot` | map | 4 | 0 |
+| `map-split-compare` | map | 3 | 0 |
+| `map-time-shadow` | map | 4 | 0 |
+| `map-view` | map | 3 | 0 |
+| `sunlight-analysis` | service | 4 | 1 |
+| `terrain-aspect` | service | 4 | 1 |
+| `terrain-earthwork` | service | 4 | 1 |
+| `terrain-profile` | service | 3 | 1 |
+| `terrain-slope` | service | 4 | 1 |
+| `visibility-los` | service | 3 | 1 |
+| `visibility-skyline` | service | 3 | 1 |
+| `visibility-viewshed` | service | 3 | 1 |
+
+### 2026-12-10 · Claude · E-25 설계 결정 반영(K1~K8 확정)
+- 사용자 결정: K1~K6 권장안 승인. K7은 **API 정보를 제공하지 않음**(원안의 관리성 API 제외보다 넓게), K8은 **Swagger 사용 안 함**, K9는 권장안(정본 `twin-ksa-api-guide.html`만 처리)이라고 답했다. K7과 K9가 충돌할 수 있어(가이드가 API 가이드) 범위 확인을 요청했다.
+- 반영: `docs/knowledge-rag-plan.md`의 상태·결정 표·카드 종류·평가(API 질문은 답하지 않고 안내)·위험·체크리스트를 고쳤다. E-25.1b는 보류.
+- 추가 결정(같은 날): K9 가이드 제외(E-25.1b 삭제), 첫 범위 약 20장, DT 감수는 사용자가 직접. 남은 미정은 잠긴 시험 작성자와 평가 기준 7개 확정(E-25.5 전까지).
+- 코드 변경 없음.
+
+### 2026-12-10 · Claude · 요청 8(조사 만·도 인식) 독립 검증
+- 한 일: Codex 커밋 `fa900b8` 검증. 시험 42개, 레지스트리, P4 잠금 일치, 동결 해시 그대로. 변경은 `map_planner.py` 1줄과 시험·로그뿐이고 프롬프트·예시는 무변경.
+- 결과: 모델 없는 추출기 확인에서 "격자만/도 5로", "기준고만 120으로", "높이만 50미터로"(이제 높이로 분류), "격자만은 5로"가 정상이고 값 없는 "격자만 설정해줘"는 근거 없음 유지. 실제 모델 14/14 일치(새 5문장 + 요청 7 핵심 회귀 9문장).
+- 남은 한계(범위 밖으로 두었음): 글자 숫자("삼백"), 정정 표현("50 말고 80"), 값이 무시됐을 때의 사용자 안내.
+- 다음에 할 일: 서버 재시작 후 브라우저 확인. E-25 승인 항목 답변 대기.
+
 ### 2026-12-10 14:48 · Codex · E-22 요청 8 분석 설정값의 한국어 조사 인식
 - 한 일: 라벨과 숫자 사이에 올 수 있는 조사로 `을`, `를`, `은`, `는`, `이`, `가`, `만`, `도`를 허용한다. 겹조사는 설정값만 따로 지정할 때 쓰는 `만은` 한 쌍을 허용했다. 영어·아랍어 연결어는 유지했다. 높이 라벨과 숫자가 연결되면서 기존 단위 규칙이 그 숫자를 거리 값으로 중복 배정하지 않는다.
 - 바꾼 파일: `tools/map_planner.py`, `tools/test_serve_map_assistant.py`, `docs/plans.md`, `SESSION.md`.
