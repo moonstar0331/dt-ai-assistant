@@ -210,7 +210,8 @@ def main():
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8012)
     parser.add_argument("--auth-url", required=True)
-    parser.add_argument("--engine", choices=("v3", "planner"), default="v3")
+    parser.add_argument("--engine", choices=("v3", "planner"), default="planner",
+                        help="Planner by default; select v3 for the legacy interpret endpoint.")
     parser.add_argument("--mode", choices=("v3", "hybrid"), default="v3")
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--base", type=Path, default=BASE)

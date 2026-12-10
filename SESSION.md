@@ -68,6 +68,13 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-10 11:25 · Codex · E-24.4 플래너 기본값 전환 완료
+- 한 일: 사용자의 브라우저 확인 통보 뒤 검증된 서버·지도 앱 패치를 함께 적용했다. 지도 앱 기본값과 Time Control은 플래너 설정을 공유하고, Python은 옵션 없이 플래너를 시작한다.
+- 바꾼 파일: 서버 `tools/serve_map_assistant.py`, `tools/test_serve_map_assistant.py`, `README.md`, `docs/planner-unification-plan.md`, `docs/plans.md`, `SESSION.md`. 지도 앱 `mapAssistant.ts`, `AssistantChat.tsx`, `TimeControl.tsx`.
+- 검증(실행한 것만): Python 35개·Node 41개·앱과 Map SDK 타입 검사·레지스트리 기능 32개·변경 파일 `git diff --check` 통과. 실제 Qwen을 연결한 임시 서버에서 기본 CLI `/health` 200, `/plan` 200, `/interpret` 503 확인. Vite 빌드는 플래그 미설정·true에서 `/plan`, false에서 `/interpret`를 호출했다. Time Control의 ESLint 미사용 변수 1건은 변경 전 소스에도 동일했다. 로그인 화면 확인은 사용자가 진행했다.
+- 다음에 할 일: E-24.5에서 `/interpret` 실행 경로와 관련 옵션을 정리하고 평가 도구의 호환성을 검증한다.
+- 결정 필요: 없음.
+
 ### 2026-12-10 11:19 · Codex · E-24.4 격리 전환 후보 작성 및 검증
 - 한 일: 현재 워킹 트리와 실행 프로세스에 영향을 주지 않는 로컬 사본에서 앱과 서버의 플래너 기본값, Time Control의 공통 설정, v3 복구 안내를 함께 준비했다. 원래 저장소에 적용할 검토용 패치 두 개를 만들었다.
 - 바꾼 파일: `.ai-poc/e24-4-transition-candidate/` 아래 후보 서버 `serve_map_assistant.py`, 기존 서버 시험, README와 후보 지도 앱의 `mapAssistant.ts`, `AssistantChat.tsx`, `TimeControl.tsx`, 저장소별 패치. 추적 중인 작업 트리에는 `SESSION.md`만 변경됐고, `docs/planner-unification-plan.md`, `docs/plans.md`에 결과를 적었다.

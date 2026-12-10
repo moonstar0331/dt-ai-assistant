@@ -1,17 +1,42 @@
+from contextlib import redirect_stdout
 import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import StringIO
 import json
 from pathlib import Path
+import sys
 from threading import Event, Thread
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
+
+import serve_map_assistant
 
 from serve_map_assistant import ApiError, create_server, make_hybrid_infer, parse_answer, session_verifier
 
 
 VALID_REPLY = '{"intent":"SHOW_LAYER","target":{"kind":"named","text":"메디나 빌딩"}}'
 TEXT = "메디나 빌딩을 보여줘"
+
+
+class ServerEngineTest(unittest.TestCase):
+    def test_default_engine_uses_plan_and_explicit_v3_uses_interpret(self):
+        argv = ["serve_map_assistant.py", "--auth-url", "http://127.0.0.1:8000/dt-back-auth/api/get/user-context"]
+        for flags in ([], ["--engine", "v3", "--device", "cpu"]):
+            with self.subTest(flags=flags), patch.object(sys, "argv", argv + flags), redirect_stdout(StringIO()), \
+                    patch.object(serve_map_assistant, "create_server") as server, \
+                    patch.object(serve_map_assistant, "load_inference_model", return_value=(None, None, None)) as load_v3, \
+                    patch("measure_llama_server.LlamaServer") as llama:
+                serve_map_assistant.main()
+                server.assert_called_once()
+                if flags:
+                    load_v3.assert_called_once()
+                    llama.assert_not_called()
+                    self.assertTrue(callable(server.call_args.args[2]))
+                else:
+                    llama.assert_called_once_with("A", request_timeout=serve_map_assistant.INFERENCE_TIMEOUT)
+                    load_v3.assert_not_called()
+                    self.assertTrue(callable(server.call_args.kwargs["plan"]))
 
 
 class HybridInferTest(unittest.TestCase):
@@ -498,7 +523,7 @@ class ModelApiTest(unittest.TestCase):
         llama.complete.side_effect = None
         self.assertEqual(self.post(port, body, path="/plan"), (200, refusal))
 
-    def test_plan_is_unavailable_in_the_default_server(self):
+    def test_plan_is_unavailable_in_the_v3_server(self):
         port = self.start(create_server(("127.0.0.1", 0), self.verify, lambda _text: VALID_REPLY))
         self.assertEqual(self.post(port, {}, path="/plan"), (404, {"error": "not_found"}))
         self.assertEqual(self.post(port, {"text": TEXT}), (200, json.loads(VALID_REPLY)))
