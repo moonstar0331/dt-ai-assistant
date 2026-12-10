@@ -23,6 +23,8 @@ TERRAIN_MENUS = {"slope", "direction", "profile", "earthwork"}
 TERRAIN_TOOLS = {"terrain.setBaseHeight", "terrain.run", "terrain.clear"}
 SUNLIGHT_TOOLS = {"sunlight.setDate", "sunlight.setTimeRange", "sunlight.setGrid", "sunlight.run", "sunlight.clear"}
 SUNLIGHT_HINTS = ("일조", "일광", "햇빛", "sunlight", "sun exposure", "solar exposure", "ضوء الشمس", "أشعة الشمس", "ضوء شمس")
+SUNLIGHT_SERVICE_NAMES = {"일조 분석", "일광 분석", "햇빛 분석", "sunlight analysis", "shadow analysis",
+                          "تحليل ضوء الشمس", "تحليل أشعة الشمس"}
 SUNLIGHT_GRID = re.compile(r"(?:[1-9]|1[0-9]|20)")
 VISIBILITY_MENU_TOOLS = {
     "viewshed": {"visibility.setHeading", "visibility.setDistance", "visibility.setFov", "visibility.clear"},
@@ -79,6 +81,16 @@ CONTROL = re.compile(r"[\x00-\x1f\x7f‎‏‪-‮⁦-⁩]")
 KOREAN_MOVE_REQUEST = re.compile(r"(이동해)[ \t]*(줘요?|주세요)(?!\w)")
 OPACITY_LABEL = r"불투명도|투명도|\bopacity\b|\btransparency\b"
 PERCENT_VALUE = r"(?P<percent>-?[0-9]+(?:\.[0-9]+)?)\s*[%٪]"
+BARE_BASEMAP_CHANGE = re.compile(
+    r"(?:배경\s*지도|베이스\s*맵)(?:을|를)?\s*(?:(?:바꿔|변경해|선택해)\s*(?:줘요?|주세요)|변경)"
+    r"|(?:please )?(?:change|switch|select) (?:the )?(?:basemap|base map|background map)(?: please)?"
+    r"|(?:غيّر|غير|بدل|اختر) (?:خريطة الأساس|الخريطة الأساسية)"
+)
+HYPOTHETICAL_QUESTION = re.compile(
+    r"^(?:what (?:happens|(?:would|will) happen) if\b"
+    r"|(?:ماذا|ما الذي) (?:قد يحدث|سيحدث|يحدث) (?:إذا|اذا|لو)\b|ماذا لو\b)"
+    r"|(?:으면|면)\s*어떻게\s*(?:되나요|돼요?|되는지|됩니까)"
+)
 OPACITY_PATTERNS = (
     re.compile(rf"(?P<label>{OPACITY_LABEL})(?:[를을]|\s+(?:to|at))?\s*{PERCENT_VALUE}"),
     re.compile(rf"{PERCENT_VALUE}\s*(?P<label>{OPACITY_LABEL})"),
@@ -138,25 +150,39 @@ def city_layer_name(name):
     return None
 
 
-def explicit_layer_step(text, layers):
-    """Return a constraint only for a whole, unambiguous single-layer command."""
-    if len(layer_cities(text)) != 1:
-        return None
+def explicit_layer_target(text):
     phrase = normalize(text).strip(".!?؟… ")
     for tool, (korean, prefix) in SINGLE_LAYER_ACTIONS.items():
         match = (re.fullmatch(rf"(.+?)(?:을|를|으로|로)?\s*(?:{korean})", phrase)
                  or re.fullmatch(rf"(?:{prefix}) (.+)", phrase)
                  or re.fullmatch(rf"(?:{prefix}) (.+)", phrase[::-1]))
-        if not match:
-            continue
-        name = match[1]
-        label = city_layer_name(name)
-        matches = [item["key"] for item in layers if any(
-            name == normalize(alias) or (label is not None and city_layer_name(normalize(alias)) == label)
-            for alias in item["names"]
-        )]
-        if len(matches) == 1:
-            return {"tool": tool, "args": {"layer": matches[0]}}
+        if match:
+            return tool, match[1]
+    return None
+
+
+def matching_layer_keys(name, label, layers):
+    return [item["key"] for item in layers if any(
+        name == normalize(alias) or (label is not None and city_layer_name(normalize(alias)) == label)
+        for alias in item["names"]
+    )]
+
+
+def service_open_reply(phrase, services):
+    match = (re.fullmatch(r"(.+?)(?:을|를)?\s*열어\s*(?:줘요?|주세요)", phrase)
+             or re.fullmatch(r"(?:please )?(?:open|launch) (?:the )?(.+?)(?: please)?", phrase)
+             or re.fullmatch(r"افتح (.+?)(?: من فضلك)?", phrase))
+    if not match:
+        return None
+    name = match[1]
+    matches = [item["key"] for item in services if any(name == normalize(alias) for alias in item["names"])]
+    if not matches and name in SUNLIGHT_SERVICE_NAMES:
+        matches = [item["key"] for item in services if item.get("sunlight")
+                   or any(normalize(alias) in SUNLIGHT_SERVICE_NAMES for alias in item["names"])]
+    if len(matches) == 1:
+        return {"decision": "plan", "steps": [{"tool": "service.open", "args": {"service": matches[0]}}], "candidates": []}
+    if matches or name in SUNLIGHT_SERVICE_NAMES:
+        return {"decision": "ask_user", "steps": [], "candidates": []}
     return None
 
 
@@ -499,7 +525,31 @@ class Planner:
         previous = previous_layer_reply(text, state.get("lastShownLayerKey"), catalog["layers"], self.features)
         if previous is not None:
             return previous
+        normalized = normalize(text)
+        phrase = normalized.rstrip(".!?؟… ")
+        if HYPOTHETICAL_QUESTION.search(phrase):
+            return {"decision": "no_action", "steps": [], "candidates": []}
+        if BARE_BASEMAP_CHANGE.fullmatch(phrase):
+            return {"decision": "ask_user", "steps": [], "candidates": []}
+        if "service.open" in self.features:
+            service_reply = service_open_reply(phrase, catalog["services"])
+            if service_reply is not None:
+                return service_reply
+
+        asset_requested = ASSET_REQUEST.search(normalized) is not None
+        layer_step = None
+        request = None if asset_requested else explicit_layer_target(text)
+        if request and request[0] in self.features:
+            tool, name = request
+            label = city_layer_name(name)
+            matches = matching_layer_keys(name, label, catalog["layers"])
+            if len(matches) > 1 or (label is not None and not matches):
+                return {"decision": "ask_user", "steps": [], "candidates": []}
+            if matches and len(layer_cities(text)) == 1:
+                layer_step = {"tool": tool, "args": {"layer": matches[0]}}
         layers = self.candidates(text, catalog["layers"])
+        if layer_step is not None and not any(layer["key"] == layer_step["args"]["layer"] for layer in layers):
+            raise PlanError("invalid_reply")
         asset_keys = [item["key"] for item in catalog["services"]
                       if any(normalize(name) in ASSET_NAMES for name in item["names"])]
         asset_key = next(iter(asset_keys), None)
@@ -509,8 +559,6 @@ class Planner:
         active_terrain = state.get("activeTerrainMenu")
         active_sunlight = state.get("activeSunlight", False)
         active_visibility = state.get("activeVisibilityMenu")
-        normalized = normalize(text)
-        asset_requested = ASSET_REQUEST.search(normalized) is not None
         if active_terrain and "terrain.clear" in self.terrain_preview and TERRAIN_RESET.fullmatch(normalized):
             return {"decision": "plan", "steps": [{"tool": "terrain.clear", "args": {}}], "candidates": []}
         terrain_requested = bool(active_terrain or (terrain_keys and any(hint in normalized for hint in TERRAIN_HINTS)))
@@ -531,9 +579,6 @@ class Planner:
             features = {**features, **self.visibility_preview}
             service_examples.extend(self.visibility_examples)
             state = {**state, "activeVisibilityMenu": active_visibility}
-        layer_step = None if asset_requested else explicit_layer_step(text, layers)
-        if layer_step is not None and layer_step["tool"] not in features:
-            layer_step = None
         if layer_step is not None:
             schema = reply_schema(features, layer_step=layer_step)
         else:

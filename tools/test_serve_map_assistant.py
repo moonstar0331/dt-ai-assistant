@@ -225,6 +225,68 @@ class ModelApiTest(unittest.TestCase):
         self.assertEqual(self.post(port, {**body, "text": "메디나 빌딩 보여줘"}, path="/plan"),
                          (502, {"error": "invalid_reply"}))
 
+    def test_plan_does_not_substitute_a_different_layer_type_in_the_same_city(self):
+        port, llama, body = self.setup_real_catalog_planner(["30", "44"])
+        body["catalog"]["layers"] = [item for item in body["catalog"]["layers"] if item["key"] != "45"]
+        self.fake_plan(llama, [{"tool": "layer.show", "args": {"layer": "30"}}])
+        for text in ("메디나 빌딩을 보여줘", "Show Madinah Buildings", "اعرض مباني المدينة المنورة"):
+            with self.subTest(text=text):
+                self.assertEqual(self.post(port, {**body, "text": text}, path="/plan"), (200, {
+                    "decision": "ask_user", "steps": [], "candidates": [],
+                }))
+        llama.complete.assert_not_called()
+
+    def test_plan_checks_duplicate_layer_names_before_candidate_ranking(self):
+        port, llama, body = self.setup_real_catalog_planner(["51"])
+        for key in ("atlas-a", "atlas-b"):
+            body["catalog"]["layers"].append({"key": key, "names": ["Atlas Survey"]})
+        self.fake_plan(llama, [{"tool": "layer.show", "args": {"layer": "atlas-a"}}])
+        self.assertEqual(self.post(port, {**body, "text": "Show Atlas Survey"}, path="/plan"), (200, {
+            "decision": "ask_user", "steps": [], "candidates": [],
+        }))
+        llama.complete.assert_not_called()
+
+    def test_plan_asks_for_an_unspecified_basemap_and_keeps_explicit_selection(self):
+        port, llama, body = self.setup_real_catalog_planner([])
+        expected = self.fake_plan(llama, [{"tool": "basemap.select", "args": {"basemap": "77"}}])
+        for text in ("배경 지도를 바꿔줘", "Switch the basemap", "غيّر خريطة الأساس"):
+            with self.subTest(text=text):
+                self.assertEqual(self.post(port, {**body, "text": text}, path="/plan"), (200, {
+                    "decision": "ask_user", "steps": [], "candidates": [],
+                }))
+        llama.complete.assert_not_called()
+        self.assertEqual(self.post(port, {**body, "text": "Switch the basemap to satellite"}, path="/plan"),
+                         (200, expected))
+        llama.complete.assert_called_once()
+
+    def test_plan_leaves_hypothetical_questions_without_map_actions(self):
+        port, llama, body = self.setup_real_catalog_planner(["45"])
+        self.fake_plan(llama, [{"tool": "layer.hide", "args": {"layer": "45"}}])
+        for text in ("메디나 빌딩을 숨기면 어떻게 돼?", "What would happen if I hide Madinah Buildings?",
+                     "ماذا يحدث إذا أخفيت مباني المدينة المنورة؟"):
+            with self.subTest(text=text):
+                self.assertEqual(self.post(port, {**body, "text": text}, path="/plan"), (200, {
+                    "decision": "no_action", "steps": [], "candidates": [],
+                }))
+        llama.complete.assert_not_called()
+
+    def test_plan_opens_only_the_named_service_for_an_open_only_request(self):
+        port, llama, body = self.setup_real_catalog_planner([])
+        sunlight = next(item for item in body["catalog"]["services"] if "Shadow Analysis" in item["names"])
+        sunlight["sunlight"] = True
+        opened = {"tool": "service.open", "args": {"service": sunlight["key"]}}
+        settings = {"tool": "sunlight.setGrid", "args": {"size": "5"}}
+        compound = self.fake_plan(llama, [opened, settings])
+        for text in ("일조 분석을 열어줘", "Open Shadow Analysis", "افتح تحليل ضوء الشمس"):
+            with self.subTest(text=text):
+                self.assertEqual(self.post(port, {**body, "text": text}, path="/plan"), (200, {
+                    "decision": "plan", "steps": [opened], "candidates": [],
+                }))
+        llama.complete.assert_not_called()
+        self.assertEqual(self.post(port, {**body, "text": "일조 분석 열고 격자를 5로 설정해줘"}, path="/plan"),
+                         (200, compound))
+        llama.complete.assert_called_once()
+
     def test_previous_layer_uses_the_session_key_instead_of_search_or_model(self):
         port, llama, body = self.setup_real_catalog_planner(["44"])
         self.fake_plan(llama, [{"tool": "layer.hide", "args": {"layer": "44"}}])
