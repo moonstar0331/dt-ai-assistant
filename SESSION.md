@@ -68,6 +68,22 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-10 15:59 · Codex · E-25.2 지식 카드 검색 단독 평가
+- 한 일: 카드 JSON 머리글과 한·영 검색 섹션을 읽는 `KnowledgeIndex`를 만들었다. 기존 카탈로그 문자열 점수와 다국어 E5 CPU 점수를 결합하고, 카드 파일명·내용에 따라 색인을 갱신한다. 감수 필터와 카드 파싱 오류를 처리한다. 개발 변형과 평가 기준은 점수 확인 전에 고정했다.
+- 바꾼 파일: `tools/knowledge_retrieval.py`, `tools/knowledge_retrieval_eval.py`, `tools/test_knowledge_retrieval.py`, `data/knowledge/dev-reports/e25-2-retrieval.md`, `docs/plans.md`, `SESSION.md`.
+- 검증(실행한 것만): 단위 시험 54개 통과. 레지스트리 32개·소스 36개, P4 잠금 verify, 보호 파일 20개 SHA-256 확인. 개발 질문 LF SHA-256 시작·끝 `39e16e55a7e5b8ef84a2c018cfbdd1141852df3b917ddc06239cf8e74324d9e4` 일치. 카드 감수 변경 4장을 감지해 첫 실행은 결과를 확인하지 않고 폐기했다. 확정 스냅샷의 20장 해시는 해당 실행 전후 같았다. 이후 `terrain-aspect` 감수 변경 1장이 추가됐으며 도구는 원본 카드를 쓰지 않았다.
+- 결과: 변형별 확정 평가 1회에서 Top-3 V1 14/16, V2 15/16, V3 13/16. **V2 선택, 기준 1 충족(93.75%)**. V2 Top-1 11/16, MRR 0.799479, 아랍어 Top-3 5/5. 누락 `kd-003`은 E5 단독 정답 1위에서 짧은 표현 차이로 문자열 점수가 낮아져 결합 8위였다. 정답 유무 점수 구간이 겹쳐 τ는 미확정이다. 선택 변형에서 정답 있는 질문을 모두 통과시키면 정답 없는 질문 7건이 통과하고, 정답 없음을 모두 차단하면 정답 있는 질문 10건을 놓친다. 예시 유사도 0.60 이상은 1쌍이며 V2의 색인은 예시를 사용하지 않는다. 세부 지표와 원인 분류는 보고서에 있다.
+- 연결 인터페이스: 서버 시작에 `KnowledgeIndex(cards_dir, only_reviewed=True, include_examples=False, lexical_weight=0.25)`를 만들고 `search(query: str, k: int = 3) -> list[tuple[str, float, dict[str, float]]]`로 ID·결합 점수·점수 구성을 받는다. 감수 완료 카드가 없으면 빈 목록을 반환하고 모델 적재는 첫 감수 완료 후보가 생길 때까지 미룬다. E5 CPU 로드 4.541초, 20장 색인 0.318초·검색 15.02ms, 임시 복제 600장 색인 10.511초·검색 107.52ms였다. 600장 생성 직후 RSS는 1059.7MiB이며 최고치를 뜻하지 않는다.
+- 다음에 할 일: E-25.3에서 감수 완료 카드만 연결하고 근거 없는 질문의 처리 기준을 별도 검증한다. 이번 점수는 30개 문장과 임시 카드 스냅샷을 기준으로 한다.
+- 결정 필요: 임계값을 확정할 자료와 근거 부족 처리 기준은 후속 검증에서 정한다.
+
+### 2026-12-10 · Claude · E-25.1a(지식 카드·생성 도구) 독립 검증
+- 한 일: Codex 커밋 `9fe8d0e` 검증. 시험 48개, `build_knowledge_cards.py --check` 통과, `--write` 2회 후 변경 없음(멱등), 레지스트리·P4 잠금·동결 해시 그대로. 서버·앱·레지스트리·서비스 저장소는 변경하지 않았다(visibility 저장소의 `package.json` 변경은 12-09 14:15 이전부터 있던 것).
+- 카드 점검: 20장 전부 `reviewed: false`, 출처 3~5개씩 모두 실제 존재, Swagger·KSA-MSA·API 가이드 출처 0건, 본문 금지어(API·비밀번호 등) 0건, 감수 질문 11개. 한국어 600자 상한 전부 통과, 영어는 `analysis-chooser` 1장만 약 20자 초과(820/800, 사소). 카드 머리글은 YAML이 아닌 JSON 형식. 분석 서비스 4장·분석 고르기 카드를 직접 읽어 도메인 해석을 지어낸 곳이 없음을 확인했다(경사 위험 기준, 가시권 장애물 판정 등은 `TODO(감수)`로 남김).
+- `.gitignore`에 `knowledge/REVIEW.md` 추가(생성 산출물).
+- 다음에 할 일: 사용자가 `REVIEW.md`의 질문 11개와 카드 본문을 감수 → `reviewed: true`. 검색 단계(E-25.2)는 감수와 병행 가능(검색 시험은 감수 전 카드로도 가능, 답변 단계 E-25.3은 `reviewed: true`만 사용).
+- 결정 필요: E-25.2 요청문 작성 시점, 잠긴 시험 작성자.
+
 ### 2026-12-10 15:21 · Codex · E-25.1a 지도 지식 카드와 생성·검사 도구
 - 한 일: 사용자 확정 범위대로 한국어·영어 카드 20장(분석 서비스 9장, 지도 기능 9장, 도우미 2장)을 작성했다. 머리글은 JSON, 입력과 제한의 자동 블록은 레지스트리 기준으로 생성한다. 연결된 도구는 레지스트리 32개 전체를 포함한다. 모든 카드는 `reviewed: false`이며 검사 도구가 형식·출처 경로·분량·감수 상태를 확인한다.
 - 바꾼 파일: `knowledge/cards/*.md` 20개, `knowledge/README.md`, `knowledge/REVIEW.md`, `tools/build_knowledge_cards.py`, `tools/test_knowledge_cards.py`, `.gitignore`, `docs/plans.md`, `SESSION.md`. 검토 목록 `knowledge/REVIEW.md`는 재생성할 수 있어 Git에서 제외했다. 카드와 사용 안내서는 Git 대상이다.

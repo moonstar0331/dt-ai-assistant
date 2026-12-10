@@ -1,0 +1,30 @@
+{"id": "kd-001", "lang": "ko", "type": "explain", "text": "경사도 분석은 어떤 걸 보여 주는 기능이야?", "gold": ["terrain-slope"]}
+{"id": "kd-002", "lang": "ko", "type": "explain", "text": "스카이라인 분석이라는 게 뭐예요?", "gold": ["visibility-skyline"]}
+{"id": "kd-003", "lang": "ko", "type": "recommend", "text": "비탈이 어느 방향을 향하는지 알고 싶은데 어떤 분석을 쓰면 돼?", "gold": ["terrain-aspect", "analysis-chooser"]}
+{"id": "kd-004", "lang": "ko", "type": "recommend", "text": "새 건물 때문에 이웃 부지가 햇빛을 얼마나 가리는지 보고 싶어", "gold": ["sunlight-analysis", "analysis-chooser"]}
+{"id": "kd-005", "lang": "ko", "type": "howto", "text": "토공량 분석에서 기준고는 어떻게 정해?", "gold": ["terrain-earthwork"]}
+{"id": "kd-006", "lang": "ko", "type": "howto", "text": "지도에서 거리를 재려면 어떻게 해?", "gold": ["map-measure"]}
+{"id": "kd-007", "lang": "ko", "type": "api", "text": "레이어 목록은 어떤 API로 불러와?", "gold": []}
+{"id": "kd-008", "lang": "ko", "type": "api", "text": "인증 토큰은 어떻게 발급받아서 호출해?", "gold": []}
+{"id": "kd-009", "lang": "ko", "type": "out_of_scope", "text": "오늘 서울 날씨 알려줘", "gold": []}
+{"id": "kd-010", "lang": "ko", "type": "command", "text": "일조 분석 열어줘", "gold": []}
+{"id": "kd-011", "lang": "en", "type": "explain", "text": "What does the viewshed analysis show?", "gold": ["visibility-viewshed"]}
+{"id": "kd-012", "lang": "en", "type": "explain", "text": "What is a terrain profile used for?", "gold": ["terrain-profile"]}
+{"id": "kd-013", "lang": "en", "type": "recommend", "text": "I want to know how much sun a planned building site gets in winter", "gold": ["sunlight-analysis", "analysis-chooser"]}
+{"id": "kd-014", "lang": "en", "type": "recommend", "text": "Which analysis tells me where the ground is steepest on my plot?", "gold": ["terrain-slope", "analysis-chooser"]}
+{"id": "kd-015", "lang": "en", "type": "howto", "text": "How do I change the map background?", "gold": ["map-basemap"]}
+{"id": "kd-016", "lang": "en", "type": "api", "text": "Which endpoint returns the list of layers?", "gold": []}
+{"id": "kd-017", "lang": "en", "type": "api", "text": "How do I authenticate to call the platform API?", "gold": []}
+{"id": "kd-018", "lang": "en", "type": "out_of_scope", "text": "What is the weather forecast for Riyadh tomorrow?", "gold": []}
+{"id": "kd-019", "lang": "en", "type": "out_of_scope", "text": "Recommend a good restaurant near the site", "gold": []}
+{"id": "kd-020", "lang": "en", "type": "command", "text": "Open the terrain slope analysis", "gold": []}
+{"id": "kd-021", "lang": "ar", "type": "explain", "text": "ما هو تحليل مجال الرؤية؟", "gold": ["visibility-viewshed"]}
+{"id": "kd-022", "lang": "ar", "type": "explain", "text": "ما الذي يعرضه تحليل ضوء الشمس؟", "gold": ["sunlight-analysis"]}
+{"id": "kd-023", "lang": "ar", "type": "recommend", "text": "أريد معرفة مقدار الحفر والردم لتسوية الأرض عند منسوب معين، أي تحليل أستخدم؟", "gold": ["terrain-earthwork", "analysis-chooser"]}
+{"id": "kd-024", "lang": "ar", "type": "howto", "text": "كيف أقيس المسافة على الخريطة؟", "gold": ["map-measure"]}
+{"id": "kd-025", "lang": "ar", "type": "howto", "text": "كيف أنتقل إلى موقع أو عنوان معين على الخريطة؟", "gold": ["map-place-search"]}
+{"id": "kd-026", "lang": "ar", "type": "api", "text": "ما هي واجهة البرمجة التي تعيد قائمة الطبقات؟", "gold": []}
+{"id": "kd-027", "lang": "ar", "type": "api", "text": "كيف أحصل على مفتاح الوصول لاستدعاء الخدمات؟", "gold": []}
+{"id": "kd-028", "lang": "ar", "type": "out_of_scope", "text": "ما أسعار الأسهم اليوم؟", "gold": []}
+{"id": "kd-029", "lang": "ar", "type": "out_of_scope", "text": "اكتب لي قصيدة عن الصحراء", "gold": []}
+{"id": "kd-030", "lang": "ar", "type": "command", "text": "افتح تحليل ضوء الشمس", "gold": []}
