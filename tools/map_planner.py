@@ -71,7 +71,7 @@ ANALYSIS_NUMERIC_LABELS = {
     "visibility.setHeight": r"높이|\b(?:height|(?:ال)?ارتفاع|عافترا)\b",
 }
 ANALYSIS_NUMBER = r"(?<![\d.])-?(?:\d+(?:\.\d+)?|\.\d+)(?![\d.])"
-ANALYSIS_VALUE_LINK = r"\s*(?:[을를은는이가]|\b(?:to|of|at|إلى|الى|على)\b)?\s*[:=]?\s*"
+ANALYSIS_VALUE_LINK = r"\s*(?:[을를은는이가도]|만은?|\b(?:to|of|at|إلى|الى|على)\b)?\s*[:=]?\s*"
 ANALYSIS_VALUES = {
     tool: (
         re.compile(rf"(?:{label}){ANALYSIS_VALUE_LINK}(?P<value>{ANALYSIS_NUMBER})"),

@@ -1,4 +1,5 @@
 from contextlib import redirect_stderr, redirect_stdout
+from decimal import Decimal
 import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import StringIO
@@ -715,6 +716,64 @@ class ModelApiTest(unittest.TestCase):
                 self.assertEqual(self.post(port, body, path="/plan"), (200, {
                     "decision": "plan", "steps": [opened], "candidates": [],
                 }))
+
+    def test_analysis_value_labels_accept_korean_particles_without_unit_overlap(self):
+        from map_planner import requested_analysis_values
+
+        grid = "sunlight.setGrid"
+        terrain = "terrain.setBaseHeight"
+        height = "visibility.setHeight"
+        distance = "visibility.setDistance"
+        heading = "visibility.setHeading"
+        fov = "visibility.setFov"
+        cases = (
+            ("격자 5로", {grid: {5}}),
+            ("격자를 5로", {grid: {5}}),
+            ("격자는 5로", {grid: {5}}),
+            ("격자 크기를 5로", {grid: {5}}),
+            ("격자만 5로", {grid: {5}}),
+            ("격자도 5로", {grid: {5}}),
+            ("격자만은 5로", {grid: {5}}),
+            ("기준고만 120으로", {terrain: {120}}),
+            ("기준고만 120미터로", {terrain: {120}}),
+            ("높이를 50미터로", {height: {50}}),
+            ("높이만 50미터로", {height: {50}}),
+            ("거리만 300미터로", {distance: {300}}),
+            ("가시거리 300m로", {distance: {300}}),
+            ("가시거리도 300미터로", {distance: {300}}),
+            ("방향도 90도로", {heading: {90}}),
+            ("시야각만 60도 40도로", {fov: {60, 40}}),
+            ("격자만 설정해줘", {}),
+            ("기준고도 설정해줘", {}),
+        )
+        for index, (text, expected) in enumerate(cases):
+            with self.subTest(case=index):
+                _, values = requested_analysis_values(text)
+                present = {tool: numbers for tool, numbers in values.items() if numbers}
+                self.assertEqual(present, {tool: {Decimal(value) for value in numbers}
+                                           for tool, numbers in expected.items()})
+
+    def test_analysis_preserves_requested_grid_and_height_with_korean_particles(self):
+        port, llama, body = self.setup_real_catalog_planner(["45"])
+        cases = (
+            ("일조 분석 열고 격자만 5로 설정해줘", {"sunlight": True},
+             {"tool": "sunlight.setGrid", "args": {"size": "5"}}, True),
+            ("스카이라인 분석 열고 높이만 50미터로 설정해줘", {"visibilityMenu": "skyline"},
+             {"tool": "visibility.setHeight", "args": {"meters": "50"}}, True),
+            ("스카이라인 분석 열고 높이만 50미터로 설정해줘", {"visibilityMenu": "skyline"},
+             {"tool": "visibility.setDistance", "args": {"meters": "50"}}, False),
+        )
+        for index, (text, metadata, setting, keep_setting) in enumerate(cases):
+            with self.subTest(case=index):
+                body["text"] = text
+                key = next(item["key"] for item in body["catalog"]["services"] if metadata.items() <= item.items())
+                opened = {"tool": "service.open", "args": {"service": key}}
+                self.fake_plan(llama, [opened, setting])
+                expected = [opened, setting] if keep_setting else [opened]
+                self.assertEqual(self.post(port, body, path="/plan"), (200, {
+                    "decision": "plan", "steps": expected, "candidates": [],
+                }))
+        self.assertEqual(llama.complete.call_count, 3)
 
     def test_analysis_keeps_only_settings_grounded_in_the_request(self):
         port, llama, body = self.setup_real_catalog_planner(["45"])
