@@ -68,6 +68,20 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-10 11:19 · Codex · E-24.4 격리 전환 후보 작성 및 검증
+- 한 일: 현재 워킹 트리와 실행 프로세스에 영향을 주지 않는 로컬 사본에서 앱과 서버의 플래너 기본값, Time Control의 공통 설정, v3 복구 안내를 함께 준비했다. 원래 저장소에 적용할 검토용 패치 두 개를 만들었다.
+- 바꾼 파일: `.ai-poc/e24-4-transition-candidate/` 아래 후보 서버 `serve_map_assistant.py`, 기존 서버 시험, README와 후보 지도 앱의 `mapAssistant.ts`, `AssistantChat.tsx`, `TimeControl.tsx`, 저장소별 패치. 추적 중인 작업 트리에는 `SESSION.md`만 변경됐고, `docs/planner-unification-plan.md`, `docs/plans.md`에 결과를 적었다.
+- 검증(실행한 것만): 후보 Python 35개·Node 41개·앱/설정/Map SDK 타입 검사·레지스트리 32개 통과. Vite로 빌드한 프런트 API에서 플래그 미설정·true는 `/plan`, false는 `/interpret`. 두 패치의 `git apply --check --index` 통과. 브라우저·Windows 제어 호스트 미연결로 로그인 UI 검증은 대기 중이다.
+- 다음에 할 일: 로그인한 지도 앱의 후속 레이어 참조·복합 확인 및 취소·Time Control 확인을 마친 뒤 두 패치를 함께 적용한다.
+- 결정 필요: 없음. 로그인 검증 후 전환한다는 사용자 결정을 유지한다.
+
+### 2026-12-10 11:13 · Codex · E-24.4 전환 준비와 복구 경로 확인
+- 한 일: 전환 전 서버 `9b90c30`·지도 앱 `d808648` 조합, 지도 앱 요청 경로, Time Control 사용처와 복구 방법을 기록했다. 사용자가 로그인 검증 후 기본값을 전환하는 순서를 선택했다.
+- 바꾼 파일: `docs/planner-unification-plan.md`, `docs/plans.md`, `SESSION.md`.
+- 검증(실행한 것만): `KSA-MFA` 하위 소스의 구형 API·플래그 사용처 검색, 기존 플래너 `/health` 200·프록시의 인증 없는 `/plan` 401·비활성 `/interpret` 503 확인. 가짜 인증을 사용하는 임시 서버에서 CPU의 실제 v3와 hybrid 각각 `/interpret` 200·레이어 표시 의도, `/plan` 404 확인. 임시 서버는 종료했다. 브라우저 호스트·Windows 연결이 제공되지 않아 로그인 UI는 확인하지 못했다.
+- 다음에 할 일: 로그인한 지도 앱에서 단일·후속 명령, 복합 미리보기·취소·실행, 시간·그림자와 분석 전제 확인 후 E-24.4 기본값 편집을 진행한다.
+- 결정 필요: 없음. 로그인 검증을 기다린다.
+
 ### 2026-12-10 11:07 · Codex · E-24.3 잘못된 계획 다섯 사례 보완 및 재검증
 - 한 일: 명시한 도시·유형의 레이어 누락, 동명 레이어, 대상 없는 배경 지도 변경은 되묻고, 가정 질문은 무동작으로 처리한다. 명확하게 서비스 열기만 요청한 경우는 열린 패널의 설정을 모델이 추가하지 않도록 했다.
 - 바꾼 파일: `tools/map_planner.py`, `tools/test_serve_map_assistant.py`, `docs/planner-unification-plan.md`, `docs/plans.md`, `SESSION.md`.
