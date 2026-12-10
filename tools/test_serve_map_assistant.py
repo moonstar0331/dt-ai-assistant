@@ -611,14 +611,15 @@ class ModelApiTest(unittest.TestCase):
         body["text"] = "분석 실행해줘"
         expected = self.fake_plan(llama, [{"tool": "sunlight.run", "args": {}}])
         self.assertEqual(self.post(port, body, path="/plan"), (200, expected))
-        for tool, args in (
-            ("sunlight.setDate", {"date": "2026-02-29"}),
-            ("sunlight.setTimeRange", {"start": "24:00", "end": "10:00"}),
-            ("sunlight.setTimeRange", {"start": "15:00", "end": "10:00"}),
-            ("sunlight.setGrid", {"size": "21"}),
-            ("sunlight.setGrid", {"size": "3.5"}),
+        for text, tool, args in (
+            ("2026-02-29로 설정해줘", "sunlight.setDate", {"date": "2026-02-29"}),
+            ("24:00에서 10:00으로 설정해줘", "sunlight.setTimeRange", {"start": "24:00", "end": "10:00"}),
+            ("15:00에서 10:00으로 설정해줘", "sunlight.setTimeRange", {"start": "15:00", "end": "10:00"}),
+            ("격자 21로 설정해줘", "sunlight.setGrid", {"size": "21"}),
+            ("격자 3.5로 설정해줘", "sunlight.setGrid", {"size": "3.5"}),
         ):
             with self.subTest(tool=tool, args=args):
+                body["text"] = text
                 self.fake_plan(llama, [{"tool": tool, "args": args}])
                 self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
         body["state"]["activeSunlight"] = "true"
@@ -649,22 +650,130 @@ class ModelApiTest(unittest.TestCase):
         clear = {"tool": "visibility.clear", "args": {}}
         run = {"tool": "visibility.run", "args": {}}
         height = {"tool": "visibility.setHeight", "args": {"meters": "1000.0"}}
-        for menu, steps in (("viewshed", [distance, clear]), ("skyline", [height, run, clear])):
+        for menu, text, steps in (
+            ("viewshed", "가시거리 300으로 설정하고 초기화해줘", [distance, clear]),
+            ("skyline", "높이 1000으로 설정하고 실행한 다음 초기화해줘", [height, run, clear]),
+        ):
             body["state"]["activeVisibilityMenu"] = menu
+            body["text"] = text
             expected = self.fake_plan(llama, steps)
             self.assertEqual(self.post(port, body, path="/plan"), (200, expected))
-        rejected = (("viewshed", run), ("skyline", heading), ("viewpoint", clear),
-                    ("viewshed", {"tool": "visibility.setHeading", "args": {"degrees": "360.1"}}),
-                    ("viewshed", {"tool": "visibility.setDistance", "args": {"meters": "0"}}),
-                    ("viewshed", {"tool": "visibility.setFov", "args": {"horizontal": "90", "vertical": "90.1"}}),
-                    ("skyline", {"tool": "visibility.setHeight", "args": {"meters": "-1"}}))
-        for menu, step in rejected:
+        rejected = (
+            ("viewshed", "분석 실행해줘", run),
+            ("skyline", "방향 90으로 바꿔줘", heading),
+            ("viewpoint", "초기화해줘", clear),
+            ("viewshed", "방향 360.1로 설정해줘", {"tool": "visibility.setHeading", "args": {"degrees": "360.1"}}),
+            ("viewshed", "거리 0으로 설정해줘", {"tool": "visibility.setDistance", "args": {"meters": "0"}}),
+            ("viewshed", "시야각 90, 90.1로 맞춰줘",
+             {"tool": "visibility.setFov", "args": {"horizontal": "90", "vertical": "90.1"}}),
+            ("skyline", "높이 -1로 설정해줘", {"tool": "visibility.setHeight", "args": {"meters": "-1"}}),
+        )
+        for menu, text, step in rejected:
             with self.subTest(menu=menu, step=step):
                 body["state"]["activeVisibilityMenu"] = menu
+                body["text"] = text
                 self.fake_plan(llama, [step])
                 self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
         body["state"]["activeVisibilityMenu"] = "unknown"
         self.assertEqual(self.post(port, body, path="/plan"), (400, {"error": "invalid_input"}))
+
+    def test_analysis_open_discards_unrequested_settings_runs_and_clears(self):
+        port, llama, body = self.setup_real_catalog_planner(["45"])
+        cases = (
+            ("일조 분석 켜줘", {"sunlight": True}, [
+                {"tool": "sunlight.setDate", "args": {"date": "2026-12-10"}},
+                {"tool": "sunlight.setTimeRange", "args": {"start": "00:00", "end": "23:59"}},
+                {"tool": "sunlight.setGrid", "args": {"size": "10"}},
+            ]),
+            ("Turn on the sunlight analysis", {"sunlight": True}, [
+                {"tool": "sunlight.run", "args": {}},
+            ]),
+            ("경사도 분석 켜줘", {"terrainMenu": "slope"}, [
+                {"tool": "terrain.run", "args": {}},
+                {"tool": "terrain.clear", "args": {}},
+            ]),
+            ("토공량 분석 켜줘", {"terrainMenu": "earthwork"}, [
+                {"tool": "terrain.setBaseHeight", "args": {"meters": "120"}},
+                {"tool": "terrain.run", "args": {}},
+            ]),
+            ("가시권 분석 켜줘", {"visibilityMenu": "viewshed"}, [
+                {"tool": "visibility.setDistance", "args": {"meters": "1000"}},
+                {"tool": "visibility.setFov", "args": {"horizontal": "90", "vertical": "90"}},
+                {"tool": "visibility.setHeading", "args": {"degrees": "0"}},
+            ]),
+            ("شغّل تحليل خط الأفق", {"visibilityMenu": "skyline"}, [
+                {"tool": "visibility.setHeight", "args": {"meters": "50"}},
+                {"tool": "visibility.run", "args": {}},
+            ]),
+        )
+        for index, (text, metadata, extras) in enumerate(cases):
+            with self.subTest(case=index):
+                body["text"] = text
+                key = next(item["key"] for item in body["catalog"]["services"] if metadata.items() <= item.items())
+                opened = {"tool": "service.open", "args": {"service": key}}
+                self.fake_plan(llama, [opened, *extras])
+                self.assertEqual(self.post(port, body, path="/plan"), (200, {
+                    "decision": "plan", "steps": [opened], "candidates": [],
+                }))
+
+    def test_analysis_keeps_only_settings_grounded_in_the_request(self):
+        port, llama, body = self.setup_real_catalog_planner(["45"])
+        key = next(item["key"] for item in body["catalog"]["services"] if item.get("sunlight"))
+        opened = {"tool": "service.open", "args": {"service": key}}
+        date = {"tool": "sunlight.setDate", "args": {"date": "2026-12-10"}}
+        time = {"tool": "sunlight.setTimeRange", "args": {"start": "00:00", "end": "23:59"}}
+        grid = {"tool": "sunlight.setGrid", "args": {"size": "5"}}
+        body["text"] = "일조 분석 열고 격자 5로 설정해줘"
+        self.fake_plan(llama, [opened, date, time, grid])
+        self.assertEqual(self.post(port, body, path="/plan"), (200, {
+            "decision": "plan", "steps": [opened, grid], "candidates": [],
+        }))
+        body["text"] = "일조 분석 열고 10시부터 15시, 격자 5로 설정해줘"
+        self.fake_plan(llama, [opened, {"tool": "sunlight.setGrid", "args": {"size": "10"}}])
+        self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
+
+        body["state"]["activeSunlight"] = True
+        body["text"] = "اضبط الشبكة على ٥"
+        expected = self.fake_plan(llama, [grid])
+        self.assertEqual(self.post(port, body, path="/plan"), (200, expected))
+        body["text"] = "일조 분석 결과 보여줘"
+        self.fake_plan(llama, [{"tool": "sunlight.clear", "args": {}}, date])
+        self.assertEqual(self.post(port, body, path="/plan"), (200, {
+            "decision": "no_action", "steps": [], "candidates": [],
+        }))
+
+    def test_analysis_supports_explicit_runs_in_three_languages(self):
+        port, llama, body = self.setup_real_catalog_planner(["45"])
+        key = next(item["key"] for item in body["catalog"]["services"] if item.get("sunlight"))
+        expected = self.fake_plan(llama, [
+            {"tool": "service.open", "args": {"service": key}},
+            {"tool": "sunlight.run", "args": {}},
+        ])
+        for index, text in enumerate(("일조 분석 실행해줘", "Run the sunlight analysis", "نفّذ تحليل ضوء الشمس")):
+            with self.subTest(case=index):
+                body["text"] = text
+                self.assertEqual(self.post(port, body, path="/plan"), (200, expected))
+
+    def test_analysis_distinguishes_numeric_settings_and_normalizes_decimals(self):
+        port, llama, body = self.setup_real_catalog_planner(["45"])
+        body["state"]["activeVisibilityMenu"] = "viewshed"
+        body["text"] = "가시거리 300미터, 수평각 90도로 맞춰줘"
+        distance = {"tool": "visibility.setDistance", "args": {"meters": "300"}}
+        heading = {"tool": "visibility.setHeading", "args": {"degrees": "90"}}
+        fov = {"tool": "visibility.setFov", "args": {"horizontal": "90", "vertical": "90"}}
+        self.fake_plan(llama, [distance, heading, fov])
+        self.assertEqual(self.post(port, body, path="/plan"), (200, {
+            "decision": "plan", "steps": [distance, heading], "candidates": [],
+        }))
+        self.fake_plan(llama, [{"tool": "visibility.setDistance", "args": {"meters": "90"}}])
+        self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
+        body["text"] = "Set the field of view to 60 and 30 degrees"
+        expected = self.fake_plan(llama, [{"tool": "visibility.setFov", "args": {"horizontal": "60", "vertical": "30"}}])
+        self.assertEqual(self.post(port, body, path="/plan"), (200, expected))
+        body["state"].update(activeVisibilityMenu=None, activeTerrainMenu="earthwork")
+        body["text"] = "اضبط منسوب الحفر على −١٢٫٥"
+        expected = self.fake_plan(llama, [{"tool": "terrain.setBaseHeight", "args": {"meters": "-12.50"}}])
+        self.assertEqual(self.post(port, body, path="/plan"), (200, expected))
 
     def test_map_tools_only_use_registered_arguments_and_mentioned_locations(self):
         port, llama, _, body = self.setup_planner()

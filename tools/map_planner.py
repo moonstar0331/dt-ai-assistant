@@ -41,6 +41,53 @@ TERRAIN_RESET = re.compile(
     r"(?:(?:분석(?:\s*결과)?|결과|선택)(?:을|를)?\s*)?"
     r"초기화(?:해\s*(?:줘요?|주세요)|해)?[.!?…]?"
 )
+ANALYSIS_DATE = re.compile(
+    r"(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)|\d{1,2}\s*월\s*\d{1,2}\s*일|오늘|내일|모레"
+    r"|\b(?:today|tomorrow|اليوم|غدا|ادغ|مويلا)\b"
+)
+ANALYSIS_TIME = re.compile(
+    r"(?<!\d)\d{1,2}:\d{2}(?!\d)|\d{1,2}\s*시(?![야간작])|오전|오후|정오"
+    r"|\b(?:(?:\d{1,2}\s*)?(?:a\.?m|p\.?m)\b\.?|noon|صباحا?|مساء|ظهرا"
+    r"|الساعة\s*\d{1,2})\b"
+)
+ANALYSIS_RUN = re.compile(
+    r"(?:실행|돌려|시작해|계산|분석해)(?!\s*(?:하지|말아|말고))"
+    r"|\b(?:run|start|execute|calculate|perform)\b"
+    r"|\b(?:نفذ|ذفن|احسب|بسحا|ابدأ|أجر|اجري)\b"
+)
+ANALYSIS_CLEAR = re.compile(r"초기화|지워|\b(?:clear|reset|امسح|احذف|مسح|حسم)\b")
+ANALYSIS_NUMERIC_LABELS = {
+    "sunlight.setGrid": r"격자(?:\s*크기)?|\b(?:grid(?: size)?|(?:ال)?شبكة|ةكبش)\b",
+    "terrain.setBaseHeight": (
+        r"기준\s*(?:고|면)|\b(?:reference(?: elevation)?|elevation"
+        r"|(?:ال)?منسوب(?: (?:الحفر|الردم|الأساس))?|بوسنم)\b"
+    ),
+    "visibility.setHeading": r"수평\s*각|방향(?:각)?|(?<![야직평])각|\b(?:heading|(?:ال)?اتجاه|هاجتا)\b",
+    "visibility.setDistance": r"거리|\b(?:distance|(?:ال)?مسافة|ةفاسم)\b",
+    "visibility.setFov": (
+        r"시야\s*각|수평\s*각|수직\s*각"
+        r"|\b(?:fov|field of view|horizontal(?: angle)?|vertical(?: angle)?|(?:ال)?زاوية|ةيواز)\b"
+    ),
+    "visibility.setHeight": r"높이|\b(?:height|(?:ال)?ارتفاع|عافترا)\b",
+}
+ANALYSIS_NUMBER = r"(?<![\d.])-?(?:\d+(?:\.\d+)?|\.\d+)(?![\d.])"
+ANALYSIS_VALUE_LINK = r"\s*(?:[을를은는이가]|\b(?:to|of|at|إلى|الى|على)\b)?\s*[:=]?\s*"
+ANALYSIS_VALUES = {
+    tool: (
+        re.compile(rf"(?:{label}){ANALYSIS_VALUE_LINK}(?P<value>{ANALYSIS_NUMBER})"),
+        re.compile(rf"(?P<value>{ANALYSIS_NUMBER})\s*(?:{label})"),
+    )
+    for tool, label in ANALYSIS_NUMERIC_LABELS.items()
+}
+ANALYSIS_METERS = re.compile(rf"(?P<value>{ANALYSIS_NUMBER})\s*(?:미터|m\b|met(?:er|re)s?\b|متر\b)")
+ANALYSIS_DEGREES = re.compile(rf"(?P<value>{ANALYSIS_NUMBER})\s*(?:도|°|degrees?\b|درجة\b)")
+ANALYSIS_FOV_PAIR = re.compile(
+    rf"(?:\s*(?:도|°|degrees?\b|درجة\b))?"
+    rf"(?:\s*(?:[/,×x]|및|\band\b|و)\s*|\s+)(?P<value>{ANALYSIS_NUMBER})"
+)
+ANALYSIS_ARABIC_MARKS = re.compile(r"[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]")
+ANALYSIS_RUN_TOOLS = {"terrain.run", "sunlight.run", "visibility.run"}
+ANALYSIS_CLEAR_TOOLS = {"terrain.clear", "sunlight.clear", "visibility.clear"}
 ASSET_NAMES = {"asset analysis", "asset monitoring analysis", "자산 분석", "시설 분석", "تحليل الأصول", "تحليل مراقبة الأصول"}
 CITY_ALIASES = {
     "002001": ("makkah", "mecca", "메카", "مكة"),
@@ -236,6 +283,48 @@ def explicit_opacity(text):
             percent = Decimal(match["percent"])
             values.add(100 - percent if match["label"] in {"투명도", "transparency"} else percent)
     return format(values.pop(), "f") if len(values) == 1 else None
+
+
+def requested_analysis_values(text):
+    text = ANALYSIS_ARABIC_MARKS.sub("", text).replace("٫", ".").replace("−", "-")
+    text = "".join(str(unicodedata.decimal(char, char)) for char in text)
+    numeric_text = ANALYSIS_TIME.sub(";", ANALYSIS_DATE.sub(";", text))
+    values = {}
+    labeled_spans = set()
+    for tool, (label_first, value_first) in ANALYSIS_VALUES.items():
+        tool_values = set()
+        tool_spans = set()
+        for pattern in (label_first, value_first):
+            for match in pattern.finditer(numeric_text):
+                tool_spans.add(match.span("value"))
+                tool_values.add(Decimal(match["value"]))
+                if (tool == "visibility.setFov" and pattern is label_first
+                        and (pair := ANALYSIS_FOV_PAIR.match(numeric_text, match.end()))):
+                    tool_spans.add(pair.span("value"))
+                    tool_values.add(Decimal(pair["value"]))
+        labeled_spans.update(tool_spans)
+        if tool == "visibility.setFov" and len(tool_spans) < 2:
+            tool_values.clear()
+        values[tool] = tool_values
+    # A bare unit can name a setting, unless the value already belongs to a labeled setting.
+    for tool, unit in (("visibility.setDistance", ANALYSIS_METERS), ("visibility.setHeading", ANALYSIS_DEGREES)):
+        values[tool].update(Decimal(match["value"]) for match in unit.finditer(numeric_text)
+                            if match.span("value") not in labeled_spans)
+    return text, values
+
+
+def analysis_step_requested(tool, text, values):
+    if tool in values:
+        return bool(values[tool])
+    if tool == "sunlight.setDate":
+        return bool(ANALYSIS_DATE.search(text))
+    if tool == "sunlight.setTimeRange":
+        return bool(ANALYSIS_TIME.search(text))
+    if tool in ANALYSIS_RUN_TOOLS:
+        return bool(ANALYSIS_RUN.search(text))
+    if tool in ANALYSIS_CLEAR_TOOLS:
+        return bool(ANALYSIS_CLEAR.search(text))
+    return True
 
 
 def sanitize(name):
@@ -642,14 +731,23 @@ class Planner:
         if asset_requested and not opened and is_all_facilities_without_open(text, steps):
             return {"decision": "no_action", "steps": [], "candidates": []}
         single_opacity = sum(isinstance(step, dict) and step.get("tool") == "layer.setOpacity" for step in steps) == 1
+        analysis_text, analysis_values = requested_analysis_values(normalized)
+        kept_steps = []
         for step in steps:
-            if not isinstance(step, dict) or step.keys() != {"tool", "args"} or not isinstance(step["tool"], str):
+            if (not isinstance(step, dict) or step.keys() != {"tool", "args"}
+                    or not isinstance(step["tool"], str) or not isinstance(step["args"], dict)):
                 raise PlanError("invalid_reply")
             tool, args = step["tool"], step["args"]
             feature = features.get(tool)
+            if feature is None:
+                raise PlanError("invalid_reply")
+            if not analysis_step_requested(tool, analysis_text, analysis_values):
+                continue
             if tool == "layer.setOpacity" and isinstance(args, dict) and isinstance(args.get("percent"), str):
                 args["percent"] = args["percent"].strip().rstrip("%٪").strip()
-            if feature is None or not valid_arguments(feature["input"], args, allowed):
+            if not valid_arguments(feature["input"], args, allowed):
+                raise PlanError("invalid_reply")
+            if tool in analysis_values and any(Decimal(value) not in analysis_values[tool] for value in args.values()):
                 raise PlanError("invalid_reply")
             if not asset_requested and (tool.startswith("asset.") or
                                         tool == "service.open" and args["service"] in asset_keys):
@@ -688,6 +786,10 @@ class Planner:
                 selected_city = args["amana"]
             if tool == "asset.setFacilityType" and selected_city is None:
                 raise PlanError("invalid_reply")
+            kept_steps.append(step)
         if layer_step is not None and steps != [layer_step]:
             raise PlanError("invalid_reply")
+        if decision == "plan" and not kept_steps:
+            return {"decision": "no_action", "steps": [], "candidates": []}
+        reply["steps"] = kept_steps
         return reply
