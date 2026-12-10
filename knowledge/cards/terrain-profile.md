@@ -55,13 +55,13 @@
 
 ### 결과 읽기
 
-그래프의 가로 축은 구간을 따라 이동한 거리, 세로 축은 지형 고도다. 그래프를 가리키면 지도에서 해당 지점을 확인할 수 있다.
+그래프는 왼쪽부터 구간을 따라 고도를 읽은 표본 순서로 표시하며, 세로 값은 표본의 지형 고도다. 그래프를 가리키면 지도에서 해당 위치를 확인할 수 있다.
 
 ### 한계
 
 차트는 선택한 직선 구간의 지형 표본을 사용한다.
 
-TODO(감수): 고도 표본 사이의 변화와 정확도를 어떤 수준까지 안내해도 되는가?
+선은 고도를 읽은 표본을 매끄럽게 이어 표시한다. 표본 사이의 요철까지 측정한 값은 아니므로, 작은 고도 차가 중요한 곳은 별도로 확인한다.
 
 ### 이렇게 물어볼 수 있다
 
@@ -101,11 +101,13 @@ Pick the line points on the map.
 
 ### Reading the result
 
-The horizontal axis follows distance along the line, and the vertical axis shows terrain elevation. Point at the chart to locate a sample on the map.
+The chart orders samples from left to right along the line and shows their elevations vertically. Hover over a sample to find its location on the map.
 
 ### Limitations
 
 The chart uses terrain samples along the selected straight line.
+
+The line is smoothed between elevation samples. It does not measure every change between samples. Verify locations separately when small elevation differences matter.
 
 ### Questions you can ask
 

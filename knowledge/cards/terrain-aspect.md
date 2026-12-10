@@ -62,8 +62,8 @@
 
 평균 경사는 경사의 크기를 보여 주는 요약값이다.
 
-TODO(감수): 평탄한 곳의 방향 표시를 사용자가 어떻게 해석해야 하는가?
-지형의 높이가 높은 곳에서 낮은 곳으로 화살표가 향한다
+화살표는 표본 고도 차로 계산한 경사 중 절댓값이 가장 큰 축에서 높은 쪽부터 낮은 쪽을 향한다. 평탄 여부로 화살표를 따로 숨기지 않으므로, 높이 차가 거의 없는 곳에서는 화살표만으로 뚜렷한 내리막을 판단하기 어렵다.
+
 ### 이렇게 물어볼 수 있다
 
 - 지형이 어느 방향으로 기우는지 보려면?
@@ -107,6 +107,8 @@ Inspect the direction shown on the map and check total area and average slope in
 ### Limitations
 
 Average slope summarizes slope magnitude.
+
+The arrow points downhill along the axis with the largest absolute slope calculated from elevation samples. Flatness alone does not suppress the arrow, so a small height difference may not indicate a distinct downhill direction.
 
 ### Questions you can ask
 

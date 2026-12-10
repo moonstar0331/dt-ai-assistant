@@ -65,7 +65,7 @@
 
 관측점과 높이 설정에 따라 보는 위치가 달라진다.
 
-TODO(감수): 스카이라인 화면을 바탕으로 해석해도 되는 범위와 한계는 무엇인가?
+선택한 관측점과 높이에서 렌더링된 화면의 깊이와 윤곽을 이용해 하늘과 지형·건물의 경계를 강조한다. 캡처는 시점별 장면 비교에 쓸 수 있으며, 결과 화면에는 건물 높이나 기준 적합 여부를 산출한 값이 제공되지 않는다.
 
 ### 이렇게 물어볼 수 있다
 
@@ -113,6 +113,8 @@ Inspect the skyline displayed from the observer's perspective. The panel can cap
 ### Limitations
 
 The selected point and height change the viewing position.
+
+The display uses the rendered depth and edges at the chosen point and height to highlight the boundary between the sky and scene objects. A capture helps compare viewpoints. The result does not provide building height or a compliance verdict.
 
 ### Questions you can ask
 

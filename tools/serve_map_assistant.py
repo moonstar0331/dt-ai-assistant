@@ -168,24 +168,41 @@ def create_server(address, verify_session, *, plan):
     return ThreadingHTTPServer(address, AssistantHandler)
 
 
+def plan_for_mode(llama, knowledge_index=None, *, observe=None):
+    from map_planner import Planner
+
+    plan = Planner(llama).plan
+    if knowledge_index is None:
+        return plan
+    from knowledge_answer import KnowledgeAnswer
+
+    return KnowledgeAnswer(plan, llama, knowledge_index, observe=observe).handle
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8012)
     parser.add_argument("--auth-url", required=True)
+    parser.add_argument("--knowledge", action="store_true", help="감수된 지식 카드로 질문에 답합니다.")
     args = parser.parse_args()
     address = (args.host, args.port)
 
     import torch
-    from map_planner import Planner
     from measure_llama_server import LlamaServer
 
     try:
         verify = session_verifier(args.auth_url)
         torch.set_num_threads(6)
+        index = None
+        if args.knowledge:
+            from knowledge_answer import create_knowledge_index
+
+            index = create_knowledge_index()
         with LlamaServer("A", request_timeout=INFERENCE_TIMEOUT) as llama:
-            with create_server(address, verify, plan=Planner(llama).plan) as server:
-                print(f"Map assistant ready at http://{args.host}:{server.server_port} (planner)", flush=True)
+            with create_server(address, verify, plan=plan_for_mode(llama, index)) as server:
+                mode = "planner + knowledge" if args.knowledge else "planner"
+                print(f"Map assistant ready at http://{args.host}:{server.server_port} ({mode})", flush=True)
                 server.serve_forever()
     except KeyboardInterrupt:
         pass

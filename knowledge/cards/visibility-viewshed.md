@@ -20,7 +20,8 @@
   "sources": [
     "dt-ai-assistant/registry/features.json",
     "KSA-MFA/ksa-platform-front-visibility/src/components/visibility/ViewshedPanel.tsx",
-    "KSA-MFA/ksa-platform-front-visibility/src/i18n/visibilityI18n.ts"
+    "KSA-MFA/ksa-platform-front-visibility/src/i18n/visibilityI18n.ts",
+    "KSA-MFA/ksa-platform-front-visibility/src/components/visibility/RectangularSensorPrimitive.ts"
   ]
 }
 ---
@@ -69,7 +70,7 @@
 
 관측점과 설정을 바꾸면 표시 대상도 바뀐다.
 
-TODO(감수): 지도에서 서로 다른 가시권 표시가 뜻하는 바와 장애물 판정의 한계를 어떻게 안내해야 하는가?
+설정한 거리와 시야각 안에서 초록은 관측점에서 보이는 곳, 빨강은 가려진 곳이다. 판정은 렌더링된 장면의 깊이와 가림 정보에 의존하므로, 장면에 표현되지 않은 장애물의 영향은 별도로 확인한다.
 
 ### 이렇게 물어볼 수 있다
 
@@ -120,6 +121,8 @@ Inspect the displayed view area relative to the selected point and direction.
 ### Limitations
 
 Changing the observation point or view settings changes what is displayed.
+
+Within the selected distance and field of view, green marks visible areas and red marks occluded areas. The result uses depth and occlusion from the rendered scene. Check separately for obstructions that the scene does not represent.
 
 ### Questions you can ask
 

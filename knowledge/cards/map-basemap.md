@@ -1,24 +1,19 @@
 ---
-{
-  "id": "map-basemap",
-  "kind": "map",
-  "title": {
-    "ko": "배경 지도 선택",
-    "en": "Basemap Selection"
-  },
-  "service": null,
-  "related_tools": [
-    "basemap.select"
-  ],
-  "reviewed": false,
-  "reviewed_by": null,
-  "reviewed_at": null,
-  "sources": [
-    "dt-ai-assistant/registry/features.json",
-    "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantCommands.ts",
-    "KSA-MFA/ksa-platform-front-map/map-sdk/src/layer/initializeBasemaps.ts"
-  ]
-}
+id: map-basemap
+kind: map
+title:
+  ko: 배경 지도 선택
+  en: Basemap Selection
+service:
+related_tools:
+  - basemap.select
+reviewed: true
+reviewed_by:
+reviewed_at:
+sources:
+  - dt-ai-assistant/registry/features.json
+  - KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantCommands.ts
+  - KSA-MFA/ksa-platform-front-map/map-sdk/src/layer/initializeBasemaps.ts
 ---
 
 ## 한국어

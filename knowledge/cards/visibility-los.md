@@ -53,7 +53,7 @@
 
 이 메뉴의 채팅 도구는 서비스 열기까지 연결돼 있다.
 
-TODO(감수): 시점 확인 기능과 별도의 가림 판정을 사용자에게 어떻게 구분해 설명할까?
+이 메뉴는 선택한 위치로 카메라를 이동해 보는 장면을 확인하는 기능이다. 관측점과 목표점 사이의 가림 여부를 따로 계산해 표시하지는 않는다. 주변의 가시·가림 분포는 가시권 분석에서 확인한다.
 
 ### 이렇게 물어볼 수 있다
 
@@ -92,6 +92,8 @@ Once the camera finishes moving, inspect the map scene from the selected viewpoi
 ### Limitations
 
 The chat tool for this menu opens its panel.
+
+This menu moves the camera to the selected viewpoint so you can inspect the scene. It does not report whether a particular target is blocked from that point. Use Viewshed to see the surrounding visible and occluded areas.
 
 ### Questions you can ask
 

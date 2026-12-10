@@ -16,7 +16,8 @@
   "sources": [
     "dt-ai-assistant/registry/features.json",
     "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantMapTools.ts",
-    "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/BottomPanel/Panels/MeasurementBottomPanel.tsx"
+    "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/BottomPanel/Panels/MeasurementBottomPanel.tsx",
+    "KSA-MFA/ksa-platform-front-map/map-sdk/src/managers/MeasureManager.ts"
   ]
 }
 ---
@@ -53,8 +54,7 @@
 
 채팅은 측정 메뉴를 열고 측정 입력은 화면에서 한다.
 
-TODO(감수): 지도에서 표시한 측정값을 실무에 인용할 때 어떤 정확도 안내가 필요한가?
-DT 는 정확도 보다는 시뮬레이션에 해당하니 실무에서는 참고용으로만 사용하라는 안내가 필요
+거리 도구는 화면에서 선택한 지도 좌표 사이의 직선 거리를 구간별로 표시한다. 화면에 표시되는 자릿수는 측량 정확도를 나타내지 않는다. 실무에서는 참고값으로 사용하고 공식 수치가 필요하면 현장 측량값을 확인한다.
 
 ### 이렇게 물어볼 수 있다
 
@@ -93,6 +93,8 @@ Read the selected measurement type alongside the result displayed on the map.
 ### Limitations
 
 Chat opens the measurement menu. Supply measurement input on the map.
+
+The distance tool displays straight-line distances for each segment between points picked on the map. The displayed decimal places do not indicate survey accuracy. Use the results as a reference and verify official figures against field measurements.
 
 ### Questions you can ask
 

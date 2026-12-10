@@ -62,7 +62,7 @@
 
 지형 높이를 읽지 못하거나 분석 영역이 허용 범위를 벗어나면 결과를 만들 수 없다.
 
-TODO(감수): 실무에서 경사 구간 표를 볼 때 어떤 안내를 덧붙이면 좋은가?
+구간별 비율은 그 경사 구간에 분류된 격자 면적을 분석된 전체 면적으로 나눈 값이다. 평균 경사는 격자별 경사각의 평균이다. 위험 여부나 기준 적합성은 해당 사업에 적용되는 별도 기준으로 판단한다.
 
 ### 이렇게 물어볼 수 있다
 
@@ -107,6 +107,8 @@ Read total area and average, minimum, and maximum slope in the summary. The tabl
 ### Limitations
 
 Unavailable terrain heights or an out-of-range area can prevent a result.
+
+Each band's share is the area of cells in that slope band divided by the total analyzed area. Average slope is the mean of the cell angles. Use the applicable project criteria to judge risk or compliance.
 
 ### Questions you can ask
 

@@ -133,9 +133,9 @@ class LlamaServer:
         finally:
             conn.close()
 
-    def complete(self, messages, schema):
+    def complete(self, messages, schema, *, max_tokens=OUTPUT_TOKENS):
         body = {"messages": messages, "stream": True, "stream_options": {"include_usage": True},
-                "temperature": 0, "seed": 42, "max_tokens": OUTPUT_TOKENS, "cache_prompt": False,
+                "temperature": 0, "seed": 42, "max_tokens": max_tokens, "cache_prompt": False,
                 "chat_template_kwargs": {"enable_thinking": False}, "reasoning_effort": "none",
                 "response_format": {"type": "json_schema",
                                     "json_schema": {"name": "map_command", "strict": True, "schema": schema}}}

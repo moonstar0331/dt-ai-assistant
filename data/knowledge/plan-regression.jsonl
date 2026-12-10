@@ -1,0 +1,61 @@
+{"id": "pr-001", "text": "메디나 빌딩 보여줘", "state": {}}
+{"id": "pr-002", "text": "Show Madinah Buildings", "state": {}}
+{"id": "pr-003", "text": "메디나 건물 보여줘", "state": {}}
+{"id": "pr-004", "text": "메디나 정사영상 켜줘", "state": {}}
+{"id": "pr-005", "text": "메디나 빌딩 숨겨줘", "state": {}}
+{"id": "pr-006", "text": "메디나 빌딩으로 이동해줘", "state": {}}
+{"id": "pr-007", "text": "메디나로 전환해줘", "state": {}}
+{"id": "pr-008", "text": "Switch to Madinah", "state": {}}
+{"id": "pr-009", "text": "메카로 바꿔줘", "state": {}}
+{"id": "pr-010", "text": "Go to Makkah", "state": {}}
+{"id": "pr-011", "text": "메카 지도로 이동해줘", "state": {}}
+{"id": "pr-012", "text": "베이스맵을 위성으로 바꿔줘", "state": {}}
+{"id": "pr-013", "text": "메디나 시설 전체 보여줘", "state": {}}
+{"id": "pr-014", "text": "Show all facilities in Makkah", "state": {}}
+{"id": "pr-015", "text": "메카 시설 필터 해제해줘", "state": {}}
+{"id": "pr-016", "text": "메디나 시설 보여줘", "state": {}}
+{"id": "pr-017", "text": "제다 시설 전체 보여줘", "state": {}}
+{"id": "pr-018", "text": "시설 전체 보여줘", "state": {}}
+{"id": "pr-019", "text": "자산 분석 열고 메디나 학교만 보여줘", "state": {}}
+{"id": "pr-020", "text": "메카 병원 보여줘", "state": {}}
+{"id": "pr-021", "text": "병원만 보여줘", "state": {}}
+{"id": "pr-022", "text": "메디나 공원 보여줘", "state": {}}
+{"id": "pr-023", "text": "일조 분석 켜줘", "state": {}}
+{"id": "pr-024", "text": "경사도 분석 켜줘", "state": {}}
+{"id": "pr-025", "text": "토공량 분석 켜줘", "state": {}}
+{"id": "pr-026", "text": "가시권 분석 켜줘", "state": {}}
+{"id": "pr-027", "text": "스카이라인 분석 켜줘", "state": {}}
+{"id": "pr-028", "text": "경사도 분석 열어줘", "state": {}}
+{"id": "pr-029", "text": "가시권 분석 열어줘", "state": {}}
+{"id": "pr-030", "text": "일조 분석 열어줘", "state": {}}
+{"id": "pr-031", "text": "일조 분석 열고 격자 5로 설정해줘", "state": {}}
+{"id": "pr-032", "text": "일조 분석 열고 내일 10시부터 15시, 격자 5로 설정해줘", "state": {}}
+{"id": "pr-033", "text": "토공량 분석 열고 기준고 120으로 설정해줘", "state": {}}
+{"id": "pr-034", "text": "가시권 분석 열고 가시거리 300미터, 수평각 90도로 맞춰줘", "state": {}}
+{"id": "pr-035", "text": "스카이라인 분석 열고 높이 50미터로 설정해줘", "state": {}}
+{"id": "pr-036", "text": "일조 분석 실행해줘", "state": {}}
+{"id": "pr-037", "text": "일조 분석 열고 분석 실행해줘", "state": {}}
+{"id": "pr-038", "text": "스카이라인 분석 열고 높이 50으로 실행해줘", "state": {}}
+{"id": "pr-039", "text": "그림자 켜고 오후 3시로 해 줘", "state": {}}
+{"id": "pr-040", "text": "Turn on the sunlight analysis", "state": {}}
+{"id": "pr-041", "text": "Run the sunlight analysis", "state": {}}
+{"id": "pr-042", "text": "افتح تحليل ضوء الشمس", "state": {}}
+{"id": "pr-043", "text": "نفّذ تحليل ضوء الشمس", "state": {}}
+{"id": "pr-044", "text": "일조 분석 열고 격자는 5로 해줘", "state": {}}
+{"id": "pr-045", "text": "가시권 분석 열고 시야각 60도 40도로 설정해줘", "state": {}}
+{"id": "pr-046", "text": "일조 분석 열고 오후 3시부터 5시까지로 설정해줘", "state": {}}
+{"id": "pr-047", "text": "경사도 분석 켜고 분석 돌려줘", "state": {}}
+{"id": "pr-048", "text": "일조 분석 열고 실행하지 말고 격자만 5로 설정해줘", "state": {}}
+{"id": "pr-049", "text": "일조 분석 열고 격자만 5로 설정해줘", "state": {}}
+{"id": "pr-050", "text": "일조 분석 열고 격자도 5로 설정해줘", "state": {}}
+{"id": "pr-051", "text": "토공량 분석 열고 기준고만 120으로 설정해줘", "state": {}}
+{"id": "pr-052", "text": "스카이라인 분석 열고 높이만 50미터로 설정해줘", "state": {}}
+{"id": "pr-053", "text": "가시권 분석 열고 가시거리도 300미터로 맞춰줘", "state": {}}
+{"id": "pr-054", "text": "Open the terrain slope analysis", "state": {}}
+{"id": "pr-055", "text": "한 단계 확대해 줘", "state": {}}
+{"id": "pr-056", "text": "2D로 바꾸고 한 단계 축소해 줘", "state": {}}
+{"id": "pr-057", "text": "거리 측정 도구를 열어 줘", "state": {}}
+{"id": "pr-058", "text": "분할 화면 비교를 켜 줘", "state": {}}
+{"id": "pr-059", "text": "분석 실행해줘", "state": {"activeSunlight": true}}
+{"id": "pr-060", "text": "격자 5로 설정해줘", "state": {"activeSunlight": true}}
+{"id": "pr-061", "text": "초기화해줘", "state": {"activeSunlight": true}}

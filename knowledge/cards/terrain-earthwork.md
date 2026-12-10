@@ -66,7 +66,7 @@
 
 영역이나 기준고를 바꾸면 비교 기준도 달라진다.
 
-TODO(감수): 이 계산값을 현장 설계나 물량 산정에 사용할 때 어떤 주의가 필요한가?
+각 격자의 모서리와 중심에서 읽은 평균 고도를 기준고와 비교하고, 높이 차에 격자 면적을 곱해 절토량과 성토량을 각각 합산한다. 고도를 읽을 수 없는 위치에는 기본값이 들어가므로 설계나 물량 산정에 쓰기 전에 현장 고도와 계산 범위를 확인한다.
 
 ### 이렇게 물어볼 수 있다
 
@@ -114,6 +114,8 @@ Check the analysis area and reference elevation, then read the cut and fill volu
 ### Limitations
 
 Changing the area or reference elevation changes the calculation basis.
+
+Cut and fill are estimated from sampled cell heights, the reference elevation, and cell area. Missing heights use a fallback. Verify elevations and boundaries before using these estimates for design.
 
 ### Questions you can ask
 

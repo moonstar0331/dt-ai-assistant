@@ -42,6 +42,13 @@ class KnowledgeCardsTest(unittest.TestCase):
         self.card_path.write_text(start + "---\n" + json.dumps(values, ensure_ascii=False) + "\n---\n" + body,
                                   encoding="utf-8")
 
+    def add_review_question(self):
+        document = self.card_path.read_text(encoding="utf-8")
+        heading = f"### {cards.SECTIONS['ko'][-1]}"
+        self.assertIn(heading, document)
+        with_question = document.replace(heading, f"{cards.TODO} 시험용 질문을 확인했는가?\n\n{heading}", 1)
+        self.card_path.write_text(with_question, encoding="utf-8")
+
     def test_all_card_formats_and_generated_facts_match_the_registry(self):
         status, _, error = self.command("--check", cards_dir=cards.CARDS)
         self.assertEqual(status, 0, error)
@@ -79,12 +86,14 @@ class KnowledgeCardsTest(unittest.TestCase):
         self.assertEqual(self.card_path.stat().st_mtime_ns, mtime)
 
     def test_reviewed_card_rejects_unanswered_review_questions(self):
+        self.add_review_question()
         self.change_metadata(reviewed=True, reviewed_by="reviewer", reviewed_at="2026-12-10")
         status, _, error = self.command("--check")
         self.assertEqual(status, 1)
         self.assertIn("reviewed: true", error)
 
     def test_review_generates_checkboxes_without_editing_cards(self):
+        self.add_review_question()
         original = self.card_path.read_bytes()
         status, _, error = self.command("--review")
         self.assertEqual(status, 0, error)

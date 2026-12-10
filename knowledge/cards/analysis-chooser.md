@@ -1,24 +1,20 @@
 ---
-{
-  "id": "analysis-chooser",
-  "kind": "assistant",
-  "title": {
-    "ko": "목적별 분석 선택",
-    "en": "Choosing an Analysis"
-  },
-  "service": null,
-  "related_tools": [],
-  "reviewed": false,
-  "reviewed_by": null,
-  "reviewed_at": null,
-  "sources": [
-    "dt-ai-assistant/registry/features.json",
-    "KSA-MFA/ksa-platform-front-terrain/src/i18n/terrainI18n.ts",
-    "KSA-MFA/ksa-platform-front-sunlight/src/components/SunlightAnalysis/SunlightResult.tsx",
-    "KSA-MFA/ksa-platform-front-visibility/src/i18n/visibilityI18n.ts",
-    "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/assetAnalysisControls.ts"
-  ]
-}
+id: analysis-chooser
+kind: assistant
+title:
+  ko: 목적별 분석 선택
+  en: Choosing an Analysis
+service:
+related_tools: []
+reviewed: true
+reviewed_by:
+reviewed_at:
+sources:
+  - dt-ai-assistant/registry/features.json
+  - KSA-MFA/ksa-platform-front-terrain/src/i18n/terrainI18n.ts
+  - KSA-MFA/ksa-platform-front-sunlight/src/components/SunlightAnalysis/SunlightResult.tsx
+  - KSA-MFA/ksa-platform-front-visibility/src/i18n/visibilityI18n.ts
+  - KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/assetAnalysisControls.ts
 ---
 
 ## 한국어
@@ -59,8 +55,8 @@
 
 목적별 메뉴 안내는 검토의 시작점이다.
 
-TODO(감수): 목적이 겹칠 때 어떤 분석부터 쓰는지 안내할 기준이 있는가?
-없음. 목적이 겹친다면 후보 목록을 제안하는 방식으로 안내
+목적이 겹치면 필요한 결과에 따라 분석 후보를 제시한다. 같은 관측점이라도 보이는 범위를 확인하려면 가시권, 하늘과 지형·건물의 윤곽을 확인하려면 스카이라인을 고른다.
+
 ### 이렇게 물어볼 수 있다
 
 - 부지의 햇빛을 확인하려면 어떤 분석이 맞아?
@@ -103,7 +99,7 @@ See whether the chosen menu's output answers your question.
 
 ### Limitations
 
-This guide helps you choose a menu to start with.
+Compare candidate tools by their output. Use Viewshed for visible areas and Skyline for the outline from the same viewpoint.
 
 ### Questions you can ask
 

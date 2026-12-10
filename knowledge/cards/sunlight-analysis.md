@@ -22,7 +22,8 @@
     "dt-ai-assistant/registry/features.json",
     "KSA-MFA/ksa-platform-front-sunlight/src/components/SunlightAnalysis/SunlightAnalysis.tsx",
     "KSA-MFA/ksa-platform-front-sunlight/src/components/SunlightAnalysis/SunlightResult.tsx",
-    "KSA-MFA/ksa-platform-front-sunlight/src/i18n/sunlightI18n.ts"
+    "KSA-MFA/ksa-platform-front-sunlight/src/i18n/sunlightI18n.ts",
+    "KSA-MFA/ksa-platform-front-sunlight/src/components/SunlightAnalysis/SunlightAnalyzer.ts"
   ]
 }
 ---
@@ -74,8 +75,8 @@
 
 결과는 선택한 영역과 시간 범위에 해당한다.
 
-TODO(감수): 평균 일조 강도와 강도 구간을 사용자에게 어떤 말로 설명하면 정확한가?
-평균 일조 강도는 햇빛의 평균 세기, 강도 구간은 햇빛 세기 범위라고 설명하는게 정확하다
+각 격자에서 조사한 시각 중 어느 꼭짓점도 그림자에 들지 않은 시각의 비율을 계산한다. 평균 일조 강도는 이 비율을 격자별로 평균한 값이고, 표의 구성 비율은 같은 구간에 속한 격자 칸의 비율이다.
+
 ### 이렇게 물어볼 수 있다
 
 - 일조 분석이 뭐야?
@@ -128,6 +129,8 @@ Check the analysis period and displayed average sunlight intensity. The table sh
 ### Limitations
 
 Results apply to the selected area and time range.
+
+For each cell, the analysis calculates the share of sampled times when none of its corners is shaded. The displayed average is the mean of these cell values. The distribution shows the share of cells in each range.
 
 ### Questions you can ask
 
