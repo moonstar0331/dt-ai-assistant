@@ -55,6 +55,15 @@ SINGLE_LAYER_ACTIONS = {
     "layer.hide": (r"숨겨\s*줘|꺼\s*줘", r"hide|turn off|أخف|اخف"),
     "layer.flyTo": (r"이동해\s*줘", r"fly to|move to|انتقل إلى|اذهب إلى"),
 }
+PREVIOUS_LAYER_REFERENCE = re.compile(
+    r"(?P<ko>(?:방금|아까|직전에)\s*(?:챗봇으로\s*)?(?:켰던|켠|띄운|보여\s*준|열었던)\s*(?:레이어|거|것))"
+    r"|\b(?P<en>(?:the )?(?:previous layer|last (?:shown )?layer|"
+    r"layer (?:that )?you (?:just )?(?:showed|turned on|enabled|displayed)))\b"
+    r"|\b(?P<ar>الطبقة (?:السابقة|الأخيرة|التي (?:أظهرتها|اظهرتها|عرضتها|شغلتها)"
+    r"(?: (?:للتو|قبل قليل))?))\b"
+)
+PREVIOUS_LAYER_KOREAN_ACTIONS = {"layer.show": r"(?:다시\s*)?(?:보여|켜|띄워)",
+                                "layer.hide": r"숨겨|꺼", "layer.flyTo": r"이동해"}
 LAYER_TYPE_ALIASES = (
     ("buildings", "building", "빌딩", "건물", "مباني", "المباني"),
     ("orthophoto", "정사영상", "정사 영상", "صورة جوية", "الصور الجوية"),
@@ -149,6 +158,26 @@ def explicit_layer_step(text, layers):
         if len(matches) == 1:
             return {"tool": tool, "args": {"layer": matches[0]}}
     return None
+
+
+def previous_layer_reply(text, key, layers, features):
+    phrase = re.sub(r"[\u064b-\u065f]", "", normalize(text)).rstrip(".!… ")
+    reference = PREVIOUS_LAYER_REFERENCE.search(phrase)
+    if reference is None:
+        return None
+
+    before = phrase[:reference.start()].strip()
+    after = phrase[reference.end():].strip()
+    # Only a whole single action may resolve a previous-layer reference.
+    for tool, korean in PREVIOUS_LAYER_KOREAN_ACTIONS.items():
+        if reference.lastgroup == "ko":
+            matches = not before and re.fullmatch(rf"(?:을|를|으로|로)?\s*(?:{korean})\s*(?:줘요?|주세요)", after)
+        else:
+            prefix = SINGLE_LAYER_ACTIONS[tool][1]
+            matches = after in ("", "please", "من فضلك") and re.fullmatch(rf"(?:please )?(?:{prefix})", before)
+        if matches and tool in features and any(layer["key"] == key for layer in layers):
+            return {"decision": "plan", "steps": [{"tool": tool, "args": {"layer": key}}], "candidates": []}
+    return {"decision": "ask_user", "steps": [], "candidates": []}
 
 
 def is_all_facilities_without_open(text, steps):
@@ -335,6 +364,12 @@ def candidate_block(layers, basemaps, services):
                       "base maps: " + "; ".join(map(entry, basemaps)), "services: " + "; ".join(map(entry, services)), "</catalog>"])
 
 
+def valid_catalog_key(key):
+    return (isinstance(key, str) and 0 < len(key) <= 64 and key == key.strip()
+            and not CONTROL.search(key) and not any(c in key for c in "<>")
+            and not any(0xD800 <= ord(char) <= 0xDFFF for char in key))
+
+
 def parse_catalog(raw):
     """Check the client's catalog and keep at most three short names per entry."""
     if not isinstance(raw, dict) or raw.keys() != {"layers", "basemaps", "services"}:
@@ -358,13 +393,10 @@ def parse_catalog(raw):
                 fields.add("sunlight")
             if kind == "services" and len(fields) == 2 and isinstance(visibility, str) and visibility in VISIBILITY_MENU_TOOLS:
                 fields.add("visibilityMenu")
-            if (not isinstance(key, str) or not 0 < len(key) <= 64 or key != key.strip()
-                    or CONTROL.search(key) or any(c in key for c in "<>")
-                    or key in seen or item.keys() != fields
+            if (not valid_catalog_key(key) or key in seen or item.keys() != fields
                     or not isinstance(names, list) or not 1 <= len(names) <= 3
                     or not all(isinstance(n, str) and len(n) <= 100 and sanitize(n)
-                               and not any(0xD800 <= ord(char) <= 0xDFFF for char in n) for n in names)
-                    or any(0xD800 <= ord(char) <= 0xDFFF for char in key)):
+                               and not any(0xD800 <= ord(char) <= 0xDFFF for char in n) for n in names)):
                 raise PlanError("invalid_input")
             seen.add(key)
             cleaned = {"key": key, "names": names}
@@ -388,7 +420,7 @@ def parse_body(body):
             or not isinstance(body["surface"], str) or body["surface"] not in SURFACES):
         raise PlanError("invalid_input")
     fields = {"assetServiceOpen", "selectedCity", "today"}
-    optional = {"activeTerrainMenu", "activeSunlight", "activeVisibilityMenu"}
+    optional = {"activeTerrainMenu", "activeSunlight", "activeVisibilityMenu", "lastShownLayerKey"}
     if not isinstance(state, dict) or not fields <= state.keys() or state.keys() - fields - optional \
             or not isinstance(state["assetServiceOpen"], bool) or state["selectedCity"] not in (None, *pe.v4.CITIES) \
             or not valid_date(state["today"]):
@@ -400,7 +432,8 @@ def parse_body(body):
     visibility = state.get("activeVisibilityMenu")
     if (not isinstance(sunlight, bool)
             or (visibility is not None and (not isinstance(visibility, str) or visibility not in VISIBILITY_MENU_TOOLS))
-            or sum(map(bool, (terrain, sunlight, visibility))) > 1):
+            or sum(map(bool, (terrain, sunlight, visibility))) > 1
+            or ("lastShownLayerKey" in state and not valid_catalog_key(state["lastShownLayerKey"]))):
         raise PlanError("invalid_input")
     return text.strip(), state, parse_catalog(body["catalog"])
 
@@ -463,6 +496,9 @@ class Planner:
     def plan(self, body):
         text, state, catalog = parse_body(body)
         text = KOREAN_MOVE_REQUEST.sub(r"\1 \2", text)
+        previous = previous_layer_reply(text, state.get("lastShownLayerKey"), catalog["layers"], self.features)
+        if previous is not None:
+            return previous
         layers = self.candidates(text, catalog["layers"])
         asset_keys = [item["key"] for item in catalog["services"]
                       if any(normalize(name) in ASSET_NAMES for name in item["names"])]

@@ -225,6 +225,54 @@ class ModelApiTest(unittest.TestCase):
         self.assertEqual(self.post(port, {**body, "text": "메디나 빌딩 보여줘"}, path="/plan"),
                          (502, {"error": "invalid_reply"}))
 
+    def test_previous_layer_uses_the_session_key_instead_of_search_or_model(self):
+        port, llama, body = self.setup_real_catalog_planner(["44"])
+        self.fake_plan(llama, [{"tool": "layer.hide", "args": {"layer": "44"}}])
+        state = {**body["state"], "lastShownLayerKey": "45"}
+        for text, tool in (("방금 켠 레이어를 꺼줘", "layer.hide"),
+                           ("아까 켠 거 다시 보여 주세요", "layer.show"),
+                           ("방금 켠 레이어로 이동해줘", "layer.flyTo"),
+                           ("Hide the layer you just showed", "layer.hide"),
+                           ("أخفِ الطبقة التي عرضتها قبل قليل", "layer.hide")):
+            with self.subTest(tool=tool):
+                self.assertEqual(self.post(port, {**body, "state": state, "text": text}, path="/plan"), (200, {
+                    "decision": "plan", "steps": [{"tool": tool, "args": {"layer": "45"}}], "candidates": [],
+                }))
+        llama.complete.assert_not_called()
+
+    def test_previous_layer_asks_without_a_current_target_or_single_action(self):
+        port, llama, body = self.setup_real_catalog_planner(["44"])
+        active = {**body["state"], "lastShownLayerKey": "45"}
+        for text, state in (
+            ("방금 켠 레이어를 꺼줘", body["state"]),
+            ("방금 켠 레이어를 꺼줘", {**active, "lastShownLayerKey": "no-longer-in-catalog"}),
+            ("방금 켠 레이어는 끄지 마", active),
+            ("방금 켠 레이어를 끄고 메카 빌딩을 켜줘", active),
+            ("What happens if I hide the layer you just showed?", active),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.post(port, {**body, "text": text, "state": state}, path="/plan"), (200, {
+                    "decision": "ask_user", "steps": [], "candidates": [],
+                }))
+        llama.complete.assert_not_called()
+
+    def test_previous_layer_rejects_malformed_keys(self):
+        port, llama, body = self.setup_real_catalog_planner(["44"])
+        for key in (45, None, [], "", " 45", "4\n5", "<45>", "x" * 65):
+            with self.subTest(key=key):
+                payload = {**body, "text": "방금 켠 레이어 꺼줘",
+                           "state": {**body["state"], "lastShownLayerKey": key}}
+                self.assertEqual(self.post(port, payload, path="/plan"), (400, {"error": "invalid_input"}))
+        llama.complete.assert_not_called()
+
+    def test_named_layer_request_uses_its_own_target_when_a_previous_layer_is_present(self):
+        port, llama, body = self.setup_real_catalog_planner(["45", "44"])
+        expected = self.fake_plan(llama, [{"tool": "layer.show", "args": {"layer": "45"}}])
+        state = {**body["state"], "lastShownLayerKey": "44"}
+        self.assertEqual(self.post(port, {**body, "state": state, "text": "메디나 빌딩 보여줘"}, path="/plan"),
+                         (200, expected))
+        llama.complete.assert_called_once()
+
     def test_plan_preserves_layers_without_an_unambiguous_city_mismatch(self):
         port, llama, body = self.setup_real_catalog_planner(["45", "44", "51"])
         for text, layer in (("메디나에서 Building Height 보여줘", "51"), ("Show the buildings", "44"),
