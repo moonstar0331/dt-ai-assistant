@@ -27,7 +27,8 @@ SECTIONS = {
     "en": ("English", "What it shows", "When to use it", "How to use it", "Inputs and limits",
            "Reading the result", "Limitations", "Questions you can ask"),
 }
-LIMITS = {"ko": 600, "en": 800}
+# 사람이 쓴 본문 상한(자). 임시값 600/800을 실제 프롬프트 토큰 여유(카드 3장 최대 1,257토큰, 목표 2,800 이하)에 맞춰 올렸다.
+LIMITS = {"ko": 700, "en": 1200}
 CONDITIONS = {
     "로그인한 사용자의 레이어 목록에 대상이 있어야 한다":
         ("사용 가능한 레이어 목록에 대상이 있어야 한다.", "The layer must be in the available layer list."),

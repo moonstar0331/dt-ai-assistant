@@ -1,19 +1,24 @@
 ---
-id: map-basemap
-kind: map
-title:
-  ko: 배경 지도 선택
-  en: Basemap Selection
-service:
-related_tools:
-  - basemap.select
-reviewed: true
-reviewed_by:
-reviewed_at:
-sources:
-  - dt-ai-assistant/registry/features.json
-  - KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantCommands.ts
-  - KSA-MFA/ksa-platform-front-map/map-sdk/src/layer/initializeBasemaps.ts
+{
+  "id": "map-basemap",
+  "kind": "map",
+  "title": {
+    "ko": "배경 지도 선택",
+    "en": "Basemap Selection"
+  },
+  "service": null,
+  "related_tools": [
+    "basemap.select"
+  ],
+  "reviewed": true,
+  "reviewed_by": "김문성",
+  "reviewed_at": "2026-12-10",
+  "sources": [
+    "dt-ai-assistant/registry/features.json",
+    "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantCommands.ts",
+    "KSA-MFA/ksa-platform-front-map/map-sdk/src/layer/initializeBasemaps.ts"
+  ]
+}
 ---
 
 ## 한국어

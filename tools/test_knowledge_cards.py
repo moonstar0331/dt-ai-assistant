@@ -93,6 +93,8 @@ class KnowledgeCardsTest(unittest.TestCase):
         self.assertIn("reviewed: true", error)
 
     def test_review_generates_checkboxes_without_editing_cards(self):
+        # 실제 카드가 감수 완료여도, 이 시험은 감수 전 카드(`reviewed: false`)를 직접 만든다.
+        self.change_metadata(reviewed=False, reviewed_by=None, reviewed_at=None)
         self.add_review_question()
         original = self.card_path.read_bytes()
         status, _, error = self.command("--review")

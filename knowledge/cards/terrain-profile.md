@@ -12,9 +12,9 @@
     "terrain.run",
     "terrain.clear"
   ],
-  "reviewed": false,
-  "reviewed_by": null,
-  "reviewed_at": null,
+  "reviewed": true,
+  "reviewed_by": "김문성",
+  "reviewed_at": "2026-12-10",
   "sources": [
     "dt-ai-assistant/registry/features.json",
     "KSA-MFA/ksa-platform-front-terrain/src/components/SectionAnalysis/SectionAnalysis.tsx",

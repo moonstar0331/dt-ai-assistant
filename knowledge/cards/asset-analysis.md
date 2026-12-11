@@ -1,25 +1,30 @@
 ---
-id: asset-analysis
-kind: service
-title:
-  ko: 자산 분석
-  en: Asset Analysis
-service: asset
-related_tools:
-  - service.open
-  - asset.selectCity
-  - asset.setFacilityType
-reviewed: true
-reviewed_by:
-reviewed_at:
-sources:
-  - dt-ai-assistant/registry/features.json
-  - KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/assetAnalysisControls.ts
-  - KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantPlanApp.ts
-  - KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantTargets.ts
-  - KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantPlan.ts
-  - asset-analysis/partner-front-asset/src/utils/loadCity.ts
-  - asset-analysis/partner-front-asset/src/components/AssetMonitoring/panels/RightPanel.tsx
+{
+  "id": "asset-analysis",
+  "kind": "service",
+  "title": {
+    "ko": "자산 분석",
+    "en": "Asset Analysis"
+  },
+  "service": "asset",
+  "related_tools": [
+    "service.open",
+    "asset.selectCity",
+    "asset.setFacilityType"
+  ],
+  "reviewed": true,
+  "reviewed_by": "김문성",
+  "reviewed_at": "2026-12-10",
+  "sources": [
+    "dt-ai-assistant/registry/features.json",
+    "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/assetAnalysisControls.ts",
+    "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantPlanApp.ts",
+    "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantTargets.ts",
+    "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantPlan.ts",
+    "asset-analysis/partner-front-asset/src/utils/loadCity.ts",
+    "asset-analysis/partner-front-asset/src/components/AssetMonitoring/panels/RightPanel.tsx"
+  ]
+}
 ---
 
 ## 한국어

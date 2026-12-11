@@ -8,10 +8,12 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from build_knowledge_cards import CARDS
-from knowledge_answer import E5_FLOOR, KnowledgeAnswer, create_knowledge_index, route
+from build_knowledge_cards import CARDS, END, SECTIONS, START
+from knowledge_answer import (E5_FLOOR, CardBudgetError, KnowledgeAnswer, Source, create_knowledge_index,
+                              messages_for, route, source_card, validate_completion)
 from knowledge_answer_eval import DEV, FIXTURE, REGRESSION, ROUTES, body_for, loopback, post
 from map_planner import Planner
+from knowledge_retrieval import card_payloads
 from serve_map_assistant import main, plan_for_mode
 
 
@@ -119,6 +121,71 @@ class KnowledgeAnswerTest(unittest.TestCase):
         result = self.answer.handle({**body, "catalog": {**body["catalog"], "services": services}})
         self.assertEqual(result["decision"], "answer")
         self.assertNotIn("open", result)
+
+    def test_real_card_prompts_preserve_sections_and_ranges_without_machine_labels(self):
+        cards = card_payloads(CARDS)
+        self.assertEqual(len(cards), 20)
+        for path, raw in cards:
+            for lang, headings in SECTIONS.items():
+                with self.subTest(card=path.stem, lang=lang):
+                    source = source_card(path, raw, lang)
+                    self.assertIsNotNone(source, "Actual cards must be reviewed for the prompt audit.")
+                    prompt = messages_for("Test question", [source])[1]["content"]
+                    self.assertNotIn("`", prompt)
+                    body = raw.decode("utf-8-sig").split(f"## {headings[0]}\n", 1)[1].split("\n## ", 1)[0]
+                    for name in headings[1:7]:
+                        section = body.split(f"### {name}\n", 1)[1].split("\n### ", 1)[0]
+                        human = re.sub(re.escape(START) + r".*?" + re.escape(END), "", section, flags=re.S)
+                        for line in human.splitlines():
+                            if line.strip():
+                                self.assertIn(line.strip(), prompt, f"{path.stem} · {lang} · {name}")
+                        if START not in section:
+                            continue
+                        facts = section.split(START, 1)[1].split(END, 1)[0]
+                        for tool in re.findall(r"\(\x60([a-z][a-zA-Z.]+)\x60\)", facts):
+                            self.assertIn(tool, source.identifiers)
+                            self.assertNotIn(tool, prompt)
+                        for name_ in re.findall(r"\x60(\w+)\x60 \(", facts):
+                            self.assertIn(name_, source.identifiers)
+                            self.assertNotRegex(prompt, rf"(?<![\w]){name_} \((?:required|optional|필수|선택),")
+                        for number_range in re.findall(r"-?\d+~\d+", facts):
+                            self.assertIn(number_range, prompt)
+                    generic = {"ko": "서비스 열기", "en": "Open service"}[lang]
+                    self.assertNotIn(f"- **{generic}**", prompt)
+
+    def test_expanded_sections_fail_loudly_instead_of_truncating(self):
+        heading = "### Limitations\n".encode()
+        raw = self.card.read_bytes().replace(heading, heading + b"x" * 701 + b"\n")
+        with self.assertRaisesRegex(CardBudgetError, "sunlight-analysis · en · Limitations"):
+            source_card(self.card, raw, "en")
+        self.card.write_bytes(raw)
+        self.assertEqual(self.answer.handle({**self.body, "text": "What is sunlight analysis?"})["reason"], "no_source")
+        self.assertEqual(self.trace.call_args.args[0]["cause"], "card_budget")
+        self.model.complete.assert_not_called()
+
+    def test_internal_identifiers_in_answer_are_rejected_without_blocking_titles(self):
+        base = {"answerable": True, "sources": ["sunlight-analysis"]}
+        for answer in ("격자를 `조절`합니다.", "sunlight.setGrid를 사용합니다.",
+                       "visibility.run을 사용합니다.", "gridSize를 바꿉니다.", "size를 바꿉니다."):
+            with self.subTest(answer=answer):
+                self.model.complete.return_value = self.completion({**base, "answer": answer})
+                self.assertEqual(self.answer.handle(self.body)["reason"], "no_source")
+                self.assertEqual(self.trace.call_args.args[0]["cause"], "internal_identifier")
+        for card_id in ("map-place-search", "terrain-earthwork"):
+            path = CARDS / f"{card_id}.md"
+            source = source_card(path, path.read_bytes(), "en")
+            answer = f"Open {source.title['en']} on the map."
+            result, failure = validate_completion(
+                self.completion({"answerable": True, "sources": [card_id], "answer": answer}),
+                {card_id: source}, "en")
+            self.assertIsNone(failure)
+            self.assertEqual(result["answer"], answer)
+
+    def test_internal_identifier_in_source_title_rejects_answer(self):
+        source = Source("sunlight-analysis", {"ko": "일조 분석", "en": "sunlight.setGrid"}, "")
+        result, cause = validate_completion(self.completion(), {source.id: source}, "ko")
+        self.assertIsNone(result)
+        self.assertEqual(cause, "internal_identifier")
 
     def test_disabled_http_mode_uses_the_original_planner_for_questions(self):
         self.model.complete.return_value = SimpleNamespace(

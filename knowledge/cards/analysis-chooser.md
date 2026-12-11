@@ -1,20 +1,24 @@
 ---
-id: analysis-chooser
-kind: assistant
-title:
-  ko: 목적별 분석 선택
-  en: Choosing an Analysis
-service:
-related_tools: []
-reviewed: true
-reviewed_by:
-reviewed_at:
-sources:
-  - dt-ai-assistant/registry/features.json
-  - KSA-MFA/ksa-platform-front-terrain/src/i18n/terrainI18n.ts
-  - KSA-MFA/ksa-platform-front-sunlight/src/components/SunlightAnalysis/SunlightResult.tsx
-  - KSA-MFA/ksa-platform-front-visibility/src/i18n/visibilityI18n.ts
-  - KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/assetAnalysisControls.ts
+{
+  "id": "analysis-chooser",
+  "kind": "assistant",
+  "title": {
+    "ko": "목적별 분석 선택",
+    "en": "Choosing an Analysis"
+  },
+  "service": null,
+  "related_tools": [],
+  "reviewed": true,
+  "reviewed_by": "김문성",
+  "reviewed_at": "2026-12-10",
+  "sources": [
+    "dt-ai-assistant/registry/features.json",
+    "KSA-MFA/ksa-platform-front-terrain/src/i18n/terrainI18n.ts",
+    "KSA-MFA/ksa-platform-front-sunlight/src/components/SunlightAnalysis/SunlightResult.tsx",
+    "KSA-MFA/ksa-platform-front-visibility/src/i18n/visibilityI18n.ts",
+    "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/assetAnalysisControls.ts"
+  ]
+}
 ---
 
 ## 한국어

@@ -11,9 +11,9 @@
     "map.setTime",
     "map.setShadows"
   ],
-  "reviewed": false,
-  "reviewed_by": null,
-  "reviewed_at": null,
+  "reviewed": true,
+  "reviewed_by": "김문성",
+  "reviewed_at": "2026-12-10",
   "sources": [
     "dt-ai-assistant/registry/features.json",
     "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantMapTools.ts",

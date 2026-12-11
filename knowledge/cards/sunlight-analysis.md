@@ -15,9 +15,9 @@
     "sunlight.run",
     "sunlight.clear"
   ],
-  "reviewed": false,
-  "reviewed_by": null,
-  "reviewed_at": null,
+  "reviewed": true,
+  "reviewed_by": "김문성",
+  "reviewed_at": "2026-12-10",
   "sources": [
     "dt-ai-assistant/registry/features.json",
     "KSA-MFA/ksa-platform-front-sunlight/src/components/SunlightAnalysis/SunlightAnalysis.tsx",
@@ -77,6 +77,7 @@
 
 각 격자에서 조사한 시각 중 어느 꼭짓점도 그림자에 들지 않은 시각의 비율을 계산한다. 평균 일조 강도는 이 비율을 격자별로 평균한 값이고, 표의 구성 비율은 같은 구간에 속한 격자 칸의 비율이다.
 
+분석은 태양의 위치만 계산하며 날씨와 구름은 반영하지 않는다. 선택한 하루의 시간 범위를 15분 간격으로 확인하고, 그림자는 지금 지도에 올라와 있는 지형과 건물 등이 만든다. 아직 지도에 없는 계획 건물의 영향은 이 분석으로 알 수 없다.
 ### 이렇게 물어볼 수 있다
 
 - 일조 분석이 뭐야?
@@ -131,6 +132,8 @@ Check the analysis period and displayed average sunlight intensity. The table sh
 Results apply to the selected area and time range.
 
 For each cell, the analysis calculates the share of sampled times when none of its corners is shaded. The displayed average is the mean of these cell values. The distribution shows the share of cells in each range.
+
+The analysis uses only the sun's position and does not account for weather or clouds. It checks the time range of one selected day at 15-minute intervals, and shadows come from the terrain and buildings currently on the map. The effect of a planned building that is not yet on the map cannot be determined with this analysis.
 
 ### Questions you can ask
 

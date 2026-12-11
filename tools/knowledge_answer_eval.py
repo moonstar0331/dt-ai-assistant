@@ -1,9 +1,10 @@
 """Evaluate the opt-in knowledge route on fixed development inputs."""
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from hashlib import sha256
 import http.client
+from itertools import permutations
 import json
 from math import ceil
 from pathlib import Path
@@ -13,9 +14,12 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 from time import perf_counter
 
-from knowledge_answer import E5_FLOOR, create_knowledge_index, sensitive
+from build_knowledge_cards import SECTIONS
+from knowledge_answer import (CARD_CHARS, E5_FLOOR, SECTION_BUDGETS, create_knowledge_index,
+                              internal_identifier, language, messages_for, sensitive, source_card)
 from knowledge_retrieval import CARDS, card_payloads, parse_card
 from knowledge_retrieval_eval import DEV, DEV_SHA256, questions_from, snapshot_hash
+from map_planner import MAX_TEXT
 from measure_llama_server import LlamaServer, OUTPUT_TOKENS
 from serve_map_assistant import INFERENCE_TIMEOUT, create_server, plan_for_mode
 
@@ -24,6 +28,9 @@ REGRESSION = ROOT / "data/knowledge/plan-regression.jsonl"
 REGRESSION_SHA256 = "c6bd7daf33c4ccdadc0df8d6be4e0139b04ed30ceb8d1a926819319e665dc669"
 FIXTURE = ROOT / "tools/fixtures/real_catalog_20261209.json"
 REPORT = ROOT / "data/knowledge/dev-reports/e25-3-answers.md"
+FOLLOW_UP_REPORT = REPORT.with_name("e25-3b-answers.md")
+PROMPT_LIMIT = 2800
+PREVIOUS_SECTIONS = (180, 120, 180, 780, 170, 160)
 ROUTES = {"explain": "knowledge", "recommend": "knowledge", "howto": "knowledge",
           "api": "api_notice", "command": "plan"}
 
@@ -130,8 +137,7 @@ def render_report(rows, regression, reviewed, digest, raised_limit):
                                                      if not reviewed else "실제 감수 완료 카드만 사용했다."),
              f"- 원본 카드 스냅샷 SHA-256 · {digest}.",
              f"- LF SHA-256 · 개발 질문 {DEV_SHA256} · 명령 회귀 {REGRESSION_SHA256}.",
-             f"- τ_low {E5_FLOOR:.9f}. V2 첫 후보 E5 환산 점수의 양성 최솟값 "
-             "0.869682500(kd-013)에서 0.01을 뺐다.",
+             f"- τ_low {E5_FLOOR:.9f}. V2 첫 후보 E5 환산 점수의 양성 최솟값에서 0.01을 뺐다.",
              f"- 평가 요청에서 확인한 양성 최솟값 {floor_value} · {floor_id} · {len(floor_scores)}/16.",
              "", "## 사전 등록 기준 2~8", "",
              "| 기준 | 결과 | 판정 |", "| --- | --- | --- |",
@@ -189,12 +195,114 @@ def render_report(rows, regression, reviewed, digest, raised_limit):
     return "\n".join(lines) + "\n"
 
 
+def token_count(llama, messages):
+    conn = http.client.HTTPConnection("127.0.0.1", llama.port, timeout=20)
+
+    def request(endpoint, payload):
+        conn.request("POST", endpoint, json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                     {"Content-Type": "application/json"})
+        response = conn.getresponse()
+        raw = response.read()
+        if response.status != 200:
+            raise RuntimeError(f"로컬 토크나이저 {endpoint} 실패 (HTTP {response.status})")
+        return json.loads(raw)
+
+    try:
+        template = request("/apply-template", {"messages": messages, "add_generation_prompt": True,
+                                                "chat_template_kwargs": {"enable_thinking": False}})
+        return len(request("/tokenize", {"content": template["prompt"], "add_special": False,
+                                         "parse_special": True})["tokens"])
+    finally:
+        conn.close()
+
+
+def prompt_preflight(llama, deck):
+    stress = {}
+    sources = {lang: {path.stem: source_card(path, raw, lang) for path, raw in deck} for lang in ("ko", "en")}
+    questions = {"ko": "지도에 있는 분석의 입력과 결과를 어떻게 읽나요? ",
+                 "en": "How do I read the inputs and results of this analysis? ",
+                 "ar": "كيف أقرأ مدخلات ونتائج هذا التحليل على الخريطة؟ "}
+    for lang, sample in questions.items():
+        question = (sample * MAX_TEXT)[:MAX_TEXT].rstrip().ljust(MAX_TEXT, "?")
+        options = sources["ko" if lang == "ko" else "en"].values()
+        longest = sorted(options, key=lambda card: (-token_count(llama, messages_for(question, [card])), card.id))[:3]
+        count, keys = max((token_count(llama, messages_for(question, ordered)), tuple(card.id for card in ordered))
+                          for ordered in permutations(longest))
+        if count > PROMPT_LIMIT:
+            raise ValueError(f"{lang} · {', '.join(keys)} · {count:,}토큰. "
+                             "입력과 제한 등 카드 섹션 길이 점검이 필요합니다.")
+        stress[lang] = count, keys
+    return sources, stress
+
+
+def answer_leaks(records, source_sets):
+    count = 0
+    for question, _, result, _, audit, _ in records:
+        if result.get("decision") != "answer":
+            continue
+        cards = source_sets["ko" if language(question.text) == "ko" else "en"]
+        offered = {key: cards[key] for key, _ in audit["hits"]}
+        visible = [result["answer"], *(title for source in result["sources"] for title in source["title"].values())]
+        count += sum(internal_identifier(text, offered) for text in visible)
+    return count
+
+
+def follow_up_report(report, previous, records, source_sets, stress):
+    leaks = answer_leaks(records, source_sets)
+    prompts = [audit["prompt_tokens"] for _, _, _, _, audit, _ in records if "prompt_tokens" in audit]
+    current = max(prompts, default=0)
+    maximum = max(current, *(count for count, _ in stress.values()))
+    old_prompt = int(re.search(r"지식 프롬프트 최대 (\d+)토큰", previous)[1])
+    old_timing = re.search(r"답변 P95 6초 이하 \| (.*?) \|", previous)[1]
+    timings = [elapsed for _, _, result, elapsed, _, _ in records if result.get("decision") == "answer"]
+    criteria = (f"| 9 · 답과 출처 제목의 내부 식별자 | {leaks}건 | {passed(not leaks)} |\n"
+                f"| 10 · 본문 잘림 0 / 프롬프트 ≤ {PROMPT_LIMIT:,}토큰 | 잘림 0 / 최대 "
+                f"{maximum:,}토큰 | {passed(maximum <= PROMPT_LIMIT)} |")
+    report = report.replace("# E-25.3 ", "# E-25.3b ", 1).replace("기준 2~8", "기준 2~10")
+    report = report.replace("본문 검토 참고", "독립 감수 대기")
+    report = report.replace("\n\n## 호출과 토큰", f"\n{criteria}\n\n## 호출과 토큰", 1)
+    previous_floor = re.search(r"τ_low ([0-9.]+)", previous)[1].rstrip(".")
+    report = report.replace(f"τ_low {E5_FLOOR:.9f}.", f"τ_low {E5_FLOOR:.9f} (이전 {previous_floor}).", 1)
+    lines = [
+        "## 프롬프트 크기와 지연 비교", "",
+        f"- 개발 프롬프트 최대 {old_prompt:,} → {current:,}토큰 ({current - old_prompt:+,}).",
+        f"- 답변 지연 이전 {old_timing} → 이번 {latency(timings)}.",
+        "- Qwen 채팅 템플릿에서 단독 토큰 수가 큰 카드 세 장을 골라 순서 6개와 256자 합성 질문을 "
+        "시험했다. 아랍어 질문에는 영어 카드가 들어간다.",
+    ]
+    for lang, (count, keys) in stress.items():
+        lines.append(f"- {lang} 크기 시험 {count:,}토큰 · {', '.join(keys)}.")
+    lines.extend(["", "| 섹션 글자 상한 | 이전 공통 | 현재 한국어 | 현재 영어 |",
+                  "| --- | ---: | ---: | ---: |"])
+    for i, name in enumerate(SECTIONS["ko"][1:7]):
+        lines.append(f"| {name} | {PREVIOUS_SECTIONS[i]} | {SECTION_BUDGETS['ko'][i]} | {SECTION_BUDGETS['en'][i]} |")
+    lines.extend([f"| 카드 전체 | 1800 | {CARD_CHARS['ko']} | {CARD_CHARS['en']} |",
+                  "", "## 이전 평가와 정답 있는 16건 비교", "",
+                  "| ID | 결정 이전 → 현재 | 인용 이전 → 현재 | 답 길이 이전 → 현재(자) |",
+                  "| --- | --- | --- | ---: |"])
+    previous_rows = {}
+    for line in previous.splitlines():
+        if re.match(r"^\| kd-\d+ \| (?:ko|en|ar) \| knowledge \|", line):
+            fields = [field.strip() for field in line.split("|")[1:-1]]
+            previous_rows[fields[0]] = fields[5:8]
+    for row, status, result, _, _, _ in records:
+        if row.gold:
+            decision, cited, length = previous_rows[row.id]
+            new_ids = ", ".join(source["id"] for source in result.get("sources", [])) or "—"
+            lines.append(f"| {row.id} | {decision} → {result.get('decision', f'HTTP {status}')} | "
+                         f"{cited} → {new_ids} | {length} → {len(result.get('answer', ''))} |")
+    return report.replace("## 정답 있는 질문 16건", "\n".join(lines) + "\n\n## 정답 있는 질문 16건", 1)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--llama-port", required=True, type=int, help="현재 로컬 Qwen llama-server 포트")
+    parser.add_argument("--llama-port", type=int, help="현재 로컬 Qwen llama-server 포트")
+    parser.add_argument("--follow-up", action="store_true", help="실제 감수 완료 카드로 E-25.3b 평가")
     args = parser.parse_args()
-    if REPORT.exists():
+    output = FOLLOW_UP_REPORT if args.follow_up else REPORT
+    if output.exists():
         parser.exit(1, "이미 평가 보고서가 있습니다.\n")
+    previous = REPORT.read_text(encoding="utf-8") if args.follow_up else None
     source = card_payloads(CARDS)
     dev = checked_bytes(DEV, DEV_SHA256)
     regression = checked_bytes(REGRESSION, REGRESSION_SHA256)
@@ -203,18 +311,27 @@ def main():
     if len(source) != 20 or len(commands) != 61:
         raise ValueError("기대 입력 수와 일치하지 않습니다.")
     fixture = json.loads(FIXTURE.read_bytes())
-    llama = LlamaServer("A", request_timeout=INFERENCE_TIMEOUT)
-    llama.port = args.llama_port
-    if not llama._ready():
-        raise RuntimeError("지정한 로컬 llama-server가 준비되지 않았습니다.")
+    server = LlamaServer("A", request_timeout=INFERENCE_TIMEOUT)
+    if args.llama_port is not None:
+        server.port = args.llama_port
+        if not server._ready():
+            raise RuntimeError("지정한 로컬 llama-server가 준비되지 않았습니다.")
     import torch
 
     torch.set_num_threads(6)
-    model, trace = MeasuredModel(llama), {}
-    with TemporaryDirectory(prefix="e253-answers-") as directory:
-        snapshot = Path(directory)
-        reviewed = sample_cards(source, snapshot)
-        index = create_knowledge_index(snapshot)
+    reviewed = sum(parse_card(path, raw).reviewed for path, raw in source)
+    if args.follow_up and reviewed != len(source):
+        raise ValueError("E-25.3b 평가에는 실제 감수 완료 카드 20장이 필요합니다.")
+    folder = nullcontext(CARDS) if args.follow_up else TemporaryDirectory(prefix="e253-answers-")
+    connection = nullcontext(server) if args.llama_port is not None else server
+    with folder as directory, connection as llama:
+        if not args.follow_up:
+            sample_cards(source, Path(directory))
+        index = create_knowledge_index(directory)
+        if args.follow_up:
+            source_sets, stress = prompt_preflight(llama, source)
+            print("카드 프롬프트 크기 시험 완료", flush=True)
+        model, trace = MeasuredModel(llama), {}
         with loopback(plan_for_mode(llama)) as off_port, loopback(
                 plan_for_mode(model, index, observe=trace.update)) as on_port:
             records, truncated = [], None
@@ -237,7 +354,7 @@ def main():
                 new_status, new, _ = post(on_port, body)
                 comparisons.append((row["id"], trace.get("route"), old_status, new_status, old == new))
         raised = None
-        if truncated is not None:
+        if truncated is not None and not args.follow_up:
             id_, (messages, schema, elapsed) = truncated
             started = perf_counter()
             try:
@@ -249,10 +366,12 @@ def main():
             or card_payloads(CARDS) != source):
         raise ValueError("평가 중 입력 스냅샷이 바뀌었습니다.")
     report = render_report(records, comparisons, reviewed, snapshot_hash(source), raised)
-    REPORT.parent.mkdir(parents=True, exist_ok=True)
-    with REPORT.open("x", encoding="utf-8", newline="\n") as handle:
+    if args.follow_up:
+        report = follow_up_report(report, previous, records, source_sets, stress)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("x", encoding="utf-8", newline="\n") as handle:
         handle.write(report)
-    print(REPORT.relative_to(ROOT))
+    print(output.relative_to(ROOT))
 
 
 if __name__ == "__main__":

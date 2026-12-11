@@ -1,21 +1,26 @@
 ---
-id: assistant-usage
-kind: assistant
-title:
-  ko: 지도 AI Assistant 사용법
-  en: Using the Map Assistant
-service:
-related_tools:
-  - service.open
-  - layer.show
-reviewed: true
-reviewed_by:
-reviewed_at:
-sources:
-  - dt-ai-assistant/registry/features.json
-  - KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/AssistantChat.tsx
-  - KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/BottomPanel/TimeControl.tsx
-  - KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantPlanApp.ts
+{
+  "id": "assistant-usage",
+  "kind": "assistant",
+  "title": {
+    "ko": "지도 AI Assistant 사용법",
+    "en": "Using the Map Assistant"
+  },
+  "service": null,
+  "related_tools": [
+    "service.open",
+    "layer.show"
+  ],
+  "reviewed": true,
+  "reviewed_by": "김문성",
+  "reviewed_at": "2026-12-10",
+  "sources": [
+    "dt-ai-assistant/registry/features.json",
+    "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/AssistantChat.tsx",
+    "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/BottomPanel/TimeControl.tsx",
+    "KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantPlanApp.ts"
+  ]
+}
 ---
 
 ## 한국어
