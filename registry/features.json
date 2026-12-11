@@ -320,6 +320,48 @@
       "notes": "서비스가 실제로 열렸는지(서비스 진입이 끝났는지)를 기다리는 신호는 이 경로가 돌려주지 않는다. 복합 요청의 다음 단계(도시 선택)에 필요하며 E-20에서 확인한다."
     },
     {
+      "id": "service.close",
+      "status": "wired",
+      "surface": "map",
+      "title": {
+        "ko": "서비스 닫기",
+        "en": "Close service",
+        "ar": "إغلاق الخدمة"
+      },
+      "aliases": {
+        "ko": ["서비스를 닫아줘", "분석 창 닫기", "분석 종료"],
+        "en": ["close the service", "close the analysis panel", "turn off the analysis"],
+        "ar": ["أغلق الخدمة", "أغلق لوحة التحليل"]
+      },
+      "arabicReviewed": false,
+      "input": [
+        {
+          "name": "service",
+          "type": "catalogKey",
+          "catalog": "service",
+          "required": true,
+          "description": "현재 열려 있는 서비스 패널의 카탈로그 키"
+        }
+      ],
+      "result": ["done", "serviceUnavailable"],
+      "preconditions": ["현재 열려 있는 서비스 패널이어야 한다"],
+      "handler": {
+        "repo": "KSA-MFA/ksa-platform-front-map",
+        "ref": "worktree",
+        "path": "map-sdk/src/components/shell/AssistantChat/assistantPlanDeps.ts",
+        "symbol": "closeServicePanel"
+      },
+      "sources": [
+        {
+          "repo": "KSA-MFA/ksa-platform-front-map",
+          "ref": "feature/ai-poc",
+          "path": "map-sdk/src/components/shell/closeServicePanel.ts",
+          "symbol": "closeServicePanel"
+        }
+      ],
+      "safety": "readOnly"
+    },
+    {
       "id": "asset.setFacilityType",
       "status": "wired",
       "surface": "asset",

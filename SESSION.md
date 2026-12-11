@@ -68,6 +68,68 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-11 15:59 · Codex · E-22 서비스 패널 닫기와 플래너 회귀 검증
+- 한 일: `service.close`와 선택 상태 `openServiceKey`를 추가했다. 현재 카탈로그에 열린 서비스가 있으면 해당 키만 닫기 인자로 노출한다. 이름이 정확하거나 현재 패널을 가리키는 단일 명령은 코드로 처리한다. 실제 모델이 일조 별칭의 종료 요청을 보류해, 현재 패널과 카탈로그가 일치하는 단일 별칭 명령에는 닫기 한 단계만 모델 스키마에서 허용했다. 닫기만 요청했을 때의 서비스 열기와 다른 패널 닫기는 후처리에서 제거한다. 지도 앱에서는 실행 시점 세션·카탈로그·열린 패널을 확인하고 기존 패널 X 동작을 호출한 뒤 최대 600ms 동안 패널이 닫혔는지 확인한다.
+- 서버 변경 파일: `registry/features.json`, `tools/map_planner.py`, `tools/test_serve_map_assistant.py`, `docs/plans.md`, `SESSION.md`.
+- 지도 앱 변경 파일: `map-sdk/src/components/shell/AssistantChat/assistantPlan.ts`, `assistantPlanApp.ts`, `assistantPlanDeps.ts`, `assistantResponse.ts`, `map-sdk/src/components/shell/useOpenServiceMenu.tsx`, `map-sdk/src/state/uiStore.ts`, `map-sdk/src/services/mapAssistant.ts`, `map-sdk/src/i18n/messages.ts`, `tests/map-assistant-service-close.test.mjs`. 새 Node 시험은 기존 `.gitignore`의 `/tests/**/*.test.mjs` 규칙으로 추적되지 않는다.
+- 서버 검증: `python -m unittest discover -s tools -p "test_*.py"` 72개 통과. 카드 검사 20장, 레지스트리 검사 기능 33개·소스 38개, `validate_p4_set.py verify` 통과. 동결 파일·카드·시험 입력 등 보호 대상 40개 SHA-256(LF 기준)이 변경 전 Git 버전과 일치했고, 개발 질문과 회귀 파일은 지정 해시와 일치했다.
+- 앱 검증: 닫기 Node 시험 6개와 기존 지식 응답 6개로 12개 통과. `tsc` 작업 전후 출력이 같았다(`CesiumManager.ts:252`, `BasemapProvider.ts:24`, `LayerFactory.ts:68`의 `enablePickFeatures` 3건). ESLint의 `uiStore.ts` 기존 `no-explicit-any` 4건은 변경 전 소스를 별도로 검사해 대조했다. 두 검사 모두 새 오류 0건이다.
+- 실제 모델 검증: Qwen3.5-4B, 실제 카탈로그 fixture, seed 42, `today=2026-12-11`, 가짜 인증 루프백을 사용했다. 새 기능 16/16 일치. 개발 회귀 61건과 이전 요청 7·8 및 레이어·시설 기록에서 구성한 스모크 45건은 HTTP 상태와 JSON 차이 0건이었다. 이전 서버는 닫기 키를 생략한 요청을, 새 서버는 명시적 null을 사용했다. 비교 도구에서 별도로 불러온 구버전 `PlanError`가 503으로 변환돼 표시된 pr-009·018·022는 공통 오류 타입으로 맞춰 재검사했고 3/3 일치했다. 검증용 모델 프로세스는 종료했다.
+- 남은 한계·확인: 카탈로그 이름과 기존 일조 별칭 및 현재 패널 참조를 지원한다. 식별할 수 있는 서비스 키가 없는 패널에는 닫기 도구를 활성화하지 않는다. 로그인한 브라우저에서 아래 흐름을 확인한다. 아랍어 닫기 미리보기·완료 문구와 레지스트리 제목·별칭은 원어민 검수 필요.
+
+| 실제 모델 스모크 ID | 일치 여부 |
+| --- | --- |
+| C01 | 일치 |
+| C02 | 일치 |
+| C03 | 일치 |
+| C04 | 일치 |
+| C05 | 일치 |
+| C06 | 일치 |
+| C07 | 일치 |
+| C08 | 일치 |
+| C09 | 일치 |
+| C10 | 일치 |
+| C11 | 일치 |
+| C12 | 일치 |
+| C13 | 일치 |
+| C14 | 일치 |
+| C15 | 일치 |
+| C16 | 일치 |
+
+**사용자 브라우저 확인**
+
+서버를 새 코드로 재시작하고 지도 앱의 로컬 SDK 개발 화면에서 로그인한 뒤 Assistant를 연다.
+
+| 입력 또는 조작 | 확인할 동작 |
+| --- | --- |
+| 일조 분석을 연 뒤 “일조 분석 꺼줘” | 미리보기 없이 일조 패널이 닫힌다. |
+| 패널이 닫힌 상태에서 “경사도 분석 꺼줘” | 패널이 열린 상태로 바뀌지 않는다. |
+| 메디나 빌딩 레이어가 보이는 상태에서 “메디나 빌딩 꺼줘” | 메디나 빌딩 레이어가 꺼진다. |
+| 일조 분석을 연 뒤 “일조 분석 닫고 경사도 분석 열어줘” | 닫기·열기 두 단계의 미리보기가 나오고, 확인하면 그 순서로 실행한다. |
+
+### 2026-12-11 · Claude · "일조 분석 꺼줘"가 서비스를 닫지 못하는 문제 진단과 요청문
+- 사용자 보고: "일조 분석 켜줘"는 Shadow Analysis를 열지만 "꺼줘"는 서비스가 종료되지 않는다.
+- 재현(실제 모델·카탈로그): 일조 패널이 열린 상태에서 꺼줘·닫아줘·종료해줘·분석 창 닫아줘·Close·Turn off·`أغلق` 모두 `no_action`. **패널이 닫힌 상태의 "경사도 분석 꺼줘"는 `service.open: Slope Analysis`로 오히려 연다.**
+- 원인: 레지스트리에 `service.open`뿐이고 닫는 도구가 없다. 앱에는 `closeServicePanel()`(패널 X 버튼과 같은 동작)이 이미 있고, 열린 서비스의 카탈로그 키는 `panel.serviceControls.menuKey`로 알 수 있다. 지식 답변 분기(`route`)는 영향 없음("닫아줘"는 plan 경로, "어떻게 닫아?"는 지식 경로).
+- 요청문 `docs/codex-request-service-close.md`: `service.close` 도구 추가(레지스트리), 선택 필드 `state.openServiceKey`(서버 `parse_body` 허용), 열린 서비스가 있을 때만 도구 노출, 코드 가드(닫기 표현이 있는데 `service.open`이 나오면 제거, 다른 키 닫기 제거, 정확한 이름은 코드 처리), 지도 앱 실행기(실행 시점 카탈로그·열린 패널 재확인 후 `closeServicePanel()`), 세 언어 문구, 실제 모델 표와 **회귀 61문장 변화 0건**(프롬프트를 바꾸므로 필수).
+- 순서 판단: 이 변경은 계획 경로 프롬프트와 서버 코드 해시를 바꾸므로 **E-25.5 잠금 전에 끝내는 것이 맞다**(잠금 매니페스트가 서버 코드 해시를 기록하고, 평가 대상이 최종 버전이어야 한다).
+- 변경 파일: `docs/codex-request-service-close.md`, `SESSION.md`. 코드 변경 없음.
+
+### 2026-12-11 · Claude · E-25.5 준비(잠긴 시험 작성 안내, 합격 기준 제안, 도구 요청문)
+- 사용자가 브라우저에서 확인을 마쳤고 문제가 없다고 알렸다(E-25.4 사용자 확인 완료).
+- E-25.5의 핵심인 잠긴 시험은 문장 작성자가 카드·개발용 질문을 몰라야 하므로 Claude·Codex가 쓰지 않는다. `docs/e25-5-locked-test-guide.md`에 작성 안내, 30칸 양식(한국어 10·영어 10·아랍어 10, 유형별 구성), 제출 후 절차(정답 카드 표시 → 검증 → 잠금 → 한 번 실행 → 보고), 합격 기준 제안을 썼다.
+- 합격 기준 제안(사용자 확정 대기): 필수 G1 내부 식별자 0건, G2 API 100% 고정 안내, G3 범위 밖에서 지도 동작·지어낸 답 0건, G4 명령이 질문 경로로 가지 않음. 품질 G5(카드에 없는 사실·확대 해석 0건/1~2건/3건 이상), M1 상위 3 포함 ≥90%, M2 정답 인용 답변 ≥75%, M3 P95 ≤6초, M4 분기 오판 ≤2건. 판정은 통과/조건부/미달 3단계.
+- Codex 요청문 `docs/codex-request-e25-5-locked-test-tools.md`: `knowledge_test_lock.py`(validate·lock·verify, 누출 유사도 0.60 점검, 해시·카드 스냅샷 기록), `knowledge_test_run.py`(검증 통과 시에만, **1회용**: 실행 기록이 있으면 거부, 재실행은 오염 표시), 자동 지표 계산, 시험. 시험 문장은 만들지 않는다.
+- 사용자에게 필요한 것: ① 작성자 결정(사용자+동료, 아랍어 작성자 유무) ② 양식 작성 ③ 합격 기준 확정. 
+- 변경 파일: `docs/e25-5-locked-test-guide.md`, `docs/codex-request-e25-5-locked-test-tools.md`, `SESSION.md`. 코드 변경 없음.
+
+### 2026-12-11 · Claude · E-25.4(지도 앱 지식 답변 표시) 독립 검증
+- 한 일: 서버 커밋 `5c97901`과 지도 앱 커밋 `eb5c6b6`을 검증했다. 서버 시험 66개, 카드 검사, 레지스트리, P4 잠금, 동결·입력 파일 해시 모두 통과. 지도 앱 `tsc` 오류는 `develop`의 기존 3건(`enablePickFeatures`)과 정확히 같고 새 오류 0건, 변경 4개 파일 ESLint 0건, 새 Node 시험 6개 통과(`tests/map-assistant-knowledge.test.mjs`, `.gitignore`의 `/tests/**/*.test.mjs` 규칙으로 Git이 추적하지 않음).
+- 코드 점검: `parsePlanReply`는 `steps`가 비어 있는지를 새 분기보다 먼저 검사하고, `answer`·`no_answer`를 필드 수·길이(600자)·출처 1~3개·`reason` 값까지 엄격히 검증한다. 답은 React 텍스트로만 렌더링(`dangerouslySetInnerHTML` 없음). [열기]는 `plannerAction`→`executePlan`을 재사용해 세션·카탈로그·권한을 실행 시점에 다시 확인한다. 서버는 `--knowledge` 플래그를 없애고 지식 카드가 없으면 시작 오류를 낸다.
+- 독립 통합 확인: 서버 기본 경로(`create_plan`, 플래그 없음)에서 실제 모델·카탈로그로 만든 응답 10건(설명 4·API 1·범위 밖 1·명령 2·되묻기 1·거절 1)이 지도 앱의 실제 `parsePlanReply`를 10/10 통과. `answer`의 `open` 키는 카탈로그의 실제 서비스로 연결됨(Cut and Fill Analysis, Viewshed Analysis 등).
+- 요청 외 변경 1건: 입력창이 요청 처리 중에도 비활성화되지 않는다(`disabled` 조건이 `pendingLocale` 제외, `placeChoice` 추가). 포커스를 빼앗지 않으려는 의도로 보이며 중복 전송은 `activeRequest` 가드가 막는다. 처리 중 Enter는 조용히 무시되고 입력은 유지된다.
+- 남은 일: 사용자의 브라우저 확인(Codex 목록 8항목), 아랍어 문구 원어민 검수(출처·열기 라벨, API·범위 밖·자료 없음), kd-015 식별자 오탐과 kd-004·013 보류(E-25.3c 후보), E-25.5 잠긴 시험(작성자 미정).
+
 ### 2026-12-11 15:11 · Codex · E-25.4 지도 앱 지식 답변 표시와 서버 플래그 제거
 - 한 일: 앱은 새 응답의 필드·빈 목록·길이·사유를 엄격히 검증하고 답을 평문으로 표시한다. 출처 제목은 한국어 응답에 한국어, 영어·아랍어 응답에 영어를 표시한다. 메시지별 [열기]는 한 단계 `service.open`을 기존 실행기에 넘겨 세션과 현재 허용된 카탈로그를 확인하고 패널 준비를 기다린다. 답이 들어올 때 입력창 포커스를 옮기지 않으며, 진행 중에도 다음 문장을 작성할 수 있다. 서버는 별도 플래그 없이 감수 카드 색인을 초기화하며 감수 카드가 없으면 시작 오류를 낸다.
 - 지도 앱 변경 파일: `map-sdk/src/components/shell/AssistantChat/assistantPlan.ts`, `assistantResponse.ts`, `AssistantChat.tsx`, `AssistantChat.css`, `map-sdk/src/i18n/messages.ts`, `tests/map-assistant-knowledge.test.mjs`. 새 시험은 기존 `.gitignore`의 `/tests/**/*.test.mjs` 규칙에 해당해 Git에서 추적되지 않는다.

@@ -25,6 +25,17 @@ SUNLIGHT_TOOLS = {"sunlight.setDate", "sunlight.setTimeRange", "sunlight.setGrid
 SUNLIGHT_HINTS = ("일조", "일광", "햇빛", "sunlight", "sun exposure", "solar exposure", "ضوء الشمس", "أشعة الشمس", "ضوء شمس")
 SUNLIGHT_SERVICE_NAMES = {"일조 분석", "일광 분석", "햇빛 분석", "sunlight analysis", "shadow analysis",
                           "تحليل ضوء الشمس", "تحليل أشعة الشمس"}
+SERVICE_CLOSING = re.compile(r"닫[아고기]|끄[고기]|꺼|종료|\b(?:close|turn off|shut(?: down)?|[أا]غلق|[إا]يقاف)\b")
+SERVICE_OPENING = re.compile(r"열[어고기]|켜|띄워|\b(?:open|launch|turn on|افتح|[أإ]فتح|شغل)\b")
+SERVICE_CLOSE_TARGETS = (
+    re.compile(r"(?:(.+?)(?:을|를)?\s*)?(?:닫아|꺼|종료(?:해)?)\s*(?:줘요?|주세요)?"),
+    re.compile(r"(?:please )?(?:close|turn off|shut(?: down)?)(?: (?:the )?(.+?))?(?: please)?"),
+    re.compile(r"(?:[أا]غلق|[إا]يقاف)(?: (.+?))?(?: من فضلك)?"),
+)
+CURRENT_SERVICE_NAMES = {
+    "", "이거", "이것", "분석 창", "분석창", "분석 패널", "서비스", "서비스 창", "서비스 패널",
+    "it", "this", "analysis", "analysis panel", "service", "service panel", "لوحة التحليل", "الخدمة",
+}
 SUNLIGHT_GRID = re.compile(r"(?:[1-9]|1[0-9]|20)")
 VISIBILITY_MENU_TOOLS = {
     "viewshed": {"visibility.setHeading", "visibility.setDistance", "visibility.setFov", "visibility.clear"},
@@ -233,6 +244,31 @@ def service_open_reply(phrase, services):
     return None
 
 
+def service_close_name(phrase):
+    """Extract the target of a single closing request or of the first close clause."""
+    phrase = re.split(r"(?:,\s*|\s+(?:and|then)\s+)(?=(?:open|launch|turn on)\b)", phrase, maxsplit=1)[0]
+    phrase = re.sub(r"(닫고|끄고|종료하고)\s*.+$", lambda m: {"닫고": "닫아", "끄고": "꺼", "종료하고": "종료해"}[m[1]], phrase)
+    for pattern in SERVICE_CLOSE_TARGETS:
+        if match := pattern.fullmatch(phrase):
+            return (match[1] or "").removeprefix("현재 ").removeprefix("지금 ").strip()
+    return None
+
+
+def service_close_keys(name, services):
+    exact = {item["key"] for item in services if any(
+        name == ANALYSIS_ARABIC_MARKS.sub("", normalize(alias)) for alias in item["names"]
+    )}
+    if not exact and name in SUNLIGHT_SERVICE_NAMES:
+        return exact, {item["key"] for item in services if item.get("sunlight") or any(
+            normalize(alias) in SUNLIGHT_SERVICE_NAMES for alias in item["names"]
+        )}
+    return exact, exact
+
+
+def close_service_plan(key):
+    return {"decision": "plan", "steps": [{"tool": "service.close", "args": {"service": key}}], "candidates": []}
+
+
 def previous_layer_reply(text, key, layers, features):
     phrase = re.sub(r"[\u064b-\u065f]", "", normalize(text)).rstrip(".!… ")
     reference = PREVIOUS_LAYER_REFERENCE.search(phrase)
@@ -342,8 +378,10 @@ def user_message(text, state):
         day = date.fromisoformat(state["today"])
         if day < date.max:
             sunlight += f", tomorrow={(day + timedelta(days=1)).isoformat()}"
+    current_service = (f", openServiceKey={json.dumps(state['openServiceKey'], ensure_ascii=False)}"
+                       if state.get("openServiceKey") else "")
     return (f"State: assetServiceOpen={str(state['assetServiceOpen']).lower()}, selectedCity={state['selectedCity'] or 'null'}, "
-            f"cityNames={json.dumps(cities)}{today}{terrain}{sunlight}{visibility}\nMessage: {text}")
+            f"cityNames={json.dumps(cities)}{today}{terrain}{sunlight}{visibility}{current_service}\nMessage: {text}")
 
 
 def tools_text(features):
@@ -383,6 +421,11 @@ def system_prompt(block, features=None, asset_key=None):
             "only opens their panels. The user handles points, drawing and saving."
         )
     tool_ids = {feature["id"] for feature in features}
+    if "service.close" in tool_ids:
+        navigation += (
+            "\nFor a request to close the current service panel (close, turn off, exit, 닫아, 꺼, 종료, أغلق), "
+            "use service.close with openServiceKey. Use service.open only to open a service."
+        )
     if tool_ids & (TERRAIN_TOOLS | SUNLIGHT_TOOLS | VISIBILITY_TOOLS):
         temporary = []
         if "terrain.run" in tool_ids:
@@ -430,7 +473,7 @@ def system_prompt(block, features=None, asset_key=None):
         "A key in an example does not identify a target in the final message.")
 
 
-def reply_schema(features, *, layer_step=None):
+def reply_schema(features, *, layer_step=None, open_service_key=None, close_only=False):
     formats = {"number": NUMBER, "date": DATE, "time": TIME}
 
     def argument(field):
@@ -443,11 +486,17 @@ def reply_schema(features, *, layer_step=None):
 
     tools = []
     for tool_id, feature in features.items():
+        if close_only and tool_id != "service.close":
+            continue
         args = {field["name"]: argument(field) for field in feature["input"]}
         if layer_step is not None:
             if tool_id != layer_step["tool"]:
                 continue
             args["layer"] = {"type": "string", "enum": [layer_step["args"]["layer"]]}
+        if tool_id == "service.close":
+            if open_service_key is None:
+                continue
+            args["service"] = {"type": "string", "enum": [open_service_key]}
         tools.append({
             "type": "object",
             "properties": {
@@ -458,7 +507,7 @@ def reply_schema(features, *, layer_step=None):
             "additionalProperties": False,
         })
     properties = {**pe.SCHEMA["properties"], "steps": {"type": "array", "maxItems": 4, "items": {"anyOf": tools}}}
-    if layer_step is not None:
+    if layer_step is not None or close_only:
         properties["decision"] = {"enum": ["plan"]}
         properties["steps"].update(minItems=1, maxItems=1)
         properties["candidates"] = {**properties["candidates"], "maxItems": 0}
@@ -535,7 +584,7 @@ def parse_body(body):
             or not isinstance(body["surface"], str) or body["surface"] not in SURFACES):
         raise PlanError("invalid_input")
     fields = {"assetServiceOpen", "selectedCity", "today"}
-    optional = {"activeTerrainMenu", "activeSunlight", "activeVisibilityMenu", "lastShownLayerKey"}
+    optional = {"activeTerrainMenu", "activeSunlight", "activeVisibilityMenu", "lastShownLayerKey", "openServiceKey"}
     if not isinstance(state, dict) or not fields <= state.keys() or state.keys() - fields - optional \
             or not isinstance(state["assetServiceOpen"], bool) or state["selectedCity"] not in (None, *pe.v4.CITIES) \
             or not valid_date(state["today"]):
@@ -545,9 +594,11 @@ def parse_body(body):
         raise PlanError("invalid_input")
     sunlight = state.get("activeSunlight", False)
     visibility = state.get("activeVisibilityMenu")
+    open_service_key = state.get("openServiceKey")
     if (not isinstance(sunlight, bool)
             or (visibility is not None and (not isinstance(visibility, str) or visibility not in VISIBILITY_MENU_TOOLS))
             or sum(map(bool, (terrain, sunlight, visibility))) > 1
+            or (open_service_key is not None and not valid_catalog_key(open_service_key))
             or ("lastShownLayerKey" in state and not valid_catalog_key(state["lastShownLayerKey"]))):
         raise PlanError("invalid_input")
     return text.strip(), state, parse_catalog(body["catalog"])
@@ -562,6 +613,7 @@ class Planner:
                          if feature["surface"] in TOOL_SURFACES and feature["safety"] == "readOnly"
                          and feature["status"] in {"wired", "verified"}
                          and feature["id"] not in TERRAIN_TOOLS | SUNLIGHT_TOOLS | VISIBILITY_TOOLS}
+        self.service_close = self.features.pop("service.close", None)
         # Preview tools are exposed for the corresponding service context.
         # The browser rechecks the current, authorized panel and its registered handlers.
         self.terrain_preview = {
@@ -620,6 +672,24 @@ class Planner:
             return {"decision": "no_action", "steps": [], "candidates": []}
         if BARE_BASEMAP_CHANGE.fullmatch(phrase):
             return {"decision": "ask_user", "steps": [], "candidates": []}
+        service_keys = {item["key"] for item in catalog["services"]}
+        open_service = state.get("openServiceKey")
+        if open_service not in service_keys or self.service_close is None:
+            open_service = None
+        if state.get("openServiceKey") != open_service:
+            state = {**state, "openServiceKey": open_service}
+        command = ANALYSIS_ARABIC_MARKS.sub("", phrase)
+        wants_close = SERVICE_CLOSING.search(command) is not None
+        wants_open = SERVICE_OPENING.search(command) is not None
+        close_name = service_close_name(command) if wants_close else None
+        exact_close_keys, close_keys = service_close_keys(close_name, catalog["services"]) if close_name else (set(), set())
+        unnamed_close = close_name in CURRENT_SERVICE_NAMES
+        can_close = open_service is not None and (unnamed_close or open_service in close_keys)
+        if wants_close and not wants_open and (unnamed_close or close_keys):
+            if not can_close:
+                return {"decision": "no_action", "steps": [], "candidates": []}
+            if unnamed_close or open_service in exact_close_keys:
+                return close_service_plan(open_service)
         if "service.open" in self.features:
             service_reply = service_open_reply(phrase, catalog["services"])
             if service_reply is not None:
@@ -654,7 +724,7 @@ class Planner:
         sunlight_requested = active_sunlight or (sunlight_keys and any(hint in normalized for hint in SUNLIGHT_HINTS))
         visibility_requested = (active_visibility in {"viewshed", "skyline"}
                                 or (visibility_keys and any(hint in normalized for hint in VISIBILITY_HINTS)))
-        features = self.features
+        features = {**self.features, "service.close": self.service_close} if open_service else self.features
         service_examples = []
         if terrain_requested and self.terrain_preview:
             features = {**features, **self.terrain_preview}
@@ -671,7 +741,8 @@ class Planner:
         if layer_step is not None:
             schema = reply_schema(features, layer_step=layer_step)
         else:
-            schema = self.schema if features is self.features else reply_schema(features)
+            schema = (self.schema if features is self.features else
+                      reply_schema(features, open_service_key=open_service, close_only=can_close and not wants_open))
         examples = self.examples[:9 - len(service_examples)] + service_examples
         block = candidate_block(layers, catalog["basemaps"], catalog["services"])
         messages = [{"role": "system", "content": system_prompt(block, features.values(), asset_key)}]
@@ -724,20 +795,25 @@ class Planner:
             raise PlanError("invalid_reply")
         if decision != "ask_user" and cands:
             raise PlanError("invalid_reply")
-
         allowed = {"layer": {l["key"] for l in layers}, "basemap": {b["key"] for b in catalog["basemaps"]},
-                   "service": {s["key"] for s in catalog["services"]}, "city": set(pe.v4.CITIES)}
+                   "service": service_keys, "city": set(pe.v4.CITIES)}
         opened, selected_city = state["assetServiceOpen"], state["selectedCity"]
         if asset_requested and not opened and is_all_facilities_without_open(text, steps):
             return {"decision": "no_action", "steps": [], "candidates": []}
         single_opacity = sum(isinstance(step, dict) and step.get("tool") == "layer.setOpacity" for step in steps) == 1
         analysis_text, analysis_values = requested_analysis_values(normalized)
         kept_steps = []
+        current_service = open_service
         for step in steps:
             if (not isinstance(step, dict) or step.keys() != {"tool", "args"}
                     or not isinstance(step["tool"], str) or not isinstance(step["args"], dict)):
                 raise PlanError("invalid_reply")
             tool, args = step["tool"], step["args"]
+            if tool == "service.open" and wants_close and not wants_open:
+                continue
+            if tool == "service.close" and (not can_close or current_service != open_service
+                                             or args.get("service") != open_service):
+                continue
             feature = features.get(tool)
             if feature is None:
                 raise PlanError("invalid_reply")
@@ -766,11 +842,16 @@ class Planner:
                     if not valid_arguments(feature["input"], args, allowed):
                         raise PlanError("invalid_reply")
             if tool == "service.open":
+                current_service = args["service"]
                 opened = args["service"] == asset_key
                 selected_city = state["selectedCity"] if opened else None
                 active_terrain = terrain_keys.get(args["service"])
                 active_sunlight = args["service"] in sunlight_keys
                 active_visibility = visibility_keys.get(args["service"])
+            if tool == "service.close":
+                current_service = None
+                opened = active_sunlight = False
+                selected_city = active_terrain = active_visibility = None
             if tool in self.terrain_preview and (not active_terrain or
                     tool == "terrain.setBaseHeight" and active_terrain != "earthwork"):
                 raise PlanError("invalid_reply")
@@ -787,7 +868,7 @@ class Planner:
             if tool == "asset.setFacilityType" and selected_city is None:
                 raise PlanError("invalid_reply")
             kept_steps.append(step)
-        if layer_step is not None and steps != [layer_step]:
+        if layer_step is not None and kept_steps != [layer_step]:
             raise PlanError("invalid_reply")
         if decision == "plan" and not kept_steps:
             return {"decision": "no_action", "steps": [], "candidates": []}

@@ -319,6 +319,96 @@ class ModelApiTest(unittest.TestCase):
                          (200, compound))
         llama.complete.assert_called_once()
 
+    def test_single_service_close_resolves_exact_and_current_panel_without_model(self):
+        port, llama, body = self.setup_real_catalog_planner([])
+        sunlight = next(item["key"] for item in body["catalog"]["services"] if item.get("sunlight"))
+        slope = next(item["key"] for item in body["catalog"]["services"] if item.get("terrainMenu") == "slope")
+        state = {**body["state"], "openServiceKey": sunlight}
+        expected = {"decision": "plan", "steps": [{"tool": "service.close", "args": {"service": sunlight}}],
+                    "candidates": []}
+        for text in ("Close Shadow Analysis", "أغلق تحليل ضوء الشمس", "분석 창 닫아줘", "닫아줘", "close it"):
+            with self.subTest(text=text):
+                self.assertEqual(self.post(port, {**body, "state": state, "text": text}), (200, expected))
+        for key in (None, slope, "missing"):
+            with self.subTest(key=key):
+                self.assertEqual(self.post(port, {**body, "state": {**state, "openServiceKey": key},
+                                                  "text": "Close the sunlight analysis"}),
+                                 (200, {"decision": "no_action", "steps": [], "candidates": []}))
+        llama.complete.assert_not_called()
+
+    def test_close_only_discards_service_open_and_keeps_map_shadow_action(self):
+        port, llama, body = self.setup_real_catalog_planner([])
+        slope = next(item["key"] for item in body["catalog"]["services"] if item.get("terrainMenu") == "slope")
+        opened = {"tool": "service.open", "args": {"service": slope}}
+        shadow = {"tool": "map.setShadows", "args": {"enabled": "false"}}
+        self.fake_plan(llama, [opened])
+        self.assertEqual(self.post(port, {**body, "text": "경사도 분석 꺼줘"}),
+                         (200, {"decision": "no_action", "steps": [], "candidates": []}))
+        self.fake_plan(llama, [opened, shadow])
+        self.assertEqual(self.post(port, {**body, "text": "그림자 꺼줘"}),
+                         (200, {"decision": "plan", "steps": [shadow], "candidates": []}))
+
+    def test_close_schema_and_reply_allow_only_the_current_service(self):
+        port, llama, body = self.setup_real_catalog_planner([])
+        sunlight = next(item["key"] for item in body["catalog"]["services"] if item.get("sunlight"))
+        slope = next(item["key"] for item in body["catalog"]["services"] if item.get("terrainMenu") == "slope")
+        body = {**body, "text": "일조 분석 닫고 경사도 분석 열어줘"}
+        opened = {"tool": "service.open", "args": {"service": slope}}
+        close = {"tool": "service.close", "args": {"service": sunlight}}
+        expected = self.fake_plan(llama, [close, opened])
+        current = {**body, "state": {**body["state"], "openServiceKey": sunlight}}
+        self.assertEqual(self.post(port, current), (200, expected))
+        messages, schema = llama.complete.call_args.args
+        formats = {item["properties"]["tool"]["enum"][0]: item["properties"]["args"]["properties"]
+                   for item in schema["properties"]["steps"]["items"]["anyOf"]}
+        self.assertEqual(formats["service.close"]["service"]["enum"], [sunlight])
+        self.assertIn("use service.close with openServiceKey", messages[0]["content"])
+        self.assertIn("openServiceKey", messages[-1]["content"])
+        invalid_close = {"tool": "service.close", "args": {"service": slope}}
+        self.fake_plan(llama, [invalid_close])
+        self.assertEqual(self.post(port, current), (200, {"decision": "no_action", "steps": [], "candidates": []}))
+        self.fake_plan(llama, [close])
+        self.assertEqual(self.post(port, body), (200, {"decision": "no_action", "steps": [], "candidates": []}))
+        omitted_messages, omitted_schema = llama.complete.call_args.args
+        self.assertNotIn("service.close", json.dumps(omitted_schema))
+        self.assertNotIn("openServiceKey", omitted_messages[-1]["content"])
+        self.post(port, {**body, "state": {**body["state"], "openServiceKey": None}})
+        self.assertEqual(llama.complete.call_args.args, (omitted_messages, omitted_schema))
+
+    def test_single_close_alias_constrains_the_model_to_the_active_panel(self):
+        port, llama, body = self.setup_real_catalog_planner([])
+        sunlight = next(item["key"] for item in body["catalog"]["services"] if item.get("sunlight"))
+        state = {**body["state"], "openServiceKey": sunlight, "activeSunlight": True}
+        expected = self.fake_plan(llama, [{"tool": "service.close", "args": {"service": sunlight}}])
+        self.assertEqual(self.post(port, {**body, "text": "일조 분석 종료해줘", "state": state}), (200, expected))
+        props = llama.complete.call_args.args[1]["properties"]
+        self.assertEqual(props["decision"]["enum"], ["plan"])
+        self.assertEqual(props["steps"]["maxItems"], 1)
+        [tool] = props["steps"]["items"]["anyOf"]
+        self.assertEqual(tool["properties"]["tool"]["enum"], ["service.close"])
+        self.assertEqual(tool["properties"]["args"]["properties"]["service"]["enum"], [sunlight])
+
+    def test_open_service_key_type_and_length_are_validated(self):
+        from map_planner import PlanError, parse_body
+
+        _, _, _, body = self.setup_planner()
+        for key in ("service", None):
+            with self.subTest(key=key):
+                _, state, _ = parse_body({**body, "state": {**body["state"], "openServiceKey": key}})
+                self.assertEqual(state.get("openServiceKey"), key)
+        for key in (False, 12, [], {}, "", "a" * 65, " a", "a\n", "<service>"):
+            with self.subTest(key=key), self.assertRaisesRegex(PlanError, "invalid_input"):
+                parse_body({**body, "state": {**body["state"], "openServiceKey": key}})
+
+    def test_service_close_commands_and_usage_questions_keep_their_knowledge_routes(self):
+        from knowledge_answer import route
+
+        for text in ("일조 분석 꺼줘", "일조 분석 닫아줘", "일조 분석 종료해줘",
+                     "Close the sunlight analysis", "أغلق تحليل ضوء الشمس"):
+            with self.subTest(text=text):
+                self.assertEqual(route(text, {}, {}), "plan")
+        self.assertEqual(route("일조 분석은 어떻게 닫아?", {}, {}), "knowledge")
+
     def test_previous_layer_uses_the_session_key_instead_of_search_or_model(self):
         port, llama, body = self.setup_real_catalog_planner(["44"])
         self.fake_plan(llama, [{"tool": "layer.hide", "args": {"layer": "44"}}])
