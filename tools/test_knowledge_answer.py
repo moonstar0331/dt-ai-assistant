@@ -14,7 +14,7 @@ from knowledge_answer import (E5_FLOOR, CardBudgetError, KnowledgeAnswer, Source
 from knowledge_answer_eval import DEV, FIXTURE, REGRESSION, ROUTES, body_for, loopback, post
 from map_planner import Planner
 from knowledge_retrieval import card_payloads
-from serve_map_assistant import main, plan_for_mode
+from serve_map_assistant import create_plan, main
 
 
 class KnowledgeAnswerTest(unittest.TestCase):
@@ -187,22 +187,25 @@ class KnowledgeAnswerTest(unittest.TestCase):
         self.assertIsNone(result)
         self.assertEqual(cause, "internal_identifier")
 
-    def test_disabled_http_mode_uses_the_original_planner_for_questions(self):
-        self.model.complete.return_value = SimpleNamespace(
-            reply='{"decision":"no_action","steps":[],"candidates":[]}')
-        body = {**self.body, "catalog": {**self.body["catalog"], "layers": []}}
-        with loopback(Planner(self.model).plan) as before, loopback(plan_for_mode(self.model)) as after:
-            self.assertEqual(post(before, body)[:2], post(after, body)[:2])
-        self.assertEqual(self.model.complete.call_count, 2)
+    def test_default_http_plan_preserves_the_command_path(self):
+        body = {**self.body, "text": "일조 분석 열어줘"}
+        with loopback(Planner(self.model).plan) as before, loopback(create_plan(self.model, self.index)) as after:
+            original = post(before, body)[:2]
+            self.assertEqual(original[0], 200)
+            self.assertEqual(original[1]["steps"][0]["tool"], "service.open")
+            self.assertEqual(post(after, body)[:2], original)
+        self.index.search.assert_not_called()
+        self.model.complete.assert_not_called()
 
     def test_cli_refuses_to_start_without_reviewed_cards(self):
         self.card.write_bytes(self.card.read_bytes().replace(b'"reviewed": true', b'"reviewed": false'))
         with patch("knowledge_answer.create_knowledge_index", side_effect=lambda: create_knowledge_index(self.folder)), \
                 patch("measure_llama_server.LlamaServer") as llama, \
-                patch("sys.argv", ["serve_map_assistant.py", "--knowledge", "--auth-url",
+                patch("sys.argv", ["serve_map_assistant.py", "--auth-url",
                                    "http://127.0.0.1/api/get/user-context"]), redirect_stderr(io.StringIO()) as errors:
             with self.assertRaises(SystemExit) as failure:
                 main()
         self.assertEqual(failure.exception.code, 1)
         self.assertIn("reviewed: true", errors.getvalue())
+        self.assertNotIn("--knowledge", errors.getvalue())
         llama.assert_not_called()

@@ -63,9 +63,9 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 & $py tools\serve_map_assistant.py --auth-url http://localhost:8000/dt-back-auth/api/get/user-context
 ```
 
-`Map assistant ready at http://127.0.0.1:8012 (planner)`가 보이면 준비된 것이다. 모델 로드에는 수십 초 걸릴 수 있다. 별도 터미널에서 `Invoke-RestMethod http://127.0.0.1:8012/health`로 상태를 확인한다. 서버는 `Ctrl+C`로 종료한다.
+`Map assistant ready at http://127.0.0.1:8012 (planner + knowledge)`가 보이면 준비된 것이다. 모델 로드에는 수십 초 걸릴 수 있다. 별도 터미널에서 `Invoke-RestMethod http://127.0.0.1:8012/health`로 상태를 확인한다. 서버는 `Ctrl+C`로 종료한다.
 
-감수한 지식 카드로 질문에 답하는 서버 경로는 `--knowledge`를 추가해 켠다. 기본값은 꺼짐이며 JSON 머리글에서 `"reviewed": true`인 카드가 필요하다.
+서버는 기본으로 지도 명령을 계획하고 감수 카드에 근거해 사용법 질문에 답한다. 시작하려면 `knowledge/cards/`에 JSON 머리글의 `"reviewed": true`가 설정된 카드가 한 장 이상 있어야 한다.
 
 **서버 코드를 수정하면 반드시 재시작한다.** 서버는 시작할 때 코드를 한 번만 읽는다. 옛 서버가 포트 8012를 계속 잡고 있으면(Windows는 같은 포트에 둘이 붙을 수 있다) 새 서버를 띄워도 요청이 옛 서버로 가서 옛 동작이 나온다. 재시작 전에 확인한다.
 

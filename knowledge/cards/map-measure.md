@@ -34,7 +34,7 @@
 
 ### 사용 순서
 
-측정 메뉴를 열고 필요한 측정 유형을 고른 뒤 지도에서 점이나 영역을 지정한다.
+측정 메뉴를 열고 측정 유형을 고른다. 거리는 지도에서 점을 차례로 지정하고, 면적은 영역을 그려 지정한다.
 
 ### 입력과 제한
 
@@ -76,7 +76,7 @@ Use it to inspect a distance or the size of an area on the map.
 
 ### How to use it
 
-Open the measurement menu, choose a measurement type, and pick points or an area on the map.
+Open the measurement menu and choose a type. For distance, pick points one after another; for area, draw the region.
 
 ### Inputs and limits
 

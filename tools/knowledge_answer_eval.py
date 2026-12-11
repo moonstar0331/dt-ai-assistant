@@ -19,9 +19,9 @@ from knowledge_answer import (CARD_CHARS, E5_FLOOR, SECTION_BUDGETS, create_know
                               internal_identifier, language, messages_for, sensitive, source_card)
 from knowledge_retrieval import CARDS, card_payloads, parse_card
 from knowledge_retrieval_eval import DEV, DEV_SHA256, questions_from, snapshot_hash
-from map_planner import MAX_TEXT
+from map_planner import MAX_TEXT, Planner
 from measure_llama_server import LlamaServer, OUTPUT_TOKENS
-from serve_map_assistant import INFERENCE_TIMEOUT, create_server, plan_for_mode
+from serve_map_assistant import INFERENCE_TIMEOUT, create_plan, create_server
 
 ROOT = Path(__file__).resolve().parents[1]
 REGRESSION = ROOT / "data/knowledge/plan-regression.jsonl"
@@ -188,10 +188,10 @@ def render_report(rows, regression, reviewed, digest, raised_limit):
     for id_, path, old, new, same in regression:
         lines.append(f"| {id_} | {path} | {old} | {new} | {'일치' if old == new and same else '차이'} |")
     lines.extend(["", "## E-25.4 연결", "",
-                  "서버는 현재 --knowledge로 지식 경로를 켠다. answer에는 빈 steps·candidates와 답 문자열, "
+                  "서버는 지식 답변을 기본 제공한다. answer에는 빈 steps·candidates와 답 문자열, "
                   "sources(카드 id와 한·영 제목), 선택적 open.service가 들어간다. no_answer에는 빈 목록과 "
-                  "reason(api, out_of_scope, no_source)이 들어간다. 앱에서 새 타입을 표시하고 실제 감수 카드를 "
-                  "준비한 뒤 서버의 기본값을 켜짐으로 전환한다."])
+                  "reason(api, out_of_scope, no_source)이 들어간다. 지식 경로를 거치지 않는 비교는 평가 도구의 "
+                  "별도 플래너로 실행한다."])
     return "\n".join(lines) + "\n"
 
 
@@ -332,8 +332,8 @@ def main():
             source_sets, stress = prompt_preflight(llama, source)
             print("카드 프롬프트 크기 시험 완료", flush=True)
         model, trace = MeasuredModel(llama), {}
-        with loopback(plan_for_mode(llama)) as off_port, loopback(
-                plan_for_mode(model, index, observe=trace.update)) as on_port:
+        with loopback(Planner(llama).plan) as off_port, loopback(
+                create_plan(model, index, observe=trace.update)) as on_port:
             records, truncated = [], None
             for row in questions:
                 trace.clear()

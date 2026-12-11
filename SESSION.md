@@ -68,6 +68,46 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-11 15:11 · Codex · E-25.4 지도 앱 지식 답변 표시와 서버 플래그 제거
+- 한 일: 앱은 새 응답의 필드·빈 목록·길이·사유를 엄격히 검증하고 답을 평문으로 표시한다. 출처 제목은 한국어 응답에 한국어, 영어·아랍어 응답에 영어를 표시한다. 메시지별 [열기]는 한 단계 `service.open`을 기존 실행기에 넘겨 세션과 현재 허용된 카탈로그를 확인하고 패널 준비를 기다린다. 답이 들어올 때 입력창 포커스를 옮기지 않으며, 진행 중에도 다음 문장을 작성할 수 있다. 서버는 별도 플래그 없이 감수 카드 색인을 초기화하며 감수 카드가 없으면 시작 오류를 낸다.
+- 지도 앱 변경 파일: `map-sdk/src/components/shell/AssistantChat/assistantPlan.ts`, `assistantResponse.ts`, `AssistantChat.tsx`, `AssistantChat.css`, `map-sdk/src/i18n/messages.ts`, `tests/map-assistant-knowledge.test.mjs`. 새 시험은 기존 `.gitignore`의 `/tests/**/*.test.mjs` 규칙에 해당해 Git에서 추적되지 않는다.
+- 서버 변경 파일: `tools/serve_map_assistant.py`, `tools/test_serve_map_assistant.py`, `tools/test_knowledge_answer.py`, `tools/knowledge_answer_eval.py`(비교용 순수 플래너 호출 유지), `README.md`, `docs/plans.md`, `SESSION.md`.
+- 앱 검증: `node --test tests/map-assistant-knowledge.test.mjs` 6개 통과. `npx --no-install tsc -p map-sdk/tsconfig.json --noEmit --pretty false` 출력은 작업 전후 동일했다. 기존 TS2353은 `CesiumManager.ts(252,13)`·`BasemapProvider.ts(24,9)`·`LayerFactory.ts(68,17)`의 `enablePickFeatures` 3건이다. 변경한 TypeScript·TSX·시험 파일 ESLint 오류 0건.
+- 서버 검증: `python -m unittest discover -s tools -p "test_*.py"` 66개 통과. `build_knowledge_cards.py --check` 20장, `check_registry.py --check-sources` 기능 32개·소스 36개, `validate_p4_set.py verify` P4 잠금 일치. 동결 코드·카드·레지스트리·파일 입력 등 45개 SHA-256과 개발 질문·명령 회귀 LF 해시가 작업 전후 일치했다.
+- 통합 확인: 실제 Qwen·CPU E5·실카탈로그를 가짜 인증 루프백에 붙였다. 응답 본문을 메모리에서 Node의 실제 앱 파서로 전달했다. 설명 `answer`(일조 출처와 서비스 키 확인), API `no_answer(api)`, 범위 밖 입력 `no_answer(no_source)`, 보충 사례 kd-018 `no_answer(out_of_scope)`가 모두 HTTP 200 및 파싱 통과했다. 검증용 프로세스는 종료됐다.
+- 한계와 남은 확인: 로그인한 브라우저에서 실제 화면·포커스·패널 동작을 확인한다. 아랍어 원어민 검수 필요 항목은 출처·열기 라벨과 API·범위 밖·자료 없음 안내다. 서울 날씨 입력은 현재 서버에서 `no_source`라 자료 없음 안내를 표시하며, `out_of_scope`가 반환된 경우에만 범위 밖 전용 문구가 표시된다.
+
+**사용자 브라우저 확인**
+
+서버 저장소에서 `.\.ai-poc\llm-venv\Scripts\python.exe tools\serve_map_assistant.py --auth-url <지도 앱의 user-context 주소>`를 실행한다. 서버에 `(planner + knowledge)`가 표시되면 지도 앱 저장소의 PowerShell에서 `$env:VITE_USE_LOCAL_SDK='true'`를 설정하고 `pnpm dev`로 실행한다. 로그인 후 Assistant를 연다.
+
+| 입력 또는 조작 | 확인할 화면과 동작 |
+| --- | --- |
+| 일조 분석이 뭐야? | 답과 `출처: 일조 분석`. 카탈로그 표시 이름과 함께 [열기]가 보인다(한국어 표시 이름이 일조 분석이면 [일조 분석 열기]). |
+| 토공량 분석에서 기준고는 어떻게 정해? | 기준고 안내와 토공량 분석 출처가 보인다. |
+| What does the viewshed analysis show? | 영어 답과 `Source: …`가 보인다. |
+| 레이어 목록은 어떤 API로 불러와? | `API 정보는 이 도우미가 안내하지 않습니다.`가 보인다. |
+| 오늘 서울 날씨 알려줘 | 지도 동작이나 실행 버튼 없이 안내만 보인다. 이번 실제 서버 응답에서는 `이 질문에 답할 자료를 찾지 못했습니다.`가 나온다. |
+| 메디나 빌딩 보여줘 | 이전처럼 메디나 빌딩 레이어가 켜진다. |
+| 일조 분석 열고 격자 5로 설정해줘 | 복합 계획 미리보기가 나오며 Enter로 실행한다. |
+| 일조 답변 수신 후 키보드로 [열기] 조작 | 답 수신 직후 바로 다음 문장을 입력할 수 있다. Tab 또는 Shift+Tab으로 [열기]에 닿고 Enter나 Space로 일조 패널을 연다. |
+
+### 2026-12-11 · Claude · 측정 카드 수정 확인과 E-25.4 요청문 작성
+- 사용자가 `map-measure.md` `사용 순서`에 거리/면적 구분을 반영했다. 영어 문장 첫 글자가 빠져 있던 오타(`pen the measurement menu`)를 `Open`으로 한 글자만 고쳤다(사용자 문장 외 변경 없음). 머리글·`reviewed` 값 보존, `--check` 통과, 시험 66개 통과.
+- 재확인(실제 카드·실제 모델): kd-024는 해결(거리에 영역 안내가 사라지고 "점을 하나씩 클릭"). kd-006은 영역 안내 없음, 화면 이름은 `[거리]`로 안내(실제 `[평면 거리]`와 다름, 경미). **kd-015는 식별자 검사 오탐으로 여전히 거절** → E-25.3c 후보로 남김.
+- 요청문 `docs/codex-request-e25-4-app.md`: 지도 앱이 `answer`·`no_answer`를 파싱·표시(출처 줄, [열기] 버튼은 기존 `executePlan` 경로 재사용, 실행 시점 카탈로그에서 키 재확인, 입력 포커스 유지, 세 언어 고정 문구), 서버 `--knowledge` 플래그 제거(지식 답변 기본 동작), Node·Python 시험, 실제 서버 응답을 앱 파서에 넣는 통합 확인, 사용자 브라우저 확인 목록.
+- 알아 둘 점: 지도 앱의 예전 assistant 시험은 사용자가 삭제했고 `.gitignore`의 `/tests/**/*.test.mjs`가 새 시험을 무시한다(요청문에 보고하도록 명시). 앱의 `tsc`에는 `develop`에서 온 기존 오류 3건이 있어 새 오류 0건으로 판정한다.
+- 변경 파일: `knowledge/cards/map-measure.md`(영문 오타 1글자), `docs/codex-request-e25-4-app.md`, `SESSION.md`. 커밋 전.
+
+### 2026-12-11 · Claude · E-25.3b(답변 품질 개선) 독립 검증
+- 한 일: Codex 커밋 `b7b589d` 검증. 시험 66개, 카드 검사, 레지스트리, P4 잠금, 동결 해시, 개발용 질문·회귀 문장 해시 모두 통과. 카드 본문이 바뀐 것은 사용자가 보강한 `map-measure`, `sunlight-analysis`뿐이고 Codex는 카드를 수정하지 않았다.
+- 재현(저장소의 실제 카드 20장, 임시 사본 없음): 지식 경로 27문장의 결정·원인·인용이 보고서와 같고 답 12개가 원문까지 12/12 일치. 20장×한·영 프롬프트 40건에서 백틱·도구 id·camelCase 0건, 숫자 범위(일조 1~20, 토공 -500~9000) 유지, 일조 신규 한계 문장이 프롬프트에 포함됨. 답·출처 내부 식별자 0건. 지연 P50 1.36초·최대 1.57초, 프롬프트 토큰 최대 1,384. 섹션 예산은 언어별로 재설정됐고 상한 초과 시 자르지 않고 `CardBudgetError`로 막는 구조다.
+- 기준: 9 충족(0건), 10 충족(잘림 0, 최대 1,646토큰), 3·4·5·6·7 충족, 8 충족하나 15/16→12/16으로 하락(기준선 정확히 12), 2는 **미달(소폭)**.
+- 기준 2 판정(답 원문 12개): 정확 10개. 문제 2개 — kd-024(아랍어, 거리 측정에 "점이나 영역"을 선택하라고 안내, 원인은 측정 카드 영어 `사용 순서`의 "points or an area"), kd-006(맞는 방향이나 화면 이름이 `[평면 거리]`인데 `[거리]`라고 안내, 경미). 이전의 문제 6개 중 kd-004·kd-013은 거절로 바뀌었고 kd-015는 식별자 검사에 걸려 거절됐으며 kd-006은 영역 안내가 사라졌다.
+- 새로 생긴 손실: 거절이 늘었다. kd-004·kd-013은 카드에 "계획 건물은 알 수 없다"는 한계 문장이 들어갔는데도 모델이 `answerable=false`로 보류해 사용자에게는 "자료에 없음"으로 보인다(카드가 알려 주는 정보를 못 전달). kd-015(배경 지도 변경)는 답의 일반 영어 단어(basemap 등)가 입력 이름과 겹쳐 `internal_identifier`로 거절되는 오탐으로 보인다. kd-003은 검색 한계(E-25.2부터).
+- 다음에 할 일: ① 사용자가 측정 카드 영어·한국어 `사용 순서`에 거리/면적 구분을 추가 ② (선택) E-25.3c 소규모: 식별자 검사를 카드 본문에 쓰인 일반 단어는 제외, 한계 문장이 있는 질문에는 "이 분석으로는 알 수 없다"로 답하게 하는 지시 ③ E-25.4(지도 앱) 착수.
+- 결정 필요: E-25.3c를 E-25.4 전에 할지.
+
 ### 2026-12-11 09:58 · Codex · E-25.3b 지식 답변 프롬프트 정리와 단일 평가
 - 한 일: 생성 사실에서 도구 id·입력 라벨·공통 서비스 열기를 제거하고 제목·설명·범위·단위·사전 조건을 보존했다. 한국어와 영어 섹션에 별도 예산을 두고 상한을 넘으면 카드와 섹션으로 진단한다. 답 및 출처 제목에 내부 식별자가 있으면 `no_answer(no_source)`이며 사용자에게 보이는 카드 이름은 허용한다.
 - 바꾼 파일: `tools/knowledge_answer.py`, `tools/test_knowledge_answer.py`, `tools/knowledge_answer_eval.py`, `data/knowledge/dev-reports/e25-3b-answers.md`, `docs/plans.md`, `SESSION.md`.

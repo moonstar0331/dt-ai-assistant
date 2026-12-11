@@ -22,25 +22,34 @@ VALID_PLAN = {"decision": "plan", "steps": [{"tool": "layer.show", "args": {"lay
 
 
 class ServerEngineTest(unittest.TestCase):
-    def test_cli_serves_the_planner(self):
+    def test_cli_enables_knowledge_without_a_flag(self):
         argv = ["serve_map_assistant.py", "--auth-url", "http://127.0.0.1:8000/dt-back-auth/api/get/user-context"]
-        with patch.object(sys, "argv", argv), redirect_stdout(StringIO()), \
+        with patch.object(sys, "argv", argv), redirect_stdout(StringIO()) as stdout, \
                 patch.object(serve_map_assistant, "create_server") as server, \
+                patch("knowledge_answer.create_knowledge_index") as index, \
                 patch("measure_llama_server.LlamaServer") as llama:
+            index.return_value.search.return_value = []
             serve_map_assistant.main()
             server.assert_called_once()
+            index.assert_called_once_with()
             llama.assert_called_once_with("A", request_timeout=serve_map_assistant.INFERENCE_TIMEOUT)
-            self.assertTrue(callable(server.call_args.kwargs["plan"]))
+            handler = server.call_args.kwargs["plan"]
+            body = {"text": "What does sunlight analysis show?", "surface": "map",
+                    "state": {"assetServiceOpen": False, "selectedCity": None, "today": "2026-12-11"},
+                    "catalog": {"layers": [], "basemaps": [], "services": []}}
+            self.assertEqual(handler(body), {"decision": "no_answer", "steps": [], "candidates": [], "reason": "no_source"})
+            index.return_value.search.assert_called_once_with(body["text"], k=3)
+            self.assertIn("(planner + knowledge)", stdout.getvalue())
 
     def test_cli_rejects_removed_engine_flags(self):
         argv = ["serve_map_assistant.py", "--auth-url", "http://127.0.0.1:8000/dt-back-auth/api/get/user-context"]
-        for flag, value in (("--engine", "v3"), ("--mode", "hybrid"), ("--device", "cpu"),
-                            ("--base", "local"), ("--checkpoint", "local")):
-            with self.subTest(flag=flag), patch.object(sys, "argv", argv + [flag, value]), \
+        for flag in (("--engine", "v3"), ("--mode", "hybrid"), ("--device", "cpu"),
+                            ("--base", "local"), ("--checkpoint", "local"), ("--knowledge",)):
+            with self.subTest(flag=flag), patch.object(sys, "argv", argv + list(flag)), \
                     redirect_stderr(StringIO()) as stderr, self.assertRaises(SystemExit) as failure:
                 serve_map_assistant.main()
             self.assertEqual(failure.exception.code, 2)
-            self.assertIn(flag, stderr.getvalue())
+            self.assertIn(flag[0], stderr.getvalue())
 
 
 class OfflineEvaluatorCompatibilityTest(unittest.TestCase):
