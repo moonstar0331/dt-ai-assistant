@@ -5,7 +5,7 @@ from xml.etree import ElementTree
 
 from knowledge_answer import routing_text
 from park_statistics import CITY_TITLES, requested_city
-from schema_catalog import ROOT, read_table
+from schema_catalog import ROOT, read_erd, read_table
 
 MAPPER_ID = "getStatisticsParkByClassification"
 JOINS = (
@@ -16,6 +16,20 @@ JOINS = (
      "right": "ncdt.bbMunicipalityS", "rightColumn": "ORIGINALLA",
      "sql": 'LEFT JOIN "bbMunicipalityS" AS m ON d."ORIGINALLA" = m."ORIGINALLA"'},
 )
+
+
+# Question templates per kind. Each one must route to the topic its kind promises, which semantic_questions verifies.
+QUESTION_TEMPLATES = {
+    "quantity": {"ko": "{city}에 공원이 몇 개 있어?", "en": "How many parks are in {city}?",
+                 "ar": "كم عدد الحدائق في {city}؟"},
+    "definition": {"ko": "공원 통계의 집계 기준은 뭐야?", "en": "What are the counting rules for parks?",
+                   "ar": "كيف يتم حساب الحدائق؟"},
+    "duplicates": {"ko": "공원 중복 행은 어떻게 구분해?", "en": "How are duplicate parks told apart?",
+                   "ar": "كيف يتم التعامل مع تكرار الحدائق؟"},
+    "metadata": {"ko": "공원 데이터에는 어떤 항목이 있어?", "en": "What fields does the parks data have?",
+                 "ar": "ما هي حقول بيانات الحدائق؟"},
+}
+EXPECTED_TOPIC = {"quantity": "quantity", "definition": "definition", "duplicates": "definition", "metadata": "metadata"}
 
 
 def park_mapper_sql(path):
@@ -64,7 +78,22 @@ class AssistantInspector:
             "semantic": {key: definition[key] for key in ("id", "dimensions", "definition", "entity_key_candidate")},
             "mapper": {"source": definition["source"], "id": MAPPER_ID, "sql": self.mapper_sql},
             "joins": [],
+            "erd": None,
         }
+        self.questions = self.semantic_questions(schema)
+        source = ddl_path if ddl_path is not None else ROOT.parent / dataset["source"]
+        try:
+            erd = read_erd(source)
+        except (OSError, ValueError):
+            erd = None
+        if erd is not None:
+            tables = {table["name"] for table in erd["tables"]}
+            erd["relations"] = [{**relation, "kind": "foreign"} for relation in erd["relations"]]
+            # The statistics query joins tables that the DDL does not link with a foreign key.
+            erd["relations"] += [{"name": None, "kind": "query", "from": join["left"], "fromColumns": [join["leftColumn"]],
+                                  "to": join["right"], "toColumns": [join["rightColumn"]]}
+                                 for join in JOINS if {join["left"], join["right"]} <= tables]
+            self.catalog["erd"] = {key: value for key, value in erd.items() if key != "ddl_sha256"}
         if schema.metadata_status == "verified" and self.mapper_sql:
             source = ddl_path if ddl_path is not None else ROOT.parent / dataset["source"]
             tables = {metadata["table"]: metadata}
@@ -79,10 +108,34 @@ class AssistantInspector:
                 return
             self.catalog["joins"] = [{key: value for key, value in join.items() if key != "sql"} for join in JOINS]
 
+    @staticmethod
+    def semantic_questions(schema):
+        """Derive suggested questions from the semantic layer; each must route to the answer path it promises."""
+        definition = schema.definition
+        wanted = [("definition", definition["id"]), ("metadata", schema.dataset["id"])]
+        if definition["entity_key_candidate"]:
+            wanted.insert(1, ("duplicates", definition["id"]))
+        questions = []
+        for kind, source in wanted:
+            text = QUESTION_TEMPLATES[kind]
+            if all(schema.topic(routing_text(text[lang])) == EXPECTED_TOPIC[kind] for lang in text):
+                questions.append({"id": kind, "kind": kind, "source": source, "text": text})
+        return questions
+
+    def suggested_questions(self, cities):
+        quantity = QUESTION_TEMPLATES["quantity"]
+        metric = self.schema.definition["id"]
+        asked = [{"id": f"quantity-{code}", "kind": "quantity", "source": metric, "city": code,
+                  "text": {lang: quantity[lang].format(city=CITY_TITLES[code][lang]) for lang in quantity}}
+                 for code in CITY_TITLES if code in cities
+                 and all(requested_city(routing_text(quantity[lang].format(city=CITY_TITLES[code][lang]))) == code
+                         for lang in quantity)]
+        return asked + self.questions
+
     def inspect(self, question, cities):
         examples = [CITY_TITLES[city] for city in CITY_TITLES if city in cities]
         if not question:
-            return {**self.catalog, "cities": examples, "preview": None}
+            return {**self.catalog, "cities": examples, "preview": None, "suggestedQuestions": self.suggested_questions(cities)}
         normalized = routing_text(question)
         city = requested_city(normalized)
         if self.schema.topic(normalized) != "quantity" or city is None:
@@ -98,4 +151,4 @@ class AssistantInspector:
             preview = {"status": "ready", "dataset": self.schema.dataset["id"],
                        "metric": self.schema.definition["id"], "city": CITY_TITLES[city],
                        "parameters": [{"placeholder": "$1", "name": "amanaCode", "value": city}], "sql": sql}
-        return {**self.catalog, "cities": examples, "preview": preview}
+        return {**self.catalog, "cities": examples, "preview": preview, "suggestedQuestions": self.suggested_questions(cities)}

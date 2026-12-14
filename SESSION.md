@@ -62,6 +62,14 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-14 · Claude · E-31 관리 화면: 새 탭, 전체 ERD, 시맨틱 레이어 추천 질문
+- 한 일: 관리 버튼이 채팅 모달 대신 새 탭(`?assistantManagement=1&locale=`)을 연다. `/inspect`가 DDL 전체 ERD(`erd`: 143개 테이블·FK 71개 + 통계 SQL 조인 2개를 `kind: query`로 구분)와 `suggestedQuestions`(시맨틱 정의의 지표·집계 기준·고유 키·데이터 항목 + 호출자 허용 도시, 한·영·아랍어)를 추가로 준다. 추천 질문은 서버가 기존 답변 경로(`schema.topic`, `requested_city`)로 라우팅을 확인한 것만 내보낸다. 프론트는 SVG ERD(PK/FK 표시, 확대·이동, 검색, 선택 시 연결 강조)를 직접 그린다. 새 의존성 없음.
+- 바꾼 파일: `tools/schema_catalog.py`(`collect_erd`·`read_erd`), `tools/assistant_inspector.py`, 프론트 `AssistantChat/{AssistantChat,AssistantManagement,AssistantErd}.tsx`, `assistantErdLayout.ts`, `assistantManagementTab.ts`, `assistantManagementMessages.ts`, `AssistantChat.css`, `src/main.tsx`, `src/assistant-management/*`(새 페이지)
+- 검증(실행한 것만): 서버 `unittest discover` → 84개 통과 / `read_erd` → 테이블 143·FK 71 / 레이아웃 스크립트 → 143개 배치·겹침 0·관계선 73/73 / `eslint` 변경 파일 → 오류 없음 / `node --test` assistant 테스트 → 12개 통과 / Edge(Playwright)로 새 탭 페이지에 `/inspect` 응답을 모의해 렌더링 → 페이지 오류 0, 테이블 143·관계선 73, 검색·강조 동작 확인.
+- 검증하지 못한 것: 실제 플랫폼 관리자 로그인으로 관리 버튼 → 새 탭 흐름, 비관리자 접근 차단(서버 401/403 로직은 기존 그대로). `pnpm build`는 기존 `BasemapProvider.ts`의 `enablePickFeatures` 타입 오류로 `tsc -b` 단계에서 실패한다(이번 변경과 무관, develop에도 있음).
+- 다음에 할 일: 관리자 계정으로 실제 새 탭 흐름 확인. 서버 시험에 `erd`·`suggestedQuestions` 케이스 추가(승인 후).
+- 결정 필요: 채팅 첫 화면 추천 질문도 시맨틱 레이어에서 만들지(관리자 전용 `/inspect`와 별개로 공개 엔드포인트 필요). `/inspect` 응답이 약 290KB로 커져 SQL 미리보기 요청마다 ERD를 다시 받는다 — 필요하면 `erd`를 별도 엔드포인트로 분리.
+
 ### 2026-12-14 11:08 · Codex · E-29·E-30 추천 질문과 AI Assistant 관리 화면
 - 한 일: 첫 채팅에 수정 가능한 추천 문구를 표시하고 공원 필터는 현재 세션의 자산 메뉴로 판단했다. 관리자 화면에서 개발 DDL의 공원 항목 및 유일 키, 매퍼 조인, 공원 통계 시멘틱 정의, 매퍼 SQL을 표시한다. SQL 미리보기는 공원 건수 질문에서 도시를 검증해 바인딩 값과 집계 SQL을 제공한다.
 - 바꾼 파일: 지도 앱 `AssistantChat/` 모듈과 `vite.config.ts`, `tools/assistant_inspector.py`, `tools/schema_catalog.py`, `tools/schema_knowledge.py`, `tools/serve_map_assistant.py`, 기존 서버 시험과 실행 안내.

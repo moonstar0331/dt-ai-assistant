@@ -139,6 +139,73 @@ def read_table(path, qualified_name):
     return {**collect_table(raw.decode("utf-8-sig"), qualified_name), "ddl_sha256": sha256(raw).hexdigest()}
 
 
+TYPE_END = {"NOT", "NULL", "DEFAULT", "PRIMARY", "UNIQUE", "REFERENCES", "CHECK", "CONSTRAINT", "GENERATED", "COLLATE"}
+
+
+def qualified_name(tokens, offset, default_schema):
+    """Read `[schema.]table` at offset and return (name, next offset)."""
+    first = identifier(tokens[offset])
+    if len(tokens) > offset + 2 and tokens[offset + 1].group() == "." and identifier(tokens[offset + 2]):
+        return f"{first}.{identifier(tokens[offset + 2])}", offset + 3
+    return f"{default_schema}.{first}", offset + 1
+
+
+def column_list(tokens, offset):
+    columns = [identifier(part[0]) if len(part) == 1 else None for part in item_list(tokens, offset)]
+    return columns if columns and all(columns) else None
+
+
+def collect_erd(sql):
+    """Collect every table with its columns, primary keys and foreign keys from a schema snapshot."""
+    tables, relations = {}, []
+
+    def constraint(table, item):
+        words = [token.group().upper() for token in item]
+        name = identifier(item[1]) if words[:1] == ["CONSTRAINT"] else None
+        offset = 2 if name else 0
+        if words[offset:offset + 2] == ["PRIMARY", "KEY"] and words[offset + 2:offset + 3] == ["("]:
+            tables[table]["primaryKey"] = column_list(item, offset + 2) or []
+        elif words[offset:offset + 2] == ["FOREIGN", "KEY"] and words[offset + 2:offset + 3] == ["("]:
+            local = column_list(item, offset + 2)
+            close = next(index for index in range(offset + 3, len(item)) if item[index].group() == ")")
+            if local and words[close + 1:close + 2] == ["REFERENCES"]:
+                target, after = qualified_name(item, close + 2, table.split(".")[0])
+                remote = column_list(item, after) if words[after:after + 1] == ["("] else None
+                if remote:
+                    relations.append({"name": name, "from": table, "fromColumns": local, "to": target, "toColumns": remote})
+
+    for tokens in statements(sql):
+        words = [token.group().upper() for token in tokens[:10]]
+        if words[:2] == ["CREATE", "TABLE"]:
+            offset = 5 if words[2:5] == ["IF", "NOT", "EXISTS"] else 2
+            table, after = qualified_name(tokens, offset, "public")
+            if tokens[after].group() != "(":
+                continue
+            tables[table] = {"name": table, "columns": [], "primaryKey": []}
+            for item in item_list(tokens, after):
+                if item[0].group().upper() in TABLE_CONSTRAINT:
+                    constraint(table, item)
+                elif column := identifier(item[0]):
+                    end = next((index for index in range(1, len(item)) if item[index].group().upper() in TYPE_END), len(item))
+                    kind = sql[item[1].start():item[end - 1].end()] if end > 1 else ""
+                    tables[table]["columns"].append({"name": column, "type": kind})
+        elif words[:2] == ["ALTER", "TABLE"]:
+            offset = 3 if words[2:3] == ["ONLY"] else 2
+            table, after = qualified_name(tokens, offset, "public")
+            if table in tables and tokens[after].group().upper() == "ADD" and tokens[after + 1].group().upper() == "CONSTRAINT":
+                constraint(table, tokens[after + 1:])
+    keys = {table: set(entry["primaryKey"]) for table, entry in tables.items()}
+    for entry in tables.values():
+        entry["columns"] = [{**column, "pk": column["name"] in keys[entry["name"]]} for column in entry["columns"]]
+    known = [relation for relation in relations if relation["to"] in tables]
+    return {"tables": list(tables.values()), "relations": known}
+
+
+def read_erd(path):
+    raw = path.read_bytes()
+    return {**collect_erd(raw.decode("utf-8-sig")), "ddl_sha256": sha256(raw).hexdigest()}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ddl", type=Path, default=PLATFORM_DDL)
