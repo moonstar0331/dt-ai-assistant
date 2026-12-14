@@ -93,6 +93,68 @@ class KnowledgeAnswerTest(unittest.TestCase):
         self.index.search.assert_not_called()
         self.plan.assert_not_called()
 
+    def test_verified_domains_offer_existing_service_buttons_for_explicit_guidance(self):
+        asset_card = CARDS / "asset-analysis.md"
+        (self.folder / asset_card.name).write_bytes(asset_card.read_bytes())
+        handler = KnowledgeAnswer(self.plan, self.model, self.index, schema_knowledge=SchemaKnowledge.load())
+        services = [
+            {"key": "asset-menu", "names": ["Asset Analysis"]},
+            {"key": "sunlight-menu", "names": ["Sunlight Analysis"], "sunlight": True},
+        ]
+        body = {**self.body, "catalog": {**self.body["catalog"], "services": services}}
+        cases = (
+            ("메카의 공원 분포를 지도에서 보고 싶어", "asset-menu", "asset-analysis"),
+            ("How can I find schools on the map?", "asset-menu", "asset-analysis"),
+            ("أريد عرض توزيع الحدائق على الخريطة", "asset-menu", "asset-analysis"),
+            ("건물 주변의 일조를 확인하고 싶어", "sunlight-menu", "sunlight-analysis"),
+            ("Which service should I use to check sunlight around buildings?", "sunlight-menu", "sunlight-analysis"),
+            ("أريد تحليل ضوء الشمس حول المباني", "sunlight-menu", "sunlight-analysis"),
+        )
+        for question, key, card in cases:
+            with self.subTest(question=question):
+                result = handler.handle({**body, "text": question})
+                self.assertEqual(result["decision"], "answer")
+                self.assertEqual(result["open"], {"service": key})
+                self.assertEqual(result["steps"], [])
+                self.assertEqual([item["id"] for item in result["sources"]], [card])
+        self.model.complete.assert_not_called()
+        self.plan.assert_not_called()
+
+    def test_semantic_guidance_respects_current_menu_scope_and_existing_routing(self):
+        asset_card = CARDS / "asset-analysis.md"
+        (self.folder / asset_card.name).write_bytes(asset_card.read_bytes())
+        handler = KnowledgeAnswer(self.plan, self.model, self.index, schema_knowledge=SchemaKnowledge.load(),
+                                  observe=self.trace)
+        asset = {"key": "asset-menu", "names": ["Asset Analysis"]}
+        base = self.body["catalog"]
+        self.index.search.return_value = []
+        question = "메카의 공원 분포를 지도에서 보고 싶어"
+        for services in ([], [{**asset, "names": ["Unrelated service"]}], [asset, {**asset, "key": "second-menu"}]):
+            result = handler.handle({**self.body, "text": question, "catalog": {**base, "services": services}})
+            self.assertNotIn("open", result)
+
+        body = {**self.body, "catalog": {**base, "services": [asset]}}
+        result = handler.handle({**body, "text": "공원과 학교의 위치를 지도에서 보고 싶어"})
+        self.assertNotIn("open", result)
+        result = handler.handle({**body, "text": "I don't want to see parks on the map."})
+        self.assertNotIn("open", result)
+        result = handler.handle({**body, "text": "메카에서 공원을 지도에 보여줘"})
+        self.assertEqual(result, self.plan.return_value)
+        self.assertEqual(self.trace.call_args.args[0]["route"], "plan")
+        result = handler.handle({**body, "text": "메카에 공원이 몇 개야?"})
+        self.assertNotIn("open", result)
+        self.assertEqual(self.trace.call_args.args[0]["route"], "schema")
+
+        self.model.complete.return_value = self.completion({
+            "answerable": True, "answer": "공원 식별값과 공원 분류 항목이 있습니다.", "sources": ["park-data"],
+        })
+        result = handler.handle({**body, "text": "공원 컬럼을 어떻게 확인해?"})
+        self.assertEqual(result["decision"], "answer")
+        self.assertNotIn("open", result)
+        result = handler.handle({**body, "text": "공원 데이터의 분포를 지도에서 보고 싶어"})
+        self.assertEqual(result["sources"][0]["id"], "park-data")
+        self.assertEqual(result["open"], {"service": "asset-menu"})
+
     def test_schema_counts_are_declined_without_a_model_or_map_action(self):
         handler = KnowledgeAnswer(self.plan, self.model, self.index, schema_knowledge=SchemaKnowledge.load(),
                                   observe=self.trace)

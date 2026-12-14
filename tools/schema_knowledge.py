@@ -233,6 +233,19 @@ class SchemaKnowledge:
         topic = self.other_topic(normalized) if length else None
         return SchemaMatch(other.id, topic) if topic else None
 
+    def verified_domain_for_service(self, normalized):
+        """Resolve a service question even when it has no field or metric topic."""
+        if self.layer is None:
+            return None
+        candidates = {name for name, domain in self.layer.domains.items()
+                      if any(re.search(alias_pattern(alias), normalized) for alias in domain["aliases"])}
+        if self.index is not None and (named := self.index.domain_for(normalized)):
+            candidates.add(named)
+        if len(candidates) != 1:
+            return None
+        name = candidates.pop()
+        return name if self.layer.status[name] == "verified" else None
+
     @staticmethod
     def other_topic(normalized):
         """The topic of a question about a domain whose statistic is not executable."""

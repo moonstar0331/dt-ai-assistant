@@ -10,7 +10,7 @@ import unicodedata
 
 from build_knowledge_cards import END, SECTIONS, START, unique_object
 from knowledge_retrieval import CARDS, KnowledgeIndex, card_payloads, parse_card
-from map_planner import ASSET_NAMES, PlanError, normalize, parse_body
+from map_planner import ASSET_NAMES, SUNLIGHT_HINTS, PlanError, normalize, parse_body
 from park_statistics import CITY_REQUIRED, STATS_SOURCE, format_count, requested_city
 from schema_knowledge import ANSWER_DOMAIN, COUNT_UNAVAILABLE, DOMAIN_COUNT_UNAVAILABLE
 
@@ -80,6 +80,41 @@ SERVICE_TAGS = {
     "visibility-los": ("visibilityMenu", "viewpoint"),
 }
 NUMBER = re.compile(r"(?<![\d.])[-+]?\d+(?:\.\d+)?(?!\d)")
+
+
+SERVICE_GUIDANCE_INTENT = re.compile(
+    r"보고\s*싶|확인하고\s*싶|찾고\s*싶|분석하고\s*싶|확인하려면|보려면|어떻게\s*(?:보|봐|확인|찾|분석)"
+    r"|어디서\s*(?:보|볼|봐|확인|찾)|(?:어떤|무슨)\s*(?:서비스|메뉴|분석)|(?:서비스|메뉴)\s*추천"
+    r"|\b(?:how (?:do|can|should) i|where (?:do|can) i|which (?:service|tool|analysis)|"
+    r"(?:want|would like) to (?:see|find|view|check|analy[sz]e|look))\b"
+    r"|كيف\s+[اأإ](?:عرض|رى|جد|حدد|تحقق|حلل)|[اأإ]ين\s+[اأإ](?:رى|جد)"
+    r"|[اأإ]ريد\s+(?:رؤية|عرض|معرفة|تحليل)|[اأإ]ي\s+(?:خدمة|[اأإ]داة)"
+)
+SERVICE_DETAILS_ONLY = re.compile(
+    r"컬럼|필드|스키마|(?:데이터|테이블)\s*항목|(?:지도|분석|서비스)(?:는|를|은|을)?\s*(?:없이|빼고|제외)"
+    r"|보고\s*싶지|추천하지\s*말"
+    r"|\b(?:columns?|fields?|schema|without (?:a |the )?(?:map|analysis|service)|(?:do not|don't) (?:want|recommend))\b"
+    r"|مخطط|[اأإ]عمدة|حقول|بدون\s+(?:خريطة|تحليل|خدمة)|لا\s+[اأإ]ريد"
+)
+FACILITY_MAP_PURPOSE = re.compile(r"지도|분포|위치|\b(?:maps?|distribution|locations?|located)\b|الخريط[ةه]|توزيع|مواقع|موقع")
+SUNLIGHT_PURPOSE = re.compile("|".join(re.escape(normalize(hint)) for hint in SUNLIGHT_HINTS))
+SEMANTIC_SERVICE_RULES = {
+    "asset-park": ("asset-analysis", FACILITY_MAP_PURPOSE, {
+        "ko": "자산 분석에서 조회 가능한 도시를 선택한 뒤 시설 유형을 공원으로 고르면, 지도에서 공원 위치를 확인할 수 있습니다.",
+        "en": "In Asset Analysis, select an available city and filter by parks to see their locations on the map.",
+        "ar": "في تحليل الأصول، اختر مدينة متاحة ثم حدد نوع المرفق «الحدائق» لعرض مواقعها على الخريطة.",
+    }),
+    "asset-facility": ("asset-analysis", FACILITY_MAP_PURPOSE, {
+        "ko": "자산 분석에서 조회 가능한 도시와 시설 유형을 선택하면, 해당 시설의 위치를 지도에서 확인할 수 있습니다.",
+        "en": "In Asset Analysis, select an available city and facility type to see matching locations on the map.",
+        "ar": "في تحليل الأصول، اختر مدينة متاحة ونوع المرفق لعرض المواقع المطابقة على الخريطة.",
+    }),
+    "building": ("sunlight-analysis", SUNLIGHT_PURPOSE, {
+        "ko": "일조 분석에서 건물 주변의 영역을 지도에 그리고, 날짜와 시간대를 정한 뒤 일조를 확인할 수 있습니다.",
+        "en": "In Sunlight Analysis, draw the area around the building and choose a date and time range to check sunlight.",
+        "ar": "في تحليل ضوء الشمس، ارسم المنطقة حول المبنى وحدد التاريخ والنطاق الزمني للتحقق من ضوء الشمس.",
+    }),
+}
 
 
 def language(text):
@@ -310,12 +345,19 @@ class KnowledgeAnswer:
         path = route_normalized(normalized, match.topic if match else None)
         trace = {"route": path, "model_calls": 0}
         try:
-            if path == "plan":
-                return self.plan(body)
             if path == "api_notice":
                 return self.no_answer("api")
+            guidance = self.semantic_service_guidance(text, normalized, match, catalog["services"])
             if path == "schema":
-                return self.schema_answer(text, match, trace, read_park_count)
+                response = self.schema_answer(text, match, trace, read_park_count)
+                if guidance and response["decision"] == "answer":
+                    response["open"] = guidance["open"]
+                return response
+            if guidance:
+                trace["route"] = "knowledge"
+                return guidance
+            if path == "plan":
+                return self.plan(body)
             return self.answer(text, catalog, trace)
         finally:
             if self.observe is not None:
@@ -324,6 +366,33 @@ class KnowledgeAnswer:
     @staticmethod
     def no_answer(reason):
         return {"decision": "no_answer", "steps": [], "candidates": [], "reason": reason}
+
+    def semantic_service_guidance(self, text, normalized, match, services):
+        schema = self.schema_knowledge
+        if (schema is None or not services or (match and match.topic != "metadata")
+                or MAP_COMMAND.search(normalized) or not SERVICE_GUIDANCE_INTENT.search(normalized)
+                or SERVICE_DETAILS_ONLY.search(normalized)):
+            return None
+        domain = schema.verified_domain_for_service(normalized)
+        rule = SEMANTIC_SERVICE_RULES.get(domain)
+        if rule is None or (match and match.domain != domain):
+            return None
+        card_id, purpose, instructions = rule
+        if not purpose.search(normalized):
+            return None
+        suggestion = open_service([card_id], services)
+        lang = language(text)
+        if suggestion is None or lang is None:
+            return None
+        card_path = self.index.cards_dir / f"{card_id}.md"
+        try:
+            card = source_card(card_path, card_path.read_bytes(), lang)
+        except (FileNotFoundError, CardBudgetError):
+            return None
+        if card is None:
+            return None
+        return {"decision": "answer", "steps": [], "candidates": [], "answer": instructions[lang],
+                "sources": [{"id": card.id, "title": card.title}], "open": suggestion}
 
     def schema_answer(self, text, match, trace, read_park_count):
         lang = language(text)
