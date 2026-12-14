@@ -338,7 +338,13 @@ class KnowledgeAnswer:
         if status in {"drift", "unavailable"}:
             trace["cause"] = "schema_" + status
             return self.no_answer("no_source")
-        tables = self.schema_knowledge.table_passages(domain, routing_text(text)) if topic == "metadata" else []
+        if topic == "definition":
+            tables = self.schema_knowledge.definition_passages(domain, routing_text(text))
+            if tables == []:
+                trace["cause"] = "no_definition"
+                return self.no_answer("no_source")
+        else:
+            tables = self.schema_knowledge.table_passages(domain, routing_text(text)) if topic == "metadata" else []
         if tables:
             sources = {passage.id: Source(passage.id, passage.title, safe_text(passage.text.get(lang) or passage.text["en"]),
                                           passage.identifiers) for passage in tables}

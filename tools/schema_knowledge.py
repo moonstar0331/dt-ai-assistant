@@ -7,6 +7,7 @@ import re
 
 from build_knowledge_cards import CARD_ID
 from schema_catalog import read_table
+from schema_definitions import domain_definition, table_definition
 from schema_retrieval import SchemaIndex
 from semantic_layer import SemanticLayer, localized
 
@@ -111,6 +112,14 @@ def table_passage(dataset):
     return SchemaPassage(dataset["id"], source_title(dataset["title"]), text, frozenset(identifiers))
 
 
+DEFINITION_TITLE = {"ko": "{title} 행·고유 키", "en": "{title} rows and keys", "ar": "{title} الصفوف والمفاتيح"}
+
+
+def definition_passage(passage_id, title, text, identifiers):
+    return SchemaPassage(f"{passage_id}-definition", source_title({lang: DEFINITION_TITLE[lang].format(title=title[lang]) for lang in title}),
+                         text, identifiers)
+
+
 @dataclass(frozen=True)
 class DomainKnowledge:
     """A domain without an executable statistic: it answers field and meaning questions only."""
@@ -150,6 +159,8 @@ class SchemaKnowledge:
         self.layer = layer
         self.others = {other.id: other for other in others}
         self.index = index
+        self.keys = ({table["name"]: table for domain in layer.catalog["domains"] for table in domain["tables"]}
+                     if layer is not None and layer.catalog is not None else {})
         self.datasets = ({item["id"]: item for domain in layer.domains.values() for item in domain["datasets"]}
                          if layer is not None else {})
         technical_fields = {key for key, label in fields.items()
@@ -197,19 +208,45 @@ class SchemaKnowledge:
             return SchemaMatch(ANSWER_DOMAIN, topic)
         # A table title named verbatim identifies the domain better than a broad alias does.
         named = self.index.domain_for(normalized) if self.index is not None else None
-        if named and METADATA.search(normalized) and not USAGE.search(normalized):
-            return SchemaMatch(named, "metadata")
+        if named and (topic := self.other_topic(normalized)) in {"metadata", "definition"}:
+            return SchemaMatch(named, topic)
         found = [(other.alias_length(normalized), other) for other in self.others.values()]
         length, other = max(found, key=lambda item: item[0], default=(0, None))
-        if not length:
-            return None
+        topic = self.other_topic(normalized) if length else None
+        return SchemaMatch(other.id, topic) if topic else None
+
+    @staticmethod
+    def other_topic(normalized):
+        """The topic of a question about a domain whose statistic is not executable."""
+        if DEFINITION.search(normalized):
+            return "definition"
         if FIELD_QUANTITY.search(normalized):
-            return SchemaMatch(other.id, "metadata")
+            return "metadata"
         if OTHER_QUANTITY.search(normalized):
-            return SchemaMatch(other.id, "quantity")
+            return "quantity"
         if METADATA.search(normalized) and not USAGE.search(normalized):
-            return SchemaMatch(other.id, "metadata")
+            return "metadata"
         return None
+
+    def definition_passages(self, domain, normalized):
+        """Row and key passages for the tables a question names, else for the domain; None keeps the park definition."""
+        keys = self.index.tables(normalized, domain) if self.index is not None else []
+        if domain == ANSWER_DOMAIN:
+            keys = [key for key in keys if key != self.dataset["id"]]
+            if not keys:
+                return None
+        if not self.keys:
+            return []
+        passages = []
+        for key in keys:
+            dataset = self.datasets[key]
+            passages.append(definition_passage(key, dataset["title"], table_definition(dataset, self.keys[dataset["table"]]),
+                                               table_passage(dataset).identifiers))
+        if passages:
+            return passages
+        other = self.others[domain]
+        tables = [self.keys[item["table"]] for item in self.layer.domains[domain]["datasets"]]
+        return [definition_passage(domain, other.title, domain_definition(other.title, tables), other.passage.identifiers)]
 
     def table_passages(self, domain, normalized):
         """Passages of the tables a field question names, or [] to use the domain-level passage."""

@@ -62,6 +62,12 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-14 · Claude · E-34 DDL에서 얻는 테이블 행·고유 키 정의
+- 한 일: DDL 기본 키·유니크 제약으로 테이블별·도메인별 "행과 고유 키" 정의를 시작 시 계산(`schema_definitions.py`), 공원 외 도메인과 테이블 지정 정의 질문(중복·집계 기준·고유 식별)에 답하도록 라우터·답변 경로 확장, 도메인별 중복 행 추천 질문 추가.
+- 바꾼 파일: `tools/schema_definitions.py`(신규), `tools/schema_knowledge.py`, `tools/knowledge_answer.py`, `tools/assistant_inspector.py`, `docs/plans.md`
+- 검증(실행한 것만): `unittest discover` 84 OK; 카드·레지스트리 검사 통과; 도메인 매칭 28·부정 12·테이블 지정·오선택 0; 모의 모델로 정의 답변·식별자 거부 확인
+- 다음에 할 일: 서버 재시작 후 실제 Qwen으로 확인, 테이블별 별칭(가로등 등) 여부 결정
+- 결정 필요: 없음
 ### 2026-12-14 · Claude · E-33 스키마 테이블·컬럼 단위 검색
 - 한 일: `SchemaIndex`로 질문이 가리키는 테이블 선택(제목 그대로 → 드문 컬럼 라벨), 선택된 테이블의 전체 컬럼 라벨을 근거로 답변. 테이블 제목이 도메인 별칭보다 우선, 별칭 없이 제목만 나와도 도메인 라우팅. 실제 E5로 퍼지 검색을 측정했으나 오선택 때문에 채택하지 않음(계획서에 기록). E-33 계획서 작성.
 - 바꾼 파일: `tools/schema_retrieval.py`(신규), `tools/schema_knowledge.py`, `tools/knowledge_answer.py`, `docs/plans.md`

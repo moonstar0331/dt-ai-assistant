@@ -22,9 +22,14 @@ QUESTION_TEMPLATES = {
     "metadata": {"ko": "공원 데이터에는 어떤 항목이 있어?", "en": "What fields does the parks data have?",
                  "ar": "ما هي حقول بيانات الحدائق؟"},
 }
-# Field question for every other domain; {term} is one of the domain's own aliases.
-DOMAIN_QUESTION = {"ko": "{term} 데이터에는 어떤 항목이 있어?", "en": "What fields does the {term} data have?",
-                   "ar": "ما هي حقول بيانات {term}؟"}
+# Questions asked of every other domain; {term} is one of the domain's own aliases.
+DOMAIN_QUESTIONS = {
+    "metadata": {"ko": "{term} 데이터에는 어떤 항목이 있어?", "en": "What fields does the {term} data have?",
+                 "ar": "ما هي حقول بيانات {term}؟"},
+    "duplicates": {"ko": "{term} 데이터는 중복 행을 어떻게 구분해?", "en": "How are duplicate rows told apart in the {term} data?",
+                   "ar": "كيف يتم التعامل مع تكرار صفوف {term}؟"},
+}
+DOMAIN_TOPIC = {"metadata": "metadata", "duplicates": "definition"}
 SCRIPT = {"ko": re.compile(r"[가-힣]"), "en": re.compile(r"[A-Za-z]"), "ar": re.compile(r"[\u0600-\u06FF]")}
 EXPECTED_TOPIC = {"quantity": "quantity", "definition": "definition", "duplicates": "definition", "metadata": "metadata"}
 
@@ -134,19 +139,18 @@ class AssistantInspector:
 
     @staticmethod
     def domain_questions(schema):
-        """One field question per other domain, worded with the domain's own aliases and verified against the router."""
+        """Field and duplicate-row questions per other domain, worded with its aliases and verified against the router."""
         questions = []
         for domain in schema.others.values():
-            text = {}
-            for lang, script in SCRIPT.items():
-                term = next((alias for alias in domain.aliases if script.search(alias) and (lang != "en" or alias.isascii())), None)
-                if term is None:
-                    break
-                text[lang] = DOMAIN_QUESTION[lang].format(term=term)
-            else:
-                if all(schema.match(routing_text(text[lang])) == SchemaMatch(domain.id, "metadata") for lang in text):
-                    questions.append({"id": f"metadata-{domain.id}", "kind": "metadata", "source": domain.id,
-                                      "domain": domain.id, "text": text})
+            terms = {lang: next((alias for alias in domain.aliases if script.search(alias) and (lang != "en" or alias.isascii())), None)
+                     for lang, script in SCRIPT.items()}
+            if None in terms.values():
+                continue
+            for kind, templates in DOMAIN_QUESTIONS.items():
+                text = {lang: templates[lang].format(term=terms[lang]) for lang in templates}
+                if all(schema.match(routing_text(text[lang])) == SchemaMatch(domain.id, DOMAIN_TOPIC[kind]) for lang in text):
+                    source = domain.id if kind == "metadata" else f"{domain.id}-definition"
+                    questions.append({"id": f"{kind}-{domain.id}", "kind": kind, "source": source, "domain": domain.id, "text": text})
         return questions
 
     def suggested_questions(self, cities):
