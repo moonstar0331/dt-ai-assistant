@@ -10,8 +10,11 @@ KSA 디지털 트윈 지도에서 사용법을 물어보고 자연어로 기능�
 | --- | --- | --- |
 | “메디나 빌딩 보여줘” | 레이어 후보를 좁혀 `layer.show` 계획을 만들고, 도구 이름과 인자, 레이어 키를 검증한다. | 현재 세션과 카탈로그를 다시 확인하고 레이어를 표시한다. 여러 단계면 미리보기를 보여 준다. |
 | “일조 분석은 뭘 보여줘?” | 감수된 지식 카드에서 근거를 찾아 짧은 설명과 출처를 만든다. | 답과 출처를 표시한다. 해당 분석 메뉴를 이용할 수 있으면 사용자가 누를 수 있는 열기 버튼도 표시한다. |
+| “공원 데이터에는 어떤 항목이 있어?” | 공원 메타데이터를 검색해 항목의 의미와 확인할 수 있는 범위를 설명한다. 공원 통계 용어의 정의도 검색한다. | 답과 출처를 표시한다. |
 
-첫 실행은 아래 PowerShell 안내를 따른다. 로컬 문서가 있는 작업 폴더에서는 [LLM 입문 안내](docs/guide-llm-beginners.md), 흐름과 코드를 함께 볼 때는 [아키텍처 그림](docs/map-assistant-architecture.html)을 읽는다. E-26 스키마 RAG와 시맨틱 레이어의 범위는 [작업 계획 요약](docs/plans.md#e-26-스키마-rag와-시맨틱-레이어-구현-제안)에 있다.
+첫 실행은 아래 PowerShell 안내를 따른다. 로컬 문서가 있는 작업 폴더에서는 [LLM 입문 안내](docs/guide-llm-beginners.md), 흐름과 코드를 함께 볼 때는 [아키텍처 그림](docs/map-assistant-architecture.html)을 읽는다.
+
+지도 사용법은 E-25 지식 RAG가 답한다. E-26의 첫 범위는 공원 데이터의 항목과 집계 단위를 설명한다. 실제 공원 수는 조회 범위와 집계 기준 확인 후 연결할 후속 기능이다. [E-26 구현 계획과 단계별 학습 내용](docs/schema-rag-semantic-layer-plan.md)
 
 ## 어떤 파일을 열면 되는가
 
@@ -20,6 +23,7 @@ KSA 디지털 트윈 지도에서 사용법을 물어보고 자연어로 기능�
 | 서버 시작, 인증과 HTTP 요청 처리 확인 | [tools/serve_map_assistant.py](tools/serve_map_assistant.py) |
 | 명령의 대상 검색, 실행 계획, 인자 검증 확인 | [tools/map_planner.py](tools/map_planner.py), [도구 레지스트리](registry/features.json), [레지스트리 스키마](registry/SCHEMA.md) |
 | 사용법이나 분석 설명 수정 | [knowledge/cards](knowledge/cards/), [카드 작성 안내](knowledge/README.md), [질문 분기·답변 코드](tools/knowledge_answer.py), [카드 검색 코드](tools/knowledge_retrieval.py) |
+| 공원 데이터 항목이나 집계 설명 수정 | [스키마 메타데이터](knowledge/schema/parks.json), [집계 용어 정의](knowledge/semantics/park-count.json), [검색 코드](tools/schema_knowledge.py) |
 | 레이어·메뉴 목록과 지도 실행기 확인 | [지도 앱의 AssistantChat](../KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/) |
 | 개발용 질문, 회귀 입력, 이전 평가 찾기 | [데이터 안내](data/README.md), [도구 안내](tools/README.md) |
 | 현재 작업 순서와 이전 결정 확인 | [작업 기록](SESSION.md), [작업 계획](docs/plans.md). 완료된 전환·기능 조사 문서는 `docs/history/`에서 찾는다. |

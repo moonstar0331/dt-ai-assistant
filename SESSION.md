@@ -14,6 +14,8 @@
 
 ## 현재 상태 (2026-12-14 기준)
 - 현재 지도 앱은 `/plan`을 호출한다. 로컬 Qwen3.5-4B가 명령을 계획하고 앱이 검증된 단계를 실행한다. 사용법 질문은 감수된 지식 카드 20장을 찾아 답한다. [실행과 코드 안내](README.md)
+- E-25 지식 RAG는 사용자 브라우저 확인을 포함해 로컬 PoC 범위에서 완료했다. 미공개 질문으로 답변 품질을 재는 E-25.5는 보류 상태다. [완료 범위와 평가 기록](docs/knowledge-rag-plan.md)
+- E-26의 공원 데이터 설명은 `/plan` 기본 경로에 연결했다. 공원 항목과 집계 단위를 설명하며 실제 수치 질문에는 조회 범위를 안내한다. [구현 계획과 단계별 학습 내용](docs/schema-rag-semantic-layer-plan.md)
 - RTX 3060 Ti 8GB의 로컬 개발 PoC다. 모델·가상환경은 `.ai-poc/`에 있다.
 - 초기 Qwen3-0.6B LoRA와 hybrid 기록은 [데이터 안내](data/README.md)와 [초기 결과](docs/poc-result.md)에 있다. 초기 T13 최종 평가는 미실행이다.
 
@@ -25,9 +27,8 @@
 
 | 과제 | 상태 |
 | --- | --- |
-| E-26 스키마 RAG와 시맨틱 레이어 | E-27 폴더 정리 다음 작업. 시설 데이터 메타데이터와 업무 정의부터 제안 단계. |
-| E-25.5 지식 답변의 잠긴 평가 | [평가 작성 안내](docs/e25-5-locked-test-guide.md). 평가 작성과 기준 확정 대기. |
-| 사용자 화면과 다국어 확인 | 서비스 닫기·지식 응답의 브라우저 확인과 아랍어 원어민 검수 남음. |
+| E-26.5 실제 읽기 조회 | 후속 검토. 데이터 정본, 고유 공원 수의 승인 기준, 기존 통계 API의 사용자별 조회 권한 확인 필요. |
+| 서비스 패널 닫기 점검 | 서비스 닫기의 브라우저 확인과 아랍어 문구 검수 남음. |
 
 ## 데이터 파생 관계 (확인된 것만)
 파일별 해시·원본·생성 방법과 파생 그래프, 검증·최종 평가 데이터 중복 검사 결과는 [data/MANIFEST.md](data/MANIFEST.md)에서 관리한다.
@@ -59,6 +60,20 @@
 | 2026-12-07 | 모든 task는 계획서 작성·사용자 승인 후 착수 | 사용자 요청 |
 
 ## 작업 로그 (최신이 위)
+
+### 2026-12-14 09:42 · Codex · E-26 공원 스키마 RAG와 집계 용어 설명 구현
+- 한 일: 사용자 요청에 따라 실습 없이 구현과 학습을 병행할 계획서를 작성했다. 공원 데이터 항목과 집계 정의의 검색을 `/plan`에 연결했다. 실제 공원 수 질문은 집계 도구를 호출하지 않고 현재 조회 범위를 안내한다.
+- 바꾼 파일: `knowledge/schema/parks.json`, `knowledge/semantics/park-count.json`, `tools/schema_knowledge.py`, `tools/knowledge_answer.py`, `tools/serve_map_assistant.py`, `tools/test_knowledge_answer.py`, `README.md`, `knowledge/README.md`, `tools/README.md`, E-26 계획서와 관련 로컬 안내, `SESSION.md`.
+- 검증(실행한 것만): Python 시험 77개와 지도 앱 Node 시험 12개 통과. 로컬 Qwen의 루프백 HTTP로 한·영 항목 설명, 집계 정의, 수량 보류, 기존 일조 사용법 응답 5건의 경로와 출처 확인. 지식 카드 20장, P4 잠금 해시, 문서 링크 146개 확인.
+- 다음에 할 일: E-26.5 실제 집계 조회 연결 여부를 검토한다.
+- 결정 필요: 고유 공원 수의 업무 기준, 계획 공원 포함 여부, 통계 API를 호출할 사용자별 조회 범위.
+
+### 2026-12-14 09:21 · Codex · E-25 지식 RAG를 로컬 PoC 완료로 정리
+- 한 일: 사용자 요청에 따라 지식 카드, 근거 답변, 채팅 출처와 분석 열기, 기존 브라우저 확인까지를 E-25 완료 범위로 기록했다. E-25.5 미공개 질문 평가 자료에는 보류 상태를 붙이고 열린 과제에서 제외했다.
+- 바꾼 파일: `README.md`, `SESSION.md`, `docs/plans.md`, `docs/knowledge-rag-plan.md`, `docs/e25-5-locked-test-guide.md`, `docs/codex-request-e25-5-locked-test-tools.md`, `docs/map-assistant-architecture.html`, `docs/llm-agent-concepts.html`.
+- 검증(실행한 것만): 로컬 링크 92개와 계획·README 앵커 확인, `build_knowledge_cards.py --check` 카드 20장 일치, `git diff --check` 통과.
+- 다음에 할 일: E-26 스키마 RAG와 시맨틱 레이어.
+- 결정 필요: 없음.
 
 ### 2026-12-14 09:13 · Codex · E-27 현재 지도 AI Assistant 중심으로 폴더 정리
 - 한 일: README와 입문 안내를 현재 `/plan` 명령·지식 답변 흐름에 맞췄다. 데이터·도구 안내를 추가하고 완료된 조사 문서 3개와 개별 플래너 실험 2개를 하위 폴더로 옮겼다. 찾을 수 없는 E-26 상세 문서 링크는 계획서 요약으로 연결했다.

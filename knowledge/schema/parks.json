@@ -1,0 +1,19 @@
+{
+  "id": "park-data",
+  "table": "asset.asset_park",
+  "source": "asset-analysis/partner-back-asset/local-infra/db/init/10_schema.sql",
+  "title": {"ko": "공원 데이터 항목", "en": "Park dataset fields"},
+  "aliases": ["공원", "공원시설", "parks", "park", "الحدائق", "حدائق", "الحديقة", "حديقة", "منتزه", "المنتزهات"],
+  "fields": {
+    "park_unq_ID": {"ko": "공원 식별값", "en": "park identifier"},
+    "amanacode": {"ko": "도시 단위 조회 코드", "en": "city-level lookup code"},
+    "DISTRICTBALADI": {"ko": "행정구역을 연결하는 코드", "en": "district code used to link administrative areas"},
+    "geom": {"ko": "지도에서 공원 경계를 나타내는 면 형상", "en": "polygon geometry representing park boundaries on the map"},
+    "CLASSIFICATION": {"ko": "공원 분류", "en": "park classification"},
+    "planned_park": {"ko": "계획 공원 여부", "en": "planned-park indicator"}
+  },
+  "limits": {
+    "ko": "확인한 주요 항목을 설명합니다. 전체 항목 수, 도시별 보유 여부, 개별 공원 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+    "en": "This describes selected dataset fields. It does not establish the total number of fields, city coverage, individual park records, or the source refresh date."
+  }
+}

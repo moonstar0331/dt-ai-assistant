@@ -14,6 +14,7 @@ from knowledge_answer import (E5_FLOOR, CardBudgetError, KnowledgeAnswer, Source
 from knowledge_answer_eval import DEV, FIXTURE, REGRESSION, ROUTES, body_for, loopback, post
 from map_planner import Planner
 from knowledge_retrieval import card_payloads
+from schema_knowledge import SchemaKnowledge
 from serve_map_assistant import create_plan, main
 
 
@@ -63,6 +64,96 @@ class KnowledgeAnswerTest(unittest.TestCase):
         self.index.search.assert_not_called()
         self.model.complete.assert_not_called()
         self.plan.assert_not_called()
+
+    def test_schema_metadata_and_semantic_definitions_use_only_the_selected_passage(self):
+        handler = KnowledgeAnswer(self.plan, self.model, self.index, schema_knowledge=SchemaKnowledge.load(),
+                                  observe=self.trace)
+        cases = (
+            ("공원 데이터에는 어떤 항목이 있어?", "park-data", "공원 식별값과 지도 경계 항목이 있습니다."),
+            ("공원 자료의 행 수와 고유 공원 수는 어떻게 달라?", "park-count-definition",
+             "행 수는 각 행을 세고 고유 공원 수는 같은 공원을 한 번만 셉니다."),
+            ("What fields does the park dataset contain?", "park-data", "It includes park classification and boundaries."),
+            ("공원 데이터에는 필드가 몇 개야?", "park-data", "이 설명에는 전체 필드 수가 없습니다."),
+        )
+        for question, source_id, answer in cases:
+            with self.subTest(question=question):
+                self.model.complete.return_value = self.completion({
+                    "answerable": True, "answer": answer, "sources": [source_id],
+                })
+                result = handler.handle({**self.body, "text": question})
+                self.assertEqual(result["decision"], "answer")
+                self.assertEqual([source["id"] for source in result["sources"]], [source_id])
+                self.assertEqual(result["steps"], [])
+                self.assertNotIn("open", result)
+                messages, schema = self.model.complete.call_args.args
+                self.assertEqual(schema["properties"]["sources"]["items"]["enum"], [source_id])
+                self.assertNotIn("asset.asset_park", messages[1]["content"])
+                self.assertNotIn("park_unq_ID", messages[1]["content"])
+        self.index.search.assert_not_called()
+        self.plan.assert_not_called()
+
+    def test_schema_counts_are_declined_without_a_model_or_map_action(self):
+        handler = KnowledgeAnswer(self.plan, self.model, self.index, schema_knowledge=SchemaKnowledge.load(),
+                                  observe=self.trace)
+        for text, phrase in (("메디나에 공원이 몇 개야", "현재 공원 수를 조회할 수 없습니다"),
+                             ("메디나 공원 수를 보여줘", "현재 공원 수를 조회할 수 없습니다"),
+                             ("메디나 공원 수를 집계해줘", "현재 공원 수를 조회할 수 없습니다"),
+                             ("How many parks are in Madinah?", "totals are unavailable"),
+                             ("Show me how many parks are in Madinah", "totals are unavailable"),
+                             ("كم حديقة في المدينة؟", "غير متاح")):
+            with self.subTest(text=text):
+                result = handler.handle({**self.body, "text": text})
+                self.assertEqual(result["decision"], "answer")
+                self.assertIn(phrase, result["answer"])
+                self.assertEqual(result["steps"], [])
+                self.assertEqual(self.trace.call_args.args[0]["model_calls"], 0)
+        self.plan.assert_not_called()
+        self.index.search.assert_not_called()
+        self.model.complete.assert_not_called()
+
+    def test_new_schema_route_does_not_claim_usage_commands_or_other_datasets(self):
+        handler = KnowledgeAnswer(self.plan, self.model, self.index, schema_knowledge=SchemaKnowledge.load(),
+                                  observe=self.trace)
+        for text, expected in (("공원 데이터는 어떻게 봐?", "knowledge"),
+                               ("공원 데이터 보여줘", "plan"),
+                               ("공원 데이터 API 알려줘", "api_notice"),
+                               ("학교 데이터에는 어떤 항목이 있어?", "knowledge")):
+            with self.subTest(text=text):
+                self.model.complete.return_value = self.completion()
+                handler.handle({**self.body, "text": text})
+                self.assertEqual(self.trace.call_args.args[0]["route"], expected)
+        for path in (REGRESSION, DEV):
+            for line in path.read_bytes().splitlines():
+                row = json.loads(line)
+                expected = "plan" if path == REGRESSION else ROUTES.get(row["type"])
+                if expected is not None:
+                    with self.subTest(id=row["id"]):
+                        handler.handle({**self.body, "text": row["text"]})
+                        self.assertEqual(self.trace.call_args.args[0]["route"], expected)
+
+    def test_schema_answer_rejects_unavailable_facts_and_foreign_citations(self):
+        handler = KnowledgeAnswer(self.plan, self.model, self.index, schema_knowledge=SchemaKnowledge.load(),
+                                  observe=self.trace)
+        for source, answer, cause in (("park-data", "메디나에는 공원이 924개 있습니다.", "numbers"),
+                                      ("park-data", "공원 자료는 park_unq_ID를 사용합니다.", "internal_identifier"),
+                                      ("asset-analysis", "공원 자료에는 식별값이 있습니다.", "citations")):
+            with self.subTest(cause=cause):
+                self.model.complete.return_value = self.completion({
+                    "answerable": True, "answer": answer, "sources": [source],
+                })
+                result = handler.handle({**self.body, "text": "공원 데이터 항목이 뭐야?"})
+                self.assertEqual(result["decision"], "no_answer")
+                self.assertEqual(self.trace.call_args.args[0]["cause"], cause)
+
+    def test_schema_is_available_through_default_http_plan(self):
+        body = {**self.body, "text": "공원 데이터에는 어떤 항목이 있어?"}
+        self.model.complete.return_value = self.completion({
+            "answerable": True, "answer": "공원 식별값과 지도에서 쓰는 경계가 있습니다.", "sources": ["park-data"],
+        })
+        with loopback(create_plan(self.model, self.index)) as address:
+            status, result = post(address, body)[:2]
+        self.assertEqual(status, 200)
+        self.assertEqual(result["sources"][0]["id"], "park-data")
 
     def test_low_e5_never_uses_model(self):
         self.index.search.return_value = [("sunlight-analysis", .99, {"e5": E5_FLOOR - .001})]

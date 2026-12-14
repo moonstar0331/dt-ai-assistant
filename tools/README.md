@@ -13,6 +13,7 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 | [serve_map_assistant.py](serve_map_assistant.py) | `/plan` 요청을 받고 세션을 확인한다. 로컬 LLM, 플래너, 지식 카드 검색을 연결한다. |
 | [map_planner.py](map_planner.py) | 화면 상태와 카탈로그로 명령의 후보를 좁히고, 모델이 반환한 단계와 인자를 검증한다. |
 | [knowledge_answer.py](knowledge_answer.py), [knowledge_retrieval.py](knowledge_retrieval.py) | 명령과 질문을 구분하고, 관련 카드를 검색해서 답과 출처를 검증한다. |
+| [schema_knowledge.py](schema_knowledge.py) | 공원 메타데이터와 집계 용어의 연결을 검사하고, 질문에 맞는 설명 근거를 고른다. |
 | [planner_experiment.py](planner_experiment.py), [measure_llama_server.py](measure_llama_server.py) | 플래너가 쓰는 예시와 JSON 형식, 서버가 쓰는 llama.cpp 실행기를 제공한다. |
 | [catalog_retrieval.py](catalog_retrieval.py), [score_map_assistant.py](score_map_assistant.py) | 후보 검색과 E5 임베딩을 제공하고, 검색 모듈이 사용하는 읽기·집계 함수도 포함한다. |
 | [build_knowledge_cards.py](build_knowledge_cards.py) | 지식 카드의 공통 형식을 정의하고 레지스트리 기반 설명 블록을 검사하거나 갱신한다. |

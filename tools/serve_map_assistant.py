@@ -171,8 +171,10 @@ def create_server(address, verify_session, *, plan):
 def create_plan(llama, knowledge_index, *, observe=None):
     from knowledge_answer import KnowledgeAnswer
     from map_planner import Planner
+    from schema_knowledge import SchemaKnowledge
 
-    return KnowledgeAnswer(Planner(llama).plan, llama, knowledge_index, observe=observe).handle
+    return KnowledgeAnswer(Planner(llama).plan, llama, knowledge_index,
+                           schema_knowledge=SchemaKnowledge.load(), observe=observe).handle
 
 
 def main():

@@ -11,6 +11,7 @@ import unicodedata
 from build_knowledge_cards import END, SECTIONS, START, unique_object
 from knowledge_retrieval import CARDS, KnowledgeIndex, card_payloads, parse_card
 from map_planner import ASSET_NAMES, PlanError, normalize, parse_body
+from schema_knowledge import COUNT_UNAVAILABLE
 
 E5_FLOOR = 0.8596825
 ANSWER_TOKENS = 160
@@ -91,13 +92,24 @@ def language(text):
     return max(counts, key=counts.get) if any(counts.values()) else None
 
 
-def route(text, state, catalog):
-    normalized = normalize("".join(char for char in text if unicodedata.category(char) != "Mn"))
+def routing_text(text):
+    return normalize("".join(char for char in text if unicodedata.category(char) != "Mn"))
+
+
+def route_normalized(normalized, schema_topic=None):
     if API_TERMS.search(normalized):
         return "api_notice"
+    if schema_topic == "quantity":
+        return "schema"
     if MAP_COMMAND.search(normalized):
         return "plan"
+    if schema_topic is not None:
+        return "schema"
     return "knowledge" if QUESTION.search(normalized) else "plan"
+
+
+def route(text, state, catalog):
+    return route_normalized(routing_text(text))
 
 
 def safe_text(text):
@@ -283,21 +295,26 @@ def create_knowledge_index(cards_dir=CARDS, *, encoder=None):
 
 
 class KnowledgeAnswer:
-    def __init__(self, plan, llama, index, *, observe=None):
+    def __init__(self, plan, llama, index, *, schema_knowledge=None, observe=None):
         self.plan = plan
         self.llama = llama
         self.index = index
+        self.schema_knowledge = schema_knowledge
         self.observe = observe
 
     def handle(self, body):
-        text, state, catalog = parse_body(body)
-        path = route(text, state, catalog)
+        text, _, catalog = parse_body(body)
+        normalized = routing_text(text)
+        topic = self.schema_knowledge.topic(normalized) if self.schema_knowledge is not None else None
+        path = route_normalized(normalized, topic)
         trace = {"route": path, "model_calls": 0}
         try:
             if path == "plan":
                 return self.plan(body)
             if path == "api_notice":
                 return self.no_answer("api")
+            if path == "schema":
+                return self.schema_answer(text, topic, trace)
             return self.answer(text, catalog, trace)
         finally:
             if self.observe is not None:
@@ -306,6 +323,21 @@ class KnowledgeAnswer:
     @staticmethod
     def no_answer(reason):
         return {"decision": "no_answer", "steps": [], "candidates": [], "reason": reason}
+
+    def schema_answer(self, text, topic, trace):
+        lang = language(text)
+        trace["schema_topic"] = topic
+        if lang is None:
+            return self.no_answer("no_source")
+        if topic == "quantity":
+            passage = self.schema_knowledge.passages["definition"]
+            return {"decision": "answer", "steps": [], "candidates": [], "answer": COUNT_UNAVAILABLE[lang],
+                    "sources": [{"id": passage.id, "title": passage.title}]}
+        passage = self.schema_knowledge.passages[topic]
+        source = Source(passage.id, passage.title, safe_text(passage.text["ko" if lang == "ko" else "en"]),
+                        passage.identifiers)
+        trace["schema_source"] = source.id
+        return self.generate(text, {source.id: source}, lang, trace)
 
     def answer(self, text, catalog, trace):
         hits = self.index.search(text, k=3)
@@ -335,6 +367,13 @@ class KnowledgeAnswer:
         if not sources:
             trace["cause"] = "no_card"
             return self.no_answer("no_source")
+        response = self.generate(text, sources, lang, trace)
+        if response["decision"] == "answer":
+            if suggestion := open_service([source["id"] for source in response["sources"]], catalog["services"]):
+                response["open"] = suggestion
+        return response
+
+    def generate(self, text, sources, lang, trace):
         trace["model_calls"] = 1
         try:
             completion = self.llama.complete(messages_for(text, sources.values()), answer_schema(sources))
@@ -350,7 +389,4 @@ class KnowledgeAnswer:
         if failure is not None:
             trace["cause"] = failure
             return self.no_answer("no_source")
-        response = {"decision": "answer", "steps": [], "candidates": [], **parsed}
-        if suggestion := open_service([source["id"] for source in response["sources"]], catalog["services"]):
-            response["open"] = suggestion
-        return response
+        return {"decision": "answer", "steps": [], "candidates": [], **parsed}
