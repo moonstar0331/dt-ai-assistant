@@ -53,6 +53,11 @@ COUNT_UNAVAILABLE = {
 }
 
 
+def source_title(title):
+    """The /plan response contract carries Korean and English titles only."""
+    return {lang: title[lang] for lang in ("ko", "en")}
+
+
 @dataclass(frozen=True)
 class SchemaPassage:
     id: str
@@ -130,8 +135,8 @@ class SchemaKnowledge:
             for lang in dataset["title"]
         }
         self.passages = {
-            "metadata": SchemaPassage(dataset["id"], dataset["title"], schema_text, identifiers),
-            "definition": SchemaPassage(definition["id"], definition["title"], definition["definition"], identifiers),
+            "metadata": SchemaPassage(dataset["id"], source_title(dataset["title"]), schema_text, identifiers),
+            "definition": SchemaPassage(definition["id"], source_title(definition["title"]), definition["definition"], identifiers),
         }
 
     @classmethod
@@ -157,7 +162,7 @@ class SchemaKnowledge:
                             if not re.search(rf"\b{re.escape(field)}\b", label["en"], re.IGNORECASE)}
             text = {lang: domain_passage_text(other, lang) for lang in title}
             others.append(DomainKnowledge(name, title, tuple(other["aliases"]), layer.status[name],
-                                          SchemaPassage(name, title, text, frozenset(identifiers))))
+                                          SchemaPassage(name, source_title(title), text, frozenset(identifiers))))
         return cls(dataset, definition, metadata_status=layer.status[ANSWER_DOMAIN], metadata=metadata, layer=layer,
                    others=others)
 

@@ -62,6 +62,14 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-14 · Claude · 새 도메인 답변이 프런트 검증에서 거부되던 문제 수정
+- 원인: E-32.3에서 도메인 제목에 `ar`를 넣은 뒤 `/plan` 응답의 `sources[].title`에 `ar`가 섞여 프런트 `parsePlanReply`(제목 키가 정확히 ko·en)가 응답을 버리고 "요청을 정확히 해석하지 못했습니다"를 표시함. 공원 질문도 같은 영향.
+- 한 일: 근거 제목을 ko·en만 내보내도록 `source_title`로 제한(응답 계약 유지). 수량 안내 문구는 `ar` 제목을 별도로 사용.
+- 바꾼 파일: `tools/schema_knowledge.py`, `tools/knowledge_answer.py`
+- 검증(실행한 것만): `unittest discover` 84 OK; 모의 모델로 토지 이용·시설 수량·공원 항목/정의 응답의 sources 제목 키가 ko·en뿐임을 확인. 프런트 파서 자체는 실행하지 않고 키 조건만 대조.
+- 다음에 할 일: 서버 재시작 후 실계정으로 확인
+- 결정 필요: 없음
+
 ### 2026-12-14 · Claude · E-32.5 관리 화면 범위 구분 ERD와 도메인별 추천 질문
 - 한 일: `/inspect`에 테이블별 도메인·도메인 목록·질문별 도메인 추가, 나머지 10개 도메인의 항목 질문 생성(라우터 판정 통과분만). 프런트 관리 화면에서 질문을 도메인별로 묶고 ERD에 범위 안/밖 구분·범위만 보기 추가. 시설·NCBM 별칭 보강.
 - 바꾼 파일: `tools/assistant_inspector.py`, `knowledge/semantics/domains/{asset-facility,ncbm-statistics}.json`, `knowledge/semantics/translations/aliases.tsv`, `docs/plans.md`; front-map `AssistantErd.tsx`, `AssistantManagement.tsx`, `assistantErdLayout.ts`, `assistantManagementMessages.ts`, `AssistantChat.css`

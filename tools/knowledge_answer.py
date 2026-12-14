@@ -343,7 +343,7 @@ class KnowledgeAnswer:
         else:
             passage = self.schema_knowledge.others[domain].passage
             if topic == "quantity":
-                answer = DOMAIN_COUNT_UNAVAILABLE[lang].format(title=passage.title[lang])
+                answer = DOMAIN_COUNT_UNAVAILABLE[lang].format(title=self.schema_knowledge.others[domain].title[lang])
                 return {"decision": "answer", "steps": [], "candidates": [], "answer": answer,
                         "sources": [{"id": passage.id, "title": passage.title}]}
         source = Source(passage.id, passage.title, safe_text(passage.text.get(lang) or passage.text["en"]),
