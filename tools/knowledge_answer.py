@@ -11,6 +11,7 @@ import unicodedata
 from build_knowledge_cards import END, SECTIONS, START, unique_object
 from knowledge_retrieval import CARDS, KnowledgeIndex, card_payloads, parse_card
 from map_planner import ASSET_NAMES, PlanError, normalize, parse_body
+from park_statistics import CITY_REQUIRED, STATS_SOURCE, format_count, requested_city
 from schema_knowledge import COUNT_UNAVAILABLE
 
 E5_FLOOR = 0.8596825
@@ -302,7 +303,7 @@ class KnowledgeAnswer:
         self.schema_knowledge = schema_knowledge
         self.observe = observe
 
-    def handle(self, body):
+    def handle(self, body, *, read_park_count=None):
         text, _, catalog = parse_body(body)
         normalized = routing_text(text)
         topic = self.schema_knowledge.topic(normalized) if self.schema_knowledge is not None else None
@@ -314,7 +315,7 @@ class KnowledgeAnswer:
             if path == "api_notice":
                 return self.no_answer("api")
             if path == "schema":
-                return self.schema_answer(text, topic, trace)
+                return self.schema_answer(text, topic, trace, read_park_count)
             return self.answer(text, catalog, trace)
         finally:
             if self.observe is not None:
@@ -324,20 +325,37 @@ class KnowledgeAnswer:
     def no_answer(reason):
         return {"decision": "no_answer", "steps": [], "candidates": [], "reason": reason}
 
-    def schema_answer(self, text, topic, trace):
+    def schema_answer(self, text, topic, trace, read_park_count):
         lang = language(text)
         trace["schema_topic"] = topic
         if lang is None:
             return self.no_answer("no_source")
         if topic == "quantity":
-            passage = self.schema_knowledge.passages["definition"]
-            return {"decision": "answer", "steps": [], "candidates": [], "answer": COUNT_UNAVAILABLE[lang],
-                    "sources": [{"id": passage.id, "title": passage.title}]}
+            return self.park_count_answer(text, lang, trace, read_park_count)
+        if self.schema_knowledge.metadata_status in {"drift", "unavailable"}:
+            trace["cause"] = "schema_" + self.schema_knowledge.metadata_status
+            return self.no_answer("no_source")
         passage = self.schema_knowledge.passages[topic]
         source = Source(passage.id, passage.title, safe_text(passage.text["ko" if lang == "ko" else "en"]),
                         passage.identifiers)
         trace["schema_source"] = source.id
         return self.generate(text, {source.id: source}, lang, trace)
+
+    def park_count_answer(self, text, lang, trace, read_park_count):
+        if read_park_count is None:
+            passage = self.schema_knowledge.passages["definition"]
+            answer, source = COUNT_UNAVAILABLE[lang], {"id": passage.id, "title": passage.title}
+        else:
+            city = requested_city(routing_text(text))
+            if city is None:
+                trace["lookup_status"] = "unsupported_question"
+                answer = CITY_REQUIRED[lang]
+            else:
+                result = read_park_count(city)
+                trace["lookup_status"] = result.status
+                answer = format_count(result, city, lang)
+            source = STATS_SOURCE
+        return {"decision": "answer", "steps": [], "candidates": [], "answer": answer, "sources": [source]}
 
     def answer(self, text, catalog, trace):
         hits = self.index.search(text, k=3)

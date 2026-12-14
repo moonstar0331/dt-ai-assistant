@@ -20,4 +20,6 @@ E-25.3의 모델 답변에는 `reviewed: true`인 카드만 사용한다. 감수
 
 ## E-26 공원 데이터 설명
 
-[스키마 메타데이터](schema/parks.json)는 [플랫폼 DB 개발 DDL](../../KSA-MSA/ksa-platform-db/schema/dev/platform.sql#L239)의 `ncdt.asset_park`에서 확인한 공원 항목을 설명한다. [시맨틱 정의](semantics/park-count.json)는 자산 분석 통계 매퍼와 개발 스키마를 근거로 집계 단위와 차원 후보를 설명한다. 모델에는 한·영 사용자용 설명만 전달한다. 현재 정의의 `definition-only` 상태에서는 집계 의미를 설명한다.
+[스키마 메타데이터](schema/parks.json)는 [플랫폼 DB 개발 DDL](../../KSA-MSA/ksa-platform-db/schema/dev/platform.sql#L239)의 `ncdt.asset_park`에서 확인한 공원 항목을 설명한다. [시맨틱 정의](semantics/park-count.json)는 자산 분석 통계 매퍼와 개발 스키마를 근거로 집계 단위와 차원 후보를 설명한다.
+
+서버 시작 시 개발 DDL에서 컬럼, 제약, `COMMENT ON` 내용을 자동 수집한다. 수집한 정의로 사용자 설명의 필드와 집계 키를 대조한다. 원본 코멘트는 내부 메타데이터에서 확인할 수 있고, 모델 입력에는 정리한 한·영 설명을 사용한다. 저장소를 함께 복제하지 않은 환경에서는 기존 설명 파일을 읽는다. 실제 통계 건수 조회의 시작 옵션은 [README](../README.md#공원-통계-건수-조회까지-연결하기)에 있다.

@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 from build_knowledge_cards import CARD_ID, unique_object
+from schema_catalog import read_table
 
 KNOWLEDGE = Path(__file__).resolve().parents[1] / "knowledge"
 METADATA = re.compile(
@@ -54,7 +55,7 @@ class SchemaPassage:
 
 
 class SchemaKnowledge:
-    def __init__(self, dataset, definition):
+    def __init__(self, dataset, definition, *, metadata_status="curated"):
         fields, aliases = dataset["fields"], dataset["aliases"]
         if (not fields or not all(localized(label) for label in fields.values())
                 or not localized(dataset["limits"]) or not localized(definition["definition"])
@@ -72,6 +73,7 @@ class SchemaKnowledge:
             rf"(?<![a-z]){re.escape(alias.casefold())}(?![a-z])" if alias.isascii() else re.escape(alias)
             for alias in aliases
         ))
+        self.metadata_status = metadata_status
         technical_fields = {key for key, label in fields.items()
                             if not re.search(rf"\b{re.escape(key)}\b", label["en"], re.IGNORECASE)}
         identifiers = frozenset({dataset["table"], dataset["table"].rsplit(".", 1)[-1], *technical_fields})
@@ -85,11 +87,23 @@ class SchemaKnowledge:
         }
 
     @classmethod
-    def load(cls, folder=KNOWLEDGE):
+    def load(cls, folder=KNOWLEDGE, *, ddl_path=None):
         dataset = json.loads((folder / "schema/parks.json").read_text(encoding="utf-8"), object_pairs_hook=unique_object)
         definition = json.loads((folder / "semantics/park-count.json").read_text(encoding="utf-8"),
                                 object_pairs_hook=unique_object)
-        return cls(dataset, definition)
+        source = ddl_path if ddl_path is not None else KNOWLEDGE.parents[1] / dataset["source"]
+        metadata_status = "curated"
+        if ddl_path is not None or source.is_file():
+            try:
+                metadata = read_table(source, dataset["table"])
+            except (OSError, ValueError):
+                metadata_status = "unavailable"
+            else:
+                fields_match = set(dataset["fields"]) <= metadata["columns"].keys()
+                expected_key = set(definition["entity_key_candidate"])
+                key_matches = any(set(key) == expected_key for key in metadata["unique_keys"])
+                metadata_status = "verified" if fields_match and key_matches else "drift"
+        return cls(dataset, definition, metadata_status=metadata_status)
 
     def topic(self, normalized):
         if not self.domain.search(normalized):

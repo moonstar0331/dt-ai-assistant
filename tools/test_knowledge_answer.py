@@ -14,6 +14,7 @@ from knowledge_answer import (E5_FLOOR, CardBudgetError, KnowledgeAnswer, Source
 from knowledge_answer_eval import DEV, FIXTURE, REGRESSION, ROUTES, body_for, loopback, post
 from map_planner import Planner
 from knowledge_retrieval import card_payloads
+from schema_catalog import PLATFORM_DDL, collect_table, read_table
 from schema_knowledge import SchemaKnowledge
 from serve_map_assistant import create_plan, main
 
@@ -154,6 +155,44 @@ class KnowledgeAnswerTest(unittest.TestCase):
             status, result = post(address, body)[:2]
         self.assertEqual(status, 200)
         self.assertEqual(result["sources"][0]["id"], "park-data")
+
+    def test_postgres_ddl_collects_schema_and_comments_from_the_platform_snapshot(self):
+        if not PLATFORM_DDL.is_file():
+            self.skipTest("Platform DB repository is outside this checkout")
+        metadata = read_table(PLATFORM_DDL, "ncdt.asset_park")
+        self.assertIn(["park_unq_ID", "amanacode"], metadata["unique_keys"])
+        self.assertEqual(metadata["columns"]["amanaco"]["comment"], "geoserver param")
+        self.assertEqual(SchemaKnowledge.load().metadata_status, "verified")
+
+    def test_ddl_collector_handles_quoted_columns_and_comment_delimiters(self):
+        ddl = """
+        -- CREATE TABLE ncdt.parks (ignored text);
+        CREATE TABLE ncdt.parks ("park-ID" bigint, city text, area numeric(9, 2));
+        ALTER TABLE ONLY ncdt.parks ADD CONSTRAINT city_park UNIQUE (city, "park-ID");
+        COMMENT ON COLUMN ncdt.parks.city IS 'City''s scope; supplied by the dataset';
+        COMMENT ON COLUMN ncdt.parks.area IS 'Deprecated definition';
+        COMMENT ON COLUMN ncdt.parks.area IS NULL;
+        COMMENT ON TABLE ncdt.parks IS $desc$Park records; selected by city$desc$;
+        COMMENT ON COLUMN ncdt.other.city IS 'Not this table';
+        """
+        metadata = collect_table(ddl, "ncdt.parks")
+        self.assertEqual(metadata["comment"], "Park records; selected by city")
+        self.assertEqual(metadata["unique_keys"], [["city", "park-ID"]])
+        self.assertEqual(metadata["columns"]["city"]["comment"], "City's scope; supplied by the dataset")
+        self.assertEqual(metadata["columns"]["area"], {"ddl": "numeric(9, 2)", "comment": None})
+
+    def test_schema_drift_blocks_schema_text_but_keeps_other_knowledge(self):
+        ddl = self.folder / "changed.sql"
+        ddl.write_text("CREATE TABLE ncdt.asset_park (geom text);", encoding="utf-8")
+        schema = SchemaKnowledge.load(ddl_path=ddl)
+        self.assertEqual(schema.metadata_status, "drift")
+        handler = KnowledgeAnswer(self.plan, self.model, self.index, schema_knowledge=schema, observe=self.trace)
+        result = handler.handle({**self.body, "text": "공원 데이터에는 어떤 항목이 있어?"})
+        self.assertEqual(result["reason"], "no_source")
+        self.assertEqual(self.trace.call_args.args[0]["cause"], "schema_drift")
+        self.model.complete.assert_not_called()
+        self.model.complete.return_value = self.completion()
+        self.assertEqual(handler.handle(self.body)["decision"], "answer")
 
     def test_low_e5_never_uses_model(self):
         self.index.search.return_value = [("sunlight-analysis", .99, {"e5": E5_FLOOR - .001})]

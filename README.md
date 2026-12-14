@@ -14,7 +14,7 @@ KSA 디지털 트윈 지도에서 사용법을 물어보고 자연어로 기능�
 
 첫 실행은 아래 PowerShell 안내를 따른다. 처음 보는 사람에게는 [프로젝트와 아키텍처](docs/map-assistant-architecture.html), 구현과 공부를 병행할 때는 [개발자 학습 가이드](docs/llm-agent-concepts.html)에서 시작한다.
 
-지도 사용법은 E-25 지식 RAG가 답한다. E-26의 첫 범위는 공원 데이터의 항목과 집계 단위를 설명한다. 실제 공원 수는 조회 범위와 집계 기준 확인 후 연결할 후속 기능이다. [E-26 구현 계획과 단계별 학습 내용](docs/schema-rag-semantic-layer-plan.md)
+지도 사용법은 E-25 지식 RAG가 답한다. E-26은 플랫폼 개발 DDL에서 공원 정보를 수집하고 공원 데이터의 항목과 집계 단위를 설명한다. E-26.5를 설정하면 메카·메디나의 도시별 공원 통계 건수를 기존 자산 분석 API에서 조회한다. [E-26 구현 계획과 단계별 학습 내용](docs/schema-rag-semantic-layer-plan.md)
 
 ## 어떤 파일을 열면 되는가
 
@@ -95,6 +95,19 @@ pnpm dev
 서비스 문장은 지도 앱이 보내는 서비스 목록에 해당 분석 메뉴가 있어야 통한다. 서비스 이름은 카탈로그 기준이라 화면에서는 `Shadow Analysis`(Sunlight 메뉴)처럼 영어 이름으로 열릴 수 있다. 영역·관측점 지정은 사람이 하고, 어시스턴트는 입력값 설정과 실행만 한다.
 
 설명 경로는 “일조 분석은 뭘 보여줘?”처럼 질문한 뒤 답변 아래 출처를 확인한다. 사용할 수 있는 서비스이면 열기 버튼도 나타날 수 있다.
+
+#### 공원 통계 건수 조회까지 연결하기
+
+Assistant 서버를 시작할 때 기존 인증 서비스와 같은 출처에 있는 자산 통계 API 주소를 `--asset-stats-url`로 지정한다. 일반 구성원으로 검증할 때는 플랫폼 사용자 컨텍스트의 `role.menus`에서 자산 분석 메뉴의 `remotePath`를 확인해 `--asset-menu-path`에 함께 지정한다. 서버는 승인 상태, 실효 도시, 해당 메뉴 읽기 권한을 확인한다. 승인된 관리자는 사용자 컨텍스트의 도시 범위를 따른다.
+
+```powershell
+$assetStats = "http://localhost:8000/dtcloud-partner/asset/api/asset/statistics"
+& $py tools\serve_map_assistant.py --auth-url http://localhost:8000/dt-back-auth/api/get/user-context --asset-stats-url $assetStats
+```
+
+위 주소는 두 API가 같은 로컬 출처로 연결된 환경의 예다. 해당 환경에서 쓰는 주소를 적용한다. “메디나에 공원이 몇 개야?”처럼 한 도시를 명시하면 계획 공원이 포함된 통계 행의 합계와 조회 시각을 반환한다. 연결 정보가 없으면 수량 조회 안내를 표시한다.
+
+기본 DDL 소스는 공원 메타데이터에 기록한 `KSA-MSA/ksa-platform-db/schema/dev/platform.sql`이다. 플랫폼 DB 저장소가 함께 있으면 서버 시작 시 DDL과 코멘트를 수집해 항목과 복합 키를 검증한다. 다른 개발용 DDL은 `--schema-ddl`로 지정한다. 내부 메타데이터 수집 결과는 `& $py tools\schema_catalog.py`로 확인한다.
 
 ### 3. 자주 만나는 오류
 | 증상 | 원인과 해결 |

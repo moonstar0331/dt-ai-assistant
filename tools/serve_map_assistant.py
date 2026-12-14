@@ -6,6 +6,7 @@ from http.client import HTTPException
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from pathlib import Path
 import sys
 from threading import BoundedSemaphore
 from urllib.error import HTTPError
@@ -42,7 +43,10 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def session_verifier(auth_url):
+def session_verifier(auth_url, *, asset_menu_path=None):
+    from build_knowledge_cards import unique_object
+    from park_statistics import allowed_cities
+
     url = urlsplit(auth_url)
     if (url.scheme not in {"http", "https"} or not url.hostname or url.username is not None
             or not url.path.endswith("/api/get/user-context") or url.query or url.fragment):
@@ -53,7 +57,7 @@ def session_verifier(auth_url):
         request = Request(auth_url, headers={"Cookie": f"JWT-TOKEN={token}", "Accept": "application/json"})
         try:
             with opener.open(request, timeout=3) as response:
-                context = json.loads(response.read(256 * 1024))
+                context = json.loads(response.read(256 * 1024), object_pairs_hook=unique_object)
         except HTTPError as error:
             error.close()
             if error.code in {HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN}:
@@ -72,13 +76,13 @@ def session_verifier(auth_url):
                 if (isinstance(member, dict) and type(member.get("memberId")) is int
                         and member["memberId"] > 0 and isinstance(account, dict)
                         and isinstance(account.get("email"), str)):
-                    return
+                    return allowed_cities(member, data.get("role"), asset_menu_path)
         raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "auth_unavailable")
 
     return verify
 
 
-def create_server(address, verify_session, *, plan):
+def create_server(address, verify_session, *, plan, park_statistics=None):
     from map_planner import PlanError
 
     inference_slot = BoundedSemaphore(1)
@@ -112,11 +116,15 @@ def create_server(address, verify_session, *, plan):
                 if self.path != "/plan":
                     raise ApiError(HTTPStatus.NOT_FOUND, "not_found")
                 payload = self.read_json()
-                verify_session(self.session_token())
+                token = self.session_token()
+                cities = verify_session(token)
                 if not inference_slot.acquire(blocking=False):
                     raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "busy")
                 try:
-                    result = plan(payload)
+                    if park_statistics is None:
+                        result = plan(payload)
+                    else:
+                        result = plan(payload, read_park_count=lambda city: park_statistics.read(city, cities or (), token))
                 except TimeoutError as error:
                     raise ApiError(HTTPStatus.GATEWAY_TIMEOUT, "timeout") from error
                 except PlanError as error:
@@ -168,13 +176,13 @@ def create_server(address, verify_session, *, plan):
     return ThreadingHTTPServer(address, AssistantHandler)
 
 
-def create_plan(llama, knowledge_index, *, observe=None):
+def create_plan(llama, knowledge_index, *, observe=None, schema_ddl=None):
     from knowledge_answer import KnowledgeAnswer
     from map_planner import Planner
     from schema_knowledge import SchemaKnowledge
 
     return KnowledgeAnswer(Planner(llama).plan, llama, knowledge_index,
-                           schema_knowledge=SchemaKnowledge.load(), observe=observe).handle
+                           schema_knowledge=SchemaKnowledge.load(ddl_path=schema_ddl), observe=observe).handle
 
 
 def main():
@@ -182,15 +190,21 @@ def main():
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8012)
     parser.add_argument("--auth-url", required=True)
+    parser.add_argument("--schema-ddl", type=Path, help="override the local PostgreSQL schema snapshot")
+    parser.add_argument("--asset-stats-url", help="read-only Asset Analysis statistics URL on the authentication origin")
+    parser.add_argument("--asset-menu-path", help="exact authorized Asset Analysis remotePath for non-admin users")
     args = parser.parse_args()
     address = (args.host, args.port)
 
     import torch
     from knowledge_answer import create_knowledge_index
     from measure_llama_server import LlamaServer
+    from park_statistics import ParkStatistics
 
     try:
-        verify = session_verifier(args.auth_url)
+        verify = session_verifier(args.auth_url, asset_menu_path=args.asset_menu_path)
+        statistics = (ParkStatistics(args.asset_stats_url, args.auth_url, opener=build_opener(ProxyHandler({}), NoRedirect()))
+                      if args.asset_stats_url else None)
         torch.set_num_threads(6)
         try:
             index = create_knowledge_index()
@@ -198,7 +212,8 @@ def main():
             detail = str(error).removeprefix("--knowledge를 시작하려면 ")
             raise ValueError(f"지식 색인 초기화 실패: {detail}") from error
         with LlamaServer("A", request_timeout=INFERENCE_TIMEOUT) as llama:
-            with create_server(address, verify, plan=create_plan(llama, index)) as server:
+            with create_server(address, verify, plan=create_plan(llama, index, schema_ddl=args.schema_ddl),
+                               park_statistics=statistics) as server:
                 print(f"Map assistant ready at http://{args.host}:{server.server_port} (planner + knowledge)", flush=True)
                 server.serve_forever()
     except KeyboardInterrupt:

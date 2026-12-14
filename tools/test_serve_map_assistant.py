@@ -10,10 +10,13 @@ from threading import Event, Thread
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
+from urllib.parse import parse_qs, urlsplit
+from urllib.request import ProxyHandler, build_opener
 
 import serve_map_assistant
 
 from serve_map_assistant import ApiError, create_server, session_verifier
+from park_statistics import ParkStatistics, allowed_cities
 
 
 VALID_REPLY = '{"intent":"SHOW_LAYER","target":{"kind":"named","text":"메디나 빌딩"}}'
@@ -167,6 +170,103 @@ class ModelApiTest(unittest.TestCase):
             verify("valid")
         self.assertEqual(failure.exception.code, "auth_unavailable")
         self.assertEqual(requested, [path])
+
+    def test_park_statistics_in_default_plan_checks_scope_and_uses_the_live_response(self):
+        auth_path = "/api/get/user-context"
+        stats_path = "/dtcloud-partner/asset/api/asset/statistics"
+        menu_path = "/asset-analysis/preview"
+        upstream_result = {"code": 200, "data": [{"cnt": 11}, {"cnt": 3}]}
+        stats_requests, unexpected = [], []
+        behavior = {"redirect": False}
+
+        class UpstreamHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                url = urlsplit(self.path)
+                cookie = self.headers.get("Cookie")
+                if url.path == auth_path:
+                    can_read = cookie != "JWT-TOKEN=denied"
+                    member = {"memberId": 1, "primaryType": "USER", "approvalState": 1, "effectiveCity": "003001"}
+                    response = {"code": 200, "data": {"member": member, "account": {"email": "test@example.invalid"},
+                                                       "role": {"menus": [{"remotePath": menu_path, "canRead": can_read}]}}}
+                elif url.path == stats_path:
+                    stats_requests.append((parse_qs(url.query), cookie))
+                    if behavior["redirect"]:
+                        self.send_response(302)
+                        self.send_header("Location", "/forwarded")
+                        self.end_headers()
+                        return
+                    response = upstream_result
+                else:
+                    unexpected.append(url.path)
+                    response = {"code": 404}
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps(response).encode())
+
+            def log_message(self, *_args):
+                pass
+
+        upstream_port = self.start(ThreadingHTTPServer(("127.0.0.1", 0), UpstreamHandler))
+        base = f"http://127.0.0.1:{upstream_port}"
+        verify = session_verifier(base + auth_path, asset_menu_path=menu_path)
+        statistics = ParkStatistics(base + stats_path, base + auth_path,
+                                    opener=build_opener(ProxyHandler({}), serve_map_assistant.NoRedirect()))
+        model, index = Mock(), Mock()
+        handler = serve_map_assistant.create_plan(model, index)
+        port = self.start(create_server(("127.0.0.1", 0), verify, plan=handler, park_statistics=statistics))
+        body = {"text": "메디나에 공원이 몇 개야?", "surface": "map",
+                "state": {"assetServiceOpen": False, "selectedCity": None, "today": "2026-12-14"},
+                "catalog": {"layers": [], "basemaps": [], "services": []}}
+
+        status, result = self.post(port, body)
+        self.assertEqual(status, 200)
+        self.assertIn("14건", result["answer"])
+        self.assertIn("UTC", result["answer"])
+        self.assertEqual(result["sources"][0]["id"], "park-statistics")
+        self.assertEqual(result["steps"], [])
+        self.assertEqual(stats_requests, [({"amanaCode": ["003001"], "assetType": ["park"]}, "JWT-TOKEN=valid")])
+
+        for data, credential in (({**body, "text": "How many parks are there in Makkah?"}, "valid"), (body, "denied")):
+            _, denied = self.post(port, data, token=credential)
+            self.assertEqual(denied["decision"], "answer")
+        self.post(port, {**body, "text": "How many private parks are in Madinah?"})
+        self.assertEqual(len(stats_requests), 1)
+
+        upstream_result["data"] = [{"cnt": 0}]
+        _, zero = self.post(port, body)
+        self.assertIn("0건", zero["answer"])
+        upstream_result["data"] = []
+        _, empty = self.post(port, body)
+        self.assertIn("자료가 없습니다", empty["answer"])
+        upstream_result["data"] = [{"cnt": True}]
+        _, invalid = self.post(port, body)
+        self.assertIn("불러오지 못했습니다", invalid["answer"])
+        behavior["redirect"] = True
+        self.post(port, body)
+        self.assertEqual(unexpected, [])
+        model.complete.assert_not_called()
+        index.search.assert_not_called()
+
+    def test_park_statistics_cannot_use_a_different_origin(self):
+        with self.assertRaisesRegex(ValueError, "--asset-stats-url"):
+            ParkStatistics("http://127.0.0.1:8001/api/asset/statistics",
+                           "http://127.0.0.1:8000/api/get/user-context", opener=Mock())
+
+    def test_park_access_does_not_treat_missing_city_or_menu_as_global_read(self):
+        member = {"primaryType": "USER", "approvalState": 1, "effectiveCity": "003001"}
+        role = {"menus": [{"remotePath": "/asset", "canRead": True}]}
+        self.assertEqual(allowed_cities(member, role, "/asset"), {"003001"})
+        for incomplete_member, supplied_role, path in (
+            ({**member, "effectiveCity": None}, role, "/asset"),
+            ({**member, "approvalState": 0}, role, "/asset"),
+            (member, role, "/different-menu"),
+            (member, {}, "/asset"),
+            (member, role, None),
+        ):
+            with self.subTest(member=incomplete_member, path=path):
+                self.assertEqual(allowed_cities(incomplete_member, supplied_role, path), frozenset())
+        admin = {"primaryType": "ADMIN", "approvalState": 1, "effectiveCity": None}
+        self.assertEqual(allowed_cities(admin, {}, None), {"002001", "003001"})
 
     def test_timeout_and_concurrent_requests_leave_the_slot_reusable(self):
         started = Event()
