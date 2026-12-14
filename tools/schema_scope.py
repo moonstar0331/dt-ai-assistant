@@ -62,14 +62,18 @@ def column_role(column, primary_key, foreign_columns):
     return "dimension"
 
 
-def build_catalog(scope, ddl_path=PLATFORM_DDL):
-    """Return the allowlisted tables with DDL facts, or raise when the allowlist no longer matches the DDL."""
+def build_catalog(scope, ddl_path=PLATFORM_DDL, *, strict=True):
+    """Return the allowlisted tables with DDL facts.
+
+    A table in the allowlist that the DDL no longer has raises in strict mode. Otherwise it is skipped and listed
+    under `missing`, so one dropped table only affects the domain that depends on it.
+    """
     erd = read_erd(ddl_path)
     tables = {table["name"]: table for table in erd["tables"]}
     missing = sorted(name for domain in scope["domains"] for name in domain["tables"] if name not in tables)
-    if missing:
+    if missing and strict:
         raise ScopeError("DDL에 없는 테이블이 범위에 있습니다: " + ", ".join(missing))
-    allowed = {name: domain["id"] for domain in scope["domains"] for name in domain["tables"]}
+    allowed = {name: domain["id"] for domain in scope["domains"] for name in domain["tables"] if name in tables}
     relations = [relation for relation in erd["relations"] if relation["from"] in allowed and relation["to"] in allowed]
     # An in-scope table must not expose a link to an out-of-scope table, so those foreign keys are only counted.
     hidden = sum(1 for relation in erd["relations"] if (relation["from"] in allowed) != (relation["to"] in allowed))
@@ -79,15 +83,15 @@ def build_catalog(scope, ddl_path=PLATFORM_DDL):
     domains = []
     for domain in scope["domains"]:
         entries = []
-        for name in domain["tables"]:
+        for name in (name for name in domain["tables"] if name in tables):
             table = tables[name]
             columns = [{**column, "role": column_role(column, table["primaryKey"], foreign.get(name, set()))}
                        for column in table["columns"]]
             entries.append({"name": name, "comment": table.get("comment"), "primaryKey": table["primaryKey"],
-                            "columns": columns})
+                            "uniqueKeys": table["uniqueKeys"], "columns": columns})
         domains.append({"id": domain["id"], "title": domain["title"], "tables": entries})
     return {"source": scope["source"], "ddl_sha256": erd["ddl_sha256"], "domains": domains,
-            "relations": relations, "hiddenRelations": hidden}
+            "relations": relations, "hiddenRelations": hidden, "missing": missing}
 
 
 def summary(catalog):

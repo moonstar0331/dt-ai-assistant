@@ -62,6 +62,14 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-14 · Claude · E-32.2 보강 층 일반화와 공원 이관
+- 한 일: 도메인별 보강 파일 형식(`knowledge/semantics/domains/<도메인>.json`)과 로더·drift 검증(`tools/semantic_layer.py`)을 만들고, `parks.json`·`park-count.json`을 `asset-park.json`으로 이관했다. 관리 화면 조인을 하드코딩(`JOINS`)에서 도메인 파일로 옮겼다. `collect_erd`가 유니크 제약(`uniqueKeys`)도 수집하고 `build_catalog`는 `strict=False`로 일부 테이블 누락을 허용한다.
+- 바꾼 파일: `knowledge/semantics/domains/asset-park.json`(신규), `tools/semantic_layer.py`(신규), `tools/schema_catalog.py`, `tools/schema_scope.py`, `tools/schema_knowledge.py`(`load()`만 교체, 공개 인터페이스 유지), `tools/assistant_inspector.py`, 삭제 `knowledge/schema/parks.json`·`knowledge/semantics/park-count.json`(git 이력에 있음, 삭제는 미커밋), `README.md`·`knowledge/README.md`·`tools/README.md`·`docs/` 링크와 안내
+- 검증(실행한 것만): 이관 전후 데이터셋·지표 dict 완전 일치 → True / `unittest discover` → 84개 통과 / `build_knowledge_cards --check` → 통과 / `check_registry` → 통과 / drift 시나리오 12종(스크래치 복사본) → 없는 컬럼·조인 컬럼·조인 테이블·고유 키 불일치는 `drift`, 범위 밖 테이블·운영 테이블 조인·미등록 도메인은 `ScopeError`, DDL 경로 없음은 `unavailable`, 체크아웃에 DDL 없음은 `curated` / 관리 화면 inspector → 조인 2개·SQL 미리보기·119컬럼·유니크 키 이전과 동일.
+- 검증하지 못한 것: 로컬 Qwen을 띄운 실제 `/plan` HTTP 응답(공원 질문 회귀). 시험은 모의 모델 기준이다.
+- 다음에 할 일: E-32.3 설명 번역 생성(코멘트·이름 규칙 → 한·영·아랍어). 이때 `localized`가 `ko`·`en`만 허용하는 부분을 `ar`까지 확장해야 한다. 이후 새 도메인 파일 10개를 채운다.
+- 결정 필요: 새 도메인 10개의 `aliases`(한·영·아랍어 검색어), 지표(`metrics`) 범위. 지표는 공원 외에 정의 근거(매퍼 등)가 있는 것만 넣고 나머지는 항목 설명만 둘지.
+
 ### 2026-12-14 · Claude · E-32.1 시맨틱 범위 허용 목록과 DDL 카탈로그
 - 한 일: 사용자 승인(A/B/C 분류, B의 ncbm 포함, E-32.3은 코멘트 기반 번역, 답변에 dev DDL 한계 문구 제외)을 계획서에 기록. DT 관련 테이블 89개(11개 도메인)의 허용 목록과 DDL 카탈로그 생성기를 만들었다.
 - 바꾼 파일: `knowledge/schema/scope.json`(신규), `tools/schema_scope.py`(신규), `tools/schema_catalog.py`(`collect_erd`에 테이블·컬럼 코멘트 수집), `tools/assistant_inspector.py`(ERD 응답에서 코멘트 제외), `docs/plans.md`

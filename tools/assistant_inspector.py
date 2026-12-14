@@ -6,17 +6,9 @@ from xml.etree import ElementTree
 from knowledge_answer import routing_text
 from park_statistics import CITY_TITLES, requested_city
 from schema_catalog import ROOT, read_erd, read_table
+from schema_knowledge import ANSWER_DOMAIN
 
 MAPPER_ID = "getStatisticsParkByClassification"
-JOINS = (
-    {"left": "ncdt.asset_park", "leftColumn": "DISTRICTBALADI", "type": "INNER JOIN",
-     "right": "ncdt.bbistrictS", "rightColumn": "DISTRICTCO",
-     "sql": 'INNER JOIN "bbistrictS" AS d ON f."DISTRICTBALADI" = d."DISTRICTCO"'},
-    {"left": "ncdt.bbistrictS", "leftColumn": "ORIGINALLA", "type": "LEFT JOIN",
-     "right": "ncdt.bbMunicipalityS", "rightColumn": "ORIGINALLA",
-     "sql": 'LEFT JOIN "bbMunicipalityS" AS m ON d."ORIGINALLA" = m."ORIGINALLA"'},
-)
-
 
 # Question templates per kind. Each one must route to the topic its kind promises, which semantic_questions verifies.
 QUESTION_TEMPLATES = {
@@ -32,7 +24,7 @@ QUESTION_TEMPLATES = {
 EXPECTED_TOPIC = {"quantity": "quantity", "definition": "definition", "duplicates": "definition", "metadata": "metadata"}
 
 
-def park_mapper_sql(path):
+def park_mapper_sql(path, joins):
     root = ElementTree.parse(path).getroot()
     select = root.find(f"select[@id='{MAPPER_ID}']")
     if select is None or len(select) != 1 or select[0].tag != "include":
@@ -48,7 +40,7 @@ def park_mapper_sql(path):
     if ("${" in sql or ";" in sql or sql.count("#{") != 1 or not flat_sql.startswith("SELECT ")
             or "WHERE f.amanacode = #{amanaCode} GROUP BY " not in flat_sql
             or "COUNT(*) AS cnt" not in flat_sql or "FROM asset_park AS f" not in flat_sql
-            or any(join["sql"] not in flat_sql for join in JOINS)):
+            or any(join["sql"] not in flat_sql for join in joins)):
         raise ValueError("Park statistics SQL no longer matches the preview")
     return sql
 
@@ -57,9 +49,12 @@ class AssistantInspector:
     def __init__(self, schema, *, ddl_path=None):
         self.schema = schema
         dataset, definition = schema.dataset, schema.definition
+        # The joins come from the semantic domain because the DDL declares no foreign key for them.
+        joins = schema.layer.domains[ANSWER_DOMAIN]["joins"]
+        self.joins = joins
         self.mapper_sql = None
         try:
-            self.mapper_sql = park_mapper_sql(ROOT.parent / definition["source"])
+            self.mapper_sql = park_mapper_sql(ROOT.parent / definition["source"], joins)
         except (OSError, ValueError, ElementTree.ParseError):
             pass
 
@@ -92,7 +87,7 @@ class AssistantInspector:
             # The statistics query joins tables that the DDL does not link with a foreign key.
             erd["relations"] += [{"name": None, "kind": "query", "from": join["left"], "fromColumns": [join["leftColumn"]],
                                   "to": join["right"], "toColumns": [join["rightColumn"]]}
-                                 for join in JOINS if {join["left"], join["right"]} <= tables]
+                                 for join in joins if {join["left"], join["right"]} <= tables]
             # The diagram does not use comments, so they stay out of the response.
             erd["tables"] = [{"name": table["name"], "primaryKey": table["primaryKey"],
                               "columns": [{key: column[key] for key in ("name", "type", "pk")} for column in table["columns"]]}
@@ -102,7 +97,7 @@ class AssistantInspector:
             source = ddl_path if ddl_path is not None else ROOT.parent / dataset["source"]
             tables = {metadata["table"]: metadata}
             try:
-                for join in JOINS:
+                for join in joins:
                     tables[join["right"]] = read_table(source, join["right"])
                     if (tables[join["right"]]["ddl_sha256"] != metadata["ddl_sha256"]
                             or join["leftColumn"] not in tables[join["left"]]["columns"]
@@ -110,7 +105,8 @@ class AssistantInspector:
                         raise ValueError("Park statistics join columns do not match the DDL")
             except (OSError, ValueError):
                 return
-            self.catalog["joins"] = [{key: value for key, value in join.items() if key != "sql"} for join in JOINS]
+            self.catalog["joins"] = [{key: join[key] for key in ("left", "leftColumn", "type", "right", "rightColumn")}
+                                     for join in joins]
 
     @staticmethod
     def semantic_questions(schema):

@@ -23,7 +23,7 @@ KSA 디지털 트윈 지도에서 사용법을 물어보고 자연어로 기능�
 | 서버 시작, 인증과 HTTP 요청 처리 확인 | [tools/serve_map_assistant.py](tools/serve_map_assistant.py) |
 | 명령의 대상 검색, 실행 계획, 인자 검증 확인 | [tools/map_planner.py](tools/map_planner.py), [도구 레지스트리](registry/features.json), [레지스트리 스키마](registry/SCHEMA.md) |
 | 사용법이나 분석 설명 수정 | [knowledge/cards](knowledge/cards/), [카드 작성 안내](knowledge/README.md), [질문 분기·답변 코드](tools/knowledge_answer.py), [카드 검색 코드](tools/knowledge_retrieval.py) |
-| 공원 데이터 항목이나 집계 설명 수정 | [스키마 메타데이터](knowledge/schema/parks.json), [집계 용어 정의](knowledge/semantics/park-count.json), [검색 코드](tools/schema_knowledge.py) |
+| 공원 데이터 항목이나 집계 설명 수정 | [공원 도메인 정의(항목·조인·집계)](knowledge/semantics/domains/asset-park.json), [범위 허용 목록](knowledge/schema/scope.json), [검증 코드](tools/semantic_layer.py), [검색 코드](tools/schema_knowledge.py) |
 | 레이어·메뉴 목록과 지도 실행기 확인 | [지도 앱의 AssistantChat](../KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/) |
 | 개발용 질문, 회귀 입력, 이전 평가 찾기 | [데이터 안내](data/README.md), [도구 안내](tools/README.md) |
 | 현재 작업 순서와 이전 결정 확인 | [작업 기록](SESSION.md), [작업 계획](docs/plans.md). 완료된 전환·기능 조사 문서는 `docs/history/`에서 찾는다. |

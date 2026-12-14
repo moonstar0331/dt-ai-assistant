@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "domain": "asset-park",
+  "aliases": [
+    "공원",
+    "공원시설",
+    "parks",
+    "park",
+    "الحدائق",
+    "حدائق",
+    "الحديقة",
+    "حديقة",
+    "منتزه",
+    "المنتزهات"
+  ],
+  "datasets": [
+    {
+      "id": "park-data",
+      "table": "ncdt.asset_park",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "공원 데이터 항목 (개발 스키마)",
+        "en": "Park dataset fields (development schema)"
+      },
+      "fields": {
+        "park_unq_ID": {
+          "ko": "공원 식별값",
+          "en": "park identifier"
+        },
+        "amanacode": {
+          "ko": "도시 단위 조회 코드",
+          "en": "city-level lookup code"
+        },
+        "DISTRICTBALADI": {
+          "ko": "행정구역을 연결하는 코드",
+          "en": "district code used to link administrative areas"
+        },
+        "geom": {
+          "ko": "지도에서 공원 경계를 나타내는 면 형상",
+          "en": "polygon geometry representing park boundaries on the map"
+        },
+        "CLASSIFICATION": {
+          "ko": "공원 분류",
+          "en": "park classification"
+        },
+        "planned_park": {
+          "ko": "계획 공원 여부",
+          "en": "planned-park indicator"
+        }
+      },
+      "limits": {
+        "ko": "플랫폼 개발 스키마에서 확인한 주요 항목을 설명합니다. 운영 환경의 데이터 제공 범위, 전체 항목 수, 개별 공원 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes selected fields from the platform development schema. It does not establish production coverage, the total number of fields, individual park records, or the source refresh date."
+      }
+    }
+  ],
+  "joins": [
+    {
+      "id": "park-to-district",
+      "left": "ncdt.asset_park",
+      "leftColumn": "DISTRICTBALADI",
+      "type": "INNER JOIN",
+      "right": "ncdt.bbistrictS",
+      "rightColumn": "DISTRICTCO",
+      "source": "asset-analysis/partner-back-asset/src/main/resources/mapper/AssetMapper.xml#getStatisticsParkByClassification",
+      "sql": "INNER JOIN \"bbistrictS\" AS d ON f.\"DISTRICTBALADI\" = d.\"DISTRICTCO\""
+    },
+    {
+      "id": "district-to-municipality",
+      "left": "ncdt.bbistrictS",
+      "leftColumn": "ORIGINALLA",
+      "type": "LEFT JOIN",
+      "right": "ncdt.bbMunicipalityS",
+      "rightColumn": "ORIGINALLA",
+      "source": "asset-analysis/partner-back-asset/src/main/resources/mapper/AssetMapper.xml#getStatisticsParkByClassification",
+      "sql": "LEFT JOIN \"bbMunicipalityS\" AS m ON d.\"ORIGINALLA\" = m.\"ORIGINALLA\""
+    }
+  ],
+  "metrics": [
+    {
+      "id": "park-count-definition",
+      "dataset": "park-data",
+      "source": "asset-analysis/partner-back-asset/src/main/resources/mapper/AssetMapper.xml",
+      "title": {
+        "ko": "공원 통계의 집계 단위",
+        "en": "Park statistics counting rules"
+      },
+      "entity_key_candidate": [
+        "amanacode",
+        "park_unq_ID"
+      ],
+      "dimensions": [
+        "amanacode",
+        "DISTRICTBALADI",
+        "CLASSIFICATION",
+        "planned_park"
+      ],
+      "definition": {
+        "ko": "행 수는 조회 결과의 각 행을 셉니다. 자산 분석 통계 코드는 선택한 도시의 공원 자료를 행정구역에 연결한 다음 그룹별 행 수를 셉니다. 분류별 통계는 계획 공원을 별도로 분류하며 도시 전체의 통계 건수에는 포함합니다. 플랫폼 개발 스키마의 공원 테이블은 도시 코드와 공원 식별값의 조합에 유일 제약을 둡니다. 고유 공원 수를 계산할 때는 합의한 식별 기준으로 같은 공원의 중복 행을 한 번만 셉니다.",
+        "en": "A row count counts each result row. The asset analysis statistics join park records to administrative areas for the selected city and count the rows per group. Classification groups planned parks separately, and the city-wide total includes them. The platform development schema has a uniqueness constraint on the combination of city code and park identifier for parks. A distinct park count would count duplicate rows for the same park only once using an agreed key."
+      },
+      "query_status": "definition-only"
+    }
+  ]
+}

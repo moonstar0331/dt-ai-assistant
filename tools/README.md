@@ -13,7 +13,9 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 | [serve_map_assistant.py](serve_map_assistant.py) | `/plan` 요청을 받고 세션을 확인한다. 로컬 LLM, 플래너, 지식 카드 검색을 연결한다. |
 | [map_planner.py](map_planner.py) | 화면 상태와 카탈로그로 명령의 후보를 좁히고, 모델이 반환한 단계와 인자를 검증한다. |
 | [knowledge_answer.py](knowledge_answer.py), [knowledge_retrieval.py](knowledge_retrieval.py) | 명령과 질문을 구분하고, 관련 카드를 검색해서 답과 출처를 검증한다. |
-| [schema_knowledge.py](schema_knowledge.py) | 공원 메타데이터와 집계 용어의 연결을 검사하고, 질문에 맞는 설명 근거를 고른다. |
+| [schema_knowledge.py](schema_knowledge.py) | 질문에 맞는 공원 설명 근거를 고른다. 도메인 정의는 `semantic_layer.py`에서 읽는다. |
+| [semantic_layer.py](semantic_layer.py) | `knowledge/semantics/domains/`의 도메인 파일을 DDL과 대조해 `verified`·`drift` 등 상태를 정한다. |
+| [schema_scope.py](schema_scope.py) | 설명 대상 테이블 허용 목록(`knowledge/schema/scope.json`)을 검증하고 DDL 카탈로그를 만든다. |
 | [schema_catalog.py](schema_catalog.py) | 플랫폼 개발 DDL의 선택된 테이블에서 컬럼, DB 코멘트, 키와 제약 조건을 수집한다. |
 | [park_statistics.py](park_statistics.py) | 인증된 도시 범위를 확인하고, 기존 통계 API의 공원 건수와 조회 시각을 검증해 표시한다. |
 | [planner_experiment.py](planner_experiment.py), [measure_llama_server.py](measure_llama_server.py) | 플래너가 쓰는 예시와 JSON 형식, 서버가 쓰는 llama.cpp 실행기를 제공한다. |

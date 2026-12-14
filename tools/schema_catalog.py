@@ -165,6 +165,8 @@ def collect_erd(sql):
         offset = 2 if name else 0
         if words[offset:offset + 2] == ["PRIMARY", "KEY"] and words[offset + 2:offset + 3] == ["("]:
             tables[table]["primaryKey"] = column_list(item, offset + 2) or []
+        elif words[offset:offset + 1] == ["UNIQUE"] and (unique := key_columns(item)):
+            tables[table]["uniqueKeys"].append(unique)
         elif words[offset:offset + 2] == ["FOREIGN", "KEY"] and words[offset + 2:offset + 3] == ["("]:
             local = column_list(item, offset + 2)
             close = next(index for index in range(offset + 3, len(item)) if item[index].group() == ")")
@@ -181,7 +183,7 @@ def collect_erd(sql):
             table, after = qualified_name(tokens, offset, "public")
             if tokens[after].group() != "(":
                 continue
-            tables[table] = {"name": table, "columns": [], "primaryKey": []}
+            tables[table] = {"name": table, "columns": [], "primaryKey": [], "uniqueKeys": []}
             for item in item_list(tokens, after):
                 if item[0].group().upper() in TABLE_CONSTRAINT:
                     constraint(table, item)

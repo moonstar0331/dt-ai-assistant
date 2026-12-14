@@ -1,14 +1,16 @@
 """Retrieve local park schema metadata and counting definitions for the map assistant."""
 
 from dataclasses import dataclass
-import json
 from pathlib import Path
 import re
 
-from build_knowledge_cards import CARD_ID, unique_object
+from build_knowledge_cards import CARD_ID
 from schema_catalog import read_table
+from semantic_layer import SemanticLayer, localized
 
 KNOWLEDGE = Path(__file__).resolve().parents[1] / "knowledge"
+# The answer path still serves one domain; E-32.4 generalizes it.
+ANSWER_DOMAIN = "asset-park"
 METADATA = re.compile(
     r"데이터|메타데이터|스키마|테이블|항목|컬럼|필드|속성|갱신|업데이트"
     r"|\b(?:data|dataset|metadata|schema|table|columns?|fields?|attributes?|coverage|refresh)\b"
@@ -41,11 +43,6 @@ COUNT_UNAVAILABLE = {
 }
 
 
-def localized(value):
-    return (isinstance(value, dict) and value.keys() == {"ko", "en"}
-            and all(isinstance(text, str) and text.strip() for text in value.values()))
-
-
 @dataclass(frozen=True)
 class SchemaPassage:
     id: str
@@ -55,7 +52,7 @@ class SchemaPassage:
 
 
 class SchemaKnowledge:
-    def __init__(self, dataset, definition, *, metadata_status="curated", metadata=None):
+    def __init__(self, dataset, definition, *, metadata_status="curated", metadata=None, layer=None):
         fields, aliases = dataset["fields"], dataset["aliases"]
         if (not fields or not all(localized(label) for label in fields.values())
                 or not localized(dataset["limits"]) or not localized(definition["definition"])
@@ -77,6 +74,7 @@ class SchemaKnowledge:
         self.dataset = dataset
         self.definition = definition
         self.metadata = metadata
+        self.layer = layer
         technical_fields = {key for key, label in fields.items()
                             if not re.search(rf"\b{re.escape(key)}\b", label["en"], re.IGNORECASE)}
         identifiers = frozenset({dataset["table"], dataset["table"].rsplit(".", 1)[-1], *technical_fields})
@@ -91,23 +89,18 @@ class SchemaKnowledge:
 
     @classmethod
     def load(cls, folder=KNOWLEDGE, *, ddl_path=None):
-        dataset = json.loads((folder / "schema/parks.json").read_text(encoding="utf-8"), object_pairs_hook=unique_object)
-        definition = json.loads((folder / "semantics/park-count.json").read_text(encoding="utf-8"),
-                                object_pairs_hook=unique_object)
-        source = ddl_path if ddl_path is not None else KNOWLEDGE.parents[1] / dataset["source"]
-        metadata_status = "curated"
+        layer = SemanticLayer.load(folder / "semantics/domains", scope_path=folder / "schema/scope.json", ddl_path=ddl_path)
+        domain = layer.domains[ANSWER_DOMAIN]
+        dataset = {**domain["datasets"][0], "aliases": domain["aliases"]}
+        definition = domain["metrics"][0]
         metadata = None
-        if ddl_path is not None or source.is_file():
+        if layer.status[ANSWER_DOMAIN] in {"verified", "drift"}:
+            source = ddl_path if ddl_path is not None else KNOWLEDGE.parents[1] / dataset["source"]
             try:
                 metadata = read_table(source, dataset["table"])
             except (OSError, ValueError):
-                metadata_status = "unavailable"
-            else:
-                fields_match = set(dataset["fields"]) <= metadata["columns"].keys()
-                expected_key = set(definition["entity_key_candidate"])
-                key_matches = any(set(key) == expected_key for key in metadata["unique_keys"])
-                metadata_status = "verified" if fields_match and key_matches else "drift"
-        return cls(dataset, definition, metadata_status=metadata_status, metadata=metadata)
+                pass
+        return cls(dataset, definition, metadata_status=layer.status[ANSWER_DOMAIN], metadata=metadata, layer=layer)
 
     def topic(self, normalized):
         if not self.domain.search(normalized):

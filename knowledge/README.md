@@ -20,6 +20,12 @@ E-25.3의 모델 답변에는 `reviewed: true`인 카드만 사용한다. 감수
 
 ## E-26 공원 데이터 설명
 
-[스키마 메타데이터](schema/parks.json)는 [플랫폼 DB 개발 DDL](../../KSA-MSA/ksa-platform-db/schema/dev/platform.sql#L239)의 `ncdt.asset_park`에서 확인한 공원 항목을 설명한다. [시맨틱 정의](semantics/park-count.json)는 자산 분석 통계 매퍼와 개발 스키마를 근거로 집계 단위와 차원 후보를 설명한다.
+[공원 도메인 정의](semantics/domains/asset-park.json)의 데이터셋 항목은 [플랫폼 DB 개발 DDL](../../KSA-MSA/ksa-platform-db/schema/dev/platform.sql#L239)의 `ncdt.asset_park`에서 확인한 공원 항목을 설명한다. 같은 파일의 지표 정의는 자산 분석 통계 매퍼와 개발 스키마를 근거로 집계 단위와 차원 후보를 설명한다.
 
 서버 시작 시 개발 DDL에서 컬럼, 제약, `COMMENT ON` 내용을 자동 수집한다. 수집한 정의로 사용자 설명의 필드와 집계 키를 대조한다. 원본 코멘트는 내부 메타데이터에서 확인할 수 있고, 모델 입력에는 정리한 한·영 설명을 사용한다. 저장소를 함께 복제하지 않은 환경에서는 기존 설명 파일을 읽는다. 실제 통계 건수 조회의 시작 옵션은 [README](../README.md#공원-통계-건수-조회까지-연결하기)에 있다.
+
+## E-32 시맨틱 도메인
+
+[범위 허용 목록](schema/scope.json)이 설명 대상 테이블을 정한다. 여기에 없는 테이블은 어떤 답변에도 나오지 않고, 회원·토큰 같은 플랫폼 운영 테이블은 넣을 수 없다. 도메인마다 [`semantics/domains/`](semantics/domains/)에 파일 하나를 둔다. 파일에는 검색 별칭, 데이터셋 항목의 한·영 설명, DDL에 FK가 없는 조인(`sql`은 매퍼에 그대로 있어야 하는 문장), 지표 정의를 적는다.
+
+서버 시작 시 `tools/semantic_layer.py`가 도메인 파일을 DDL과 대조한다. 항목·조인 컬럼이 없거나 지표의 고유 키가 DDL의 기본 키·유니크 제약과 다르면 `drift`가 되어 그 도메인의 설명 답변이 막힌다. 확인은 `& $py tools\semantic_layer.py`.
