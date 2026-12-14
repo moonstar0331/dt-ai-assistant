@@ -15,7 +15,8 @@ SCOPE_PATH = ROOT / "knowledge/schema/scope.json"
 LANGUAGES = ("ko", "en", "ar")
 # Platform tables that hold personal data or secrets must never be allowlisted, even by mistake.
 FORBIDDEN = re.compile(
-    r"^ncdt\.ksa_(member|external_token_info|menu\w*|\w*_log|\w*_usage\w*|deploy\w*|partner\w*|dt_\w+|gateway\w*)$")
+    r"^[^.]+\.ksa_(member|external_token_info|menu\w*|\w*_log|\w*_usage\w*|deploy\w*|partner\w*|dt_\w+|gateway\w*)$",
+    re.IGNORECASE)
 MEASURE_TYPES = re.compile(r"^(smallint|integer|bigint|numeric|decimal|real|double precision)\b")
 IDENTIFIER_NAME = re.compile(r"(^|_)(id|code|fid|gid|objectid)$|^(id|fid|gid|objectid)$|_id$|_code$", re.IGNORECASE)
 
@@ -32,15 +33,16 @@ def load_scope(path=SCOPE_PATH):
     seen_domains, seen_tables = set(), {}
     for domain in domains:
         title = domain.get("title")
-        if (not isinstance(domain.get("id"), str) or domain["id"] in seen_domains or not isinstance(title, dict)
+        if (not isinstance(domain.get("id"), str) or not re.fullmatch(r"[a-z0-9-]+", domain["id"])
+                or domain["id"] in seen_domains or not isinstance(title, dict)
                 or title.keys() != set(LANGUAGES) or not all(isinstance(text, str) and text.strip() for text in title.values())
                 or not isinstance(domain.get("tables"), list) or not domain["tables"]):
             raise ScopeError(f"도메인 {domain.get('id')!r} 정의가 올바르지 않습니다.")
         seen_domains.add(domain["id"])
         for table in domain["tables"]:
-            if not isinstance(table, str) or not re.fullmatch(r"ncdt\.[A-Za-z0-9_]+", table):
+            if not isinstance(table, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z0-9_]+", table):
                 raise ScopeError(f"테이블 이름 형식이 올바르지 않습니다: {table!r}")
-            if FORBIDDEN.fullmatch(table):
+            if FORBIDDEN.fullmatch(table) or table.lower().startswith(("pg_", "information_schema.")):
                 raise ScopeError(f"플랫폼 운영 테이블은 범위에 넣을 수 없습니다: {table}")
             if table in seen_tables:
                 raise ScopeError(f"{table} 이(가) {seen_tables[table]}와 {domain['id']}에 중복됩니다.")
@@ -68,11 +70,14 @@ def build_catalog(scope, ddl_path=PLATFORM_DDL, *, strict=True):
     A table in the allowlist that the DDL no longer has raises in strict mode. Otherwise it is skipped and listed
     under `missing`, so one dropped table only affects the domain that depends on it.
     """
-    erd = read_erd(ddl_path)
+    return catalog_from_erd(scope, read_erd(ddl_path), strict=strict)
+
+
+def catalog_from_erd(scope, erd, *, strict=False):
     tables = {table["name"]: table for table in erd["tables"]}
     missing = sorted(name for domain in scope["domains"] for name in domain["tables"] if name not in tables)
     if missing and strict:
-        raise ScopeError("DDL에 없는 테이블이 범위에 있습니다: " + ", ".join(missing))
+        raise ScopeError("스키마에 없는 테이블이 범위에 있습니다: " + ", ".join(missing))
     allowed = {name: domain["id"] for domain in scope["domains"] for name in domain["tables"] if name in tables}
     relations = [relation for relation in erd["relations"] if relation["from"] in allowed and relation["to"] in allowed]
     # An in-scope table must not expose a link to an out-of-scope table, so those foreign keys are only counted.
@@ -90,7 +95,7 @@ def build_catalog(scope, ddl_path=PLATFORM_DDL, *, strict=True):
             entries.append({"name": name, "comment": table.get("comment"), "primaryKey": table["primaryKey"],
                             "uniqueKeys": table["uniqueKeys"], "columns": columns})
         domains.append({"id": domain["id"], "title": domain["title"], "tables": entries})
-    return {"source": scope["source"], "ddl_sha256": erd["ddl_sha256"], "domains": domains,
+    return {"source": erd.get("source", scope.get("source")), "ddl_sha256": erd.get("ddl_sha256"), "domains": domains,
             "relations": relations, "hiddenRelations": hidden, "missing": missing}
 
 

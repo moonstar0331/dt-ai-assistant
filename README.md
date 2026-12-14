@@ -115,6 +115,22 @@ $assetStats = "http://localhost:8000/dtcloud-partner/asset/api/asset/statistics"
 - 승인된 관리자 계정으로 로컬 지도 앱을 열고 **AI Assistant → 관리**로 이동한다. 추천 문구, 개발 DDL과 대조한 공원 ERD, 집계 정의, 기존 자산 통계 매퍼 SQL을 확인할 수 있다. 관리 정보는 로컬 Python 서버의 `/inspect`에서 관리자 세션을 확인한 후 제공한다.
 - Text-to-SQL 미리보기에서 `메카에 공원이 몇 개 있어?` 또는 `메디나에 공원이 몇 개 있어?`를 넣고 **SQL 생성**을 누른다. 서버가 공원 통계 지표와 도시를 찾고, 검증한 매퍼의 그룹별 건수를 합산하는 SQL과 `$1`에 전달할 도시 코드를 보여준다. 이 동작은 미리보기 전용이며 채팅의 실제 통계 조회는 위의 자산 통계 API 설정을 사용한다.
 
+#### PostgreSQL 연결로 스키마 수집하기 (E-35)
+
+개발 DDL 모드는 서버의 기본값이다. 실제 개발 PostgreSQL을 카탈로그 원본으로 사용하려면 로컬 LLM 가상환경에 선택 드라이버를 설치하고, 서버 실행 환경에 읽기 전용 DB 연결 정보 `MAP_ASSISTANT_POSTGRES_DSN`을 설정한다. 아래의 `ksa-dev`는 화면에 표시할 연결 식별자다.
+
+```powershell
+& $py -m pip install -r tools\requirements-postgres.txt
+& $py tools\serve_map_assistant.py --auth-url $authUrl --schema-postgres ksa-dev
+```
+
+- 기본 범위는 [플랫폼의 승인 테이블 목록](knowledge/schema/scope.json)이다. 다른 DB에서는 같은 형식의 범위 파일에 해당 DB의 `스키마.테이블`과 도메인 제목을 적고 `--schema-scope <파일>`을 전달한다. 수집 계정에는 대상 스키마의 `USAGE`와 테이블·뷰의 `SELECT` 권한이 필요하다. 수집은 시스템 카탈로그만 읽는다. [PostgreSQL 제약 카탈로그](https://www.postgresql.org/docs/current/catalog-pg-constraint.html)
+- 서버는 기본 60초 간격으로 같은 연결의 스키마를 확인한다. 간격은 `--schema-refresh-seconds`로 조정한다. 연결을 바꿀 때는 서버의 연결 정보, 연결 ID, 수집 범위를 함께 바꾸고 다시 실행한다.
+- **AI Assistant → 관리**에는 활성 소스, 수집 시각, 스키마 버전, 허용된 ERD, 도메인별 시멘틱 정보가 표시된다. 수집 실패 시 마지막 검증본을 표시하고, 새 스키마 답변과 데이터 추천을 일시 중지한다. 채팅의 추천은 현재 카탈로그와 사용자 권한을 사용한다.
+- 공원 건수까지 조회하려면 같은 데이터 소스에 연결된 기존 자산 API와 `--asset-stats-source-id ksa-dev`를 함께 설정한다. 다른 DB의 스키마를 탐색하는 경우 수치 조회용 API 설정은 선택 사항이다.
+
+[구축 단계별 학습 안내](docs/on-prem-data-agent-guide.html)
+
 ### 3. 자주 만나는 오류
 | 증상 | 원인과 해결 |
 | --- | --- |

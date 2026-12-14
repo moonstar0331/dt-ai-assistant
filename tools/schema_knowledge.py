@@ -79,12 +79,18 @@ def alias_pattern(alias):
     return rf"(?<![a-z]){re.escape(alias.casefold())}(?![a-z])" if alias.isascii() else re.escape(alias)
 
 
+def field_description(dataset, name, label, lang):
+    text = label.get(lang) or label["en"]
+    comment = dataset.get("comments", {}).get(name)
+    return f"{text} ({comment})" if comment and comment not in text else text
+
+
 def domain_passage_text(domain, lang):
     """Table titles with a few field labels each, shortened until it fits the source budget."""
     for per_table in (8, 5, 3, 0):
         parts = []
         for dataset in domain["datasets"]:
-            labels = [label.get(lang) or label["en"] for name, label in dataset["fields"].items()
+            labels = [field_description(dataset, name, label, lang) for name, label in dataset["fields"].items()
                       if not AUDIT_FIELD.fullmatch(name)][:per_table]
             parts.append(dataset["title"][lang] + (f" ({', '.join(labels)})" if labels else ""))
         text = "; ".join(parts) + ". " + domain["datasets"][0]["limits"][lang]
@@ -97,7 +103,7 @@ def table_passage(dataset):
     """Every field label of one table (within TABLE_LIMIT characters) as an answer source."""
     text = {}
     for lang in dataset["title"]:
-        labels = [label.get(lang) or label["en"] for label in dataset["fields"].values()]
+        labels = [field_description(dataset, name, label, lang) for name, label in dataset["fields"].items()]
         shown, size = [], len(dataset["title"][lang]) + 2
         for label in labels:
             if size + len(label) + 2 > TABLE_LIMIT:
@@ -135,6 +141,20 @@ class DomainKnowledge:
 
 class SchemaKnowledge:
     def __init__(self, dataset, definition, *, metadata_status="curated", metadata=None, layer=None, others=(), index=None):
+        self.metadata_status = metadata_status
+        self.dataset = dataset
+        self.definition = definition
+        self.metadata = metadata
+        self.layer = layer
+        self.others = {other.id: other for other in others}
+        self.index = index
+        self.keys = ({table["name"]: table for domain in layer.catalog["domains"] for table in domain["tables"]}
+                     if layer is not None and layer.catalog is not None else {})
+        self.datasets = ({item["id"]: item for domain in layer.domains.values() for item in domain["datasets"]}
+                         if layer is not None else {})
+        if dataset is None:
+            self.passages = {}
+            return
         fields, aliases = dataset["fields"], dataset["aliases"]
         if (not fields or not all(localized(label) for label in fields.values())
                 or not localized(dataset["limits"]) or not localized(definition["definition"])
@@ -152,22 +172,12 @@ class SchemaKnowledge:
             rf"(?<![a-z]){re.escape(alias.casefold())}(?![a-z])" if alias.isascii() else re.escape(alias)
             for alias in aliases
         ))
-        self.metadata_status = metadata_status
-        self.dataset = dataset
-        self.definition = definition
-        self.metadata = metadata
-        self.layer = layer
-        self.others = {other.id: other for other in others}
-        self.index = index
-        self.keys = ({table["name"]: table for domain in layer.catalog["domains"] for table in domain["tables"]}
-                     if layer is not None and layer.catalog is not None else {})
-        self.datasets = ({item["id"]: item for domain in layer.domains.values() for item in domain["datasets"]}
-                         if layer is not None else {})
         technical_fields = {key for key, label in fields.items()
                             if not re.search(rf"\b{re.escape(key)}\b", label["en"], re.IGNORECASE)}
         identifiers = frozenset({dataset["table"], dataset["table"].rsplit(".", 1)[-1], *technical_fields})
         schema_text = {
-            lang: ", ".join(label[lang] for label in fields.values()) + ". " + dataset["limits"][lang]
+            lang: ", ".join(field_description(dataset, name, label, lang) for name, label in fields.items())
+            + ". " + dataset["limits"][lang]
             for lang in dataset["title"]
         }
         self.passages = {
@@ -176,13 +186,21 @@ class SchemaKnowledge:
         }
 
     @classmethod
-    def load(cls, folder=KNOWLEDGE, *, ddl_path=None):
-        layer = SemanticLayer.load(folder / "semantics/domains", scope_path=folder / "schema/scope.json", ddl_path=ddl_path)
-        domain = layer.domains[ANSWER_DOMAIN]
-        dataset = {**domain["datasets"][0], "aliases": domain["aliases"]}
-        definition = domain["metrics"][0]
+    def load(cls, folder=KNOWLEDGE, *, ddl_path=None, live_erd=None, live_scope=None):
+        layer = SemanticLayer.load(folder / "semantics/domains", scope_path=folder / "schema/scope.json",
+                                   ddl_path=ddl_path, live_erd=live_erd, live_scope=live_scope)
+        domain = layer.domains.get(ANSWER_DOMAIN, {})
+        definition = next((item for item in domain.get("metrics", []) if item["id"] == "park-count-definition"), None)
+        dataset = (next(({**item, "aliases": domain["aliases"]} for item in domain["datasets"]
+                         if item["id"] == definition["dataset"]), None) if definition else None)
         metadata = None
-        if layer.status[ANSWER_DOMAIN] in {"verified", "drift"}:
+        if dataset and live_erd is not None:
+            table = next((item for item in live_erd["tables"] if item["name"] == dataset["table"]), None)
+            if table:
+                metadata = {"table": table["name"], "comment": table.get("comment"), "unique_keys": table["uniqueKeys"],
+                            "columns": {column["name"]: {"ddl": column["type"], "comment": column.get("comment")}
+                                        for column in table["columns"]}, "ddl_sha256": live_erd["source"]["version"]}
+        elif dataset and layer.status[ANSWER_DOMAIN] in {"verified", "drift"}:
             source = ddl_path if ddl_path is not None else KNOWLEDGE.parents[1] / dataset["source"]
             try:
                 metadata = read_table(source, dataset["table"])
@@ -190,7 +208,7 @@ class SchemaKnowledge:
                 pass
         others = []
         for name, other in layer.domains.items():
-            if name == ANSWER_DOMAIN:
+            if name == ANSWER_DOMAIN and dataset:
                 continue
             title = layer.titles[name]
             identifiers = {table["table"] for table in other["datasets"]} | {table["table"].rsplit(".", 1)[-1] for table in other["datasets"]}
@@ -199,7 +217,7 @@ class SchemaKnowledge:
             text = {lang: domain_passage_text(other, lang) for lang in title}
             others.append(DomainKnowledge(name, title, tuple(other["aliases"]), layer.status[name],
                                           SchemaPassage(name, source_title(title), text, frozenset(identifiers))))
-        return cls(dataset, definition, metadata_status=layer.status[ANSWER_DOMAIN], metadata=metadata, layer=layer,
+        return cls(dataset, definition, metadata_status=layer.status.get(ANSWER_DOMAIN, "unavailable"), metadata=metadata, layer=layer,
                    others=others, index=SchemaIndex(layer))
 
     def match(self, normalized):
@@ -231,7 +249,7 @@ class SchemaKnowledge:
     def definition_passages(self, domain, normalized):
         """Row and key passages for the tables a question names, else for the domain; None keeps the park definition."""
         keys = self.index.tables(normalized, domain) if self.index is not None else []
-        if domain == ANSWER_DOMAIN:
+        if domain == ANSWER_DOMAIN and self.dataset:
             keys = [key for key in keys if key != self.dataset["id"]]
             if not keys:
                 return None
@@ -253,15 +271,15 @@ class SchemaKnowledge:
         if self.index is None:
             return []
         keys = self.index.tables(normalized, domain)
-        if domain == ANSWER_DOMAIN and keys in ([], [self.dataset["id"]]):
+        if domain == ANSWER_DOMAIN and self.dataset and keys in ([], [self.dataset["id"]]):
             return []
         return [table_passage(self.datasets[key]) for key in keys]
 
     def status(self, domain):
-        return self.metadata_status if domain == ANSWER_DOMAIN else self.others[domain].status
+        return self.metadata_status if domain == ANSWER_DOMAIN and self.dataset else self.others[domain].status
 
     def topic(self, normalized):
-        if not self.domain.search(normalized):
+        if not self.dataset or not self.domain.search(normalized):
             return None
         if DEFINITION.search(normalized):
             return "definition"

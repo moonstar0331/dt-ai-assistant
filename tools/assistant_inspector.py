@@ -6,7 +6,7 @@ from xml.etree import ElementTree
 
 from knowledge_answer import routing_text
 from park_statistics import CITY_TITLES, requested_city
-from schema_catalog import ROOT, read_erd, read_table
+from schema_catalog import ROOT, read_erd
 from schema_knowledge import ANSWER_DOMAIN, SchemaMatch
 
 MAPPER_ID = "getStatisticsParkByClassification"
@@ -56,21 +56,27 @@ def park_mapper_sql(path, joins):
 
 
 class AssistantInspector:
-    def __init__(self, schema, *, ddl_path=None):
+    def __init__(self, schema, *, ddl_path=None, live_erd=None, statistics_enabled=False):
         self.schema = schema
         dataset, definition = schema.dataset, schema.definition
         # The joins come from the semantic domain because the DDL declares no foreign key for them.
-        joins = schema.layer.domains[ANSWER_DOMAIN]["joins"]
-        self.joins = joins
+        joins = schema.layer.domains.get(ANSWER_DOMAIN, {}).get("joins", [])
         self.mapper_sql = None
         try:
-            self.mapper_sql = park_mapper_sql(ROOT.parent / definition["source"], joins)
+            if definition and len(joins) == 2:
+                self.mapper_sql = park_mapper_sql(ROOT.parent / definition["source"], joins)
         except (OSError, ValueError, ElementTree.ParseError):
             pass
 
         metadata = schema.metadata
-        schema_source = ddl_path.name if ddl_path is not None else dataset["source"]
+        schema_source = ddl_path.name if ddl_path is not None else (
+            dataset["source"] if dataset else "PostgreSQL")
+        self.statistics_enabled = statistics_enabled and bool(self.mapper_sql) and schema.metadata_status == "verified"
         self.catalog = {
+            "source": live_erd["source"] if live_erd is not None else {
+                "kind": "ddl", "id": schema_source, "status": "ready" if schema.layer.catalog else "unavailable",
+                "version": (schema.layer.catalog or {}).get("ddl_sha256"), "collectedAt": None},
+            "missingTables": (schema.layer.catalog or {}).get("missing", []),
             "schema": {"table": dataset["table"], "source": schema_source,
                        "status": schema.metadata_status, "sha256": metadata["ddl_sha256"] if metadata else None,
                        "comment": metadata["comment"] if metadata else None,
@@ -79,19 +85,23 @@ class AssistantInspector:
                                   for name, meaning in dataset["fields"].items()],
                        "columnCount": len(metadata["columns"]) if metadata else None,
                        "uniqueKeys": metadata["unique_keys"] if metadata else [],
-                       "limits": dataset["limits"]},
-            "semantic": {key: definition[key] for key in ("id", "dimensions", "definition", "entity_key_candidate")},
-            "mapper": {"source": definition["source"], "id": MAPPER_ID, "sql": self.mapper_sql},
+                       "limits": dataset["limits"]} if dataset else None,
+            "semanticDomains": self.semantic_domains(schema),
+            "mapper": {"source": definition["source"], "id": MAPPER_ID, "sql": self.mapper_sql}
+            if self.mapper_sql else None,
             "joins": [],
             "erd": None,
         }
-        self.questions = self.semantic_questions(schema) + self.domain_questions(schema)
-        source = ddl_path if ddl_path is not None else ROOT.parent / dataset["source"]
-        try:
-            erd = read_erd(source)
-        except (OSError, ValueError):
-            erd = None
-        if erd is not None:
+        self.questions = (self.semantic_questions(schema) if dataset else []) + self.domain_questions(schema)
+        erd = live_erd
+        if live_erd is None and dataset:
+            source = ddl_path if ddl_path is not None else ROOT.parent / dataset["source"]
+            try:
+                erd = read_erd(source)
+            except (OSError, ValueError):
+                erd = None
+        if erd is not None and erd["tables"]:
+            erd = dict(erd)
             tables = {table["name"] for table in erd["tables"]}
             erd["relations"] = [{**relation, "kind": "foreign"} for relation in erd["relations"]]
             # The statistics query joins tables that the DDL does not link with a foreign key.
@@ -107,26 +117,39 @@ class AssistantInspector:
             erd["domains"] = [{"id": name, "title": schema.layer.titles[name],
                                "tableCount": sum(table["domain"] == name for table in erd["tables"])}
                               for name in schema.layer.domains]
-            self.catalog["erd"] = {key: value for key, value in erd.items() if key != "ddl_sha256"}
-        if schema.metadata_status == "verified" and self.mapper_sql:
-            source = ddl_path if ddl_path is not None else ROOT.parent / dataset["source"]
-            tables = {metadata["table"]: metadata}
-            try:
-                for join in joins:
-                    tables[join["right"]] = read_table(source, join["right"])
-                    if (tables[join["right"]]["ddl_sha256"] != metadata["ddl_sha256"]
-                            or join["leftColumn"] not in tables[join["left"]]["columns"]
-                            or join["rightColumn"] not in tables[join["right"]]["columns"]):
-                        raise ValueError("Park statistics join columns do not match the DDL")
-            except (OSError, ValueError):
-                return
-            self.catalog["joins"] = [{key: join[key] for key in ("left", "leftColumn", "type", "right", "rightColumn")}
-                                     for join in joins]
+            self.catalog["erd"] = {key: erd[key] for key in ("tables", "relations", "domains")}
+        if schema.metadata_status == "verified" and self.mapper_sql and metadata:
+            tables = schema.keys
+            if all(join[side] in tables and any(column["name"] == join[side + "Column"]
+                   for column in tables[join[side]]["columns"]) for join in joins for side in ("left", "right")):
+                self.catalog["joins"] = [{key: join[key] for key in ("left", "leftColumn", "type", "right", "rightColumn")}
+                                         for join in joins]
+
+    @staticmethod
+    def semantic_domains(schema):
+        result = []
+        for name, domain in schema.layer.domains.items():
+            status = schema.layer.status[name]
+            datasets = []
+            for dataset in domain["datasets"]:
+                table = schema.keys.get(dataset["table"], {})
+                columns = {column["name"]: column for column in table.get("columns", [])}
+                fields = [{"name": key, "meaning": label, "role": columns.get(key, {}).get("role"),
+                           "comment": columns.get(key, {}).get("comment")}
+                          for key, label in dataset["fields"].items() if not columns or key in columns]
+                datasets.append({"table": dataset["table"], "title": dataset["title"], "fields": fields,
+                                 "primaryKey": table.get("primaryKey", []), "uniqueKeys": table.get("uniqueKeys", [])})
+            result.append({"id": name, "title": schema.layer.titles[name], "status": status, "datasets": datasets,
+                           "metrics": domain.get("metrics", []) if status == "verified" else [],
+                           "problems": schema.layer.problems[name]})
+        return result
 
     @staticmethod
     def semantic_questions(schema):
         """Derive suggested questions from the semantic layer; each must route to the answer path it promises."""
         definition = schema.definition
+        if schema.metadata_status in {"drift", "unavailable"}:
+            return []
         wanted = [("definition", definition["id"]), ("metadata", schema.dataset["id"])]
         if definition["entity_key_candidate"]:
             wanted.insert(1, ("duplicates", definition["id"]))
@@ -142,6 +165,8 @@ class AssistantInspector:
         """Field and duplicate-row questions per other domain, worded with its aliases and verified against the router."""
         questions = []
         for domain in schema.others.values():
+            if domain.status in {"drift", "unavailable"}:
+                continue
             terms = {lang: next((alias for alias in domain.aliases if script.search(alias) and (lang != "en" or alias.isascii())), None)
                      for lang, script in SCRIPT.items()}
             if None in terms.values():
@@ -154,6 +179,8 @@ class AssistantInspector:
         return questions
 
     def suggested_questions(self, cities):
+        if not self.statistics_enabled or not self.catalog["joins"]:
+            return self.questions
         quantity = QUESTION_TEMPLATES["quantity"]
         metric = self.schema.definition["id"]
         asked = [{"id": f"quantity-{code}", "kind": "quantity", "source": metric, "domain": ANSWER_DOMAIN, "city": code,
@@ -164,7 +191,7 @@ class AssistantInspector:
         return asked + self.questions
 
     def inspect(self, question, cities):
-        examples = [CITY_TITLES[city] for city in CITY_TITLES if city in cities]
+        examples = [CITY_TITLES[city] for city in CITY_TITLES if city in cities and self.catalog["joins"]]
         if not question:
             return {**self.catalog, "cities": examples, "preview": None, "suggestedQuestions": self.suggested_questions(cities)}
         normalized = routing_text(question)

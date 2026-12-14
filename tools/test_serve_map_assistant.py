@@ -193,6 +193,44 @@ class ModelApiTest(unittest.TestCase):
         plan.assert_not_called()
         self.assertEqual(self.post(port, {"text": TEXT}, token="user"), (200, VALID_PLAN))
 
+    def test_live_snapshot_is_shared_by_recommendations_and_inspection(self):
+        from live_schema import LiveSchema
+        from postgres_schema import PostgresUnavailable
+
+        scope = {"domains": [{"id": "permits", "title": {"ko": "인허가", "en": "Permits", "ar": "تراخيص"},
+                              "tables": ["planning.permits"]}]}
+        erd = {"tables": [{"name": "planning.permits", "comment": "Permits",
+                           "columns": [{"name": "permit_id", "type": "integer", "pk": True}],
+                           "primaryKey": ["permit_id"], "uniqueKeys": []}],
+               "relations": [], "source": {"kind": "postgres", "id": "permit-dev", "status": "ready"}}
+        connector = Mock(source_id="permit-dev")
+        connector.read.side_effect = [erd, PostgresUnavailable()]
+
+        def make_plan(schema):
+            return lambda _body: {"domains": list(schema.layer.domains)}
+
+        live = LiveSchema(connector, scope, make_plan, statistics_enabled=False, refresh_seconds=60)
+        live.refresh()
+        admin = Mock(return_value=frozenset({"002001"}))
+        port = self.start(create_server(("127.0.0.1", 0), self.verify, plan=None,
+                                       verify_admin=admin, live_schema=live))
+        self.assertEqual(self.post(port, {}, path="/suggestions", token=None)[0], 401)
+        _, suggestions = self.post(port, {}, path="/suggestions")
+        self.assertEqual([item["en"] for item in suggestions["questions"]], ["What fields does the Permits data have?"])
+        _, inspection = self.post(port, {"question": ""}, path="/inspect")
+        self.assertEqual(inspection["source"]["id"], "permit-dev")
+        self.assertEqual(inspection["erd"]["tables"][0]["name"], "planning.permits")
+        self.assertEqual(inspection["semanticDomains"][0]["id"], "permits")
+        self.assertIsNone(inspection["mapper"])
+        self.assertEqual(self.post(port, {}, path="/plan"), (200, {"domains": ["permits"]}))
+        live.refresh()
+        self.assertEqual(self.post(port, {}, path="/suggestions"), (200, {"questions": []}))
+        _, inspection = self.post(port, {"question": "How many parks are in Makkah?"}, path="/inspect")
+        self.assertEqual(inspection["source"]["status"], "stale")
+        self.assertEqual(inspection["erd"]["tables"][0]["name"], "planning.permits")
+        self.assertEqual(inspection["preview"], {"status": "source_unavailable"})
+        self.assertEqual(self.post(port, {}, path="/plan"), (200, {"domains": []}))
+
     def test_authentication_redirect_does_not_forward_the_session(self):
         requested = []
 

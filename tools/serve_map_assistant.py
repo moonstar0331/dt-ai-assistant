@@ -1,11 +1,13 @@
 """Serve the local map planner through a session-authenticated API."""
 
 import argparse
+from contextlib import nullcontext
 from http import HTTPStatus
 from http.client import HTTPException
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import sys
 from threading import BoundedSemaphore
@@ -85,7 +87,8 @@ def session_verifier(auth_url, *, asset_menu_path=None, admin_only=False):
     return verify
 
 
-def create_server(address, verify_session, *, plan, park_statistics=None, inspector=None, verify_admin=None):
+def create_server(address, verify_session, *, plan, park_statistics=None, inspector=None, verify_admin=None,
+                  live_schema=None):
     from map_planner import PlanError
 
     inference_slot = BoundedSemaphore(1)
@@ -116,14 +119,32 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
 
         def do_POST(self):
             try:
-                if self.path == "/inspect" and inspector is not None and verify_admin is not None:
+                snapshot = live_schema.current if live_schema is not None else None
+                view = snapshot.inspector if snapshot is not None else inspector
+                if self.path == "/suggestions" and view is not None:
+                    if self.read_json() != {}:
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input")
+                    cities = verify_session(self.session_token())
+                    questions = view.suggested_questions(cities or ()) if snapshot is None or snapshot.status == "ready" else []
+                    selected = [next((item["text"] for item in questions if item["kind"] == kind), None)
+                                for kind in ("metadata", "quantity")]
+                    self.send_json(HTTPStatus.OK, {"questions": [item for item in selected if item is not None]})
+                    return
+                if self.path == "/inspect" and view is not None and verify_admin is not None:
                     payload = self.read_json()
                     cities = verify_admin(self.session_token())
                     if (not isinstance(payload, dict) or payload.keys() != {"question"}
                             or not isinstance(payload["question"], str) or len(payload["question"]) > 256
                             or any(0xD800 <= ord(char) <= 0xDFFF for char in payload["question"])):
                         raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input")
-                    self.send_json(HTTPStatus.OK, inspector.inspect(payload["question"].strip(), cities))
+                    fresh = snapshot is None or snapshot.status == "ready"
+                    key = payload["question"].strip()
+                    result = view.inspect(key if fresh else "", cities)
+                    if not fresh:
+                        result = {**result, "source": {**result["source"], "status": snapshot.status},
+                                  "suggestedQuestions": [], "cities": [],
+                                  "preview": {"status": "source_unavailable"} if key else None}
+                    self.send_json(HTTPStatus.OK, result)
                     return
                 if self.path != "/plan":
                     raise ApiError(HTTPStatus.NOT_FOUND, "not_found")
@@ -133,10 +154,13 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                 if not inference_slot.acquire(blocking=False):
                     raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "busy")
                 try:
-                    if park_statistics is None:
-                        result = plan(payload)
+                    run_plan = snapshot.plan if snapshot is not None else plan
+                    statistics_ready = (snapshot is None or
+                                        (snapshot.status == "ready" and view.statistics_enabled and view.catalog["joins"]))
+                    if park_statistics is None or not statistics_ready:
+                        result = run_plan(payload)
                     else:
-                        result = plan(payload, read_park_count=lambda city: park_statistics.read(city, cities or (), token))
+                        result = run_plan(payload, read_park_count=lambda city: park_statistics.read(city, cities or (), token))
                 except TimeoutError as error:
                     raise ApiError(HTTPStatus.GATEWAY_TIMEOUT, "timeout") from error
                 except PlanError as error:
@@ -203,10 +227,19 @@ def main():
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8012)
     parser.add_argument("--auth-url", required=True)
-    parser.add_argument("--schema-ddl", type=Path, help="override the local PostgreSQL schema snapshot")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--schema-ddl", type=Path, help="override the local PostgreSQL schema snapshot")
+    source.add_argument("--schema-postgres", metavar="SOURCE_ID", help="use MAP_ASSISTANT_POSTGRES_DSN")
+    parser.add_argument("--schema-scope", type=Path, help="approved live PostgreSQL tables and domain titles")
+    parser.add_argument("--schema-refresh-seconds", type=int, default=60, help="live PostgreSQL refresh interval")
     parser.add_argument("--asset-stats-url", help="read-only Asset Analysis statistics URL on the authentication origin")
+    parser.add_argument("--asset-stats-source-id", help="bind the statistics API to this PostgreSQL source id")
     parser.add_argument("--asset-menu-path", help="exact authorized Asset Analysis remotePath for non-admin users")
     args = parser.parse_args()
+    if args.schema_refresh_seconds <= 0 or (args.schema_scope is not None and not args.schema_postgres):
+        parser.error("A positive refresh interval and a PostgreSQL source are required for live scope")
+    if args.schema_postgres and args.asset_stats_url and args.asset_stats_source_id != args.schema_postgres:
+        parser.error("Bind --asset-stats-source-id to the active PostgreSQL source")
     address = (args.host, args.port)
 
     import torch
@@ -219,8 +252,15 @@ def main():
     try:
         verify = session_verifier(args.auth_url, asset_menu_path=args.asset_menu_path)
         verify_admin = session_verifier(args.auth_url, admin_only=True)
-        schema = SchemaKnowledge.load(ddl_path=args.schema_ddl)
-        inspector = AssistantInspector(schema, ddl_path=args.schema_ddl)
+        connector = None
+        if args.schema_postgres:
+            from postgres_schema import PostgresSchema
+            from schema_scope import SCOPE_PATH, load_scope
+
+            connector = PostgresSchema(args.schema_postgres, os.environ.get("MAP_ASSISTANT_POSTGRES_DSN"))
+            scope = load_scope(args.schema_scope or SCOPE_PATH)
+        else:
+            schema = SchemaKnowledge.load(ddl_path=args.schema_ddl)
         statistics = (ParkStatistics(args.asset_stats_url, args.auth_url, opener=build_opener(ProxyHandler({}), NoRedirect()))
                       if args.asset_stats_url else None)
         torch.set_num_threads(6)
@@ -230,8 +270,20 @@ def main():
             detail = str(error).removeprefix("--knowledge를 시작하려면 ")
             raise ValueError(f"지식 색인 초기화 실패: {detail}") from error
         with LlamaServer("A", request_timeout=INFERENCE_TIMEOUT) as llama:
-            with create_server(address, verify, plan=create_plan(llama, index, schema_knowledge=schema),
-                               park_statistics=statistics, inspector=inspector, verify_admin=verify_admin) as server:
+            def make_plan(knowledge):
+                return create_plan(llama, index, schema_knowledge=knowledge)
+
+            live = None
+            if connector is not None:
+                from live_schema import LiveSchema
+
+                live = LiveSchema(connector, scope, make_plan, statistics_enabled=statistics is not None,
+                                  refresh_seconds=args.schema_refresh_seconds)
+            with (live or nullcontext()), create_server(
+                    address, verify, plan=None if live else make_plan(schema), park_statistics=statistics,
+                    inspector=None if live else AssistantInspector(schema, ddl_path=args.schema_ddl,
+                                                                    statistics_enabled=statistics is not None),
+                    verify_admin=verify_admin, live_schema=live) as server:
                 print(f"Map assistant ready at http://{args.host}:{server.server_port} (planner + knowledge)", flush=True)
                 server.serve_forever()
     except KeyboardInterrupt:

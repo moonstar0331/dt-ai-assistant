@@ -6,12 +6,14 @@ columns and keys, so a definition that no longer matches it is marked `drift` in
 """
 
 import argparse
+from copy import deepcopy
+from hashlib import sha256
 import json
 from pathlib import Path
 
 from build_knowledge_cards import CARD_ID, unique_object
 from schema_catalog import ROOT
-from schema_scope import SCOPE_PATH, ScopeError, build_catalog, load_scope
+from schema_scope import SCOPE_PATH, ScopeError, build_catalog, catalog_from_erd, load_scope
 
 DOMAINS = ROOT / "knowledge/semantics/domains"
 
@@ -106,7 +108,7 @@ class SemanticLayer:
         self.catalog = catalog
 
     @classmethod
-    def load(cls, folder=DOMAINS, *, scope_path=SCOPE_PATH, ddl_path=None):
+    def load(cls, folder=DOMAINS, *, scope_path=SCOPE_PATH, ddl_path=None, live_erd=None, live_scope=None):
         scope = load_scope(scope_path)
         scope_domains = {domain["id"]: domain for domain in scope["domains"]}
         scope_tables = {table for scope_domain in scope["domains"] for table in scope_domain["tables"]}
@@ -126,6 +128,9 @@ class SemanticLayer:
         if len(ids) != len(set(ids)):
             raise ScopeError("데이터셋·지표 식별자가 도메인 사이에서 중복됩니다.")
 
+        if live_erd is not None:
+            return cls.from_live(domains, live_scope or scope, live_erd)
+
         source = ddl_path if ddl_path is not None else ROOT.parent / scope["source"]
         status, problems, catalog = {}, {}, None
         if ddl_path is None and not source.is_file():
@@ -140,6 +145,64 @@ class SemanticLayer:
             problems[name] = check_against_ddl(domain, tables)
             status[name] = "drift" if problems[name] else "verified"
         return cls(domains, status, problems, catalog, titles)
+
+    @classmethod
+    def from_live(cls, templates, scope, erd):
+        catalog = catalog_from_erd(scope, erd)
+        tables = {table["name"]: table for domain in catalog["domains"] for table in domain["tables"]}
+        source = catalog["source"]["id"]
+        domains, problems, titles = {}, {}, {}
+        for current in catalog["domains"]:
+            name, title = current["id"], current["title"]
+            template = templates.get(name, {})
+            known = {item["table"]: item for item in template.get("datasets", [])}
+            datasets = []
+            for table in current["tables"]:
+                qualified = table["name"]
+                item = known.get(qualified)
+                if item:
+                    item = deepcopy(item)
+                else:
+                    label = " ".join((table["comment"] or qualified.rsplit(".", 1)[-1].replace("_", " ")).split())[:180]
+                    label = label or qualified
+                    key = sha256(qualified.encode()).hexdigest()[:16]
+                    item = {"id": f"table-{key}", "table": qualified,
+                            "title": dict.fromkeys(title, label), "fields": {},
+                            "limits": dict.fromkeys(title, "")}
+                item["source"] = source
+                item["comments"] = {column["name"]: " ".join(column["comment"].split())[:180]
+                                    for column in table["columns"] if column.get("comment")}
+                fields = item["fields"]
+                item["fields"] = {
+                    column["name"]: fields.get(column["name"]) or dict.fromkeys(
+                        title, item["comments"].get(column["name"]) or column["name"].replace("_", " "))
+                    for column in table["columns"]
+                }
+                datasets.append(item)
+            if not datasets:
+                continue
+            joins = [join for join in template.get("joins", [])
+                     if {join["left"], join["right"]} <= tables.keys()
+                     and not check_against_ddl({"datasets": [], "joins": [join]}, tables)]
+            metrics = []
+            invalid = []
+            dataset_by_id = {item["id"]: item for item in datasets}
+            for metric in template.get("metrics", []):
+                if metric["dataset"] not in dataset_by_id:
+                    continue
+                fields = dataset_by_id[metric["dataset"]]["fields"]
+                refs = set(metric["dimensions"]) | set(metric["entity_key_candidate"])
+                candidate = {"datasets": datasets, "metrics": [metric]}
+                joins_match = metric["id"] != "park-count-definition" or len(joins) == len(template.get("joins", []))
+                if joins_match and refs <= fields.keys() and not check_against_ddl(candidate, tables):
+                    metrics.append(metric)
+                else:
+                    invalid.append(metric["id"])
+            domains[name] = {"datasets": datasets, "joins": joins, "metrics": metrics,
+                             "aliases": list(dict.fromkeys([*title.values(), *template.get("aliases", [])]))}
+            problems[name] = invalid
+            titles[name] = title
+        return cls(domains, dict.fromkeys(domains, "verified"), problems, catalog, titles)
 
 
 def main():
