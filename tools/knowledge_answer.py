@@ -338,6 +338,12 @@ class KnowledgeAnswer:
         if status in {"drift", "unavailable"}:
             trace["cause"] = "schema_" + status
             return self.no_answer("no_source")
+        tables = self.schema_knowledge.table_passages(domain, routing_text(text)) if topic == "metadata" else []
+        if tables:
+            sources = {passage.id: Source(passage.id, passage.title, safe_text(passage.text.get(lang) or passage.text["en"]),
+                                          passage.identifiers) for passage in tables}
+            trace["schema_source"] = ",".join(sources)
+            return self.generate(text, sources, lang, trace)
         if domain == ANSWER_DOMAIN:
             passage = self.schema_knowledge.passages[topic]
         else:

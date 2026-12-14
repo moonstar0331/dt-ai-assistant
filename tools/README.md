@@ -16,6 +16,7 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 | [schema_knowledge.py](schema_knowledge.py) | 질문에 맞는 공원 설명 근거를 고른다. 도메인 정의는 `semantic_layer.py`에서 읽는다. |
 | [semantic_layer.py](semantic_layer.py) | `knowledge/semantics/domains/`의 도메인 파일을 DDL과 대조해 `verified`·`drift` 등 상태를 정한다. |
 | [schema_scope.py](schema_scope.py) | 설명 대상 테이블 허용 목록(`knowledge/schema/scope.json`)을 검증하고 DDL 카탈로그를 만든다. |
+| [schema_retrieval.py](schema_retrieval.py) | 질문이 가리키는 테이블을 제목·컬럼 라벨로 고른다(항목 질문의 근거 선택). |
 | [semantic_draft.py](semantic_draft.py) | DDL 코멘트·이름 규칙을 한·영·아랍어로 번역해 도메인 파일 초안을 만든다(`knowledge/semantics/translations/` 사용). |
 | [schema_catalog.py](schema_catalog.py) | 플랫폼 개발 DDL의 선택된 테이블에서 컬럼, DB 코멘트, 키와 제약 조건을 수집한다. |
 | [park_statistics.py](park_statistics.py) | 인증된 도시 범위를 확인하고, 기존 통계 API의 공원 건수와 조회 시각을 검증해 표시한다. |

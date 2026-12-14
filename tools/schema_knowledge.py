@@ -7,6 +7,7 @@ import re
 
 from build_knowledge_cards import CARD_ID
 from schema_catalog import read_table
+from schema_retrieval import SchemaIndex
 from semantic_layer import SemanticLayer, localized
 
 KNOWLEDGE = Path(__file__).resolve().parents[1] / "knowledge"
@@ -41,6 +42,8 @@ USAGE = re.compile(
 OTHER_QUANTITY = re.compile(r"몇\s*(?:개|곳|건|군데)|\bhow many\b|(?:^|\s)كم(?:\s|$)")
 AUDIT_FIELD = re.compile(r"(?:objectid|globalid|global_id|id|fid|geom|row_id|shape_.*|created_.*|last_edited_.*|updated_.*)", re.IGNORECASE)
 PASSAGE_LIMIT = 3200
+TABLE_LIMIT = 3000
+MORE_FIELDS = {"ko": "외 {count}개 항목", "en": "and {count} more fields", "ar": "و{count} حقلاً آخر"}
 DOMAIN_COUNT_UNAVAILABLE = {
     "ko": "현재 {title} 수치는 조회할 수 없습니다. 항목과 의미는 설명할 수 있습니다.",
     "en": "Current figures for {title} are unavailable here. I can explain its fields and meanings.",
@@ -89,6 +92,25 @@ def domain_passage_text(domain, lang):
     return text
 
 
+def table_passage(dataset):
+    """Every field label of one table (within TABLE_LIMIT characters) as an answer source."""
+    text = {}
+    for lang in dataset["title"]:
+        labels = [label.get(lang) or label["en"] for label in dataset["fields"].values()]
+        shown, size = [], len(dataset["title"][lang]) + 2
+        for label in labels:
+            if size + len(label) + 2 > TABLE_LIMIT:
+                break
+            shown.append(label)
+            size += len(label) + 2
+        more = f" ({MORE_FIELDS[lang].format(count=len(labels) - len(shown))})" if len(shown) < len(labels) else ""
+        text[lang] = f"{dataset['title'][lang]}: {', '.join(shown)}{more}. {dataset['limits'][lang]}"
+    identifiers = {dataset["table"], dataset["table"].rsplit(".", 1)[-1]}
+    identifiers |= {field for field, label in dataset["fields"].items()
+                    if not re.search(rf"\b{re.escape(field)}\b", label["en"], re.IGNORECASE)}
+    return SchemaPassage(dataset["id"], source_title(dataset["title"]), text, frozenset(identifiers))
+
+
 @dataclass(frozen=True)
 class DomainKnowledge:
     """A domain without an executable statistic: it answers field and meaning questions only."""
@@ -103,7 +125,7 @@ class DomainKnowledge:
 
 
 class SchemaKnowledge:
-    def __init__(self, dataset, definition, *, metadata_status="curated", metadata=None, layer=None, others=()):
+    def __init__(self, dataset, definition, *, metadata_status="curated", metadata=None, layer=None, others=(), index=None):
         fields, aliases = dataset["fields"], dataset["aliases"]
         if (not fields or not all(localized(label) for label in fields.values())
                 or not localized(dataset["limits"]) or not localized(definition["definition"])
@@ -127,6 +149,9 @@ class SchemaKnowledge:
         self.metadata = metadata
         self.layer = layer
         self.others = {other.id: other for other in others}
+        self.index = index
+        self.datasets = ({item["id"]: item for domain in layer.domains.values() for item in domain["datasets"]}
+                         if layer is not None else {})
         technical_fields = {key for key, label in fields.items()
                             if not re.search(rf"\b{re.escape(key)}\b", label["en"], re.IGNORECASE)}
         identifiers = frozenset({dataset["table"], dataset["table"].rsplit(".", 1)[-1], *technical_fields})
@@ -164,12 +189,16 @@ class SchemaKnowledge:
             others.append(DomainKnowledge(name, title, tuple(other["aliases"]), layer.status[name],
                                           SchemaPassage(name, source_title(title), text, frozenset(identifiers))))
         return cls(dataset, definition, metadata_status=layer.status[ANSWER_DOMAIN], metadata=metadata, layer=layer,
-                   others=others)
+                   others=others, index=SchemaIndex(layer))
 
     def match(self, normalized):
         """The domain and topic a question is about, or None. The park domain wins whenever it has a topic."""
         if topic := self.topic(normalized):
             return SchemaMatch(ANSWER_DOMAIN, topic)
+        # A table title named verbatim identifies the domain better than a broad alias does.
+        named = self.index.domain_for(normalized) if self.index is not None else None
+        if named and METADATA.search(normalized) and not USAGE.search(normalized):
+            return SchemaMatch(named, "metadata")
         found = [(other.alias_length(normalized), other) for other in self.others.values()]
         length, other = max(found, key=lambda item: item[0], default=(0, None))
         if not length:
@@ -181,6 +210,15 @@ class SchemaKnowledge:
         if METADATA.search(normalized) and not USAGE.search(normalized):
             return SchemaMatch(other.id, "metadata")
         return None
+
+    def table_passages(self, domain, normalized):
+        """Passages of the tables a field question names, or [] to use the domain-level passage."""
+        if self.index is None:
+            return []
+        keys = self.index.tables(normalized, domain)
+        if domain == ANSWER_DOMAIN and keys in ([], [self.dataset["id"]]):
+            return []
+        return [table_passage(self.datasets[key]) for key in keys]
 
     def status(self, domain):
         return self.metadata_status if domain == ANSWER_DOMAIN else self.others[domain].status
