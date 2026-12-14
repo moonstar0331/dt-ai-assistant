@@ -1,0 +1,42 @@
+# 지도 AI Assistant 도구
+
+PowerShell에서 Python 경로를 먼저 설정한다. 서버 실행과 지도 앱 접속은 [루트 README](../README.md#실행-명령-powershell)를 따른다.
+
+```powershell
+$py = ".\.ai-poc\llm-venv\Scripts\python.exe"
+```
+
+## 현재 지도 앱이 쓰는 코드
+
+| 파일 | 역할 |
+| --- | --- |
+| [serve_map_assistant.py](serve_map_assistant.py) | `/plan` 요청을 받고 세션을 확인한다. 로컬 LLM, 플래너, 지식 카드 검색을 연결한다. |
+| [map_planner.py](map_planner.py) | 화면 상태와 카탈로그로 명령의 후보를 좁히고, 모델이 반환한 단계와 인자를 검증한다. |
+| [knowledge_answer.py](knowledge_answer.py), [knowledge_retrieval.py](knowledge_retrieval.py) | 명령과 질문을 구분하고, 관련 카드를 검색해서 답과 출처를 검증한다. |
+| [planner_experiment.py](planner_experiment.py), [measure_llama_server.py](measure_llama_server.py) | 플래너가 쓰는 예시와 JSON 형식, 서버가 쓰는 llama.cpp 실행기를 제공한다. |
+| [catalog_retrieval.py](catalog_retrieval.py), [score_map_assistant.py](score_map_assistant.py) | 후보 검색과 E5 임베딩을 제공하고, 검색 모듈이 사용하는 읽기·집계 함수도 포함한다. |
+| [build_knowledge_cards.py](build_knowledge_cards.py) | 지식 카드의 공통 형식을 정의하고 레지스트리 기반 설명 블록을 검사하거나 갱신한다. |
+
+## 개발 중 먼저 실행할 검사
+
+아래 검사는 로컬 LLM 서버를 띄우지 않아도 된다.
+
+```powershell
+& $py -m unittest discover -s tools -p "test_*.py"
+& $py tools\build_knowledge_cards.py --check
+& $py tools\check_registry.py
+& $py tools\validate_p4_set.py verify
+```
+
+지식 답변의 개발 평가에는 `knowledge_retrieval_eval.py`와 `knowledge_answer_eval.py`를 쓴다. 사용할 개발 입력과 결과 위치는 [데이터 안내](../data/README.md)와 각 도구의 `--help`에서 확인한다.
+
+## 과거 실험 재현
+
+- **초기 LoRA 모델.** 아래 명령은 초기 v3가 생성하던 의도와 대상 구절을 확인한다. [초기 PoC 결과](../docs/poc-result.md)
+
+  ```powershell
+  & $py tools\train_generative_map_assistant.py predict --checkpoint .ai-poc\checkpoints\t05-llm-v3 --text "메디나 빌딩을 보여줘"
+  ```
+
+- **v3·hybrid 비교.** `hybrid_map_assistant.py`, `score_map_assistant.py`와 `data/v2/`를 사용했다. 학습·분할은 기존 입력이나 결과가 섞이지 않도록 새 출력 경로를 지정한다.
+- **개별 플래너 실험.** [experiments/](experiments/)의 `planner_phrase_experiment.py`는 대상 구절을 반환하는 방식의 비교에, `planner_f1_dev.py`는 도시 이름 힌트 실험에 사용했다. 당시 결과와 평가세트는 [데이터 안내](../data/README.md)에서 찾는다.

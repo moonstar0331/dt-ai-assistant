@@ -1,40 +1,34 @@
 # dt-ai-assistant
 
-KSA 디지털 트윈 플랫폼에서 사용자가 자연어로 지도 기능을 실행하게 하는 **AI Assistant**의 PoC와 고도화 작업 공간이다. 기본 실행 경로는 로컬 Qwen3.5-4B 플래너이며, 지도 앱이 검증된 계획을 실행한다.
+KSA 디지털 트윈 지도에서 사용법을 물어보고 자연어로 기능을 실행하는 **로컬 AI Assistant PoC**다. Python 서버가 `llama.cpp`로 Qwen3.5-4B를 실행하고, 실제 지도 조작은 Map SDK가 맡는다.
 
-> 지금은 PoC가 끝나고 고도화를 준비하는 단계다. **운영 환경에는 배포하지 않고 로컬 PC에서 동작하는 PoC다.** 처음이면 아래 "읽는 순서"를 따른다.
+## 메시지 한 건이 처리되는 순서
 
-## 한 줄 동작
-"메디나 빌딩을 보여줘" → 서버가 현재 사용자 카탈로그의 레이어 키를 포함한 `layer.show` 계획을 검증한다 → 지도 앱이 해당 레이어를 표시한다. 복합 요청은 미리보기에서 실행을 확인한다.
+지도 앱은 사용자 문장, 현재 이용할 수 있는 레이어·배경지도·분석 메뉴 목록, 열린 패널 같은 화면 상태를 `/plan`에 보낸다. 서버는 로그인 세션을 확인한 뒤 문장을 처리한다.
 
-## 현재 상태 (2026-12-07)
-- PoC T01~T12 완료, T13(최종 평가) 미실행. 모델·검증 결과는 [poc-result.md](docs/poc-result.md).
-- 고도화 설계와 결정 D1~D6 확정. 7개 task 계획서(E-01~E-07)는 승인 대기. [design.md](docs/design.md), [plans.md](docs/plans.md).
-- 최신 진행 상황과 열린 과제는 [SESSION.md](SESSION.md).
+| 입력 예시 | 서버가 하는 일 | 지도 앱이 하는 일 |
+| --- | --- | --- |
+| “메디나 빌딩 보여줘” | 레이어 후보를 좁혀 `layer.show` 계획을 만들고, 도구 이름과 인자, 레이어 키를 검증한다. | 현재 세션과 카탈로그를 다시 확인하고 레이어를 표시한다. 여러 단계면 미리보기를 보여 준다. |
+| “일조 분석은 뭘 보여줘?” | 감수된 지식 카드에서 근거를 찾아 짧은 설명과 출처를 만든다. | 답과 출처를 표시한다. 해당 분석 메뉴를 이용할 수 있으면 사용자가 누를 수 있는 열기 버튼도 표시한다. |
 
-## 읽는 순서
-1. [docs/guide-llm-beginners.md](docs/guide-llm-beginners.md): 오픈소스 LLM 개발이 처음이라면 먼저.
-2. [docs/poc-result.md](docs/poc-result.md): 지금 무엇이 되어 있고 얼마나 맞는가.
-3. [docs/design.md](docs/design.md): 무엇을 어떻게 고도화할지, 확정된 결정, 단계별 로드맵.
-4. [docs/plans.md](docs/plans.md): 다음에 할 task와 계획서(E-01~E-07).
-5. [docs/archive.md](docs/archive.md): PoC 당시 상세 기록 9개를 합친 문서. 맨 앞에 색인이 있다(필요할 때만).
+첫 실행은 아래 PowerShell 안내를 따른다. 로컬 문서가 있는 작업 폴더에서는 [LLM 입문 안내](docs/guide-llm-beginners.md), 흐름과 코드를 함께 볼 때는 [아키텍처 그림](docs/map-assistant-architecture.html)을 읽는다. E-26 스키마 RAG와 시맨틱 레이어의 범위는 [작업 계획 요약](docs/plans.md#e-26-스키마-rag와-시맨틱-레이어-구현-제안)에 있다.
 
-## 폴더
-| 경로 | 내용 |
+## 어떤 파일을 열면 되는가
+
+| 하고 싶은 일 | 파일과 폴더 |
 | --- | --- |
-| `docs/` | 모든 문서 5개: `design`, `poc-result`, `guide-llm-beginners`, `plans`, `archive` |
-| `docs/plans.md` | task 계획서(`E-nn`). 작업 전 계획서·승인 필수 |
-| `SESSION.md` | Codex·Claude 공유 작업 기록(루트) |
-| `data/` | 학습·검증·평가 데이터(JSONL) |
-| `tools/` | 학습·평가·추론 서버 Python 코드 |
-| `docs/archive.md` | PoC 당시 상세 기록(수정하지 않음) |
-| `AGENTS.md`, `README.md` | 루트 파일. Codex·Claude 공용 작업 규칙(도구가 루트에서 찾는다)과 진입점 |
+| 서버 시작, 인증과 HTTP 요청 처리 확인 | [tools/serve_map_assistant.py](tools/serve_map_assistant.py) |
+| 명령의 대상 검색, 실행 계획, 인자 검증 확인 | [tools/map_planner.py](tools/map_planner.py), [도구 레지스트리](registry/features.json), [레지스트리 스키마](registry/SCHEMA.md) |
+| 사용법이나 분석 설명 수정 | [knowledge/cards](knowledge/cards/), [카드 작성 안내](knowledge/README.md), [질문 분기·답변 코드](tools/knowledge_answer.py), [카드 검색 코드](tools/knowledge_retrieval.py) |
+| 레이어·메뉴 목록과 지도 실행기 확인 | [지도 앱의 AssistantChat](../KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/) |
+| 개발용 질문, 회귀 입력, 이전 평가 찾기 | [데이터 안내](data/README.md), [도구 안내](tools/README.md) |
+| 현재 작업 순서와 이전 결정 확인 | [작업 기록](SESSION.md), [작업 계획](docs/plans.md). 완료된 전환·기능 조사 문서는 `docs/history/`에서 찾는다. |
 
-모델 파일과 가상환경은 프로젝트 안 `.ai-poc\`에 있다(`pretrained\`, `checkpoints\`, `llm-venv\`). 용량이 크고 재생성할 수 있어서 `.gitignore`로 원격 저장소에서 제외한다. 가상환경(`llm-venv`)은 `python.exe`로 직접 실행하면 옮긴 뒤에도 동작하지만, `pip.exe` 같은 실행 파일은 옛 경로를 가리키므로 `& $py -m pip ...` 형태로 쓴다.
+`.ai-poc/`에는 가상환경, 로컬 모델과 실행 파일이 있다. 이 폴더와 `docs/`는 현재 Git 제외 대상이다. 새로 복제한 저장소에서도 이 README와 데이터·도구 안내를 읽을 수 있다.
 
 ## 실행 명령 (PowerShell)
 
-**모든 명령은 프로젝트 루트 `D:\dt-cloud\dt-ai-assistant`에서 실행한다.** 상대 경로(`.ai-poc`)가 루트 기준이라서 `tools\` 같은 다른 폴더에서 실행하면 "경로를 찾을 수 없다"는 오류가 난다. 터미널을 열 때마다 아래 두 줄을 먼저 입력한다. **PowerShell 전용이다.** Git Bash에서는 `&`가 문법 오류가 되고, `$py` 줄을 건너뛰면 PowerShell에서도 `& $py`가 "잘못된 개체를 생성했습니다" 오류를 낸다. 두 줄 없이 쓰려면 `$py` 자리에 `.\.ai-poc\llm-venv\Scripts\python.exe`를 그대로 적는다(Git Bash는 `./.ai-poc/llm-venv/Scripts/python.exe`, 서버는 `-u`를 붙인다).
+서버와 Python 도구는 아래 위치에서 실행한다. 새 PowerShell 창에서는 `$py` 변수를 다시 설정한다. 가상환경 패키지를 다룰 때는 `& $py -m pip`를 사용한다.
 
 ```powershell
 cd D:\dt-cloud\dt-ai-assistant
@@ -47,14 +41,7 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 ```
 `Ran … tests … OK`가 나오면 정상이다. 프로젝트 루트에서 `discover -s tools`로 실행한다.
 
-### 2. 초기 PoC 모델을 단독으로 확인
-초기 v3 모델의 의도·대상 출력을 재현할 때 쓰는 명령이다.
-```powershell
-& $py tools\train_generative_map_assistant.py predict --checkpoint .ai-poc\checkpoints\t05-llm-v3 --text "메디나 빌딩을 보여줘"
-```
-`"intent": "SHOW_LAYER"`와 `"text": "메디나 빌딩"`이 들어 있는 JSON 한 줄이 나온다. 문장을 바꿔 가며 모델이 어디서 틀리는지 확인해 볼 수 있다.
-
-### 3. AI Assistant 실행 (터미널 2개)
+### 2. AI Assistant 실행 (터미널 2개)
 
 **터미널 A: 추론 서버**
 기존 서버를 종료하고, 로컬 `.ai-poc\llama-cpp\b13056-cuda-12.4-x64\llama-server.exe`와 `.ai-poc\llm-gguf\Qwen3.5-4B-Q4_K_M.gguf`가 있는 환경에서 실행한다. `--auth-url`에는 지도 앱이 사용하는 인증 게이트웨이의 `user-context` 주소를 지정한다.
@@ -103,9 +90,9 @@ pnpm dev
 
 서비스 문장은 지도 앱이 보내는 서비스 목록에 해당 분석 메뉴가 있어야 통한다. 서비스 이름은 카탈로그 기준이라 화면에서는 `Shadow Analysis`(Sunlight 메뉴)처럼 영어 이름으로 열릴 수 있다. 영역·관측점 지정은 사람이 하고, 어시스턴트는 입력값 설정과 실행만 한다.
 
-**과거 평가 재현**은 HTTP 서버와 별도로 실행한다. v3 단독 예측은 위 2단계의 `predict` 명령을 쓴다. hybrid 개발용 예측은 `tools/hybrid_map_assistant.py --mode hybrid`로 만들고 `tools/score_map_assistant.py score`로 채점한다. 데이터·체크포인트와 평가 도구가 쓰는 기존 파서 경로가 남아 있으므로, 예전 저장 결과도 다시 채점할 수 있다.
+설명 경로는 “일조 분석은 뭘 보여줘?”처럼 질문한 뒤 답변 아래 출처를 확인한다. 사용할 수 있는 서비스이면 열기 버튼도 나타날 수 있다.
 
-### 4. 자주 만나는 오류
+### 3. 자주 만나는 오류
 | 증상 | 원인과 해결 |
 | --- | --- |
 | `bash: syntax error near unexpected token '&'` | Git Bash에서 PowerShell 명령(`& $py ...`)을 실행했다. PowerShell을 쓰거나 위 안내대로 Bash 형태(`./.ai-poc/llm-venv/Scripts/python.exe ...`)로 바꾼다. |
@@ -118,9 +105,9 @@ pnpm dev
 | 플래너 CUDA 오류 또는 GPU 메모리 부족 | 로컬 llama.cpp CUDA 빌드와 모델 실행 환경, 다른 프로세스의 GPU 메모리 사용량을 확인한다. |
 | 포트 8012가 이미 사용 중 | `--port 8013`으로 서버를 띄우고 `$env:MAP_ASSISTANT_URL`을 맞춘다. |
 
-### 5. 전환 검증 기록
-지도 앱의 플래너 계획 실행과 기존 평가의 재현성 검증은 [플래너 단일화 계획](docs/planner-unification-plan.md)에 있다.
-- 재학습(`train`)과 `tools\map_assistant_data.py`의 `split`/`baseline`은 `data\` 파일을 만들거나 바꿀 수 있으니 계획서(E-02) 승인 전에는 실행하지 않는다. 학습이 필요하면 출력 폴더를 새 이름으로 지정한다.
+### 4. 과거 모델과 평가 기록
+
+초기 Qwen3-0.6B LoRA 모델과 hybrid의 재현 경로는 [도구 안내](tools/README.md)에 정리했다. 지도 앱을 지금의 `/plan` 경로로 옮긴 기록은 [플래너 단일화 기록](docs/history/planner-unification-plan.md)에 있다.
 
 ## 이름 규칙
 | 대상 | 이름 |

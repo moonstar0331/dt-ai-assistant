@@ -3,11 +3,13 @@
 import json
 import sys
 from collections import Counter, defaultdict
+from pathlib import Path
 
-import map_planner as mp
-import planner_catalog_experiment as pc
-import planner_experiment as pe
-from measure_llama_server import LlamaServer
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import map_planner as mp  # noqa: E402
+import planner_catalog_experiment as pc  # noqa: E402
+import planner_experiment as pe  # noqa: E402
+from measure_llama_server import LlamaServer  # noqa: E402
 
 
 def main():

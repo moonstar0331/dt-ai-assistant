@@ -10,8 +10,9 @@ from statistics import median
 from string import Template
 from time import perf_counter
 
-import planner_experiment as pe
-from measure_llama_server import CONTEXT, OUTPUT_TOKENS, GPUSampler, LlamaServer
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import planner_experiment as pe  # noqa: E402
+from measure_llama_server import CONTEXT, OUTPUT_TOKENS, GPUSampler, LlamaServer  # noqa: E402
 
 ROOT = pe.ROOT
 V2_DEV = ROOT / "data" / "v2" / "validation-v2.jsonl"

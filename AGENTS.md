@@ -8,7 +8,7 @@
 3. 작업 범위는 `dt-ai-assistant/`와 PoC가 쓰는 프론트 폴더(`KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/`)로 한정한다.
 
 ## 작업 전 계획서 (필수)
-`docs/plans.md`에 해당 task의 계획서(`E-nn`)가 있고 **사용자가 승인했는지** 확인한다. 없으면 계획서부터 쓰고 승인을 기다린다. 계획서 범위 밖의 일은 하지 않으며, 범위가 바뀌면 계획서를 먼저 고친다. 인덱스와 템플릿은 [plans/README.md](docs/plans.md).
+`docs/plans.md`에 해당 task의 계획서(`E-nn`)가 있고 **사용자가 승인했는지** 확인한다. 없으면 계획서부터 쓰고 승인을 기다린다. 계획서 범위 밖의 일은 하지 않으며, 범위가 바뀌면 계획서를 먼저 고친다. 인덱스와 템플릿은 [작업 계획서](docs/plans.md)에 있다.
 
 ## 끝낼 때 (필수)
 SESSION.md "작업 로그"에 항목을 **맨 위에** 추가한다. 형식은 그 파일 상단 템플릿을 따른다. 바꾼 파일, 실행한 검증과 결과, 다음에 할 일, 결정이 필요한 것을 적는다. 실행하지 않은 검증을 한 것처럼 쓰지 않는다.
@@ -45,5 +45,6 @@ SESSION.md "작업 로그"에 항목을 **맨 위에** 추가한다. 형식은 �
 같은 파일을 동시에 고치지 않도록 **작업 시작 시 SESSION.md "진행 중"에 파일 경로를 적고**, 끝나면 지운다.
 
 ## 파일 안내
-- 설계: `docs/design.md` / 현재 구현·결과: `docs/poc-result.md` / 개념 설명: `docs/guide-llm-beginners.md`
-- 데이터: `data/` (파생 관계는 SESSION.md 참고) / 코드: `tools/` / 계획서: `docs/plans.md` / 지난 기록: `docs/archive.md`(맨 앞에 색인, 수정 금지)
+- 현재 실행·구조: `README.md`, `docs/map-assistant-architecture.html` / 개념: `docs/guide-llm-beginners.md` / 초기 모델 결과: `docs/poc-result.md`
+- 데이터: `data/README.md` / 코드와 검사: `tools/README.md` / 카드 작성: `knowledge/README.md` / 기능 정의: `registry/SCHEMA.md`
+- 계획서: `docs/plans.md` / 완료된 기능 조사와 전환 계획: `docs/history/` / 초기 기록: `docs/archive.md`(수정 금지)
