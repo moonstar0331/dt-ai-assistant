@@ -62,6 +62,12 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-14 · Claude · E-32.5 관리 화면 범위 구분 ERD와 도메인별 추천 질문
+- 한 일: `/inspect`에 테이블별 도메인·도메인 목록·질문별 도메인 추가, 나머지 10개 도메인의 항목 질문 생성(라우터 판정 통과분만). 프런트 관리 화면에서 질문을 도메인별로 묶고 ERD에 범위 안/밖 구분·범위만 보기 추가. 시설·NCBM 별칭 보강.
+- 바꾼 파일: `tools/assistant_inspector.py`, `knowledge/semantics/domains/{asset-facility,ncbm-statistics}.json`, `knowledge/semantics/translations/aliases.tsv`, `docs/plans.md`; front-map `AssistantErd.tsx`, `AssistantManagement.tsx`, `assistantErdLayout.ts`, `assistantManagementMessages.ts`, `AssistantChat.css`
+- 검증(실행한 것만): 서버 `unittest discover` 84 OK, 카드·레지스트리 검사 통과; 프런트 `node --test` 12 pass, eslint 깨끗, `tsc -b`(기존 BasemapProvider 오류 외 없음); Edge+모의 응답으로 ko/ar 화면(테이블 143·범위 89, 체크박스 토글 시 89개·관계 8개, 질문 13개, 페이지 오류 0)
+- 다음에 할 일: 실계정으로 새 탭 흐름 확인, 로컬 Qwen으로 새 도메인·아랍어 답변 품질 확인
+- 결정 필요: 채팅 첫 화면 추천(assistantSuggestions.ts 하드코딩)도 시맨틱 레이어에서 만들지(공개 엔드포인트 필요)
 ### 2026-12-14 · Claude · E-32.4 라우터를 도메인 별칭 기반으로 전환
 - 한 일: `SchemaKnowledge.match`로 도메인·종류 선택(공원 우선, 나머지는 최장 별칭). 새 도메인 항목 질문은 해당 도메인 근거 하나로 답하고 수량 질문은 모델 없이 조회 불가 안내. 아랍어 질문은 `ar` 근거 사용. 기존 시험의 학교 질문 기대값 수정.
 - 바꾼 파일: `tools/schema_knowledge.py`, `tools/knowledge_answer.py`, `tools/semantic_layer.py`(도메인 제목 보관), `tools/test_knowledge_answer.py`(기대값 1건), `docs/plans.md`

@@ -1,12 +1,13 @@
 """Inspect the schema and compile a read-only SQL preview from the park statistic definition."""
 
+import re
 from textwrap import dedent, indent
 from xml.etree import ElementTree
 
 from knowledge_answer import routing_text
 from park_statistics import CITY_TITLES, requested_city
 from schema_catalog import ROOT, read_erd, read_table
-from schema_knowledge import ANSWER_DOMAIN
+from schema_knowledge import ANSWER_DOMAIN, SchemaMatch
 
 MAPPER_ID = "getStatisticsParkByClassification"
 
@@ -21,6 +22,10 @@ QUESTION_TEMPLATES = {
     "metadata": {"ko": "공원 데이터에는 어떤 항목이 있어?", "en": "What fields does the parks data have?",
                  "ar": "ما هي حقول بيانات الحدائق؟"},
 }
+# Field question for every other domain; {term} is one of the domain's own aliases.
+DOMAIN_QUESTION = {"ko": "{term} 데이터에는 어떤 항목이 있어?", "en": "What fields does the {term} data have?",
+                   "ar": "ما هي حقول بيانات {term}؟"}
+SCRIPT = {"ko": re.compile(r"[가-힣]"), "en": re.compile(r"[A-Za-z]"), "ar": re.compile(r"[\u0600-\u06FF]")}
 EXPECTED_TOPIC = {"quantity": "quantity", "definition": "definition", "duplicates": "definition", "metadata": "metadata"}
 
 
@@ -75,7 +80,7 @@ class AssistantInspector:
             "joins": [],
             "erd": None,
         }
-        self.questions = self.semantic_questions(schema)
+        self.questions = self.semantic_questions(schema) + self.domain_questions(schema)
         source = ddl_path if ddl_path is not None else ROOT.parent / dataset["source"]
         try:
             erd = read_erd(source)
@@ -89,9 +94,14 @@ class AssistantInspector:
                                   "to": join["right"], "toColumns": [join["rightColumn"]]}
                                  for join in joins if {join["left"], join["right"]} <= tables]
             # The diagram does not use comments, so they stay out of the response.
-            erd["tables"] = [{"name": table["name"], "primaryKey": table["primaryKey"],
+            # Tables with a dataset in the semantic layer are the approved scope; the rest is shown dimmed.
+            domain_of = {dataset["table"]: name for name, domain in schema.layer.domains.items() for dataset in domain["datasets"]}
+            erd["tables"] = [{"name": table["name"], "primaryKey": table["primaryKey"], "domain": domain_of.get(table["name"]),
                               "columns": [{key: column[key] for key in ("name", "type", "pk")} for column in table["columns"]]}
                              for table in erd["tables"]]
+            erd["domains"] = [{"id": name, "title": schema.layer.titles[name],
+                               "tableCount": sum(table["domain"] == name for table in erd["tables"])}
+                              for name in schema.layer.domains]
             self.catalog["erd"] = {key: value for key, value in erd.items() if key != "ddl_sha256"}
         if schema.metadata_status == "verified" and self.mapper_sql:
             source = ddl_path if ddl_path is not None else ROOT.parent / dataset["source"]
@@ -119,13 +129,30 @@ class AssistantInspector:
         for kind, source in wanted:
             text = QUESTION_TEMPLATES[kind]
             if all(schema.topic(routing_text(text[lang])) == EXPECTED_TOPIC[kind] for lang in text):
-                questions.append({"id": kind, "kind": kind, "source": source, "text": text})
+                questions.append({"id": kind, "kind": kind, "source": source, "domain": ANSWER_DOMAIN, "text": text})
+        return questions
+
+    @staticmethod
+    def domain_questions(schema):
+        """One field question per other domain, worded with the domain's own aliases and verified against the router."""
+        questions = []
+        for domain in schema.others.values():
+            text = {}
+            for lang, script in SCRIPT.items():
+                term = next((alias for alias in domain.aliases if script.search(alias) and (lang != "en" or alias.isascii())), None)
+                if term is None:
+                    break
+                text[lang] = DOMAIN_QUESTION[lang].format(term=term)
+            else:
+                if all(schema.match(routing_text(text[lang])) == SchemaMatch(domain.id, "metadata") for lang in text):
+                    questions.append({"id": f"metadata-{domain.id}", "kind": "metadata", "source": domain.id,
+                                      "domain": domain.id, "text": text})
         return questions
 
     def suggested_questions(self, cities):
         quantity = QUESTION_TEMPLATES["quantity"]
         metric = self.schema.definition["id"]
-        asked = [{"id": f"quantity-{code}", "kind": "quantity", "source": metric, "city": code,
+        asked = [{"id": f"quantity-{code}", "kind": "quantity", "source": metric, "domain": ANSWER_DOMAIN, "city": code,
                   "text": {lang: quantity[lang].format(city=CITY_TITLES[code][lang]) for lang in quantity}}
                  for code in CITY_TITLES if code in cities
                  and all(requested_city(routing_text(quantity[lang].format(city=CITY_TITLES[code][lang]))) == code

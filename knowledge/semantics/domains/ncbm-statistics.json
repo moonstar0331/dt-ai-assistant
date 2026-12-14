@@ -2,6 +2,9 @@
   "version": 1,
   "domain": "ncbm-statistics",
   "aliases": [
+    "미준수 건축물 모니터링",
+    "NCBM",
+    "مراقبة المباني المخالفة",
     "ncbm",
     "NCBM 통계",
     "ncbm statistics",
@@ -9,8 +12,7 @@
     "미준수 건축물",
     "non-compliant building",
     "non-compliant buildings",
-    "المباني المخالفة",
-    "مراقبة المباني المخالفة"
+    "المباني المخالفة"
   ],
   "datasets": [
     {
