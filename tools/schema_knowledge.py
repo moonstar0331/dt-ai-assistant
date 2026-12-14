@@ -55,7 +55,7 @@ class SchemaPassage:
 
 
 class SchemaKnowledge:
-    def __init__(self, dataset, definition, *, metadata_status="curated"):
+    def __init__(self, dataset, definition, *, metadata_status="curated", metadata=None):
         fields, aliases = dataset["fields"], dataset["aliases"]
         if (not fields or not all(localized(label) for label in fields.values())
                 or not localized(dataset["limits"]) or not localized(definition["definition"])
@@ -74,6 +74,9 @@ class SchemaKnowledge:
             for alias in aliases
         ))
         self.metadata_status = metadata_status
+        self.dataset = dataset
+        self.definition = definition
+        self.metadata = metadata
         technical_fields = {key for key, label in fields.items()
                             if not re.search(rf"\b{re.escape(key)}\b", label["en"], re.IGNORECASE)}
         identifiers = frozenset({dataset["table"], dataset["table"].rsplit(".", 1)[-1], *technical_fields})
@@ -93,6 +96,7 @@ class SchemaKnowledge:
                                 object_pairs_hook=unique_object)
         source = ddl_path if ddl_path is not None else KNOWLEDGE.parents[1] / dataset["source"]
         metadata_status = "curated"
+        metadata = None
         if ddl_path is not None or source.is_file():
             try:
                 metadata = read_table(source, dataset["table"])
@@ -103,7 +107,7 @@ class SchemaKnowledge:
                 expected_key = set(definition["entity_key_candidate"])
                 key_matches = any(set(key) == expected_key for key in metadata["unique_keys"])
                 metadata_status = "verified" if fields_match and key_matches else "drift"
-        return cls(dataset, definition, metadata_status=metadata_status)
+        return cls(dataset, definition, metadata_status=metadata_status, metadata=metadata)
 
     def topic(self, normalized):
         if not self.domain.search(normalized):

@@ -150,6 +150,49 @@ class ModelApiTest(unittest.TestCase):
         self.assertEqual(self.post(port, body, **{"Content-Type": "text/plain"})[0], 415)
         llama.complete.assert_not_called()
 
+    def test_inspection_requires_an_approved_admin_and_leaves_chat_available(self):
+        members = {
+            "admin": {"primaryType": "ADMIN", "approvalState": 1, "effectiveCity": None},
+            "restricted-admin": {"primaryType": "ADMIN", "approvalState": 1, "effectiveCity": "002001"},
+            "pending-admin": {"primaryType": "ADMIN", "approvalState": 0, "effectiveCity": None},
+            "user": {"primaryType": "USER", "approvalState": 1, "effectiveCity": "002001"},
+        }
+
+        class AuthHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                member = members.get(self.headers.get("Cookie", "").removeprefix("JWT-TOKEN="))
+                response = ({"code": 200, "data": {"member": {"memberId": 1, **member},
+                                                   "account": {"email": "test@example.invalid"}}}
+                            if member else {"code": 401})
+                body = json.dumps(response).encode()
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *_args):
+                pass
+
+        auth_port = self.start(ThreadingHTTPServer(("127.0.0.1", 0), AuthHandler))
+        auth_url = f"http://127.0.0.1:{auth_port}/api/get/user-context"
+        inspector = Mock()
+        inspector.inspect.return_value = {"preview": None}
+        plan = Mock(return_value=VALID_PLAN)
+        port = self.start(create_server(("127.0.0.1", 0), session_verifier(auth_url), plan=plan,
+                                       inspector=inspector, verify_admin=session_verifier(auth_url, admin_only=True)))
+        path = "/inspect"
+        self.assertEqual(self.post(port, {"question": ""}, token=None, path=path)[0], 401)
+        for token in ("pending-admin", "user"):
+            self.assertEqual(self.post(port, {"question": ""}, token=token, path=path), (403, {"error": "admin_required"}))
+        self.assertEqual(self.post(port, {"question": "a" * 257}, token="admin", path=path)[0], 400)
+        self.assertEqual(self.post(port, {"question": ""}, token="admin", path=path, **{"Sec-Fetch-Site": "cross-site"})[0], 403)
+        inspector.inspect.assert_not_called()
+        self.assertEqual(self.post(port, {"question": " Makkah "}, token="admin", path=path), (200, {"preview": None}))
+        inspector.inspect.assert_called_once_with("Makkah", frozenset({"002001", "003001"}))
+        self.assertEqual(self.post(port, {"question": ""}, token="restricted-admin", path=path)[0], 200)
+        inspector.inspect.assert_called_with("", frozenset({"002001"}))
+        plan.assert_not_called()
+        self.assertEqual(self.post(port, {"text": TEXT}, token="user"), (200, VALID_PLAN))
+
     def test_authentication_redirect_does_not_forward_the_session(self):
         requested = []
 

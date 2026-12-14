@@ -90,8 +90,8 @@ def comment_value(token):
 
 def collect_table(sql, qualified_name):
     schema, separator, name = qualified_name.partition(".")
-    if not separator or not all(re.fullmatch(r"[a-z_][a-z0-9_]*", part) for part in (schema, name)):
-        raise ValueError("수집 대상은 소문자 schema.table 형식이어야 합니다.")
+    if not separator or not all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", part) for part in (schema, name)):
+        raise ValueError("수집 대상은 DDL에서 쓰는 대소문자를 따르는 schema.table 형식이어야 합니다.")
 
     def matches(tokens, offset):
         return (len(tokens) >= offset + 3 and identifier(tokens[offset]) == schema

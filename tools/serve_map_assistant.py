@@ -43,7 +43,7 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def session_verifier(auth_url, *, asset_menu_path=None):
+def session_verifier(auth_url, *, asset_menu_path=None, admin_only=False):
     from build_knowledge_cards import unique_object
     from park_statistics import allowed_cities
 
@@ -76,13 +76,16 @@ def session_verifier(auth_url, *, asset_menu_path=None):
                 if (isinstance(member, dict) and type(member.get("memberId")) is int
                         and member["memberId"] > 0 and isinstance(account, dict)
                         and isinstance(account.get("email"), str)):
-                    return allowed_cities(member, data.get("role"), asset_menu_path)
+                    cities = allowed_cities(member, data.get("role"), asset_menu_path)
+                    if admin_only and (member.get("primaryType") != "ADMIN" or not cities):
+                        raise ApiError(HTTPStatus.FORBIDDEN, "admin_required")
+                    return cities
         raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "auth_unavailable")
 
     return verify
 
 
-def create_server(address, verify_session, *, plan, park_statistics=None):
+def create_server(address, verify_session, *, plan, park_statistics=None, inspector=None, verify_admin=None):
     from map_planner import PlanError
 
     inference_slot = BoundedSemaphore(1)
@@ -113,6 +116,15 @@ def create_server(address, verify_session, *, plan, park_statistics=None):
 
         def do_POST(self):
             try:
+                if self.path == "/inspect" and inspector is not None and verify_admin is not None:
+                    payload = self.read_json()
+                    cities = verify_admin(self.session_token())
+                    if (not isinstance(payload, dict) or payload.keys() != {"question"}
+                            or not isinstance(payload["question"], str) or len(payload["question"]) > 256
+                            or any(0xD800 <= ord(char) <= 0xDFFF for char in payload["question"])):
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input")
+                    self.send_json(HTTPStatus.OK, inspector.inspect(payload["question"].strip(), cities))
+                    return
                 if self.path != "/plan":
                     raise ApiError(HTTPStatus.NOT_FOUND, "not_found")
                 payload = self.read_json()
@@ -176,13 +188,14 @@ def create_server(address, verify_session, *, plan, park_statistics=None):
     return ThreadingHTTPServer(address, AssistantHandler)
 
 
-def create_plan(llama, knowledge_index, *, observe=None, schema_ddl=None):
+def create_plan(llama, knowledge_index, *, observe=None, schema_ddl=None, schema_knowledge=None):
     from knowledge_answer import KnowledgeAnswer
     from map_planner import Planner
     from schema_knowledge import SchemaKnowledge
 
     return KnowledgeAnswer(Planner(llama).plan, llama, knowledge_index,
-                           schema_knowledge=SchemaKnowledge.load(ddl_path=schema_ddl), observe=observe).handle
+                           schema_knowledge=schema_knowledge or SchemaKnowledge.load(ddl_path=schema_ddl),
+                           observe=observe).handle
 
 
 def main():
@@ -197,12 +210,17 @@ def main():
     address = (args.host, args.port)
 
     import torch
+    from assistant_inspector import AssistantInspector
     from knowledge_answer import create_knowledge_index
     from measure_llama_server import LlamaServer
     from park_statistics import ParkStatistics
+    from schema_knowledge import SchemaKnowledge
 
     try:
         verify = session_verifier(args.auth_url, asset_menu_path=args.asset_menu_path)
+        verify_admin = session_verifier(args.auth_url, admin_only=True)
+        schema = SchemaKnowledge.load(ddl_path=args.schema_ddl)
+        inspector = AssistantInspector(schema, ddl_path=args.schema_ddl)
         statistics = (ParkStatistics(args.asset_stats_url, args.auth_url, opener=build_opener(ProxyHandler({}), NoRedirect()))
                       if args.asset_stats_url else None)
         torch.set_num_threads(6)
@@ -212,8 +230,8 @@ def main():
             detail = str(error).removeprefix("--knowledge를 시작하려면 ")
             raise ValueError(f"지식 색인 초기화 실패: {detail}") from error
         with LlamaServer("A", request_timeout=INFERENCE_TIMEOUT) as llama:
-            with create_server(address, verify, plan=create_plan(llama, index, schema_ddl=args.schema_ddl),
-                               park_statistics=statistics) as server:
+            with create_server(address, verify, plan=create_plan(llama, index, schema_knowledge=schema),
+                               park_statistics=statistics, inspector=inspector, verify_admin=verify_admin) as server:
                 print(f"Map assistant ready at http://{args.host}:{server.server_port} (planner + knowledge)", flush=True)
                 server.serve_forever()
     except KeyboardInterrupt:
