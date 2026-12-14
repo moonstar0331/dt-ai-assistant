@@ -255,7 +255,7 @@ class ModelApiTest(unittest.TestCase):
                            "primaryKey": ["permit_id"], "uniqueKeys": []}],
                "relations": [], "source": {"kind": "postgres", "id": "permit-dev", "status": "ready"}}
         connector = Mock(source_id="permit-dev")
-        connector.read.side_effect = [erd, PostgresUnavailable()]
+        connector.read.side_effect = [erd, PostgresUnavailable(), erd]
 
         def make_plan(schema):
             return lambda _body: {"domains": list(schema.layer.domains)}
@@ -281,6 +281,14 @@ class ModelApiTest(unittest.TestCase):
         self.assertEqual(inspection["erd"]["tables"][0]["name"], "planning.permits")
         self.assertEqual(inspection["preview"], {"status": "source_unavailable"})
         self.assertEqual(self.post(port, {}, path="/plan"), (200, {"domains": []}))
+        self.assertEqual(self.post(port, {"question": "", "refresh": True}, path="/inspect", token=None)[0], 401)
+        self.assertEqual(self.post(port, {"question": "", "refresh": "true"}, path="/inspect")[0], 400)
+        self.assertEqual(connector.read.call_count, 2)
+        _, inspection = self.post(port, {"question": "", "refresh": True}, path="/inspect")
+        self.assertEqual(inspection["source"]["status"], "ready")
+        self.assertEqual(len(inspection["erd"]["tables"]), 1)
+        self.assertTrue(inspection["suggestedQuestions"])
+        self.assertEqual(connector.read.call_count, 3)
 
     def test_authentication_redirect_does_not_forward_the_session(self):
         requested = []

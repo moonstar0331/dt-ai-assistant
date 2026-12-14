@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from threading import Event, Thread
+from threading import Event, Lock, Thread
 
 from assistant_inspector import AssistantInspector
 from postgres_schema import PostgresUnavailable
@@ -24,6 +24,7 @@ class LiveSchema:
         self.statistics_enabled = statistics_enabled
         self.refresh_seconds = refresh_seconds
         self.stop = Event()
+        self.refresh_lock = Lock()
         self.worker = Thread(target=self.watch, name="postgres-schema", daemon=True)
         empty_erd = {"tables": [], "relations": [], "source": {
             "id": connector.source_id, "kind": "postgres", "version": None,
@@ -37,6 +38,8 @@ class LiveSchema:
         return SchemaSnapshot(self.make_plan(schema), view, status)
 
     def refresh(self):
+        if not self.refresh_lock.acquire(blocking=False):
+            return self.current
         try:
             erd = self.connector.read(self.scope)
             self.current = self.build(erd)
@@ -44,6 +47,9 @@ class LiveSchema:
             old = self.current
             if old.status != "unavailable":
                 self.current = SchemaSnapshot(self.empty.plan, old.inspector, "stale")
+        finally:
+            self.refresh_lock.release()
+        return self.current
 
     def watch(self):
         while not self.stop.wait(self.refresh_seconds):

@@ -116,7 +116,12 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
 
         def do_GET(self):
             if self.path == "/health":
-                self.send_json(HTTPStatus.OK, {"status": "ready"})
+                health = {"status": "ready"}
+                if live_schema is not None:
+                    snapshot = live_schema.current
+                    erd = snapshot.inspector.catalog["erd"]
+                    health["schema"] = {"status": snapshot.status, "tables": len(erd["tables"]) if erd else 0}
+                self.send_json(HTTPStatus.OK, health)
             else:
                 self.send_json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
 
@@ -136,10 +141,14 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                 if self.path == "/inspect" and view is not None and verify_admin is not None:
                     payload = self.read_json()
                     cities = verify_admin(self.session_token())
-                    if (not isinstance(payload, dict) or payload.keys() != {"question"}
-                            or not isinstance(payload["question"], str) or len(payload["question"]) > 256
+                    if (not isinstance(payload, dict) or not payload.keys() <= {"question", "refresh"}
+                            or not isinstance(payload.get("question"), str) or len(payload["question"]) > 256
+                            or type(payload.get("refresh", False)) is not bool
                             or any(0xD800 <= ord(char) <= 0xDFFF for char in payload["question"])):
                         raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input")
+                    if live_schema is not None and payload.get("refresh", False):
+                        snapshot = live_schema.refresh()
+                        view = snapshot.inspector
                     fresh = snapshot is None or snapshot.status == "ready"
                     key = payload["question"].strip()
                     result = view.inspect(key if fresh else "", cities)
