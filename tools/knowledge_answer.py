@@ -12,7 +12,7 @@ from build_knowledge_cards import END, SECTIONS, START, unique_object
 from knowledge_retrieval import CARDS, KnowledgeIndex, card_payloads, parse_card
 from map_planner import ASSET_NAMES, PlanError, normalize, parse_body
 from park_statistics import CITY_REQUIRED, STATS_SOURCE, format_count, requested_city
-from schema_knowledge import COUNT_UNAVAILABLE
+from schema_knowledge import ANSWER_DOMAIN, COUNT_UNAVAILABLE, DOMAIN_COUNT_UNAVAILABLE
 
 E5_FLOOR = 0.8596825
 ANSWER_TOKENS = 160
@@ -306,8 +306,8 @@ class KnowledgeAnswer:
     def handle(self, body, *, read_park_count=None):
         text, _, catalog = parse_body(body)
         normalized = routing_text(text)
-        topic = self.schema_knowledge.topic(normalized) if self.schema_knowledge is not None else None
-        path = route_normalized(normalized, topic)
+        match = self.schema_knowledge.match(normalized) if self.schema_knowledge is not None else None
+        path = route_normalized(normalized, match.topic if match else None)
         trace = {"route": path, "model_calls": 0}
         try:
             if path == "plan":
@@ -315,7 +315,7 @@ class KnowledgeAnswer:
             if path == "api_notice":
                 return self.no_answer("api")
             if path == "schema":
-                return self.schema_answer(text, topic, trace, read_park_count)
+                return self.schema_answer(text, match, trace, read_park_count)
             return self.answer(text, catalog, trace)
         finally:
             if self.observe is not None:
@@ -325,18 +325,28 @@ class KnowledgeAnswer:
     def no_answer(reason):
         return {"decision": "no_answer", "steps": [], "candidates": [], "reason": reason}
 
-    def schema_answer(self, text, topic, trace, read_park_count):
+    def schema_answer(self, text, match, trace, read_park_count):
         lang = language(text)
+        domain, topic = match
         trace["schema_topic"] = topic
+        trace["schema_domain"] = domain
         if lang is None:
             return self.no_answer("no_source")
-        if topic == "quantity":
+        if domain == ANSWER_DOMAIN and topic == "quantity":
             return self.park_count_answer(text, lang, trace, read_park_count)
-        if self.schema_knowledge.metadata_status in {"drift", "unavailable"}:
-            trace["cause"] = "schema_" + self.schema_knowledge.metadata_status
+        status = self.schema_knowledge.status(domain)
+        if status in {"drift", "unavailable"}:
+            trace["cause"] = "schema_" + status
             return self.no_answer("no_source")
-        passage = self.schema_knowledge.passages[topic]
-        source = Source(passage.id, passage.title, safe_text(passage.text["ko" if lang == "ko" else "en"]),
+        if domain == ANSWER_DOMAIN:
+            passage = self.schema_knowledge.passages[topic]
+        else:
+            passage = self.schema_knowledge.others[domain].passage
+            if topic == "quantity":
+                answer = DOMAIN_COUNT_UNAVAILABLE[lang].format(title=passage.title[lang])
+                return {"decision": "answer", "steps": [], "candidates": [], "answer": answer,
+                        "sources": [{"id": passage.id, "title": passage.title}]}
+        source = Source(passage.id, passage.title, safe_text(passage.text.get(lang) or passage.text["en"]),
                         passage.identifiers)
         trace["schema_source"] = source.id
         return self.generate(text, {source.id: source}, lang, trace)

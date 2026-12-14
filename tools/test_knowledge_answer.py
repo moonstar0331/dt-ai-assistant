@@ -118,7 +118,8 @@ class KnowledgeAnswerTest(unittest.TestCase):
         for text, expected in (("공원 데이터는 어떻게 봐?", "knowledge"),
                                ("공원 데이터 보여줘", "plan"),
                                ("공원 데이터 API 알려줘", "api_notice"),
-                               ("학교 데이터에는 어떤 항목이 있어?", "knowledge")):
+                               ("학교 데이터에는 어떤 항목이 있어?", "schema"),
+                               ("일조 분석 데이터에는 어떤 항목이 있어?", "knowledge")):
             with self.subTest(text=text):
                 self.model.complete.return_value = self.completion()
                 handler.handle({**self.body, "text": text})

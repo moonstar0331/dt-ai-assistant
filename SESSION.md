@@ -62,6 +62,12 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-14 · Claude · E-32.4 라우터를 도메인 별칭 기반으로 전환
+- 한 일: `SchemaKnowledge.match`로 도메인·종류 선택(공원 우선, 나머지는 최장 별칭). 새 도메인 항목 질문은 해당 도메인 근거 하나로 답하고 수량 질문은 모델 없이 조회 불가 안내. 아랍어 질문은 `ar` 근거 사용. 기존 시험의 학교 질문 기대값 수정.
+- 바꾼 파일: `tools/schema_knowledge.py`, `tools/knowledge_answer.py`, `tools/semantic_layer.py`(도메인 제목 보관), `tools/test_knowledge_answer.py`(기대값 1건), `docs/plans.md`
+- 검증(실행한 것만): `unittest discover` → 84 OK; 도메인 질문 28건 매칭·부정 12건 라우트 확인(임시 스크립트); 모의 모델로 수량/항목/식별자 거부 경로 확인; 카드·레지스트리 검사 통과
+- 다음에 할 일: E-32.5 관리 화면(범위 구분 ERD, 도메인별 추천 질문)
+- 결정 필요: 실제 로컬 Qwen으로 새 도메인·아랍어 답변 품질 확인 시점
 ### 2026-12-14 · Claude · E-32.3 설명 번역 채우기
 - 한 일: 범위 안 89개 테이블·3,343개 컬럼의 한·영·아랍어 설명을 도메인 파일 11개에 채움. DDL 코멘트 236종 번역, 이름 단어 사전, 테이블 제목, 도메인 별칭 작성. `semantic_layer.localized`에 `ar`·`by` 허용. asset-park에 `ar` 추가, "개발 스키마" 문구 제거.
 - 바꾼 파일: `tools/semantic_draft.py`(신규), `tools/semantic_layer.py`, `knowledge/semantics/translations/*`(신규), `knowledge/semantics/domains/*.json`(10개 신규, asset-park 수정), `docs/plans.md`

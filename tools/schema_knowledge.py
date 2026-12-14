@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 import re
 
 from build_knowledge_cards import CARD_ID
@@ -36,6 +37,15 @@ USAGE = re.compile(
     r"|\bhow (?:do|can|should) i\b.{0,20}\b(?:view|see|open|use|display)\b"
     r"|كيف\s+(?:أعرض|اعرض|أفتح|افتح|أستخدم|استخدم)"
 )
+# Other domains answer field questions only; their counts are not readable (E-32 scope).
+OTHER_QUANTITY = re.compile(r"몇\s*(?:개|곳|건|군데)|\bhow many\b|(?:^|\s)كم(?:\s|$)")
+AUDIT_FIELD = re.compile(r"(?:objectid|globalid|global_id|id|fid|geom|row_id|shape_.*|created_.*|last_edited_.*|updated_.*)", re.IGNORECASE)
+PASSAGE_LIMIT = 3200
+DOMAIN_COUNT_UNAVAILABLE = {
+    "ko": "현재 {title} 수치는 조회할 수 없습니다. 항목과 의미는 설명할 수 있습니다.",
+    "en": "Current figures for {title} are unavailable here. I can explain its fields and meanings.",
+    "ar": "الأرقام الحالية لـ{title} غير متاحة هنا. يمكنني شرح حقولها ومعانيها.",
+}
 COUNT_UNAVAILABLE = {
     "ko": "현재 공원 수를 조회할 수 없습니다. 공원 통계의 집계 기준은 설명할 수 있습니다.",
     "en": "Current park totals are unavailable here. I can explain how the park statistics count records.",
@@ -51,8 +61,44 @@ class SchemaPassage:
     identifiers: frozenset[str]
 
 
+class SchemaMatch(NamedTuple):
+    domain: str
+    topic: str
+
+
+def alias_pattern(alias):
+    return rf"(?<![a-z]){re.escape(alias.casefold())}(?![a-z])" if alias.isascii() else re.escape(alias)
+
+
+def domain_passage_text(domain, lang):
+    """Table titles with a few field labels each, shortened until it fits the source budget."""
+    for per_table in (8, 5, 3, 0):
+        parts = []
+        for dataset in domain["datasets"]:
+            labels = [label.get(lang) or label["en"] for name, label in dataset["fields"].items()
+                      if not AUDIT_FIELD.fullmatch(name)][:per_table]
+            parts.append(dataset["title"][lang] + (f" ({', '.join(labels)})" if labels else ""))
+        text = "; ".join(parts) + ". " + domain["datasets"][0]["limits"][lang]
+        if len(text) <= PASSAGE_LIMIT:
+            break
+    return text
+
+
+@dataclass(frozen=True)
+class DomainKnowledge:
+    """A domain without an executable statistic: it answers field and meaning questions only."""
+    id: str
+    title: dict[str, str]
+    aliases: tuple[str, ...]
+    status: str
+    passage: SchemaPassage
+
+    def alias_length(self, normalized):
+        return max((len(alias) for alias in self.aliases if re.search(alias_pattern(alias), normalized)), default=0)
+
+
 class SchemaKnowledge:
-    def __init__(self, dataset, definition, *, metadata_status="curated", metadata=None, layer=None):
+    def __init__(self, dataset, definition, *, metadata_status="curated", metadata=None, layer=None, others=()):
         fields, aliases = dataset["fields"], dataset["aliases"]
         if (not fields or not all(localized(label) for label in fields.values())
                 or not localized(dataset["limits"]) or not localized(definition["definition"])
@@ -75,6 +121,7 @@ class SchemaKnowledge:
         self.definition = definition
         self.metadata = metadata
         self.layer = layer
+        self.others = {other.id: other for other in others}
         technical_fields = {key for key, label in fields.items()
                             if not re.search(rf"\b{re.escape(key)}\b", label["en"], re.IGNORECASE)}
         identifiers = frozenset({dataset["table"], dataset["table"].rsplit(".", 1)[-1], *technical_fields})
@@ -100,7 +147,38 @@ class SchemaKnowledge:
                 metadata = read_table(source, dataset["table"])
             except (OSError, ValueError):
                 pass
-        return cls(dataset, definition, metadata_status=layer.status[ANSWER_DOMAIN], metadata=metadata, layer=layer)
+        others = []
+        for name, other in layer.domains.items():
+            if name == ANSWER_DOMAIN:
+                continue
+            title = layer.titles[name]
+            identifiers = {table["table"] for table in other["datasets"]} | {table["table"].rsplit(".", 1)[-1] for table in other["datasets"]}
+            identifiers |= {field for table in other["datasets"] for field, label in table["fields"].items()
+                            if not re.search(rf"\b{re.escape(field)}\b", label["en"], re.IGNORECASE)}
+            text = {lang: domain_passage_text(other, lang) for lang in title}
+            others.append(DomainKnowledge(name, title, tuple(other["aliases"]), layer.status[name],
+                                          SchemaPassage(name, title, text, frozenset(identifiers))))
+        return cls(dataset, definition, metadata_status=layer.status[ANSWER_DOMAIN], metadata=metadata, layer=layer,
+                   others=others)
+
+    def match(self, normalized):
+        """The domain and topic a question is about, or None. The park domain wins whenever it has a topic."""
+        if topic := self.topic(normalized):
+            return SchemaMatch(ANSWER_DOMAIN, topic)
+        found = [(other.alias_length(normalized), other) for other in self.others.values()]
+        length, other = max(found, key=lambda item: item[0], default=(0, None))
+        if not length:
+            return None
+        if FIELD_QUANTITY.search(normalized):
+            return SchemaMatch(other.id, "metadata")
+        if OTHER_QUANTITY.search(normalized):
+            return SchemaMatch(other.id, "quantity")
+        if METADATA.search(normalized) and not USAGE.search(normalized):
+            return SchemaMatch(other.id, "metadata")
+        return None
+
+    def status(self, domain):
+        return self.metadata_status if domain == ANSWER_DOMAIN else self.others[domain].status
 
     def topic(self, normalized):
         if not self.domain.search(normalized):

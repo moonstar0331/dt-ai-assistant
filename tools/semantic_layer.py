@@ -98,7 +98,8 @@ def check_against_ddl(domain, tables):
 
 
 class SemanticLayer:
-    def __init__(self, domains, status, problems, catalog):
+    def __init__(self, domains, status, problems, catalog, titles=None):
+        self.titles = titles or {}
         self.domains = domains
         self.status = status
         self.problems = problems
@@ -109,6 +110,7 @@ class SemanticLayer:
         scope = load_scope(scope_path)
         scope_domains = {domain["id"]: domain for domain in scope["domains"]}
         scope_tables = {table for scope_domain in scope["domains"] for table in scope_domain["tables"]}
+        titles = {scope_domain["id"]: scope_domain["title"] for scope_domain in scope["domains"]}
         domains = {}
         for path in sorted(folder.glob("*.json")):
             domain = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
@@ -128,16 +130,16 @@ class SemanticLayer:
         status, problems, catalog = {}, {}, None
         if ddl_path is None and not source.is_file():
             # No DDL next to this checkout: serve the curated descriptions without verification.
-            return cls(domains, dict.fromkeys(domains, "curated"), {name: [] for name in domains}, None)
+            return cls(domains, dict.fromkeys(domains, "curated"), {name: [] for name in domains}, None, titles)
         try:
             catalog = build_catalog(scope, source, strict=False)
         except (OSError, ValueError):
-            return cls(domains, dict.fromkeys(domains, "unavailable"), {name: [] for name in domains}, None)
+            return cls(domains, dict.fromkeys(domains, "unavailable"), {name: [] for name in domains}, None, titles)
         tables = {table["name"]: table for domain in catalog["domains"] for table in domain["tables"]}
         for name, domain in domains.items():
             problems[name] = check_against_ddl(domain, tables)
             status[name] = "drift" if problems[name] else "verified"
-        return cls(domains, status, problems, catalog)
+        return cls(domains, status, problems, catalog, titles)
 
 
 def main():

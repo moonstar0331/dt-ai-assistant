@@ -187,9 +187,9 @@
     {
       "id": "ncbm-statistics",
       "title": {
-        "ko": "NCBM 통계",
-        "en": "NCBM statistics",
-        "ar": "إحصاءات NCBM"
+        "ko": "미준수 건축물 모니터링(NCBM) 통계",
+        "en": "Non-Compliant Building Monitoring (NCBM) statistics",
+        "ar": "إحصاءات مراقبة المباني المخالفة (NCBM)"
       },
       "tables": [
         "ncdt.ksa_ncbm_batch_history",
