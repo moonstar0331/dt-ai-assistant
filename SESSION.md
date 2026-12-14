@@ -15,7 +15,7 @@
 ## 현재 상태 (2026-12-14 기준)
 - 현재 지도 앱은 `/plan`을 호출한다. 로컬 Qwen3.5-4B가 명령을 계획하고 앱이 검증된 단계를 실행한다. 사용법 질문은 감수된 지식 카드 20장을 찾아 답한다. [실행과 코드 안내](README.md)
 - E-25 지식 RAG는 사용자 브라우저 확인을 포함해 로컬 PoC 범위에서 완료했다. 미공개 질문으로 답변 품질을 재는 E-25.5는 보류 상태다. [완료 범위와 평가 기록](docs/knowledge-rag-plan.md)
-- E-26의 공원 데이터 설명은 `/plan` 기본 경로에 연결했다. 공원 항목과 집계 단위를 설명하며 실제 수치 질문에는 조회 범위를 안내한다. [구현 계획과 단계별 학습 내용](docs/schema-rag-semantic-layer-plan.md)
+- E-26의 공원 데이터 설명은 `/plan` 기본 경로에 연결했다. 공원 항목의 근거는 플랫폼 저장소의 개발 스키마이며, 실제 수치 질문에는 조회 범위를 안내한다. [구현 계획과 단계별 학습 내용](docs/schema-rag-semantic-layer-plan.md)
 - RTX 3060 Ti 8GB의 로컬 개발 PoC다. 모델·가상환경은 `.ai-poc/`에 있다.
 - 초기 Qwen3-0.6B LoRA와 hybrid 기록은 [데이터 안내](data/README.md)와 [초기 결과](docs/poc-result.md)에 있다. 초기 T13 최종 평가는 미실행이다.
 
@@ -60,6 +60,27 @@
 | 2026-12-07 | 모든 task는 계획서 작성·사용자 승인 후 착수 | 사용자 요청 |
 
 ## 작업 로그 (최신이 위)
+
+### 2026-12-14 10:34 · Codex · E-26 공원 스키마 근거를 플랫폼 DB로 정정
+- 한 일: 사용자 정정에 따라 공원 JSON의 출처와 테이블을 `KSA-MSA/ksa-platform-db/schema/dev/platform.sql`의 `ncdt.asset_park`로 바꿨다. 플랫폼 개발 DDL과 기존 자산 분석 통계 매퍼의 역할을 구분해 기록했다.
+- 바꾼 파일: `knowledge/schema/parks.json`, `knowledge/semantics/park-count.json`, `knowledge/README.md`, `tools/test_knowledge_answer.py`, `docs/schema-rag-semantic-layer-plan.md`, `docs/map-assistant-architecture.html`, `docs/plans.md`, `SESSION.md`.
+- 검증(실행한 것만): 개발 DDL의 6개 컬럼과 도시 코드·공원 식별값 복합 유일 제약을 대조했다. 저장소의 운영 스키마 파일에서 같은 공원 테이블 선언을 찾지 못했다. 서버 단위 시험 77개와 아키텍처 상대 링크 검사를 통과했다.
+- 다음에 할 일: 플랫폼 DDL·코멘트 수집을 자동화할 때 개발·운영 스냅샷과 공개 설명 범위를 구분한다.
+- 결정 필요: 실제 조회를 붙일 때 데이터 정본과 운영 데이터 제공 범위 확인.
+
+### 2026-12-14 10:25 · Codex · E-28 지도 플랫폼과 DB 연결 구성도 추가
+- 한 일: 지도 앱을 출발점으로 로컬 Python·Qwen·검색 자료와 기존 인증·지도·자산 서비스·DB를 한 그림에 배치했다. 서버의 세션 확인과 E-26의 스키마·집계 설명이 로컬 JSON에서 검색되는 경로를 함께 표시했다.
+- 바꾼 파일: `docs/map-assistant-architecture.html`, `docs/plans.md`, `SESSION.md`.
+- 검증(실행한 것만): HTML 구조·ARIA 참조와 로컬 링크 33개 확인. Chromium에서 1440·768·390·320px의 구성도 표시, 목차 이동, 가로 넘침 및 페이지 오류 여부를 확인했다.
+- 다음에 할 일: E-26.5 실제 집계 조회 검토.
+- 결정 필요: 없음.
+
+### 2026-12-14 10:21 · Codex · E-28 지도 에이전트 소개와 학습 HTML 작성
+- 한 일: 입문자용 프로젝트 소개에 로컬 실행 구조, `/plan` 요청 흐름, E-25 카드 답변, E-26 데이터 설명과 수량 조회 범위를 담았다. 별도의 학습 가이드에 로컬 추론, HTTP·JSON, 도구 호출, RAG, 데이터 정의, 평가의 순서와 소스를 연결했다.
+- 바꾼 파일: `docs/map-assistant-architecture.html`, `docs/llm-agent-concepts.html`, `docs/plans.md`, `README.md`, `SESSION.md`.
+- 검증(실행한 것만): HTML 태그·ID·ARIA 참조와 로컬 링크 55개 확인. Chromium에서 두 문서를 1440·390·320px로 열어 가로 넘침, 키보드 예시 펼치기, 문서 이동, 인쇄 스타일과 페이지 오류를 확인했다.
+- 다음에 할 일: E-26.5의 실제 집계 조회를 검토한다.
+- 결정 필요: 없음.
 
 ### 2026-12-14 09:42 · Codex · E-26 공원 스키마 RAG와 집계 용어 설명 구현
 - 한 일: 사용자 요청에 따라 실습 없이 구현과 학습을 병행할 계획서를 작성했다. 공원 데이터 항목과 집계 정의의 검색을 `/plan`에 연결했다. 실제 공원 수 질문은 집계 도구를 호출하지 않고 현재 조회 범위를 안내한다.

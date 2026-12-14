@@ -20,4 +20,4 @@ E-25.3의 모델 답변에는 `reviewed: true`인 카드만 사용한다. 감수
 
 ## E-26 공원 데이터 설명
 
-[스키마 메타데이터](schema/parks.json)는 로컬 DDL에서 확인한 공원 항목을, [시맨틱 정의](semantics/park-count.json)는 통계의 집계 단위와 차원 후보를 설명한다. 두 파일의 `source`는 근거 소스이며 내부 필드 이름은 스키마와 정의를 연결하는 데 쓴다. 모델에는 한·영 사용자용 설명만 전달한다. 현재 정의의 `definition-only` 상태는 실제 수치 조회를 보류한다는 뜻이다.
+[스키마 메타데이터](schema/parks.json)는 [플랫폼 DB 개발 DDL](../../KSA-MSA/ksa-platform-db/schema/dev/platform.sql#L239)의 `ncdt.asset_park`에서 확인한 공원 항목을 설명한다. [시맨틱 정의](semantics/park-count.json)는 자산 분석 통계 매퍼와 개발 스키마를 근거로 집계 단위와 차원 후보를 설명한다. 모델에는 한·영 사용자용 설명만 전달한다. 현재 정의의 `definition-only` 상태에서는 집계 의미를 설명한다.

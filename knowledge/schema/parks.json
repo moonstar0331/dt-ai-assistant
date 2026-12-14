@@ -1,8 +1,8 @@
 {
   "id": "park-data",
-  "table": "asset.asset_park",
-  "source": "asset-analysis/partner-back-asset/local-infra/db/init/10_schema.sql",
-  "title": {"ko": "공원 데이터 항목", "en": "Park dataset fields"},
+  "table": "ncdt.asset_park",
+  "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+  "title": {"ko": "공원 데이터 항목 (개발 스키마)", "en": "Park dataset fields (development schema)"},
   "aliases": ["공원", "공원시설", "parks", "park", "الحدائق", "حدائق", "الحديقة", "حديقة", "منتزه", "المنتزهات"],
   "fields": {
     "park_unq_ID": {"ko": "공원 식별값", "en": "park identifier"},
@@ -13,7 +13,7 @@
     "planned_park": {"ko": "계획 공원 여부", "en": "planned-park indicator"}
   },
   "limits": {
-    "ko": "확인한 주요 항목을 설명합니다. 전체 항목 수, 도시별 보유 여부, 개별 공원 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
-    "en": "This describes selected dataset fields. It does not establish the total number of fields, city coverage, individual park records, or the source refresh date."
+    "ko": "플랫폼 개발 스키마에서 확인한 주요 항목을 설명합니다. 운영 환경의 데이터 제공 범위, 전체 항목 수, 개별 공원 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+    "en": "This describes selected fields from the platform development schema. It does not establish production coverage, the total number of fields, individual park records, or the source refresh date."
   }
 }

@@ -87,7 +87,7 @@ class KnowledgeAnswerTest(unittest.TestCase):
                 self.assertNotIn("open", result)
                 messages, schema = self.model.complete.call_args.args
                 self.assertEqual(schema["properties"]["sources"]["items"]["enum"], [source_id])
-                self.assertNotIn("asset.asset_park", messages[1]["content"])
+                self.assertNotIn("ncdt.asset_park", messages[1]["content"])
                 self.assertNotIn("park_unq_ID", messages[1]["content"])
         self.index.search.assert_not_called()
         self.plan.assert_not_called()
