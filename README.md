@@ -117,17 +117,19 @@ $assetStats = "http://localhost:8000/dtcloud-partner/asset/api/asset/statistics"
 
 #### PostgreSQL 연결로 스키마 수집하기 (E-35)
 
-개발 DDL 모드는 서버의 기본값이다. 실제 개발 PostgreSQL을 카탈로그 원본으로 사용하려면 로컬 LLM 가상환경에 선택 드라이버를 설치하고, 서버 실행 환경에 읽기 전용 DB 연결 정보 `MAP_ASSISTANT_POSTGRES_DSN`을 설정한다. 아래의 `ksa-dev`는 화면에 표시할 연결 식별자다.
+개발 DDL 모드는 서버의 기본값이다. 실제 개발 PostgreSQL을 카탈로그 원본으로 사용하려면 로컬 LLM 가상환경에 선택 드라이버를 설치하고, 이 저장소 루트의 `.env.local`을 채운다. 처음 만드는 경우 [`.env.example`](.env.example)을 복사한다.
 
 ```powershell
 & $py -m pip install -r tools\requirements-postgres.txt
-& $py tools\serve_map_assistant.py --auth-url $authUrl --schema-postgres ksa-dev
+& $py tools\serve_map_assistant.py
 ```
 
+- `MAP_ASSISTANT_AUTH_URL`에는 기존 로그인 서비스의 `user-context` 주소를, `MAP_ASSISTANT_SCHEMA_POSTGRES`에는 화면에 표시할 연결 ID(예시 `ksa-dev`)를, `MAP_ASSISTANT_POSTGRES_DSN`에는 읽기 전용 DB의 연결 정보를 적는다. 인증 주소는 기존 실행 인자로 전달해도 된다.
+- 설정 적용 순서는 **명령줄 인자 → 프로세스 환경 변수 → `.env.local` → 기본값**이다. 파일은 서버 시작 시 읽으며, 변경 내용을 적용하려면 Python 서버를 다시 시작한다. 각 항목은 `KEY=VALUE`로 한 줄에 적고, 주석은 별도의 `#` 줄에 적는다. 값 전체를 따옴표로 감쌀 수 있으며, 파일 내 변수 치환은 사용하지 않는다. `.env.local`은 Git 제외 대상이다.
 - 기본 범위는 [플랫폼의 승인 테이블 목록](knowledge/schema/scope.json)이다. 다른 DB에서는 같은 형식의 범위 파일에 해당 DB의 `스키마.테이블`과 도메인 제목을 적고 `--schema-scope <파일>`을 전달한다. 수집 계정에는 대상 스키마의 `USAGE`와 테이블·뷰의 `SELECT` 권한이 필요하다. 수집은 시스템 카탈로그만 읽는다. [PostgreSQL 제약 카탈로그](https://www.postgresql.org/docs/current/catalog-pg-constraint.html)
 - 서버는 기본 60초 간격으로 같은 연결의 스키마를 확인한다. 간격은 `--schema-refresh-seconds`로 조정한다. 연결을 바꿀 때는 서버의 연결 정보, 연결 ID, 수집 범위를 함께 바꾸고 다시 실행한다.
 - **AI Assistant → 관리**에는 활성 소스, 수집 시각, 스키마 버전, 허용된 ERD, 도메인별 시멘틱 정보가 표시된다. 수집 실패 시 마지막 검증본을 표시하고, 새 스키마 답변과 데이터 추천을 일시 중지한다. 채팅의 추천은 현재 카탈로그와 사용자 권한을 사용한다.
-- 공원 건수까지 조회하려면 같은 데이터 소스에 연결된 기존 자산 API와 `--asset-stats-source-id ksa-dev`를 함께 설정한다. 다른 DB의 스키마를 탐색하는 경우 수치 조회용 API 설정은 선택 사항이다.
+- 공원 건수까지 조회하려면 같은 데이터 소스에 연결된 기존 자산 API와 `MAP_ASSISTANT_ASSET_STATS_SOURCE_ID`를 함께 설정한다. 이 값은 `MAP_ASSISTANT_SCHEMA_POSTGRES`와 같아야 한다. 다른 DB의 스키마를 탐색하는 경우 수치 조회용 API 설정은 선택 사항이다.
 
 [구축 단계별 학습 안내](docs/on-prem-data-agent-guide.html)
 

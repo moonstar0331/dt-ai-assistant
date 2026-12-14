@@ -332,6 +332,7 @@ class KnowledgeAnswerTest(unittest.TestCase):
         self.card.write_bytes(self.card.read_bytes().replace(b'"reviewed": true', b'"reviewed": false'))
         with patch("knowledge_answer.create_knowledge_index", side_effect=lambda: create_knowledge_index(self.folder)), \
                 patch("measure_llama_server.LlamaServer") as llama, \
+                patch("serve_map_assistant.read_server_env", return_value={}), \
                 patch("sys.argv", ["serve_map_assistant.py", "--auth-url",
                                    "http://127.0.0.1/api/get/user-context"]), redirect_stderr(io.StringIO()) as errors:
             with self.assertRaises(SystemExit) as failure:

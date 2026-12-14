@@ -6,6 +6,7 @@ from io import StringIO
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from types import SimpleNamespace
 import unittest
@@ -27,7 +28,10 @@ VALID_PLAN = {"decision": "plan", "steps": [{"tool": "layer.show", "args": {"lay
 class ServerEngineTest(unittest.TestCase):
     def test_cli_enables_knowledge_without_a_flag(self):
         argv = ["serve_map_assistant.py", "--auth-url", "http://127.0.0.1:8000/dt-back-auth/api/get/user-context"]
+        server_vars = {key: "" for key in serve_map_assistant.os.environ if key.startswith("MAP_ASSISTANT_")}
         with patch.object(sys, "argv", argv), redirect_stdout(StringIO()) as stdout, \
+                patch.dict(serve_map_assistant.os.environ, server_vars), \
+                patch.object(serve_map_assistant, "read_server_env", return_value={}), \
                 patch.object(serve_map_assistant, "create_server") as server, \
                 patch("knowledge_answer.create_knowledge_index") as index, \
                 patch("measure_llama_server.LlamaServer") as llama:
@@ -43,6 +47,53 @@ class ServerEngineTest(unittest.TestCase):
             self.assertEqual(handler(body), {"decision": "no_answer", "steps": [], "candidates": [], "reason": "no_source"})
             index.return_value.search.assert_called_once_with(body["text"], k=3)
             self.assertIn("(planner + knowledge)", stdout.getvalue())
+
+    def test_local_settings_load_without_changing_process_environment(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "server-settings.txt"
+            path.write_text(
+                "# Local configuration\n"
+                "MAP_ASSISTANT_AUTH_URL=http://127.0.0.1:8000/api/get/user-context\n"
+                "export MAP_ASSISTANT_SCHEMA_POSTGRES = local-dev\n"
+                "MAP_ASSISTANT_POSTGRES_DSN=\"host=localhost dbname=sample password='a # b=c'\"\n"
+                "MAP_ASSISTANT_SCHEMA_SCOPE=knowledge/schema/scope.json\n"
+                "MAP_ASSISTANT_PORT=8123\n",
+                encoding="utf-8-sig",
+            )
+            args = serve_map_assistant.parse_server_args([], env_file=path, environ={})
+            self.assertEqual(args.schema_postgres, "local-dev")
+            self.assertEqual(args.postgres_dsn, "host=localhost dbname=sample password='a # b=c'")
+            self.assertEqual(args.schema_scope, serve_map_assistant.SERVER_ROOT / "knowledge/schema/scope.json")
+            self.assertEqual(args.auth_url, "http://127.0.0.1:8000/api/get/user-context")
+            self.assertEqual(args.port, 8123)
+
+    def test_cli_and_process_settings_override_local_file(self):
+        local = {"MAP_ASSISTANT_AUTH_URL": "http://localhost/api/get/user-context",
+                 "MAP_ASSISTANT_SCHEMA_POSTGRES": "local-dev", "MAP_ASSISTANT_POSTGRES_DSN": "dbname=sample",
+                 "MAP_ASSISTANT_SCHEMA_SCOPE": "knowledge/schema/scope.json", "MAP_ASSISTANT_PORT": "ignored"}
+        with patch.object(serve_map_assistant, "read_server_env", return_value=local):
+            args = serve_map_assistant.parse_server_args(["--schema-ddl", "other.sql", "--port", "0"],
+                                                         environ={"MAP_ASSISTANT_POSTGRES_DSN": ""})
+            self.assertEqual(args.schema_ddl, Path("other.sql"))
+            self.assertIsNone(args.schema_postgres)
+            self.assertIsNone(args.schema_scope)
+            self.assertEqual(args.postgres_dsn, "")
+            self.assertEqual(args.port, 0)
+            args = serve_map_assistant.parse_server_args([], environ={"MAP_ASSISTANT_SCHEMA_DDL": "process.sql",
+                                                                     "MAP_ASSISTANT_PORT": "8200"})
+            self.assertIsNone(args.schema_postgres)
+            self.assertEqual(args.schema_ddl, serve_map_assistant.SERVER_ROOT / "process.sql")
+            self.assertEqual(args.port, 8200)
+
+    def test_malformed_local_setting_does_not_print_its_contents(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "server-settings.txt"
+            path.write_text("MAP_ASSISTANT_POSTGRES_DSN='sample-only-secret\n", encoding="utf-8")
+            with redirect_stderr(StringIO()) as stderr, self.assertRaises(SystemExit) as failure:
+                serve_map_assistant.parse_server_args([], env_file=path, environ={})
+            self.assertEqual(failure.exception.code, 2)
+            self.assertIn("line 1", stderr.getvalue())
+            self.assertNotIn("sample-only-secret", stderr.getvalue())
 
     def test_cli_rejects_removed_engine_flags(self):
         argv = ["serve_map_assistant.py", "--auth-url", "http://127.0.0.1:8000/dt-back-auth/api/get/user-context"]
