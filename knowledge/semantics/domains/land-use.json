@@ -1,0 +1,4256 @@
+{
+  "version": 1,
+  "domain": "land-use",
+  "aliases": [
+    "토지 이용",
+    "토지이용",
+    "필지",
+    "land use",
+    "landuse",
+    "parcel",
+    "parcels",
+    "استخدام الأرض",
+    "استخدامات الأراضي",
+    "قطع الأراضي"
+  ],
+  "datasets": [
+    {
+      "id": "cpsubdivisionparcels",
+      "table": "ncdt.cpSubDivisionParcelS",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "구획 필지",
+        "en": "Subdivision parcels",
+        "ar": "قطع التقسيم"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "subtype": {
+          "ko": "세부 유형",
+          "en": "Subtype",
+          "ar": "نوع فرعي",
+          "by": "name-rule"
+        },
+        "detailslanduse": {
+          "ko": "세부 토지 이용",
+          "en": "Details land use",
+          "ar": "استخدام الأرض تفاصيل",
+          "by": "name-rule"
+        },
+        "mainlanduse": {
+          "ko": "주 토지 이용",
+          "en": "Main land use",
+          "ar": "استخدام الأرض رئيسي",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdistrictname_id": {
+          "ko": "하위 행정구 명칭 ID",
+          "en": "Sub-district name ID",
+          "ar": "معرّف اسم حي فرعي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "parcelidold": {
+          "ko": "필지 ID 이전",
+          "en": "Parcel ID old",
+          "ar": "قديم معرّف قطعة",
+          "by": "name-rule"
+        },
+        "parcelstatus": {
+          "ko": "필지 상태",
+          "en": "Parcel status",
+          "ar": "حالة قطعة",
+          "by": "name-rule"
+        },
+        "measuredarea": {
+          "ko": "실측 면적",
+          "en": "Measured area",
+          "ar": "مساحة مقاس",
+          "by": "name-rule"
+        },
+        "subdivisionplanpartnumber": {
+          "ko": "구획 계획 부분 번호",
+          "en": "Subdivision plan part number",
+          "ar": "رقم جزء مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "street_id": {
+          "ko": "도로 ID",
+          "en": "Street ID",
+          "ar": "معرّف شارع",
+          "by": "name-rule"
+        },
+        "deednumber": {
+          "ko": "증서 번호",
+          "en": "Deed number",
+          "ar": "رقم صك",
+          "by": "name-rule"
+        },
+        "subdivisionplanname_ar": {
+          "ko": "구획 계획 명칭 아랍어",
+          "en": "Subdivision plan name Arabic",
+          "ar": "اسم مخطط تقسيم بالعربية",
+          "by": "name-rule"
+        },
+        "subdivisionplanname_en": {
+          "ko": "구획 계획 명칭 영어",
+          "en": "Subdivision plan name English",
+          "ar": "اسم مخطط تقسيم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "ownershiptype": {
+          "ko": "소유권 유형",
+          "en": "Ownership type",
+          "ar": "نوع ملكية",
+          "by": "name-rule"
+        },
+        "subdivisionparcelnumber": {
+          "ko": "구획 필지 번호",
+          "en": "Subdivision parcel number",
+          "ar": "رقم قطعة تقسيم",
+          "by": "name-rule"
+        },
+        "asbuiltremarks": {
+          "ko": "준공 비고",
+          "en": "As-built remarks",
+          "ar": "ملاحظات كما نُفذ",
+          "by": "name-rule"
+        },
+        "islicensed": {
+          "ko": "여부 허가",
+          "en": "Is licensed",
+          "ar": "مرخص هل",
+          "by": "name-rule"
+        },
+        "isbuilt": {
+          "ko": "여부 건축",
+          "en": "Is built",
+          "ar": "مبني هل",
+          "by": "name-rule"
+        },
+        "dateoflicensehijri": {
+          "en": "Date of license Hijri",
+          "ko": "허가 히즈라력 일자",
+          "ar": "تاريخ هجري رخصة",
+          "by": "name-rule"
+        },
+        "licensenumber": {
+          "ko": "허가 번호",
+          "en": "License number",
+          "ar": "رقم رخصة",
+          "by": "name-rule"
+        },
+        "nooffloors": {
+          "en": "Number of floors",
+          "ko": "층수 번호",
+          "ar": "رقم طوابق",
+          "by": "name-rule"
+        },
+        "constructionpercentage": {
+          "ko": "건설 비율",
+          "en": "Construction percentage",
+          "ar": "نسبة إنشاء",
+          "by": "name-rule"
+        },
+        "reardefection": {
+          "ko": "후면 편차",
+          "en": "Rear deviation",
+          "ar": "انحراف خلف",
+          "by": "name-rule"
+        },
+        "sidedefection": {
+          "ko": "측면 편차",
+          "en": "Side deviation",
+          "ar": "انحراف جانب",
+          "by": "name-rule"
+        },
+        "frontdefection": {
+          "ko": "전면 편차",
+          "en": "Front deviation",
+          "ar": "انحراف أمام",
+          "by": "name-rule"
+        },
+        "mainlandusedescription": {
+          "ko": "주 토지 이용 설명",
+          "en": "Main land use description",
+          "ar": "وصف استخدام الأرض رئيسي",
+          "by": "name-rule"
+        },
+        "subtypedescription": {
+          "ko": "세부 유형 설명",
+          "en": "Subtype description",
+          "ar": "وصف نوع فرعي",
+          "by": "name-rule"
+        },
+        "detailslandusedescription": {
+          "ko": "세부 토지 이용 설명",
+          "en": "Details land use description",
+          "ar": "وصف استخدام الأرض تفاصيل",
+          "by": "name-rule"
+        },
+        "subdivisionparcel_unified_id": {
+          "ko": "구획 필지 통합 ID",
+          "en": "Subdivision parcel unified ID",
+          "ar": "معرّف موحد قطعة تقسيم",
+          "by": "name-rule"
+        },
+        "iscommercial": {
+          "ko": "여부 상업",
+          "en": "Is commercial",
+          "ar": "تجاري هل",
+          "by": "name-rule"
+        },
+        "buildingcondition": {
+          "ko": "건물 상태",
+          "en": "Building condition",
+          "ar": "حالة مبنى",
+          "by": "name-rule"
+        },
+        "submunicipality_id": {
+          "ko": "하위 지자체 ID",
+          "en": "Sub-municipality ID",
+          "ar": "معرّف بلدية فرعية",
+          "by": "name-rule"
+        },
+        "landusedescription": {
+          "ko": "토지 이용 설명",
+          "en": "Land use description",
+          "ar": "وصف استخدام الأرض",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "postalcode": {
+          "ko": "우편 코드",
+          "en": "Postal code",
+          "ar": "رمز بريدي",
+          "by": "name-rule"
+        },
+        "areatype": {
+          "ko": "면적 유형",
+          "en": "Area type",
+          "ar": "نوع مساحة",
+          "by": "name-rule"
+        },
+        "streetname": {
+          "ko": "도로 명칭",
+          "en": "Street name",
+          "ar": "اسم شارع",
+          "by": "name-rule"
+        },
+        "municipalityuniquecode": {
+          "ko": "지자체 고유 코드",
+          "en": "Municipality unique code",
+          "ar": "رمز فريد بلدية",
+          "by": "name-rule"
+        },
+        "heightcondition": {
+          "ko": "높이 상태",
+          "en": "Height condition",
+          "ar": "حالة ارتفاع",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "dateoflicense": {
+          "en": "Date of license",
+          "ko": "허가 일자",
+          "ar": "تاريخ رخصة",
+          "by": "name-rule"
+        },
+        "buildingcondition_id": {
+          "ko": "건물 상태 ID",
+          "en": "Building condition ID",
+          "ar": "معرّف حالة مبنى",
+          "by": "name-rule"
+        },
+        "parceldveloped": {
+          "ko": "필지 개발",
+          "en": "Parcel developed",
+          "ar": "مطوَّر قطعة",
+          "by": "name-rule"
+        },
+        "parcelinvested": {
+          "ko": "필지 투자",
+          "en": "Parcel invested",
+          "ar": "مستثمر قطعة",
+          "by": "name-rule"
+        },
+        "parcelproperty": {
+          "ko": "필지 부동산",
+          "en": "Parcel property",
+          "ar": "عقار قطعة",
+          "by": "name-rule"
+        },
+        "unitsnumber": {
+          "ko": "세대 번호",
+          "en": "Units number",
+          "ar": "رقم وحدات",
+          "by": "name-rule"
+        },
+        "parcelname": {
+          "ko": "필지 명칭",
+          "en": "Parcel name",
+          "ar": "اسم قطعة",
+          "by": "name-rule"
+        },
+        "blocked": {
+          "ko": "차단",
+          "en": "Blocked",
+          "ar": "محظور",
+          "by": "name-rule"
+        },
+        "unblockreason": {
+          "ko": "차단 해제 사유",
+          "en": "Unblock reason",
+          "ar": "سبب رفع الحظر",
+          "by": "name-rule"
+        },
+        "blockreason": {
+          "ko": "차단 사유",
+          "en": "Blocked reason",
+          "ar": "سبب محظور",
+          "by": "name-rule"
+        },
+        "waterservice": {
+          "ko": "상수 서비스",
+          "en": "Water service",
+          "ar": "خدمة مياه",
+          "by": "name-rule"
+        },
+        "electricityservice": {
+          "ko": "전기 서비스",
+          "en": "Electricity service",
+          "ar": "خدمة كهرباء",
+          "by": "name-rule"
+        },
+        "telecomeservice": {
+          "ko": "통신 서비스",
+          "en": "Telecom service",
+          "ar": "خدمة اتصالات",
+          "by": "name-rule"
+        },
+        "wastewaterservice": {
+          "ko": "폐수 서비스",
+          "en": "Wastewater service",
+          "ar": "خدمة مياه الصرف",
+          "by": "name-rule"
+        },
+        "ownername": {
+          "ko": "소유자 명칭",
+          "en": "Owner name",
+          "ar": "اسم مالك",
+          "by": "name-rule"
+        },
+        "blockhdate": {
+          "ko": "차단 일자 히즈라력",
+          "en": "Blocked date Hijri",
+          "ar": "هجري تاريخ محظور",
+          "by": "name-rule"
+        },
+        "unblockhdate": {
+          "ko": "차단 해제 일자 히즈라력",
+          "en": "Unblock date Hijri",
+          "ar": "هجري تاريخ رفع الحظر",
+          "by": "name-rule"
+        },
+        "parkingno": {
+          "ko": "주차 번호",
+          "en": "Parking number",
+          "ar": "رقم مواقف",
+          "by": "name-rule"
+        },
+        "finishtype": {
+          "ko": "마감 유형",
+          "en": "Finish type",
+          "ar": "نوع تشطيب",
+          "by": "name-rule"
+        },
+        "eastdefection": {
+          "ko": "동측 편차",
+          "en": "East deviation",
+          "ar": "انحراف شرق",
+          "by": "name-rule"
+        },
+        "westdefection": {
+          "ko": "서측 편차",
+          "en": "West deviation",
+          "ar": "انحراف غرب",
+          "by": "name-rule"
+        },
+        "prominence": {
+          "ko": "두드러짐",
+          "en": "Prominence",
+          "ar": "بروز",
+          "by": "name-rule"
+        },
+        "height": {
+          "ko": "높이",
+          "en": "Height",
+          "ar": "ارتفاع",
+          "by": "name-rule"
+        },
+        "streetlevel": {
+          "ko": "도로 레벨",
+          "en": "Street level",
+          "ar": "مستوى شارع",
+          "by": "name-rule"
+        },
+        "mainaxis": {
+          "ko": "주축",
+          "en": "Main axis",
+          "ar": "المحور الرئيسي",
+          "by": "name-rule"
+        },
+        "buildtype": {
+          "ko": "건축 유형",
+          "en": "Build type",
+          "ar": "نوع بناء",
+          "by": "name-rule"
+        },
+        "shape_area": {
+          "ko": "형상 면적",
+          "en": "Shape area",
+          "ar": "مساحة شكل",
+          "by": "name-rule"
+        },
+        "shape_len": {
+          "ko": "형상 길이",
+          "en": "Shape length",
+          "ar": "طول شكل",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lmagriculturalfaciltitiesp",
+      "table": "ncdt.lmAgriculturalFaciltitiesP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "농업 시설 토지 이용",
+        "en": "Agricultural facilities land use",
+        "ar": "استخدام الأرض للمنشآت الزراعية"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "agriculturalfaciltities_id": {
+          "ko": "농업 시설 ID",
+          "en": "Agricultural facilities ID",
+          "ar": "معرّف منشآت زراعية",
+          "by": "name-rule"
+        },
+        "agriculturalfaciltitiestype": {
+          "ko": "농업 시설 유형",
+          "en": "Agricultural facilities type",
+          "ar": "نوع منشآت زراعية",
+          "by": "name-rule"
+        },
+        "builtarea": {
+          "ko": "건축 면적",
+          "en": "Built area",
+          "ar": "مساحة مبني",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "agriculturalfaciltitiesname_ar": {
+          "ko": "농업 시설 명칭 아랍어",
+          "en": "Agricultural facilities name Arabic",
+          "ar": "اسم منشآت زراعية بالعربية",
+          "by": "name-rule"
+        },
+        "agriculturalfaciltitiesname_en": {
+          "ko": "농업 시설 명칭 영어",
+          "en": "Agricultural facilities name English",
+          "ar": "اسم منشآت زراعية بالإنجليزية",
+          "by": "name-rule"
+        },
+        "status": {
+          "ko": "상태",
+          "en": "Status",
+          "ar": "حالة",
+          "by": "name-rule"
+        },
+        "subtype": {
+          "ko": "세부 유형",
+          "en": "Subtype",
+          "ar": "نوع فرعي",
+          "by": "name-rule"
+        },
+        "servicestypedescription": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "agriculturalfaciltities_unifie": {
+          "ko": "농업 시설 통합 ID",
+          "en": "Agricultural facilities unified ID",
+          "ar": "معرّف موحد منشآت زراعية",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "agriculturalfaciltitied_unifie": {
+          "ko": "농업 시설 통합 ID",
+          "en": "Agricultural facilities unified ID",
+          "ar": "معرّف موحد منشآت زراعية",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lmcommercialservicesp",
+      "table": "ncdt.lmCommercialServicesP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "상업 서비스 토지 이용",
+        "en": "Commercial services land use",
+        "ar": "استخدام الأرض للخدمات التجارية"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "commercialservices_id": {
+          "ko": "상업 서비스 ID",
+          "en": "Commercial services ID",
+          "ar": "معرّف خدمات تجارية",
+          "by": "name-rule"
+        },
+        "commercialservicestype": {
+          "ko": "상업 서비스 유형",
+          "en": "Commercial services type",
+          "ar": "نوع خدمات تجارية",
+          "by": "name-rule"
+        },
+        "commercialservicesname_ar": {
+          "ko": "상업 서비스 명칭 아랍어",
+          "en": "Commercial services name Arabic",
+          "ar": "اسم خدمات تجارية بالعربية",
+          "by": "name-rule"
+        },
+        "commercialservicesname_en": {
+          "ko": "상업 서비스 명칭 영어",
+          "en": "Commercial services name English",
+          "ar": "اسم خدمات تجارية بالإنجليزية",
+          "by": "name-rule"
+        },
+        "builtarea": {
+          "ko": "건축 면적",
+          "en": "Built area",
+          "ar": "مساحة مبني",
+          "by": "name-rule"
+        },
+        "owner": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "isbuilt": {
+          "ko": "여부 건축",
+          "en": "Is built",
+          "ar": "مبني هل",
+          "by": "name-rule"
+        },
+        "commercialservicesstatus": {
+          "ko": "상업 서비스 상태",
+          "en": "Commercial services status",
+          "ar": "حالة خدمات تجارية",
+          "by": "name-rule"
+        },
+        "contract_id": {
+          "ko": "계약 ID",
+          "en": "Contract ID",
+          "ar": "معرّف عقد",
+          "by": "name-rule"
+        },
+        "contractorname": {
+          "ko": "시공사 명칭",
+          "en": "Contractor name",
+          "ar": "اسم مقاول",
+          "by": "name-rule"
+        },
+        "deednumber": {
+          "ko": "증서 번호",
+          "en": "Deed number",
+          "ar": "رقم صك",
+          "by": "name-rule"
+        },
+        "postalnumber": {
+          "ko": "우편 번호",
+          "en": "Postal number",
+          "ar": "رقم بريدي",
+          "by": "name-rule"
+        },
+        "license_id": {
+          "ko": "허가 ID",
+          "en": "License ID",
+          "ar": "معرّف رخصة",
+          "by": "name-rule"
+        },
+        "dateoflicense": {
+          "en": "Date of license",
+          "ko": "허가 일자",
+          "ar": "تاريخ رخصة",
+          "by": "name-rule"
+        },
+        "dateofcontract": {
+          "en": "Date of contract",
+          "ko": "계약 일자",
+          "ar": "تاريخ عقد",
+          "by": "name-rule"
+        },
+        "licenseisexpired": {
+          "ko": "허가 여부 만료",
+          "en": "License is expired",
+          "ar": "منتهي هل رخصة",
+          "by": "name-rule"
+        },
+        "violations": {
+          "ko": "위반",
+          "en": "Violations",
+          "ar": "مخالفات",
+          "by": "name-rule"
+        },
+        "detectionoperationstable": {
+          "ko": "탐지 운영 테이블",
+          "en": "Detection operations table",
+          "ar": "جدول عمليات كشف",
+          "by": "name-rule"
+        },
+        "contractannualvalue": {
+          "ko": "연간 계약 금액",
+          "en": "Annual contract value",
+          "ar": "القيمة السنوية للعقد",
+          "by": "name-rule"
+        },
+        "contractperiod": {
+          "ko": "계약 기간",
+          "en": "Contract period",
+          "ar": "فترة عقد",
+          "by": "name-rule"
+        },
+        "dateofstartcontract": {
+          "en": "Date of start contract",
+          "ko": "시작 계약 일자",
+          "ar": "تاريخ عقد بداية",
+          "by": "name-rule"
+        },
+        "dateofendcontract": {
+          "en": "Date of end contract",
+          "ko": "종료 계약 일자",
+          "ar": "تاريخ عقد نهاية",
+          "by": "name-rule"
+        },
+        "dateofendlicense": {
+          "en": "Date of end license",
+          "ko": "종료 허가 일자",
+          "ar": "تاريخ رخصة نهاية",
+          "by": "name-rule"
+        },
+        "consultantname": {
+          "ko": "컨설턴트 명칭",
+          "en": "Consultant name",
+          "ar": "اسم استشاري",
+          "by": "name-rule"
+        },
+        "capacity": {
+          "ko": "수용 인원",
+          "en": "Capacity",
+          "ar": "سعة",
+          "by": "name-rule"
+        },
+        "checker": {
+          "ko": "확인자",
+          "en": "Checker",
+          "ar": "مدقق",
+          "by": "name-rule"
+        },
+        "occupationtype": {
+          "ko": "점유 유형",
+          "en": "Occupation type",
+          "ar": "نوع إشغال",
+          "by": "name-rule"
+        },
+        "nameoflicenseowner": {
+          "en": "Name of license owner",
+          "ko": "허가 소유자 명칭",
+          "ar": "اسم مالك رخصة",
+          "by": "name-rule"
+        },
+        "dateofoperating": {
+          "en": "Date of operating",
+          "ko": "운영 일자",
+          "ar": "تاريخ تشغيل",
+          "by": "name-rule"
+        },
+        "operatingperiod": {
+          "ko": "운영 기간",
+          "en": "Operating period",
+          "ar": "فترة تشغيل",
+          "by": "name-rule"
+        },
+        "street_id": {
+          "ko": "도로 ID",
+          "en": "Street ID",
+          "ar": "معرّف شارع",
+          "by": "name-rule"
+        },
+        "buildingnumber": {
+          "ko": "건물 번호",
+          "en": "Building number",
+          "ar": "رقم مبنى",
+          "by": "name-rule"
+        },
+        "dateofregistration": {
+          "en": "Date of registration",
+          "ko": "등록 일자",
+          "ar": "تاريخ تسجيل",
+          "by": "name-rule"
+        },
+        "storearea": {
+          "ko": "매장 면적",
+          "en": "Store area",
+          "ar": "مساحة متجر",
+          "by": "name-rule"
+        },
+        "subtype": {
+          "ko": "세부 유형",
+          "en": "Subtype",
+          "ar": "نوع فرعي",
+          "by": "name-rule"
+        },
+        "servicestypedescription": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "commercialservices_unified_id": {
+          "ko": "상업 서비스 통합 ID",
+          "en": "Commercial services unified ID",
+          "ar": "معرّف موحد خدمات تجارية",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lmculturalservicesp",
+      "table": "ncdt.lmCulturalServicesP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "문화 서비스 토지 이용",
+        "en": "Cultural services land use",
+        "ar": "استخدام الأرض للخدمات الثقافية"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "culturalservices_id": {
+          "ko": "문화 서비스 ID",
+          "en": "Cultural services ID",
+          "ar": "معرّف خدمات ثقافية",
+          "by": "name-rule"
+        },
+        "culturalservicestype": {
+          "ko": "문화 서비스 유형",
+          "en": "Cultural services type",
+          "ar": "نوع خدمات ثقافية",
+          "by": "name-rule"
+        },
+        "culturalservicesname_ar": {
+          "ko": "문화 서비스 명칭 아랍어",
+          "en": "Cultural services name Arabic",
+          "ar": "اسم خدمات ثقافية بالعربية",
+          "by": "name-rule"
+        },
+        "culturalservicesname_en": {
+          "ko": "문화 서비스 명칭 영어",
+          "en": "Cultural services name English",
+          "ar": "اسم خدمات ثقافية بالإنجليزية",
+          "by": "name-rule"
+        },
+        "builtarea": {
+          "ko": "건축 면적",
+          "en": "Built area",
+          "ar": "مساحة مبني",
+          "by": "name-rule"
+        },
+        "owner": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "servicestypedescription": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "subtype": {
+          "ko": "세부 유형",
+          "en": "Subtype",
+          "ar": "نوع فرعي",
+          "by": "name-rule"
+        },
+        "culturalservices_unified_id": {
+          "ko": "문화 서비스 통합 ID",
+          "en": "Cultural services unified ID",
+          "ar": "معرّف موحد خدمات ثقافية",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "temporaryshelterscenter_id": {
+          "ko": "임시 대피소 중심 ID",
+          "en": "Temporary shelters center ID",
+          "ar": "معرّف مركز ملاجئ مؤقت",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lmeducationalservicesp",
+      "table": "ncdt.lmEducationalServicesP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "교육 서비스 토지 이용",
+        "en": "Educational services land use",
+        "ar": "استخدام الأرض للخدمات التعليمية"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "educationalservices_id": {
+          "ko": "교육 서비스 ID",
+          "en": "Educational services ID",
+          "ar": "معرّف خدمات تعليمية",
+          "by": "name-rule"
+        },
+        "educationalservicestype": {
+          "ko": "교육 서비스 유형",
+          "en": "Educational services type",
+          "ar": "نوع خدمات تعليمية",
+          "by": "name-rule"
+        },
+        "educationalservicesname_ar": {
+          "ko": "교육 서비스 명칭 아랍어",
+          "en": "Educational services name Arabic",
+          "ar": "اسم خدمات تعليمية بالعربية",
+          "by": "name-rule"
+        },
+        "educationalservicesname_en": {
+          "ko": "교육 서비스 명칭 영어",
+          "en": "Educational services name English",
+          "ar": "اسم خدمات تعليمية بالإنجليزية",
+          "by": "name-rule"
+        },
+        "capacity": {
+          "ko": "수용 인원",
+          "en": "Capacity",
+          "ar": "سعة",
+          "by": "name-rule"
+        },
+        "builtarea": {
+          "ko": "건축 면적",
+          "en": "Built area",
+          "ar": "مساحة مبني",
+          "by": "name-rule"
+        },
+        "owner": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "servicestypedescription": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "educationalservices_unified_id": {
+          "ko": "교육 서비스 통합 ID",
+          "en": "Educational services unified ID",
+          "ar": "معرّف موحد خدمات تعليمية",
+          "by": "name-rule"
+        },
+        "status": {
+          "ko": "상태",
+          "en": "Status",
+          "ar": "حالة",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "gender": {
+          "ko": "성별",
+          "en": "Gender",
+          "ar": "جنس",
+          "by": "name-rule"
+        },
+        "classification": {
+          "ko": "분류",
+          "en": "Classification",
+          "ar": "تصنيف",
+          "by": "name-rule"
+        },
+        "system": {
+          "ko": "시스템",
+          "en": "System",
+          "ar": "نظام",
+          "by": "name-rule"
+        },
+        "period": {
+          "ko": "기간",
+          "en": "Period",
+          "ar": "فترة",
+          "by": "name-rule"
+        },
+        "administration": {
+          "ko": "행정",
+          "en": "Administration",
+          "ar": "إدارة",
+          "by": "name-rule"
+        },
+        "supervision": {
+          "ko": "감리",
+          "en": "Supervision",
+          "ar": "إشراف",
+          "by": "name-rule"
+        },
+        "address": {
+          "ko": "주소",
+          "en": "Address",
+          "ar": "عنوان",
+          "by": "name-rule"
+        },
+        "temporaryshelterscenter_id": {
+          "ko": "임시 대피소 중심 ID",
+          "en": "Temporary shelters center ID",
+          "ar": "معرّف مركز ملاجئ مؤقت",
+          "by": "name-rule"
+        },
+        "stage": {
+          "ko": "단계",
+          "en": "Stage",
+          "ar": "مرحلة",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lmgovernmentalservicesp",
+      "table": "ncdt.lmGovernmentalServicesP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "공공 서비스 토지 이용",
+        "en": "Governmental services land use",
+        "ar": "استخدام الأرض للخدمات الحكومية"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "governmentalservices_id": {
+          "ko": "공공 서비스 ID",
+          "en": "Governmental services ID",
+          "ar": "معرّف خدمات حكومية",
+          "by": "name-rule"
+        },
+        "governmentalservicestype": {
+          "ko": "공공 서비스 유형",
+          "en": "Governmental services type",
+          "ar": "نوع خدمات حكومية",
+          "by": "name-rule"
+        },
+        "governmentalservicesname_ar": {
+          "ko": "공공 서비스 명칭 아랍어",
+          "en": "Governmental services name Arabic",
+          "ar": "اسم خدمات حكومية بالعربية",
+          "by": "name-rule"
+        },
+        "governmentalservicesname_en": {
+          "ko": "공공 서비스 명칭 영어",
+          "en": "Governmental services name English",
+          "ar": "اسم خدمات حكومية بالإنجليزية",
+          "by": "name-rule"
+        },
+        "builtarea": {
+          "ko": "건축 면적",
+          "en": "Built area",
+          "ar": "مساحة مبني",
+          "by": "name-rule"
+        },
+        "servicestypedescription": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "owner": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "governmentalservices_unified_i": {
+          "ko": "공공 서비스 통합 ID",
+          "en": "Governmental services unified ID",
+          "ar": "معرّف موحد خدمات حكومية",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "temporaryshelterscenter_id": {
+          "ko": "임시 대피소 중심 ID",
+          "en": "Temporary shelters center ID",
+          "ar": "معرّف مركز ملاجئ مؤقت",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lmhealthservicesp",
+      "table": "ncdt.lmHealthServicesP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "보건 서비스 토지 이용",
+        "en": "Health services land use",
+        "ar": "استخدام الأرض للخدمات الصحية"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "healthservices_id": {
+          "ko": "보건 서비스 ID",
+          "en": "Health services ID",
+          "ar": "معرّف خدمات صحية",
+          "by": "name-rule"
+        },
+        "healthservicestype": {
+          "ko": "보건 서비스 유형",
+          "en": "Health services type",
+          "ar": "نوع خدمات صحية",
+          "by": "name-rule"
+        },
+        "healthservicesname_ar": {
+          "ko": "보건 서비스 명칭 아랍어",
+          "en": "Health services name Arabic",
+          "ar": "اسم خدمات صحية بالعربية",
+          "by": "name-rule"
+        },
+        "healthservicesname_en": {
+          "ko": "보건 서비스 명칭 영어",
+          "en": "Health services name English",
+          "ar": "اسم خدمات صحية بالإنجليزية",
+          "by": "name-rule"
+        },
+        "builtarea": {
+          "ko": "건축 면적",
+          "en": "Built area",
+          "ar": "مساحة مبني",
+          "by": "name-rule"
+        },
+        "servicestypedescription": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "owner": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "healthservices_unified_id": {
+          "ko": "보건 서비스 통합 ID",
+          "en": "Health services unified ID",
+          "ar": "معرّف موحد خدمات صحية",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "healthdirectorate": {
+          "ko": "보건 청",
+          "en": "Health directorate",
+          "ar": "مديرية صحة",
+          "by": "name-rule"
+        },
+        "status": {
+          "ko": "상태",
+          "en": "Status",
+          "ar": "حالة",
+          "by": "name-rule"
+        },
+        "streetname": {
+          "ko": "도로 명칭",
+          "en": "Street name",
+          "ar": "اسم شارع",
+          "by": "name-rule"
+        },
+        "temporaryshelterscenter_id": {
+          "ko": "임시 대피소 중심 ID",
+          "en": "Temporary shelters center ID",
+          "ar": "معرّف مركز ملاجئ مؤقت",
+          "by": "name-rule"
+        },
+        "noofdoctor": {
+          "en": "Number of doctor",
+          "ko": "의사 번호",
+          "ar": "رقم طبيب",
+          "by": "name-rule"
+        },
+        "noofnurses": {
+          "en": "Number of nurses",
+          "ko": "간호사 번호",
+          "ar": "رقم ممرضات",
+          "by": "name-rule"
+        },
+        "noofsupportingstaff": {
+          "en": "Number of supporting staff",
+          "ko": "지원 직원 번호",
+          "ar": "رقم موظفون مساند",
+          "by": "name-rule"
+        },
+        "noofintensivecarerooms": {
+          "en": "Number of intensive care rooms",
+          "ko": "집중 치료 실 번호",
+          "ar": "رقم غرف عناية مركز",
+          "by": "name-rule"
+        },
+        "noofbed": {
+          "en": "Number of bed",
+          "ko": "병상 번호",
+          "ar": "رقم سرير",
+          "by": "name-rule"
+        },
+        "noofambulance": {
+          "en": "Number of ambulance",
+          "ko": "구급차 번호",
+          "ar": "رقم إسعاف",
+          "by": "name-rule"
+        },
+        "mortuarytype": {
+          "ko": "영안실 유형",
+          "en": "Mortuary type",
+          "ar": "نوع مشرحة",
+          "by": "name-rule"
+        },
+        "mortuarycapacity": {
+          "ko": "영안실 수용 인원",
+          "en": "Mortuary capacity",
+          "ar": "سعة مشرحة",
+          "by": "name-rule"
+        },
+        "noofdeadvehicle": {
+          "en": "Number of dead vehicle",
+          "ko": "사망 차량 번호",
+          "ar": "رقم مركبة متوفى",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lmmanufacturingservicesp",
+      "table": "ncdt.lmManufacturingServicesP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "제조 서비스 토지 이용",
+        "en": "Manufacturing services land use",
+        "ar": "استخدام الأرض للخدمات الصناعية"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "manufacturingservices_id": {
+          "ko": "제조 서비스 ID",
+          "en": "Manufacturing services ID",
+          "ar": "معرّف خدمات صناعية",
+          "by": "name-rule"
+        },
+        "manufacturingservicestype": {
+          "ko": "제조 서비스 유형",
+          "en": "Manufacturing services type",
+          "ar": "نوع خدمات صناعية",
+          "by": "name-rule"
+        },
+        "manufacturingservicesname_ar": {
+          "ko": "제조 서비스 명칭 아랍어",
+          "en": "Manufacturing services name Arabic",
+          "ar": "اسم خدمات صناعية بالعربية",
+          "by": "name-rule"
+        },
+        "manufacturingservicesname_en": {
+          "ko": "제조 서비스 명칭 영어",
+          "en": "Manufacturing services name English",
+          "ar": "اسم خدمات صناعية بالإنجليزية",
+          "by": "name-rule"
+        },
+        "builtarea": {
+          "ko": "건축 면적",
+          "en": "Built area",
+          "ar": "مساحة مبني",
+          "by": "name-rule"
+        },
+        "owner": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "isthereboard": {
+          "ko": "여부 존재 게시판",
+          "en": "Is there board",
+          "ar": "لوحة هناك هل",
+          "by": "name-rule"
+        },
+        "licensenumber": {
+          "ko": "허가 번호",
+          "en": "License number",
+          "ar": "رقم رخصة",
+          "by": "name-rule"
+        },
+        "islicenced": {
+          "ko": "여부 허가",
+          "en": "Is licensed",
+          "ar": "مرخص هل",
+          "by": "name-rule"
+        },
+        "conformablewithenviroment": {
+          "ko": "적합 함께 환경",
+          "en": "Conformable with environment",
+          "ar": "بيئة مع مطابق",
+          "by": "name-rule"
+        },
+        "numberofworkers": {
+          "en": "Number of workers",
+          "ko": "근로자 번호",
+          "ar": "رقم عمال",
+          "by": "name-rule"
+        },
+        "dateofworking": {
+          "en": "Date of working",
+          "ko": "작업 일자",
+          "ar": "تاريخ عمل",
+          "by": "name-rule"
+        },
+        "factorystatus": {
+          "ko": "계수 Y 상태",
+          "en": "Factor Y status",
+          "ar": "حالة Y عامل",
+          "by": "name-rule"
+        },
+        "enviromentlicensenumber": {
+          "ko": "환경 허가 번호",
+          "en": "Environment license number",
+          "ar": "رقم رخصة بيئة",
+          "by": "name-rule"
+        },
+        "subtype": {
+          "ko": "세부 유형",
+          "en": "Subtype",
+          "ar": "نوع فرعي",
+          "by": "name-rule"
+        },
+        "servicestypedescription": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "manufacturingservices_unified": {
+          "ko": "제조 서비스 통합",
+          "en": "Manufacturing services unified",
+          "ar": "موحد خدمات صناعية",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lmmunicipalityservicesp",
+      "table": "ncdt.lmMunicipalityServicesP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "지자체 서비스 토지 이용",
+        "en": "Municipality services land use",
+        "ar": "استخدام الأرض للخدمات البلدية"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "municipalityservices_id": {
+          "ko": "지자체 서비스 ID",
+          "en": "Municipality services ID",
+          "ar": "معرّف خدمات بلدية",
+          "by": "name-rule"
+        },
+        "municipalityservicestype": {
+          "ko": "지자체 서비스 유형",
+          "en": "Municipality services type",
+          "ar": "نوع خدمات بلدية",
+          "by": "name-rule"
+        },
+        "municipalityservicesname_ar": {
+          "ko": "지자체 서비스 명칭 아랍어",
+          "en": "Municipality services name Arabic",
+          "ar": "اسم خدمات بلدية بالعربية",
+          "by": "name-rule"
+        },
+        "municipalityservicesname_en": {
+          "ko": "지자체 서비스 명칭 영어",
+          "en": "Municipality services name English",
+          "ar": "اسم خدمات بلدية بالإنجليزية",
+          "by": "name-rule"
+        },
+        "servicestypedescription": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "municipalityservices_unified_i": {
+          "ko": "지자체 서비스 통합 ID",
+          "en": "Municipality services unified ID",
+          "ar": "معرّف موحد خدمات بلدية",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lmparksandrecreationp",
+      "table": "ncdt.lmParksAndRecreationP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "공원·휴양 토지 이용",
+        "en": "Parks and recreation land use",
+        "ar": "استخدام الأرض للحدائق والترفيه"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "parksandrecreation_id": {
+          "ko": "공원·휴양 ID",
+          "en": "Parks and recreation ID",
+          "ar": "معرّف حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "parksandrecreationtype": {
+          "ko": "공원·휴양 유형",
+          "en": "Parks and recreation type",
+          "ar": "نوع حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "parksandrecreationname_ar": {
+          "ko": "공원·휴양 명칭 아랍어",
+          "en": "Parks and recreation name Arabic",
+          "ar": "اسم حدائق وترفيه بالعربية",
+          "by": "name-rule"
+        },
+        "parksandrecreationname_en": {
+          "ko": "공원·휴양 명칭 영어",
+          "en": "Parks and recreation name English",
+          "ar": "اسم حدائق وترفيه بالإنجليزية",
+          "by": "name-rule"
+        },
+        "owner": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "scheduleofmaintenanceandfollow": {
+          "en": "Schedule of maintenance and follow-up",
+          "ko": "유지보수 및 후속 조치 일정",
+          "ar": "جدول متابعة و صيانة",
+          "by": "name-rule"
+        },
+        "irrigationschedule": {
+          "ko": "관개 일정",
+          "en": "Irrigation schedule",
+          "ar": "جدول ري",
+          "by": "name-rule"
+        },
+        "quantitiestables": {
+          "ko": "수량 테이블",
+          "en": "Quantities tables",
+          "ar": "جداول كميات",
+          "by": "name-rule"
+        },
+        "stadiumcapacity": {
+          "ko": "경기장 수용 인원",
+          "en": "Stadium capacity",
+          "ar": "سعة استاد",
+          "by": "name-rule"
+        },
+        "parkstatus": {
+          "ko": "공원 상태",
+          "en": "Park status",
+          "ar": "حالة حديقة",
+          "by": "name-rule"
+        },
+        "projectname": {
+          "ko": "프로젝트 명칭",
+          "en": "Project name",
+          "ar": "اسم مشروع",
+          "by": "name-rule"
+        },
+        "parktype": {
+          "ko": "공원 유형",
+          "en": "Park type",
+          "ar": "نوع حديقة",
+          "by": "name-rule"
+        },
+        "parking": {
+          "ko": "주차",
+          "en": "Parking",
+          "ar": "مواقف",
+          "by": "name-rule"
+        },
+        "wc": {
+          "ko": "화장실",
+          "en": "WC",
+          "ar": "دورة مياه",
+          "by": "name-rule"
+        },
+        "court": {
+          "ko": "법원",
+          "en": "Court",
+          "ar": "محكمة",
+          "by": "name-rule"
+        },
+        "irrigationsystem": {
+          "ko": "관개 시스템",
+          "en": "Irrigation system",
+          "ar": "نظام ري",
+          "by": "name-rule"
+        },
+        "irrigationstatus": {
+          "ko": "관개 상태",
+          "en": "Irrigation status",
+          "ar": "حالة ري",
+          "by": "name-rule"
+        },
+        "fence": {
+          "ko": "울타리",
+          "en": "Fence",
+          "ar": "سياج",
+          "by": "name-rule"
+        },
+        "plantation": {
+          "ko": "식재",
+          "en": "Plantation",
+          "ar": "زراعة",
+          "by": "name-rule"
+        },
+        "maintenance": {
+          "ko": "유지보수",
+          "en": "Maintenance",
+          "ar": "صيانة",
+          "by": "name-rule"
+        },
+        "dateofmaintenance": {
+          "en": "Date of maintenance",
+          "ko": "유지보수 일자",
+          "ar": "تاريخ صيانة",
+          "by": "name-rule"
+        },
+        "invested": {
+          "ko": "투자",
+          "en": "Invested",
+          "ar": "مستثمر",
+          "by": "name-rule"
+        },
+        "built": {
+          "ko": "건축",
+          "en": "Built",
+          "ar": "مبني",
+          "by": "name-rule"
+        },
+        "officialarea": {
+          "ko": "공식 면적",
+          "en": "Official area",
+          "ar": "مساحة رسمي",
+          "by": "name-rule"
+        },
+        "publicfacilites": {
+          "ko": "공공 시설",
+          "en": "Public facilities",
+          "ar": "مرافق عامة",
+          "by": "name-rule"
+        },
+        "street_id": {
+          "ko": "도로 ID",
+          "en": "Street ID",
+          "ar": "معرّف شارع",
+          "by": "name-rule"
+        },
+        "servicestypedescription": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "parksandrecreation_unified_id": {
+          "ko": "공원·휴양 통합 ID",
+          "en": "Parks and recreation unified ID",
+          "ar": "معرّف موحد حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "temporaryshelterscenter_id": {
+          "ko": "임시 대피소 중심 ID",
+          "en": "Temporary shelters center ID",
+          "ar": "معرّف مركز ملاجئ مؤقت",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lmpublicfaciltitiesp",
+      "table": "ncdt.lmPublicFaciltitiesP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "공공 시설 토지 이용",
+        "en": "Public facilities land use",
+        "ar": "استخدام الأرض للمرافق العامة"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "publicfaciltities_id": {
+          "ko": "공공 시설 ID",
+          "en": "Public facilities ID",
+          "ar": "معرّف مرافق عامة",
+          "by": "name-rule"
+        },
+        "publicfaciltitiestype": {
+          "ko": "공공 시설 유형",
+          "en": "Public facilities type",
+          "ar": "نوع مرافق عامة",
+          "by": "name-rule"
+        },
+        "publicfaciltitiesname_ar": {
+          "ko": "공공 시설 명칭 아랍어",
+          "en": "Public facilities name Arabic",
+          "ar": "اسم مرافق عامة بالعربية",
+          "by": "name-rule"
+        },
+        "publicfaciltitiesname_en": {
+          "ko": "공공 시설 명칭 영어",
+          "en": "Public facilities name English",
+          "ar": "اسم مرافق عامة بالإنجليزية",
+          "by": "name-rule"
+        },
+        "builtarea": {
+          "ko": "건축 면적",
+          "en": "Built area",
+          "ar": "مساحة مبني",
+          "by": "name-rule"
+        },
+        "subtype": {
+          "ko": "세부 유형",
+          "en": "Subtype",
+          "ar": "نوع فرعي",
+          "by": "name-rule"
+        },
+        "servicestypedescription": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "publicfaciltities_unified_id": {
+          "ko": "공공 시설 통합 ID",
+          "en": "Public facilities unified ID",
+          "ar": "معرّف موحد مرافق عامة",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "temporaryshelterscenter_id": {
+          "ko": "임시 대피소 중심 ID",
+          "en": "Temporary shelters center ID",
+          "ar": "معرّف مركز ملاجئ مؤقت",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lmreligiousservicesp",
+      "table": "ncdt.lmReligiousServicesP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "종교 서비스 토지 이용",
+        "en": "Religious services land use",
+        "ar": "استخدام الأرض للخدمات الدينية"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "religiousservices_id": {
+          "ko": "종교 서비스 ID",
+          "en": "Religious services ID",
+          "ar": "معرّف خدمات دينية",
+          "by": "name-rule"
+        },
+        "religiousservicestype": {
+          "ko": "종교 서비스 유형",
+          "en": "Religious services type",
+          "ar": "نوع خدمات دينية",
+          "by": "name-rule"
+        },
+        "religiousservicesname_ar": {
+          "ko": "종교 서비스 명칭 아랍어",
+          "en": "Religious services name Arabic",
+          "ar": "اسم خدمات دينية بالعربية",
+          "by": "name-rule"
+        },
+        "religiousservicesname_en": {
+          "ko": "종교 서비스 명칭 영어",
+          "en": "Religious services name English",
+          "ar": "اسم خدمات دينية بالإنجليزية",
+          "by": "name-rule"
+        },
+        "builtarea": {
+          "ko": "건축 면적",
+          "en": "Built area",
+          "ar": "مساحة مبني",
+          "by": "name-rule"
+        },
+        "servicestypedescription": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "religiousservices_unified_id": {
+          "ko": "종교 서비스 통합 ID",
+          "en": "Religious services unified ID",
+          "ar": "معرّف موحد خدمات دينية",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "temporaryshelterscenter_id": {
+          "ko": "임시 대피소 중심 ID",
+          "en": "Temporary shelters center ID",
+          "ar": "معرّف مركز ملاجئ مؤقت",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lmresidentialservicesp",
+      "table": "ncdt.lmResidentialServicesP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "주거 서비스 토지 이용",
+        "en": "Residential services land use",
+        "ar": "استخدام الأرض للخدمات السكنية"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "residentialservices_id": {
+          "ko": "주거 서비스 ID",
+          "en": "Residential services ID",
+          "ar": "معرّف خدمات سكنية",
+          "by": "name-rule"
+        },
+        "residentialservicestype": {
+          "ko": "주거 서비스 유형",
+          "en": "Residential services type",
+          "ar": "نوع خدمات سكنية",
+          "by": "name-rule"
+        },
+        "residentialservicesname_ar": {
+          "ko": "주거 서비스 명칭 아랍어",
+          "en": "Residential services name Arabic",
+          "ar": "اسم خدمات سكنية بالعربية",
+          "by": "name-rule"
+        },
+        "residentialservicesname_en": {
+          "ko": "주거 서비스 명칭 영어",
+          "en": "Residential services name English",
+          "ar": "اسم خدمات سكنية بالإنجليزية",
+          "by": "name-rule"
+        },
+        "subtype": {
+          "ko": "세부 유형",
+          "en": "Subtype",
+          "ar": "نوع فرعي",
+          "by": "name-rule"
+        },
+        "servicestypedescription": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "residentialservices_unified_id": {
+          "ko": "주거 서비스 통합 ID",
+          "en": "Residential services unified ID",
+          "ar": "معرّف موحد خدمات سكنية",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "temporaryshelterscenter_id": {
+          "ko": "임시 대피소 중심 ID",
+          "en": "Temporary shelters center ID",
+          "ar": "معرّف مركز ملاجئ مؤقت",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lmsocialservicesp",
+      "table": "ncdt.lmSocialServicesP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "사회 서비스 토지 이용",
+        "en": "Social services land use",
+        "ar": "استخدام الأرض للخدمات الاجتماعية"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "socialservices_id": {
+          "ko": "사회 서비스 ID",
+          "en": "Social services ID",
+          "ar": "معرّف خدمات اجتماعية",
+          "by": "name-rule"
+        },
+        "socialservicestype": {
+          "ko": "사회 서비스 유형",
+          "en": "Social services type",
+          "ar": "نوع خدمات اجتماعية",
+          "by": "name-rule"
+        },
+        "socialservicesname_ar": {
+          "ko": "사회 서비스 명칭 아랍어",
+          "en": "Social services name Arabic",
+          "ar": "اسم خدمات اجتماعية بالعربية",
+          "by": "name-rule"
+        },
+        "socialservicesname_en": {
+          "ko": "사회 서비스 명칭 영어",
+          "en": "Social services name English",
+          "ar": "اسم خدمات اجتماعية بالإنجليزية",
+          "by": "name-rule"
+        },
+        "builtarea": {
+          "ko": "건축 면적",
+          "en": "Built area",
+          "ar": "مساحة مبني",
+          "by": "name-rule"
+        },
+        "servicestypedescription": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "socialservices_unified_id": {
+          "ko": "사회 서비스 통합 ID",
+          "en": "Social services unified ID",
+          "ar": "معرّف موحد خدمات اجتماعية",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "temporaryshelterscenter_id": {
+          "ko": "임시 대피소 중심 ID",
+          "en": "Temporary shelters center ID",
+          "ar": "معرّف مركز ملاجئ مؤقت",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lmsportservicesp",
+      "table": "ncdt.lmSportServicesP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "체육 서비스 토지 이용",
+        "en": "Sport services land use",
+        "ar": "استخدام الأرض للخدمات الرياضية"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "sportservices_id": {
+          "ko": "체육 서비스 ID",
+          "en": "Sport services ID",
+          "ar": "معرّف خدمات رياضية",
+          "by": "name-rule"
+        },
+        "sportservicestype": {
+          "ko": "체육 서비스 유형",
+          "en": "Sport services type",
+          "ar": "نوع خدمات رياضية",
+          "by": "name-rule"
+        },
+        "sportservicesname_ar": {
+          "ko": "체육 서비스 명칭 아랍어",
+          "en": "Sport services name Arabic",
+          "ar": "اسم خدمات رياضية بالعربية",
+          "by": "name-rule"
+        },
+        "sportservicesname_en": {
+          "ko": "체육 서비스 명칭 영어",
+          "en": "Sport services name English",
+          "ar": "اسم خدمات رياضية بالإنجليزية",
+          "by": "name-rule"
+        },
+        "capacity": {
+          "ko": "수용 인원",
+          "en": "Capacity",
+          "ar": "سعة",
+          "by": "name-rule"
+        },
+        "builtarea": {
+          "ko": "건축 면적",
+          "en": "Built area",
+          "ar": "مساحة مبني",
+          "by": "name-rule"
+        },
+        "owner": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "servicestypedescription": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "sportservices_unified_id": {
+          "ko": "체육 서비스 통합 ID",
+          "en": "Sport services unified ID",
+          "ar": "معرّف موحد خدمات رياضية",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "temporaryshelterscenter_id": {
+          "ko": "임시 대피소 중심 ID",
+          "en": "Temporary shelters center ID",
+          "ar": "معرّف مركز ملاجئ مؤقت",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lmtouristfaciltitiesp",
+      "table": "ncdt.lmTouristFaciltitiesP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "관광 시설 토지 이용",
+        "en": "Tourist facilities land use",
+        "ar": "استخدام الأرض للمرافق السياحية"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "touristfaciltities_id": {
+          "ko": "관광 시설 ID",
+          "en": "Tourist facilities ID",
+          "ar": "معرّف مرافق سياحية",
+          "by": "name-rule"
+        },
+        "touristfaciltitiestype": {
+          "ko": "관광 시설 유형",
+          "en": "Tourist facilities type",
+          "ar": "نوع مرافق سياحية",
+          "by": "name-rule"
+        },
+        "touristfaciltitiesname_ar": {
+          "ko": "관광 시설 명칭 아랍어",
+          "en": "Tourist facilities name Arabic",
+          "ar": "اسم مرافق سياحية بالعربية",
+          "by": "name-rule"
+        },
+        "touristfaciltitiesname_en": {
+          "ko": "관광 시설 명칭 영어",
+          "en": "Tourist facilities name English",
+          "ar": "اسم مرافق سياحية بالإنجليزية",
+          "by": "name-rule"
+        },
+        "builtarea": {
+          "ko": "건축 면적",
+          "en": "Built area",
+          "ar": "مساحة مبني",
+          "by": "name-rule"
+        },
+        "invested": {
+          "ko": "투자",
+          "en": "Invested",
+          "ar": "مستثمر",
+          "by": "name-rule"
+        },
+        "status": {
+          "ko": "상태",
+          "en": "Status",
+          "ar": "حالة",
+          "by": "name-rule"
+        },
+        "street_id": {
+          "ko": "도로 ID",
+          "en": "Street ID",
+          "ar": "معرّف شارع",
+          "by": "name-rule"
+        },
+        "servicestypedescription": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "touristfaciltities_unified_id": {
+          "ko": "관광 시설 통합 ID",
+          "en": "Tourist facilities unified ID",
+          "ar": "معرّف موحد مرافق سياحية",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "temporaryshelterscenter_id": {
+          "ko": "임시 대피소 중심 ID",
+          "en": "Temporary shelters center ID",
+          "ar": "معرّف مركز ملاجئ مؤقت",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    }
+  ]
+}

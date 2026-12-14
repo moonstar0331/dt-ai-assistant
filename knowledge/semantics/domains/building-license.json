@@ -1,0 +1,2227 @@
+{
+  "version": 1,
+  "domain": "building-license",
+  "aliases": [
+    "건축 허가",
+    "건축허가",
+    "building permit",
+    "building license",
+    "building licenses",
+    "رخص البناء",
+    "رخصة البناء",
+    "رخص البناء"
+  ],
+  "datasets": [
+    {
+      "id": "lcbaladybuildinglicensep",
+      "table": "ncdt.lcBaladyBuildinglicenseP",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "발라디 건축 허가",
+        "en": "Balady building licenses",
+        "ar": "رخص البناء في بلدي"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "comment"
+        },
+        "licenseno": {
+          "ko": "건축 허가 번호",
+          "en": "Building permit number",
+          "ar": "رقم رخصة البناء",
+          "by": "comment"
+        },
+        "licenseissuedateh": {
+          "ko": "허가 발급일",
+          "en": "License issue date",
+          "ar": "تاريخ إصدار الرخصة",
+          "by": "comment"
+        },
+        "licenseexpirydate2": {
+          "ko": "허가 만료일",
+          "en": "License expiry date",
+          "ar": "تاريخ انتهاء الرخصة",
+          "by": "comment"
+        },
+        "licensestatus": {
+          "ko": "허가 상태 코드",
+          "en": "License status code",
+          "ar": "رمز حالة الرخصة",
+          "by": "comment"
+        },
+        "licensestatusname": {
+          "ko": "허가 상태명",
+          "en": "License status name",
+          "ar": "اسم حالة الرخصة",
+          "by": "comment"
+        },
+        "licensetypename": {
+          "ko": "허가 종류명",
+          "en": "License type name",
+          "ar": "اسم نوع الرخصة",
+          "by": "comment"
+        },
+        "ammanaid": {
+          "ko": "아마나(광역 시청) ID",
+          "en": "Amana (regional city hall) ID",
+          "ar": "معرّف الأمانة",
+          "by": "comment"
+        },
+        "ammana_name": {
+          "ko": "아마나 명칭",
+          "en": "Amana name",
+          "ar": "اسم الأمانة",
+          "by": "comment"
+        },
+        "ammana_gis_code": {
+          "ko": "아마나 GIS 코드",
+          "en": "Amana GIS code",
+          "ar": "رمز نظم المعلومات الجغرافية للأمانة",
+          "by": "comment"
+        },
+        "baladiaid": {
+          "ko": "발라디야(기초 지방정부) ID",
+          "en": "Baladiya (municipality) ID",
+          "ar": "معرّف البلدية",
+          "by": "comment"
+        },
+        "baladia_name": {
+          "ko": "발라디야 명칭",
+          "en": "Baladiya name",
+          "ar": "اسم البلدية",
+          "by": "comment"
+        },
+        "baladia_gis_code": {
+          "ko": "발라디야 GIS 코드",
+          "en": "Baladiya GIS code",
+          "ar": "رمز نظم المعلومات الجغرافية للبلدية",
+          "by": "comment"
+        },
+        "site_m_id_fin": {
+          "ko": "부지 마스터 ID",
+          "en": "Site master ID",
+          "ar": "معرّف الموقع الرئيسي",
+          "by": "comment"
+        },
+        "site_s_id_fin": {
+          "ko": "부지 서브 ID",
+          "en": "Site sub ID",
+          "ar": "معرّف الموقع الفرعي",
+          "by": "comment"
+        },
+        "districtcode": {
+          "ko": "행정 구역 코드",
+          "en": "Administrative district code",
+          "ar": "رمز الحي الإداري",
+          "by": "comment"
+        },
+        "districtname": {
+          "ko": "행정 구역 명칭",
+          "en": "Administrative district name",
+          "ar": "اسم الحي الإداري",
+          "by": "comment"
+        },
+        "designofficeemail": {
+          "ko": "설계사무소 이메일",
+          "en": "Design office email",
+          "ar": "البريد الإلكتروني لمكتب التصميم",
+          "by": "comment"
+        },
+        "designofficeid": {
+          "ko": "설계사무소 ID",
+          "en": "Design office ID",
+          "ar": "معرّف مكتب التصميم",
+          "by": "comment"
+        },
+        "designofficename": {
+          "ko": "설계사무소 명칭",
+          "en": "Design office name",
+          "ar": "اسم مكتب التصميم",
+          "by": "comment"
+        },
+        "supervisorofficeemail": {
+          "ko": "감리사무소 이메일",
+          "en": "Supervision office email",
+          "ar": "البريد الإلكتروني لمكتب الإشراف",
+          "by": "comment"
+        },
+        "supervisorofficeid": {
+          "ko": "감리사무소 ID",
+          "en": "Supervision office ID",
+          "ar": "معرّف مكتب الإشراف",
+          "by": "comment"
+        },
+        "supervisorofficemobile": {
+          "ko": "감리사무소 연락처",
+          "en": "Supervision office contact number",
+          "ar": "رقم التواصل لمكتب الإشراف",
+          "by": "comment"
+        },
+        "supervisorofficename": {
+          "ko": "감리사무소 명칭",
+          "en": "Supervision office name",
+          "ar": "اسم مكتب الإشراف",
+          "by": "comment"
+        },
+        "owneremail": {
+          "ko": "소유자 이메일",
+          "en": "Owner email",
+          "ar": "البريد الإلكتروني للمالك",
+          "by": "comment"
+        },
+        "gendername": {
+          "ko": "소유자 성별",
+          "en": "Owner gender",
+          "ar": "جنس المالك",
+          "by": "comment"
+        },
+        "gendercode": {
+          "ko": "성별 코드",
+          "en": "Gender code",
+          "ar": "رمز الجنس",
+          "by": "comment"
+        },
+        "owneridentifier": {
+          "ko": "소유자 식별번호",
+          "en": "Owner identification number",
+          "ar": "رقم هوية المالك",
+          "by": "comment"
+        },
+        "owneridentifiertype": {
+          "ko": "식별번호 종류 코드",
+          "en": "Identification number type code",
+          "ar": "رمز نوع رقم الهوية",
+          "by": "comment"
+        },
+        "owneridentifiertypename": {
+          "ko": "식별번호 종류명",
+          "en": "Identification number type name",
+          "ar": "اسم نوع رقم الهوية",
+          "by": "comment"
+        },
+        "ownermobilenumber": {
+          "ko": "소유자 휴대폰 번호",
+          "en": "Owner mobile number",
+          "ar": "رقم جوال المالك",
+          "by": "comment"
+        },
+        "ownernationality": {
+          "ko": "국적 코드",
+          "en": "Nationality code",
+          "ar": "رمز الجنسية",
+          "by": "comment"
+        },
+        "ownername": {
+          "ko": "소유자 이름",
+          "en": "Owner name",
+          "ar": "اسم المالك",
+          "by": "comment"
+        },
+        "buildingdesc": {
+          "ko": "건물 설명 코드",
+          "en": "Building description code",
+          "ar": "رمز وصف المبنى",
+          "by": "comment"
+        },
+        "assignedinspector": {
+          "ko": "지정된 검사관",
+          "en": "Assigned inspector",
+          "ar": "المفتش المكلّف",
+          "by": "comment"
+        },
+        "building_area": {
+          "ko": "건축 면적",
+          "en": "Building area",
+          "ar": "مساحة البناء",
+          "by": "comment"
+        },
+        "fence_type_wall_type": {
+          "ko": "담장/벽체 유형",
+          "en": "Fence/wall type",
+          "ar": "نوع السور/الجدار",
+          "by": "comment"
+        },
+        "construction_license_type": {
+          "ko": "건축 허가 유형",
+          "en": "Building permit type",
+          "ar": "نوع رخصة البناء",
+          "by": "comment"
+        },
+        "isolglasstype": {
+          "ko": "단열 유리 종류",
+          "en": "Insulating glass type",
+          "ar": "نوع الزجاج العازل",
+          "by": "comment"
+        },
+        "isolglassvalue": {
+          "ko": "단열 유리 성능 값",
+          "en": "Insulating glass performance value",
+          "ar": "قيمة أداء الزجاج العازل",
+          "by": "comment"
+        },
+        "isolrooftype": {
+          "ko": "지붕 단열재 종류",
+          "en": "Roof insulation type",
+          "ar": "نوع عزل السطح",
+          "by": "comment"
+        },
+        "isolroofvalue": {
+          "ko": "지붕 단열 성능 값",
+          "en": "Roof insulation performance value",
+          "ar": "قيمة أداء العزل للسطح",
+          "by": "comment"
+        },
+        "isolwalltype": {
+          "ko": "외벽 단열재 종류",
+          "en": "Exterior wall insulation type",
+          "ar": "نوع عزل الجدار الخارجي",
+          "by": "comment"
+        },
+        "isolwallvalue": {
+          "ko": "외벽 단열 성능 값",
+          "en": "Exterior wall insulation performance value",
+          "ar": "قيمة أداء العزل للجدار الخارجي",
+          "by": "comment"
+        },
+        "licensetypenumber": {
+          "ko": "허가 종류 코드",
+          "en": "License type code",
+          "ar": "رمز نوع الرخصة",
+          "by": "comment"
+        },
+        "owner_id": {
+          "ko": "소유자 ID",
+          "en": "Owner ID",
+          "ar": "معرّف المالك",
+          "by": "comment"
+        },
+        "coordinate_x": {
+          "ko": "경도 (X)",
+          "en": "Longitude (X)",
+          "ar": "خط الطول (X)",
+          "by": "comment"
+        },
+        "coordinate_y": {
+          "ko": "위도 (Y)",
+          "en": "Latitude (Y)",
+          "ar": "خط العرض (Y)",
+          "by": "comment"
+        },
+        "plannumber": {
+          "ko": "계획 번호",
+          "en": "Plan number",
+          "ar": "رقم المخطط",
+          "by": "comment"
+        },
+        "mainusedcode": {
+          "ko": "주 용도 코드",
+          "en": "Main use code",
+          "ar": "رمز الاستخدام الرئيسي",
+          "by": "comment"
+        },
+        "mainusedname": {
+          "ko": "주 용도명",
+          "en": "Main use name",
+          "ar": "اسم الاستخدام الرئيسي",
+          "by": "comment"
+        },
+        "ownershipdocdate": {
+          "ko": "소유권 문서 발급일",
+          "en": "Ownership document issue date",
+          "ar": "تاريخ إصدار وثيقة الملكية",
+          "by": "comment"
+        },
+        "ownershipdocname": {
+          "ko": "소유권 문서명",
+          "en": "Ownership document name",
+          "ar": "اسم وثيقة الملكية",
+          "by": "comment"
+        },
+        "ownershipdocnumber": {
+          "ko": "소유권 문서 번호",
+          "en": "Ownership document number",
+          "ar": "رقم وثيقة الملكية",
+          "by": "comment"
+        },
+        "building_height": {
+          "ko": "건물 높이 (m)",
+          "en": "Building height (m)",
+          "ar": "ارتفاع المبنى (م)",
+          "by": "comment"
+        },
+        "the_number_of_floors": {
+          "ko": "층 수",
+          "en": "Number of floors",
+          "ar": "عدد الطوابق",
+          "by": "comment"
+        },
+        "totallandarea": {
+          "ko": "총 부지 면적 (㎡)",
+          "en": "Total land area (m²)",
+          "ar": "إجمالي مساحة الأرض (م²)",
+          "by": "comment"
+        },
+        "buildingpercentage": {
+          "ko": "건폐율 (%)",
+          "en": "Building coverage ratio (%)",
+          "ar": "نسبة البناء (%)",
+          "by": "comment"
+        },
+        "wallparameter": {
+          "ko": "외벽 관련 매개변수",
+          "en": "Exterior wall parameter",
+          "ar": "معلمة الجدار الخارجي",
+          "by": "comment"
+        },
+        "krookinumber": {
+          "ko": "크로키 번호",
+          "en": "Kroki number",
+          "ar": "رقم الكروكي",
+          "by": "comment"
+        },
+        "ceilingsconductivityvalue": {
+          "ko": "천장 열전도율",
+          "en": "Ceiling thermal conductivity",
+          "ar": "الموصلية الحرارية للسقف",
+          "by": "comment"
+        },
+        "ceilingsisolationtype": {
+          "ko": "천장 단열재 유형",
+          "en": "Ceiling insulation type",
+          "ar": "نوع عزل السقف",
+          "by": "comment"
+        },
+        "wallsconductivityvalue": {
+          "ko": "외벽 열전도율",
+          "en": "Exterior wall thermal conductivity",
+          "ar": "الموصلية الحرارية للجدار الخارجي",
+          "by": "comment"
+        },
+        "wallsisolationtype": {
+          "ko": "외벽 단열재 유형",
+          "en": "Exterior wall insulation type",
+          "ar": "نوع عزل الجدار الخارجي",
+          "by": "comment"
+        },
+        "windowsconductivityvalue": {
+          "ko": "창호 열전도율",
+          "en": "Window thermal conductivity",
+          "ar": "الموصلية الحرارية للنوافذ",
+          "by": "comment"
+        },
+        "basicdata": {
+          "ko": "기초 데이터",
+          "en": "Basic data",
+          "ar": "البيانات الأساسية",
+          "by": "comment"
+        },
+        "typeofvisit": {
+          "ko": "점검 유형",
+          "en": "Inspection type",
+          "ar": "نوع التفتيش",
+          "by": "comment"
+        },
+        "degreeofcompliance": {
+          "ko": "준수 정도",
+          "en": "Degree of compliance",
+          "ar": "درجة الامتثال",
+          "by": "comment"
+        },
+        "lastinsdate": {
+          "ko": "최종 점검일",
+          "en": "Last inspection date",
+          "ar": "تاريخ آخر تفتيش",
+          "by": "comment"
+        },
+        "zoneid": {
+          "ko": "구역 ID",
+          "en": "Zone ID",
+          "ar": "معرّف المنطقة",
+          "by": "comment"
+        },
+        "nextinspectiondate": {
+          "ko": "다음 점검 예정일",
+          "en": "Next scheduled inspection date",
+          "ar": "تاريخ التفتيش القادم المقرر",
+          "by": "comment"
+        },
+        "numberoffailedandhigh": {
+          "ko": "불합격/고위험 건수",
+          "en": "Number of failed/high-risk cases",
+          "ar": "عدد الحالات الراسبة/عالية الخطورة",
+          "by": "comment"
+        },
+        "inspectiontypeid": {
+          "ko": "점검 유형 ID",
+          "en": "Inspection type ID",
+          "ar": "معرّف نوع التفتيش",
+          "by": "comment"
+        },
+        "lastinspectiondate": {
+          "ko": "최종 검사일",
+          "en": "Last inspection date",
+          "ar": "تاريخ آخر فحص",
+          "by": "comment"
+        },
+        "zonename": {
+          "ko": "구역 이름",
+          "en": "Zone name",
+          "ar": "اسم المنطقة",
+          "by": "comment"
+        },
+        "visittypecode": {
+          "ko": "방문 유형 코드",
+          "en": "Visit type code",
+          "ar": "رمز نوع الزيارة",
+          "by": "comment"
+        },
+        "inspectioncaseid": {
+          "ko": "검사 케이스 ID",
+          "en": "Inspection case ID",
+          "ar": "معرّف حالة التفتيش",
+          "by": "comment"
+        },
+        "visitstatus": {
+          "ko": "방문 상태",
+          "en": "Visit status",
+          "ar": "حالة الزيارة",
+          "by": "comment"
+        },
+        "finalclassification": {
+          "ko": "최종 등급",
+          "en": "Final grade",
+          "ar": "الدرجة النهائية",
+          "by": "comment"
+        },
+        "main_occupancy_categories_no": {
+          "ko": "주 점유 유형 번호",
+          "en": "Main occupancy type number",
+          "ar": "رقم نوع الإشغال الرئيسي",
+          "by": "comment"
+        },
+        "main_occupancy_categories": {
+          "ko": "주 점유 유형",
+          "en": "Main occupancy type",
+          "ar": "نوع الإشغال الرئيسي",
+          "by": "comment"
+        },
+        "sub_categories_of_occupancy_no": {
+          "ko": "세부 점유 유형 번호",
+          "en": "Sub-occupancy type number",
+          "ar": "رقم نوع الإشغال الفرعي",
+          "by": "comment"
+        },
+        "sub_categories_of_occupancy": {
+          "ko": "세부 점유 유형",
+          "en": "Sub-occupancy type",
+          "ar": "نوع الإشغال الفرعي",
+          "by": "comment"
+        },
+        "isprocessed": {
+          "ko": "처리 여부",
+          "en": "Processed indicator",
+          "ar": "مؤشر المعالجة",
+          "by": "comment"
+        },
+        "east_boarder": {
+          "ko": "동측 경계 설명",
+          "en": "East boundary description",
+          "ar": "وصف الحد الشرقي",
+          "by": "comment"
+        },
+        "east_length": {
+          "ko": "동측 길이",
+          "en": "East side length",
+          "ar": "طول الجهة الشرقية",
+          "by": "comment"
+        },
+        "west_boarder": {
+          "ko": "서측 경계 설명",
+          "en": "West boundary description",
+          "ar": "وصف الحد الغربي",
+          "by": "comment"
+        },
+        "west_length": {
+          "ko": "서측 길이",
+          "en": "West side length",
+          "ar": "طول الجهة الغربية",
+          "by": "comment"
+        },
+        "north_boarder": {
+          "ko": "북측 경계 설명",
+          "en": "North boundary description",
+          "ar": "وصف الحد الشمالي",
+          "by": "comment"
+        },
+        "north_length": {
+          "ko": "북측 길이",
+          "en": "North side length",
+          "ar": "طول الجهة الشمالية",
+          "by": "comment"
+        },
+        "south_boarder": {
+          "ko": "남측 경계 설명",
+          "en": "South boundary description",
+          "ar": "وصف الحد الجنوبي",
+          "by": "comment"
+        },
+        "south_length": {
+          "ko": "남측 길이",
+          "en": "South side length",
+          "ar": "طول الجهة الجنوبية",
+          "by": "comment"
+        },
+        "parcel_number": {
+          "ko": "필지 번호",
+          "en": "Parcel number",
+          "ar": "رقم القطعة",
+          "by": "comment"
+        },
+        "engofficecontractordata": {
+          "ko": "시공사 정보",
+          "en": "Contractor information",
+          "ar": "معلومات المقاول",
+          "by": "comment"
+        },
+        "engofficecontractorid": {
+          "ko": "엔지니어링 계약업체 ID",
+          "en": "Engineering contractor ID",
+          "ar": "معرّف المكتب الهندسي المتعاقد",
+          "by": "comment"
+        },
+        "engofficecontractoremail": {
+          "ko": "엔지니어링 계약업체 이메일",
+          "en": "Engineering contractor email",
+          "ar": "البريد الإلكتروني للمكتب الهندسي المتعاقد",
+          "by": "comment"
+        },
+        "engofficecontractormobile": {
+          "ko": "엔지니어링 계약업체 휴대폰번호",
+          "en": "Engineering contractor mobile number",
+          "ar": "رقم جوال المكتب الهندسي المتعاقد",
+          "by": "comment"
+        },
+        "contractormobile": {
+          "ko": "시공사 휴대폰번호",
+          "en": "Contractor mobile number",
+          "ar": "رقم جوال المقاول",
+          "by": "comment"
+        },
+        "contractorid": {
+          "ko": "시공사 ID",
+          "en": "Contractor ID",
+          "ar": "معرّف المقاول",
+          "by": "comment"
+        },
+        "contractoremail": {
+          "ko": "시공사 이메일",
+          "en": "Contractor email",
+          "ar": "البريد الإلكتروني للمقاول",
+          "by": "comment"
+        },
+        "buildingaddress": {
+          "ko": "건물 주소",
+          "en": "Building address",
+          "ar": "عنوان المبنى",
+          "by": "comment"
+        },
+        "buildingheight": {
+          "ko": "건물 높이",
+          "en": "Building height",
+          "ar": "ارتفاع المبنى",
+          "by": "comment"
+        },
+        "numberoffloors": {
+          "ko": "층 수",
+          "en": "Number of floors",
+          "ar": "عدد الطوابق",
+          "by": "comment"
+        },
+        "fencetypeid": {
+          "ko": "울타리 유형 ID",
+          "en": "Fence type ID",
+          "ar": "معرّف نوع السياج",
+          "by": "comment"
+        },
+        "fencetype": {
+          "ko": "울타리 유형",
+          "en": "Fence type",
+          "ar": "نوع السياج",
+          "by": "comment"
+        },
+        "locationstatus": {
+          "ko": "위치 상태",
+          "en": "Location status",
+          "ar": "حالة الموقع",
+          "by": "comment"
+        },
+        "created_user": {
+          "ko": "생성자",
+          "en": "Created by",
+          "ar": "أنشأه",
+          "by": "comment"
+        },
+        "created_date": {
+          "ko": "생성일",
+          "en": "Creation date",
+          "ar": "تاريخ الإنشاء",
+          "by": "comment"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정자",
+          "en": "Last modified by",
+          "ar": "آخر من عدّل",
+          "by": "comment"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정일",
+          "en": "Last modified date",
+          "ar": "تاريخ آخر تعديل",
+          "by": "comment"
+        },
+        "stage_no": {
+          "ko": "단계 번호",
+          "en": "Stage number",
+          "ar": "رقم المرحلة",
+          "by": "comment"
+        },
+        "sourcecrs": {
+          "ko": "원본 좌표계",
+          "en": "Source coordinate reference system",
+          "ar": "نظام الإحداثيات الأصلي",
+          "by": "comment"
+        },
+        "wgs84_x": {
+          "ko": "WGS84 경도",
+          "en": "WGS84 longitude",
+          "ar": "خط الطول WGS84",
+          "by": "comment"
+        },
+        "wgs84_y": {
+          "ko": "WGS84 위도",
+          "en": "WGS84 latitude",
+          "ar": "خط العرض WGS84",
+          "by": "comment"
+        },
+        "entry_mode": {
+          "ko": "입력 모드",
+          "en": "Entry mode",
+          "ar": "وضع الإدخال",
+          "by": "comment"
+        },
+        "entry_mode_desc": {
+          "ko": "입력 모드 설명",
+          "en": "Entry mode description",
+          "ar": "وصف وضع الإدخال",
+          "by": "comment"
+        },
+        "occupency_certificate": {
+          "ko": "점유 증명서",
+          "en": "Occupancy certificate",
+          "ar": "شهادة الإشغال",
+          "by": "comment"
+        },
+        "occupency_request_id": {
+          "ko": "점유 신청 ID",
+          "en": "Occupancy request ID",
+          "ar": "معرّف طلب الإشغال",
+          "by": "comment"
+        },
+        "priorityarea": {
+          "ko": "우선 지역 여부",
+          "en": "Priority area indicator",
+          "ar": "مؤشر المنطقة ذات الأولوية",
+          "by": "comment"
+        },
+        "const_notice_stage_id": {
+          "ko": "건설 알림 단계 ID",
+          "en": "Construction notice stage ID",
+          "ar": "معرّف مرحلة إشعار البناء",
+          "by": "comment"
+        },
+        "const_notice_stage_descrption": {
+          "ko": "건설 알림 단계 설명",
+          "en": "Construction notice stage description",
+          "ar": "وصف مرحلة إشعار البناء",
+          "by": "comment"
+        },
+        "main_categories_desc": {
+          "ko": "주 범주 설명",
+          "en": "Main category description",
+          "ar": "وصف الفئة الرئيسية",
+          "by": "comment"
+        },
+        "main_occupancy_no": {
+          "ko": "주 점유 번호",
+          "en": "Main occupancy number",
+          "ar": "رقم الإشغال الرئيسي",
+          "by": "comment"
+        },
+        "sub_occupancy_desc": {
+          "ko": "세부 점유 설명",
+          "en": "Sub-occupancy description",
+          "ar": "وصف الإشغال الفرعي",
+          "by": "comment"
+        },
+        "sub_occupancy_no": {
+          "ko": "세부 점유 번호",
+          "en": "Sub-occupancy number",
+          "ar": "رقم الإشغال الفرعي",
+          "by": "comment"
+        },
+        "globalid": {
+          "ko": "전역 고유 ID",
+          "en": "Global unique ID",
+          "ar": "المعرّف الفريد العام",
+          "by": "comment"
+        },
+        "north_setback": {
+          "ko": "북측 이격 거리",
+          "en": "North setback distance",
+          "ar": "مسافة الارتداد الشمالي",
+          "by": "comment"
+        },
+        "north_setback_direction": {
+          "ko": "북측 이격 방향",
+          "en": "North setback direction",
+          "ar": "اتجاه الارتداد الشمالي",
+          "by": "comment"
+        },
+        "north_span": {
+          "ko": "북측 길이",
+          "en": "North side length",
+          "ar": "طول الجهة الشمالية",
+          "by": "comment"
+        },
+        "east_setback": {
+          "ko": "동측 이격 거리",
+          "en": "East setback distance",
+          "ar": "مسافة الارتداد الشرقي",
+          "by": "comment"
+        },
+        "east_setback_direction": {
+          "ko": "동측 이격 방향",
+          "en": "East setback direction",
+          "ar": "اتجاه الارتداد الشرقي",
+          "by": "comment"
+        },
+        "east_span": {
+          "ko": "동측 길이",
+          "en": "East side length",
+          "ar": "طول الجهة الشرقية",
+          "by": "comment"
+        },
+        "south_setback": {
+          "ko": "남측 이격 거리",
+          "en": "South setback distance",
+          "ar": "مسافة الارتداد الجنوبي",
+          "by": "comment"
+        },
+        "south_setback_direction": {
+          "ko": "남측 이격 방향",
+          "en": "South setback direction",
+          "ar": "اتجاه الارتداد الجنوبي",
+          "by": "comment"
+        },
+        "south_span": {
+          "ko": "남측 길이",
+          "en": "South side length",
+          "ar": "طول الجهة الجنوبية",
+          "by": "comment"
+        },
+        "west_setback": {
+          "ko": "서측 이격 거리",
+          "en": "West setback distance",
+          "ar": "مسافة الارتداد الغربي",
+          "by": "comment"
+        },
+        "west_setback_direction": {
+          "ko": "서측 이격 방향",
+          "en": "West setback direction",
+          "ar": "اتجاه الارتداد الغربي",
+          "by": "comment"
+        },
+        "west_span": {
+          "ko": "서측 길이",
+          "en": "West side length",
+          "ar": "طول الجهة الغربية",
+          "by": "comment"
+        },
+        "geom": {
+          "ko": "공간 정보 (위치 정보, multipoint)",
+          "en": "Spatial information (location, multipoint)",
+          "ar": "المعلومات المكانية (الموقع، نقاط متعددة)",
+          "by": "comment"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lcbaladybuildinglicensep-260121",
+      "table": "ncdt.lcBaladyBuildinglicenseP_260121",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "발라디 건축 허가(2026-01-21본)",
+        "en": "Balady building licenses (2026-01-21 copy)",
+        "ar": "رخص البناء في بلدي (نسخة 2026-01-21)"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "comment-of-same-name"
+        },
+        "geom": {
+          "ko": "도형 정보 (공간 정보, 멀티폴리곤 EPSG:4326)",
+          "en": "Geometry (spatial information, multipolygon, EPSG:4326)",
+          "ar": "الشكل الهندسي (معلومات مكانية، مضلعات متعددة، EPSG:4326)",
+          "by": "comment-of-same-name"
+        },
+        "licenseno": {
+          "ko": "건축 허가 번호",
+          "en": "Building permit number",
+          "ar": "رقم رخصة البناء",
+          "by": "comment-of-same-name"
+        },
+        "licenseissuedateh": {
+          "ko": "허가 발급일 (히즈라력)",
+          "en": "License issue date (Hijri calendar)",
+          "ar": "تاريخ إصدار الرخصة (هجري)",
+          "by": "comment-of-same-name"
+        },
+        "licenseexpirydate2": {
+          "ko": "허가 만료일",
+          "en": "License expiry date",
+          "ar": "تاريخ انتهاء الرخصة",
+          "by": "comment-of-same-name"
+        },
+        "licensestatus": {
+          "ko": "허가 상태 코드",
+          "en": "License status code",
+          "ar": "رمز حالة الرخصة",
+          "by": "comment-of-same-name"
+        },
+        "licensestatusname": {
+          "ko": "허가 상태명 (예: سارية = 유효함)",
+          "en": "License status name (e.g., سارية = valid)",
+          "ar": "اسم حالة الرخصة (مثال: سارية)",
+          "by": "comment-of-same-name"
+        },
+        "licensetypename": {
+          "ko": "허가 종류명",
+          "en": "License type name",
+          "ar": "اسم نوع الرخصة",
+          "by": "comment-of-same-name"
+        },
+        "ammanaid": {
+          "ko": "아마나 ID (시청/광역행정단위)",
+          "en": "Amana ID (city hall / regional administrative unit)",
+          "ar": "معرّف الأمانة",
+          "by": "comment-of-same-name"
+        },
+        "ammana_name": {
+          "ko": "아마나 명칭",
+          "en": "Amana name",
+          "ar": "اسم الأمانة",
+          "by": "comment-of-same-name"
+        },
+        "ammana_gis_code": {
+          "ko": "아마나 GIS 코드",
+          "en": "Amana GIS code",
+          "ar": "رمز نظم المعلومات الجغرافية للأمانة",
+          "by": "comment-of-same-name"
+        },
+        "baladiaid": {
+          "ko": "발라디야 ID (기초지자체)",
+          "en": "Baladiya ID (municipality)",
+          "ar": "معرّف البلدية",
+          "by": "comment-of-same-name"
+        },
+        "baladia_name": {
+          "ko": "발라디야 명칭",
+          "en": "Baladiya name",
+          "ar": "اسم البلدية",
+          "by": "comment-of-same-name"
+        },
+        "baladia_gis_code": {
+          "ko": "발라디야 GIS 코드",
+          "en": "Baladiya GIS code",
+          "ar": "رمز نظم المعلومات الجغرافية للبلدية",
+          "by": "comment-of-same-name"
+        },
+        "site_m_id_fin": {
+          "ko": "부지 메인 ID",
+          "en": "Site main ID",
+          "ar": "معرّف الموقع الرئيسي",
+          "by": "comment-of-same-name"
+        },
+        "site_s_id_fin": {
+          "ko": "부지 세부 ID",
+          "en": "Site detail ID",
+          "ar": "معرّف الموقع الفرعي",
+          "by": "comment-of-same-name"
+        },
+        "districtcode": {
+          "ko": "지구 코드",
+          "en": "District code",
+          "ar": "رمز الحي",
+          "by": "comment-of-same-name"
+        },
+        "districtname": {
+          "ko": "지구 이름",
+          "en": "District name",
+          "ar": "اسم الحي",
+          "by": "comment-of-same-name"
+        },
+        "designofficeemail": {
+          "ko": "설계 사무소 이메일",
+          "en": "Design office email",
+          "ar": "البريد الإلكتروني لمكتب التصميم",
+          "by": "comment-of-same-name"
+        },
+        "designofficeid": {
+          "ko": "설계 사무소 ID",
+          "en": "Design office ID",
+          "ar": "معرّف مكتب التصميم",
+          "by": "comment-of-same-name"
+        },
+        "designofficename": {
+          "ko": "설계 사무소 이름",
+          "en": "Design office name",
+          "ar": "اسم مكتب التصميم",
+          "by": "comment-of-same-name"
+        },
+        "supervisorofficeemail": {
+          "ko": "감리사무소 이메일",
+          "en": "Supervision office email",
+          "ar": "البريد الإلكتروني لمكتب الإشراف",
+          "by": "comment-of-same-name"
+        },
+        "supervisorofficeid": {
+          "ko": "감리사무소 ID",
+          "en": "Supervision office ID",
+          "ar": "معرّف مكتب الإشراف",
+          "by": "comment-of-same-name"
+        },
+        "supervisorofficemobile": {
+          "ko": "감리사무소 연락처",
+          "en": "Supervision office contact number",
+          "ar": "رقم التواصل لمكتب الإشراف",
+          "by": "comment-of-same-name"
+        },
+        "supervisorofficename": {
+          "ko": "감리사무소 명칭",
+          "en": "Supervision office name",
+          "ar": "اسم مكتب الإشراف",
+          "by": "comment-of-same-name"
+        },
+        "owneremail": {
+          "ko": "소유주 이메일",
+          "en": "Owner email",
+          "ar": "البريد الإلكتروني للمالك",
+          "by": "comment-of-same-name"
+        },
+        "gendername": {
+          "ko": "소유주 성별 (예: انثى = 여성)",
+          "en": "Owner gender (e.g., انثى = female)",
+          "ar": "جنس المالك (مثال: انثى)",
+          "by": "comment-of-same-name"
+        },
+        "gendercode": {
+          "ko": "성별 코드",
+          "en": "Gender code",
+          "ar": "رمز الجنس",
+          "by": "comment-of-same-name"
+        },
+        "owneridentifier": {
+          "ko": "소유주 식별번호 (예: 주민번호 등)",
+          "en": "Owner identification number (e.g., national ID number)",
+          "ar": "رقم هوية المالك (مثال: رقم الهوية الوطنية)",
+          "by": "comment-of-same-name"
+        },
+        "owneridentifiertype": {
+          "ko": "식별번호 종류",
+          "en": "Identification number type",
+          "ar": "نوع رقم الهوية",
+          "by": "comment-of-same-name"
+        },
+        "owneridentifiertypename": {
+          "ko": "식별번호 종류명",
+          "en": "Identification number type name",
+          "ar": "اسم نوع رقم الهوية",
+          "by": "comment-of-same-name"
+        },
+        "ownermobilenumber": {
+          "ko": "소유주 휴대폰 번호",
+          "en": "Owner mobile number",
+          "ar": "رقم جوال المالك",
+          "by": "comment-of-same-name"
+        },
+        "ownernationality": {
+          "ko": "국적 코드",
+          "en": "Nationality code",
+          "ar": "رمز الجنسية",
+          "by": "comment-of-same-name"
+        },
+        "ownername": {
+          "ko": "소유주 이름",
+          "en": "Owner name",
+          "ar": "اسم المالك",
+          "by": "comment-of-same-name"
+        },
+        "buildingdesc": {
+          "ko": "건물 설명 코드",
+          "en": "Building description code",
+          "ar": "رمز وصف المبنى",
+          "by": "comment-of-same-name"
+        },
+        "assignedinspector": {
+          "ko": "지정된 검사관",
+          "en": "Assigned inspector",
+          "ar": "المفتش المكلّف",
+          "by": "comment-of-same-name"
+        },
+        "building_area": {
+          "ko": "건축 면적",
+          "en": "Building area",
+          "ar": "مساحة البناء",
+          "by": "comment-of-same-name"
+        },
+        "fence_type_wall_type": {
+          "ko": "담장/벽체 유형",
+          "en": "Fence/wall type",
+          "ar": "نوع السور/الجدار",
+          "by": "comment-of-same-name"
+        },
+        "construction_license_type": {
+          "ko": "건축 허가 유형",
+          "en": "Building permit type",
+          "ar": "نوع رخصة البناء",
+          "by": "comment-of-same-name"
+        },
+        "isolglasstype": {
+          "ko": "단열 유리 종류",
+          "en": "Insulating glass type",
+          "ar": "نوع الزجاج العازل",
+          "by": "comment-of-same-name"
+        },
+        "isolglassvalue": {
+          "ko": "단열 유리 성능 값",
+          "en": "Insulating glass performance value",
+          "ar": "قيمة أداء الزجاج العازل",
+          "by": "comment-of-same-name"
+        },
+        "isolrooftype": {
+          "ko": "지붕 단열재 종류",
+          "en": "Roof insulation type",
+          "ar": "نوع عزل السطح",
+          "by": "comment-of-same-name"
+        },
+        "isolroofvalue": {
+          "ko": "지붕 단열 성능 값",
+          "en": "Roof insulation performance value",
+          "ar": "قيمة أداء العزل للسطح",
+          "by": "comment-of-same-name"
+        },
+        "isolwalltype": {
+          "ko": "외벽 단열재 종류",
+          "en": "Exterior wall insulation type",
+          "ar": "نوع عزل الجدار الخارجي",
+          "by": "comment-of-same-name"
+        },
+        "isolwallvalue": {
+          "ko": "외벽 단열 성능 값",
+          "en": "Exterior wall insulation performance value",
+          "ar": "قيمة أداء العزل للجدار الخارجي",
+          "by": "comment-of-same-name"
+        },
+        "licensetypenumber": {
+          "ko": "허가 종류 코드",
+          "en": "License type code",
+          "ar": "رمز نوع الرخصة",
+          "by": "comment-of-same-name"
+        },
+        "owner_id": {
+          "ko": "소유자 ID",
+          "en": "Owner ID",
+          "ar": "معرّف المالك",
+          "by": "comment-of-same-name"
+        },
+        "coordinate_x": {
+          "ko": "경도",
+          "en": "Longitude",
+          "ar": "خط الطول",
+          "by": "comment-of-same-name"
+        },
+        "coordinate_y": {
+          "ko": "위도",
+          "en": "Latitude",
+          "ar": "خط العرض",
+          "by": "comment-of-same-name"
+        },
+        "plannumber": {
+          "ko": "구획도 번호",
+          "en": "Subdivision plan number",
+          "ar": "رقم مخطط التقسيم",
+          "by": "comment-of-same-name"
+        },
+        "mainusedcode": {
+          "ko": "주 용도 코드",
+          "en": "Main use code",
+          "ar": "رمز الاستخدام الرئيسي",
+          "by": "comment-of-same-name"
+        },
+        "mainusedname": {
+          "ko": "주 용도명 (예: سكني = 주거용)",
+          "en": "Main use name (e.g., سكني = residential)",
+          "ar": "اسم الاستخدام الرئيسي (مثال: سكني)",
+          "by": "comment-of-same-name"
+        },
+        "ownershipdocdate": {
+          "ko": "소유 문서 날짜",
+          "en": "Ownership document date",
+          "ar": "تاريخ وثيقة الملكية",
+          "by": "comment-of-same-name"
+        },
+        "ownershipdocname": {
+          "ko": "소유 문서명 (예: صك = 등기 문서)",
+          "en": "Ownership document name (e.g., صك = title deed)",
+          "ar": "اسم وثيقة الملكية (مثال: صك)",
+          "by": "comment-of-same-name"
+        },
+        "ownershipdocnumber": {
+          "ko": "소유 문서 번호",
+          "en": "Ownership document number",
+          "ar": "رقم وثيقة الملكية",
+          "by": "comment-of-same-name"
+        },
+        "building_height": {
+          "ko": "건물 높이 (m)",
+          "en": "Building height (m)",
+          "ar": "ارتفاع المبنى (م)",
+          "by": "comment-of-same-name"
+        },
+        "the_number_of_floors": {
+          "ko": "층수",
+          "en": "Number of floors",
+          "ar": "عدد الطوابق",
+          "by": "comment-of-same-name"
+        },
+        "totallandarea": {
+          "ko": "총 부지 면적 (㎡)",
+          "en": "Total land area (m²)",
+          "ar": "إجمالي مساحة الأرض (م²)",
+          "by": "comment-of-same-name"
+        },
+        "buildingpercentage": {
+          "ko": "건폐율 (%)",
+          "en": "Building coverage ratio (%)",
+          "ar": "نسبة البناء (%)",
+          "by": "comment-of-same-name"
+        },
+        "wallparameter": {
+          "ko": "외벽 관련 매개변수",
+          "en": "Exterior wall parameter",
+          "ar": "معلمة الجدار الخارجي",
+          "by": "comment-of-same-name"
+        },
+        "krookinumber": {
+          "ko": "크로키 번호",
+          "en": "Kroki number",
+          "ar": "رقم الكروكي",
+          "by": "comment-of-same-name"
+        },
+        "ceilingsconductivityvalue": {
+          "ko": "천장 열전도율",
+          "en": "Ceiling thermal conductivity",
+          "ar": "الموصلية الحرارية للسقف",
+          "by": "comment-of-same-name"
+        },
+        "ceilingsisolationtype": {
+          "ko": "천장 단열재 유형",
+          "en": "Ceiling insulation type",
+          "ar": "نوع عزل السقف",
+          "by": "comment-of-same-name"
+        },
+        "wallsconductivityvalue": {
+          "ko": "외벽 열전도율",
+          "en": "Exterior wall thermal conductivity",
+          "ar": "الموصلية الحرارية للجدار الخارجي",
+          "by": "comment-of-same-name"
+        },
+        "wallsisolationtype": {
+          "ko": "외벽 단열재 유형",
+          "en": "Exterior wall insulation type",
+          "ar": "نوع عزل الجدار الخارجي",
+          "by": "comment-of-same-name"
+        },
+        "windowsconductivityvalue": {
+          "ko": "창호 열전도율",
+          "en": "Window thermal conductivity",
+          "ar": "الموصلية الحرارية للنوافذ",
+          "by": "comment-of-same-name"
+        },
+        "basicdata": {
+          "ko": "기초 데이터",
+          "en": "Basic data",
+          "ar": "البيانات الأساسية",
+          "by": "comment-of-same-name"
+        },
+        "typeofvisit": {
+          "ko": "점검 유형",
+          "en": "Inspection type",
+          "ar": "نوع التفتيش",
+          "by": "comment-of-same-name"
+        },
+        "degreeofcompliance": {
+          "ko": "준수 정도",
+          "en": "Degree of compliance",
+          "ar": "درجة الامتثال",
+          "by": "comment-of-same-name"
+        },
+        "lastinsdate": {
+          "ko": "최종 점검일",
+          "en": "Last inspection date",
+          "ar": "تاريخ آخر تفتيش",
+          "by": "comment-of-same-name"
+        },
+        "zoneid": {
+          "ko": "구역 ID",
+          "en": "Zone ID",
+          "ar": "معرّف المنطقة",
+          "by": "comment-of-same-name"
+        },
+        "nextinspectiondate": {
+          "ko": "다음 점검 예정일",
+          "en": "Next scheduled inspection date",
+          "ar": "تاريخ التفتيش القادم المقرر",
+          "by": "comment-of-same-name"
+        },
+        "numberoffailedandhigh": {
+          "ko": "불합격/고위험 건수",
+          "en": "Number of failed/high-risk cases",
+          "ar": "عدد الحالات الراسبة/عالية الخطورة",
+          "by": "comment-of-same-name"
+        },
+        "inspectiontypeid": {
+          "ko": "점검 유형 ID",
+          "en": "Inspection type ID",
+          "ar": "معرّف نوع التفتيش",
+          "by": "comment-of-same-name"
+        },
+        "lastinspectiondate": {
+          "ko": "최종 검사일",
+          "en": "Last inspection date",
+          "ar": "تاريخ آخر فحص",
+          "by": "comment-of-same-name"
+        },
+        "zonename": {
+          "ko": "구역 이름",
+          "en": "Zone name",
+          "ar": "اسم المنطقة",
+          "by": "comment-of-same-name"
+        },
+        "visittypecode": {
+          "ko": "방문 유형 코드",
+          "en": "Visit type code",
+          "ar": "رمز نوع الزيارة",
+          "by": "comment-of-same-name"
+        },
+        "inspectioncaseid": {
+          "ko": "검사 케이스 ID",
+          "en": "Inspection case ID",
+          "ar": "معرّف حالة التفتيش",
+          "by": "comment-of-same-name"
+        },
+        "visitstatus": {
+          "ko": "방문 상태",
+          "en": "Visit status",
+          "ar": "حالة الزيارة",
+          "by": "comment-of-same-name"
+        },
+        "finalclassification": {
+          "ko": "최종 등급",
+          "en": "Final grade",
+          "ar": "الدرجة النهائية",
+          "by": "comment-of-same-name"
+        },
+        "main_occupancy_categories_no": {
+          "ko": "주 점유 유형 번호",
+          "en": "Main occupancy type number",
+          "ar": "رقم نوع الإشغال الرئيسي",
+          "by": "comment-of-same-name"
+        },
+        "main_occupancy_categories": {
+          "ko": "주 점유 유형명 (예: المباني السكنية)",
+          "en": "Main occupancy type name (e.g., المباني السكنية = residential buildings)",
+          "ar": "اسم نوع الإشغال الرئيسي (مثال: المباني السكنية)",
+          "by": "comment-of-same-name"
+        },
+        "sub_categories_of_occupancy_no": {
+          "ko": "세부 점유 유형 번호",
+          "en": "Sub-occupancy type number",
+          "ar": "رقم نوع الإشغال الفرعي",
+          "by": "comment-of-same-name"
+        },
+        "sub_categories_of_occupancy": {
+          "ko": "세부 점유 유형명 (예: R-3, 2세대 이하 주택)",
+          "en": "Sub-occupancy type name (e.g., R-3, housing for two households or fewer)",
+          "ar": "اسم نوع الإشغال الفرعي (مثال: R-3، مساكن لأسرتين أو أقل)",
+          "by": "comment-of-same-name"
+        },
+        "isprocessed": {
+          "ko": "처리 여부",
+          "en": "Processed indicator",
+          "ar": "مؤشر المعالجة",
+          "by": "comment-of-same-name"
+        },
+        "east_boarder": {
+          "ko": "동측 경계 정보",
+          "en": "East boundary information",
+          "ar": "معلومات الحد الشرقي",
+          "by": "comment-of-same-name"
+        },
+        "east_length": {
+          "ko": "동측 길이 (m)",
+          "en": "East side length (m)",
+          "ar": "طول الجهة الشرقية (م)",
+          "by": "comment-of-same-name"
+        },
+        "west_boarder": {
+          "ko": "서측 경계 정보",
+          "en": "West boundary information",
+          "ar": "معلومات الحد الغربي",
+          "by": "comment-of-same-name"
+        },
+        "west_length": {
+          "ko": "서측 길이 (m)",
+          "en": "West side length (m)",
+          "ar": "طول الجهة الغربية (م)",
+          "by": "comment-of-same-name"
+        },
+        "north_boarder": {
+          "ko": "북측 경계 정보",
+          "en": "North boundary information",
+          "ar": "معلومات الحد الشمالي",
+          "by": "comment-of-same-name"
+        },
+        "north_length": {
+          "ko": "북측 길이 (m)",
+          "en": "North side length (m)",
+          "ar": "طول الجهة الشمالية (م)",
+          "by": "comment-of-same-name"
+        },
+        "south_boarder": {
+          "ko": "남측 경계 정보",
+          "en": "South boundary information",
+          "ar": "معلومات الحد الجنوبي",
+          "by": "comment-of-same-name"
+        },
+        "south_length": {
+          "ko": "남측 길이 (m)",
+          "en": "South side length (m)",
+          "ar": "طول الجهة الجنوبية (م)",
+          "by": "comment-of-same-name"
+        },
+        "parcel_number": {
+          "ko": "필지 번호",
+          "en": "Parcel number",
+          "ar": "رقم القطعة",
+          "by": "comment-of-same-name"
+        },
+        "engofficecontractordata": {
+          "ko": "시공사 정보",
+          "en": "Contractor information",
+          "ar": "معلومات المقاول",
+          "by": "comment-of-same-name"
+        },
+        "engofficecontractorid": {
+          "ko": "엔지니어링 계약업체 ID",
+          "en": "Engineering contractor ID",
+          "ar": "معرّف المكتب الهندسي المتعاقد",
+          "by": "comment-of-same-name"
+        },
+        "engofficecontractoremail": {
+          "ko": "엔지니어링 계약업체 이메일",
+          "en": "Engineering contractor email",
+          "ar": "البريد الإلكتروني للمكتب الهندسي المتعاقد",
+          "by": "comment-of-same-name"
+        },
+        "engofficecontractormobile": {
+          "ko": "엔지니어링 계약업체 휴대폰번호",
+          "en": "Engineering contractor mobile number",
+          "ar": "رقم جوال المكتب الهندسي المتعاقد",
+          "by": "comment-of-same-name"
+        },
+        "contractormobile": {
+          "ko": "시공사 휴대폰번호",
+          "en": "Contractor mobile number",
+          "ar": "رقم جوال المقاول",
+          "by": "comment-of-same-name"
+        },
+        "contractorid": {
+          "ko": "시공사 ID",
+          "en": "Contractor ID",
+          "ar": "معرّف المقاول",
+          "by": "comment-of-same-name"
+        },
+        "contractoremail": {
+          "ko": "시공사 이메일",
+          "en": "Contractor email",
+          "ar": "البريد الإلكتروني للمقاول",
+          "by": "comment-of-same-name"
+        },
+        "buildingaddress": {
+          "ko": "건물 주소",
+          "en": "Building address",
+          "ar": "عنوان المبنى",
+          "by": "comment-of-same-name"
+        },
+        "buildingheight": {
+          "ko": "건물 높이",
+          "en": "Building height",
+          "ar": "ارتفاع المبنى",
+          "by": "comment-of-same-name"
+        },
+        "numberoffloors": {
+          "ko": "층 수",
+          "en": "Number of floors",
+          "ar": "عدد الطوابق",
+          "by": "comment-of-same-name"
+        },
+        "fencetypeid": {
+          "ko": "울타리 유형 ID",
+          "en": "Fence type ID",
+          "ar": "معرّف نوع السياج",
+          "by": "comment-of-same-name"
+        },
+        "fencetype": {
+          "ko": "울타리 유형",
+          "en": "Fence type",
+          "ar": "نوع السياج",
+          "by": "comment-of-same-name"
+        },
+        "locationstatus": {
+          "ko": "위치 상태",
+          "en": "Location status",
+          "ar": "حالة الموقع",
+          "by": "comment-of-same-name"
+        },
+        "created_user": {
+          "ko": "생성자",
+          "en": "Created by",
+          "ar": "أنشأه",
+          "by": "comment-of-same-name"
+        },
+        "created_date": {
+          "ko": "생성일",
+          "en": "Creation date",
+          "ar": "تاريخ الإنشاء",
+          "by": "comment-of-same-name"
+        },
+        "last_edited_user": {
+          "ko": "수정자",
+          "en": "Modified by",
+          "ar": "عدّله",
+          "by": "comment-of-same-name"
+        },
+        "last_edited_date": {
+          "ko": "수정일",
+          "en": "Modification date",
+          "ar": "تاريخ التعديل",
+          "by": "comment-of-same-name"
+        },
+        "stage_no": {
+          "ko": "단계 번호",
+          "en": "Stage number",
+          "ar": "رقم المرحلة",
+          "by": "comment-of-same-name"
+        },
+        "sourcecrs": {
+          "ko": "원본 좌표계",
+          "en": "Source coordinate reference system",
+          "ar": "نظام الإحداثيات الأصلي",
+          "by": "comment-of-same-name"
+        },
+        "wgs84_x": {
+          "ko": "WGS84 경도",
+          "en": "WGS84 longitude",
+          "ar": "خط الطول WGS84",
+          "by": "comment-of-same-name"
+        },
+        "wgs84_y": {
+          "ko": "WGS84 위도",
+          "en": "WGS84 latitude",
+          "ar": "خط العرض WGS84",
+          "by": "comment-of-same-name"
+        },
+        "entry_mode": {
+          "ko": "등록 방식 코드",
+          "en": "Entry method code",
+          "ar": "رمز طريقة التسجيل",
+          "by": "comment-of-same-name"
+        },
+        "entry_mode_desc": {
+          "ko": "등록 방식 설명 (예: APPLICATION)",
+          "en": "Entry method description (e.g., APPLICATION)",
+          "ar": "وصف طريقة التسجيل (مثال: APPLICATION)",
+          "by": "comment-of-same-name"
+        },
+        "occupency_certificate": {
+          "ko": "점유 증명서",
+          "en": "Occupancy certificate",
+          "ar": "شهادة الإشغال",
+          "by": "comment-of-same-name"
+        },
+        "occupency_request_id": {
+          "ko": "점유 신청 ID",
+          "en": "Occupancy request ID",
+          "ar": "معرّف طلب الإشغال",
+          "by": "comment-of-same-name"
+        },
+        "priorityarea": {
+          "ko": "우선지역 여부 (0: 일반 지역)",
+          "en": "Priority area indicator (0: ordinary area)",
+          "ar": "مؤشر المنطقة ذات الأولوية (0: منطقة عادية)",
+          "by": "comment-of-same-name"
+        },
+        "const_notice_stage_id": {
+          "ko": "건설 알림 단계 ID",
+          "en": "Construction notice stage ID",
+          "ar": "معرّف مرحلة إشعار البناء",
+          "by": "comment-of-same-name"
+        },
+        "const_notice_stage_descrption": {
+          "ko": "건설 알림 단계 설명",
+          "en": "Construction notice stage description",
+          "ar": "وصف مرحلة إشعار البناء",
+          "by": "comment-of-same-name"
+        },
+        "main_categories_desc": {
+          "ko": "주 범주 설명",
+          "en": "Main category description",
+          "ar": "وصف الفئة الرئيسية",
+          "by": "comment-of-same-name"
+        },
+        "main_occupancy_no": {
+          "ko": "주 점유 번호",
+          "en": "Main occupancy number",
+          "ar": "رقم الإشغال الرئيسي",
+          "by": "comment-of-same-name"
+        },
+        "sub_occupancy_desc": {
+          "ko": "세부 점유 설명",
+          "en": "Sub-occupancy description",
+          "ar": "وصف الإشغال الفرعي",
+          "by": "comment-of-same-name"
+        },
+        "sub_occupancy_no": {
+          "ko": "세부 점유 번호",
+          "en": "Sub-occupancy number",
+          "ar": "رقم الإشغال الفرعي",
+          "by": "comment-of-same-name"
+        },
+        "globalid": {
+          "ko": "전역 고유 ID",
+          "en": "Global unique ID",
+          "ar": "المعرّف الفريد العام",
+          "by": "comment-of-same-name"
+        },
+        "north_setback": {
+          "ko": "북측 이격 거리",
+          "en": "North setback distance",
+          "ar": "مسافة الارتداد الشمالي",
+          "by": "comment-of-same-name"
+        },
+        "north_setback_direction": {
+          "ko": "북측 이격 방향",
+          "en": "North setback direction",
+          "ar": "اتجاه الارتداد الشمالي",
+          "by": "comment-of-same-name"
+        },
+        "north_span": {
+          "ko": "북측 길이",
+          "en": "North side length",
+          "ar": "طول الجهة الشمالية",
+          "by": "comment-of-same-name"
+        },
+        "east_setback": {
+          "ko": "동측 이격 거리",
+          "en": "East setback distance",
+          "ar": "مسافة الارتداد الشرقي",
+          "by": "comment-of-same-name"
+        },
+        "east_setback_direction": {
+          "ko": "동측 이격 방향",
+          "en": "East setback direction",
+          "ar": "اتجاه الارتداد الشرقي",
+          "by": "comment-of-same-name"
+        },
+        "east_span": {
+          "ko": "동측 길이",
+          "en": "East side length",
+          "ar": "طول الجهة الشرقية",
+          "by": "comment-of-same-name"
+        },
+        "south_setback": {
+          "ko": "남측 이격 거리",
+          "en": "South setback distance",
+          "ar": "مسافة الارتداد الجنوبي",
+          "by": "comment-of-same-name"
+        },
+        "south_setback_direction": {
+          "ko": "남측 이격 방향",
+          "en": "South setback direction",
+          "ar": "اتجاه الارتداد الجنوبي",
+          "by": "comment-of-same-name"
+        },
+        "south_span": {
+          "ko": "남측 길이",
+          "en": "South side length",
+          "ar": "طول الجهة الجنوبية",
+          "by": "comment-of-same-name"
+        },
+        "west_setback": {
+          "ko": "서측 이격 거리",
+          "en": "West setback distance",
+          "ar": "مسافة الارتداد الغربي",
+          "by": "comment-of-same-name"
+        },
+        "west_setback_direction": {
+          "ko": "서측 이격 방향",
+          "en": "West setback direction",
+          "ar": "اتجاه الارتداد الغربي",
+          "by": "comment-of-same-name"
+        },
+        "west_span": {
+          "ko": "서측 길이",
+          "en": "West side length",
+          "ar": "طول الجهة الغربية",
+          "by": "comment-of-same-name"
+        },
+        "policy_number": {
+          "ko": "정책 번호",
+          "en": "Policy number",
+          "ar": "رقم سياسة",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "lcbaladykrokylicenses",
+      "table": "ncdt.lcBaladyKrokyLicenseS",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "발라디 크로키 허가",
+        "en": "Balady kroki licenses",
+        "ar": "رخص الكروكي في بلدي"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "comment"
+        },
+        "krokino": {
+          "ko": "크로키 번호 (허가 식별 번호)",
+          "en": "Kroki number (permit identification number)",
+          "ar": "رقم الكروكي (رقم تعريف الرخصة)",
+          "by": "comment"
+        },
+        "krokiguid": {
+          "ko": "크로키 GUID (고유 식별자)",
+          "en": "Kroki GUID (unique identifier)",
+          "ar": "المعرّف الفريد للكروكي (GUID)",
+          "by": "comment"
+        },
+        "othertype": {
+          "ko": "기타 구분 타입 (예: 'balady')",
+          "en": "Other classification type (e.g., 'balady')",
+          "ar": "نوع التصنيف الآخر (مثال: 'balady')",
+          "by": "comment"
+        },
+        "submunicipalityid": {
+          "ko": "하위 시청 ID",
+          "en": "Sub-municipality ID",
+          "ar": "معرّف البلدية الفرعية",
+          "by": "comment"
+        },
+        "realestateid": {
+          "ko": "부동산 ID",
+          "en": "Real estate ID",
+          "ar": "معرّف العقار",
+          "by": "comment"
+        },
+        "isapproved": {
+          "ko": "승인 여부 (1: 승인)",
+          "en": "Approved indicator (1: approved)",
+          "ar": "مؤشر الموافقة (1: تمت الموافقة)",
+          "by": "comment"
+        },
+        "source_data": {
+          "ko": "원본 데이터 출처 코드",
+          "en": "Source data origin code",
+          "ar": "رمز مصدر البيانات الأصلية",
+          "by": "comment"
+        },
+        "requestno": {
+          "ko": "신청 번호",
+          "en": "Request number",
+          "ar": "رقم الطلب",
+          "by": "comment"
+        },
+        "amana_licenseno": {
+          "ko": "아마나 허가 번호",
+          "en": "Amana license number",
+          "ar": "رقم رخصة الأمانة",
+          "by": "comment"
+        },
+        "licenseissuedateh": {
+          "ko": "허가 발급일 (히즈라력)",
+          "en": "License issue date (Hijri calendar)",
+          "ar": "تاريخ إصدار الرخصة (هجري)",
+          "by": "comment"
+        },
+        "licenseexpirydate": {
+          "ko": "허가 만료일",
+          "en": "License expiry date",
+          "ar": "تاريخ انتهاء الرخصة",
+          "by": "comment"
+        },
+        "licensestatus": {
+          "ko": "허가 상태 코드",
+          "en": "License status code",
+          "ar": "رمز حالة الرخصة",
+          "by": "comment"
+        },
+        "licensestatusname": {
+          "ko": "허가 상태명 (예: سارية = 유효함)",
+          "en": "License status name (e.g., سارية = valid)",
+          "ar": "اسم حالة الرخصة (مثال: سارية)",
+          "by": "comment"
+        },
+        "ammanaid": {
+          "ko": "아마나 ID (시청/광역행정단위)",
+          "en": "Amana ID (city hall / regional administrative unit)",
+          "ar": "معرّف الأمانة",
+          "by": "comment"
+        },
+        "ammana_name": {
+          "ko": "아마나 명칭",
+          "en": "Amana name",
+          "ar": "اسم الأمانة",
+          "by": "comment"
+        },
+        "ammana_gis_code": {
+          "ko": "아마나 GIS 코드",
+          "en": "Amana GIS code",
+          "ar": "رمز نظم المعلومات الجغرافية للأمانة",
+          "by": "comment"
+        },
+        "baladiaid": {
+          "ko": "발라디야 ID (기초지자체)",
+          "en": "Baladiya ID (municipality)",
+          "ar": "معرّف البلدية",
+          "by": "comment"
+        },
+        "baladia_name": {
+          "ko": "발라디야 명칭",
+          "en": "Baladiya name",
+          "ar": "اسم البلدية",
+          "by": "comment"
+        },
+        "baladia_gis_code": {
+          "ko": "발라디야 GIS 코드",
+          "en": "Baladiya GIS code",
+          "ar": "رمز نظم المعلومات الجغرافية للبلدية",
+          "by": "comment"
+        },
+        "site_m_id_fin": {
+          "ko": "부지 메인 ID",
+          "en": "Site main ID",
+          "ar": "معرّف الموقع الرئيسي",
+          "by": "comment"
+        },
+        "site_s_id_fin": {
+          "ko": "부지 세부 ID",
+          "en": "Site detail ID",
+          "ar": "معرّف الموقع الفرعي",
+          "by": "comment"
+        },
+        "districtcode": {
+          "ko": "지구 코드",
+          "en": "District code",
+          "ar": "رمز الحي",
+          "by": "comment"
+        },
+        "districtname": {
+          "ko": "지구 이름",
+          "en": "District name",
+          "ar": "اسم الحي",
+          "by": "comment"
+        },
+        "designofficeemail": {
+          "ko": "설계 사무소 이메일",
+          "en": "Design office email",
+          "ar": "البريد الإلكتروني لمكتب التصميم",
+          "by": "comment"
+        },
+        "designofficeid": {
+          "ko": "설계 사무소 ID",
+          "en": "Design office ID",
+          "ar": "معرّف مكتب التصميم",
+          "by": "comment"
+        },
+        "designofficename": {
+          "ko": "설계 사무소 이름",
+          "en": "Design office name",
+          "ar": "اسم مكتب التصميم",
+          "by": "comment"
+        },
+        "owneremail": {
+          "ko": "소유주 이메일",
+          "en": "Owner email",
+          "ar": "البريد الإلكتروني للمالك",
+          "by": "comment"
+        },
+        "gendername": {
+          "ko": "소유주 성별 (예: انثى = 여성)",
+          "en": "Owner gender (e.g., انثى = female)",
+          "ar": "جنس المالك (مثال: انثى)",
+          "by": "comment"
+        },
+        "gendercode": {
+          "ko": "성별 코드",
+          "en": "Gender code",
+          "ar": "رمز الجنس",
+          "by": "comment"
+        },
+        "owneridentifier": {
+          "ko": "소유주 식별번호 (예: 주민번호 등)",
+          "en": "Owner identification number (e.g., national ID number)",
+          "ar": "رقم هوية المالك (مثال: رقم الهوية الوطنية)",
+          "by": "comment"
+        },
+        "owneridentifiertype": {
+          "ko": "식별번호 종류",
+          "en": "Identification number type",
+          "ar": "نوع رقم الهوية",
+          "by": "comment"
+        },
+        "ownermobilenumber": {
+          "ko": "소유주 휴대폰 번호",
+          "en": "Owner mobile number",
+          "ar": "رقم جوال المالك",
+          "by": "comment"
+        },
+        "ownernationality": {
+          "ko": "국적 코드",
+          "en": "Nationality code",
+          "ar": "رمز الجنسية",
+          "by": "comment"
+        },
+        "ownernationalitydesc": {
+          "ko": "국적명 (예: سعودي = 사우디 국민)",
+          "en": "Nationality name (e.g., سعودي = Saudi national)",
+          "ar": "اسم الجنسية (مثال: سعودي)",
+          "by": "comment"
+        },
+        "ownername": {
+          "ko": "소유주 이름",
+          "en": "Owner name",
+          "ar": "اسم المالك",
+          "by": "comment"
+        },
+        "licensetypenumber": {
+          "ko": "허가 종류 코드",
+          "en": "License type code",
+          "ar": "رمز نوع الرخصة",
+          "by": "comment"
+        },
+        "licensetypedesc": {
+          "ko": "허가 종류 설명",
+          "en": "License type description",
+          "ar": "وصف نوع الرخصة",
+          "by": "comment"
+        },
+        "owner_id": {
+          "ko": "소유자 ID",
+          "en": "Owner ID",
+          "ar": "معرّف المالك",
+          "by": "comment"
+        },
+        "coordinate_x": {
+          "ko": "경도",
+          "en": "Longitude",
+          "ar": "خط الطول",
+          "by": "comment"
+        },
+        "coordinate_y": {
+          "ko": "위도",
+          "en": "Latitude",
+          "ar": "خط العرض",
+          "by": "comment"
+        },
+        "plannumber": {
+          "ko": "구획도 번호",
+          "en": "Subdivision plan number",
+          "ar": "رقم مخطط التقسيم",
+          "by": "comment"
+        },
+        "purposecode": {
+          "ko": "용도 코드",
+          "en": "Purpose code",
+          "ar": "رمز الغرض",
+          "by": "comment"
+        },
+        "purposename": {
+          "ko": "용도명 (예: اصدار رخصة بناء = 건축 허가 발급)",
+          "en": "Purpose name (e.g., اصدار رخصة بناء = issuance of a building permit)",
+          "ar": "اسم الغرض (مثال: اصدار رخصة بناء)",
+          "by": "comment"
+        },
+        "mainusedcode": {
+          "ko": "주 용도 코드",
+          "en": "Main use code",
+          "ar": "رمز الاستخدام الرئيسي",
+          "by": "comment"
+        },
+        "mainusedname": {
+          "ko": "주 용도명 (예: سكني = 주거용)",
+          "en": "Main use name (e.g., سكني = residential)",
+          "ar": "اسم الاستخدام الرئيسي (مثال: سكني)",
+          "by": "comment"
+        },
+        "ownershipdocdate": {
+          "ko": "소유 문서 날짜",
+          "en": "Ownership document date",
+          "ar": "تاريخ وثيقة الملكية",
+          "by": "comment"
+        },
+        "ownershipdocname": {
+          "ko": "소유 문서명 (예: صك = 등기 문서)",
+          "en": "Ownership document name (e.g., صك = title deed)",
+          "ar": "اسم وثيقة الملكية (مثال: صك)",
+          "by": "comment"
+        },
+        "ownershipdocnumber": {
+          "ko": "소유 문서 번호",
+          "en": "Ownership document number",
+          "ar": "رقم وثيقة الملكية",
+          "by": "comment"
+        },
+        "building_height": {
+          "ko": "건물 높이 (m)",
+          "en": "Building height (m)",
+          "ar": "ارتفاع المبنى (م)",
+          "by": "comment"
+        },
+        "the_number_of_floors": {
+          "ko": "층수",
+          "en": "Number of floors",
+          "ar": "عدد الطوابق",
+          "by": "comment"
+        },
+        "totallandarea": {
+          "ko": "총 부지 면적 (㎡)",
+          "en": "Total land area (m²)",
+          "ar": "إجمالي مساحة الأرض (م²)",
+          "by": "comment"
+        },
+        "buildingpercentage": {
+          "ko": "건폐율 (%)",
+          "en": "Building coverage ratio (%)",
+          "ar": "نسبة البناء (%)",
+          "by": "comment"
+        },
+        "krookinumber": {
+          "ko": "크로키 번호",
+          "en": "Kroki number",
+          "ar": "رقم الكروكي",
+          "by": "comment"
+        },
+        "main_occupancy_categories_no": {
+          "ko": "주 점유 유형 번호",
+          "en": "Main occupancy type number",
+          "ar": "رقم نوع الإشغال الرئيسي",
+          "by": "comment"
+        },
+        "main_occupancy_categories": {
+          "ko": "주 점유 유형명 (예: المباني السكنية)",
+          "en": "Main occupancy type name (e.g., المباني السكنية = residential buildings)",
+          "ar": "اسم نوع الإشغال الرئيسي (مثال: المباني السكنية)",
+          "by": "comment"
+        },
+        "sub_categories_of_occupancy_no": {
+          "ko": "세부 점유 유형 번호",
+          "en": "Sub-occupancy type number",
+          "ar": "رقم نوع الإشغال الفرعي",
+          "by": "comment"
+        },
+        "sub_categories_of_occupancy": {
+          "ko": "세부 점유 유형명 (예: R-3, 2세대 이하 주택)",
+          "en": "Sub-occupancy type name (e.g., R-3, housing for two households or fewer)",
+          "ar": "اسم نوع الإشغال الفرعي (مثال: R-3، مساكن لأسرتين أو أقل)",
+          "by": "comment"
+        },
+        "east_boarder": {
+          "ko": "동측 경계 정보",
+          "en": "East boundary information",
+          "ar": "معلومات الحد الشرقي",
+          "by": "comment"
+        },
+        "east_length": {
+          "ko": "동측 길이 (m)",
+          "en": "East side length (m)",
+          "ar": "طول الجهة الشرقية (م)",
+          "by": "comment"
+        },
+        "west_boarder": {
+          "ko": "서측 경계 정보",
+          "en": "West boundary information",
+          "ar": "معلومات الحد الغربي",
+          "by": "comment"
+        },
+        "west_length": {
+          "ko": "서측 길이 (m)",
+          "en": "West side length (m)",
+          "ar": "طول الجهة الغربية (م)",
+          "by": "comment"
+        },
+        "north_boarder": {
+          "ko": "북측 경계 정보",
+          "en": "North boundary information",
+          "ar": "معلومات الحد الشمالي",
+          "by": "comment"
+        },
+        "north_length": {
+          "ko": "북측 길이 (m)",
+          "en": "North side length (m)",
+          "ar": "طول الجهة الشمالية (م)",
+          "by": "comment"
+        },
+        "south_boarder": {
+          "ko": "남측 경계 정보",
+          "en": "South boundary information",
+          "ar": "معلومات الحد الجنوبي",
+          "by": "comment"
+        },
+        "south_length": {
+          "ko": "남측 길이 (m)",
+          "en": "South side length (m)",
+          "ar": "طول الجهة الجنوبية (م)",
+          "by": "comment"
+        },
+        "parcel_number": {
+          "ko": "필지 번호",
+          "en": "Parcel number",
+          "ar": "رقم القطعة",
+          "by": "comment"
+        },
+        "entry_mode": {
+          "ko": "등록 방식 코드",
+          "en": "Entry method code",
+          "ar": "رمز طريقة التسجيل",
+          "by": "comment"
+        },
+        "entry_mode_desc": {
+          "ko": "등록 방식 설명 (예: APPLICATION)",
+          "en": "Entry method description (e.g., APPLICATION)",
+          "ar": "وصف طريقة التسجيل (مثال: APPLICATION)",
+          "by": "comment"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner organization",
+          "ar": "الجهة المالكة للبيانات",
+          "by": "comment"
+        },
+        "joinstatus": {
+          "ko": "연계 상태",
+          "en": "Join status",
+          "ar": "حالة الربط",
+          "by": "comment"
+        },
+        "inside_ksa": {
+          "ko": "사우디 내 여부 (Yes/No)",
+          "en": "Inside Saudi Arabia indicator (Yes/No)",
+          "ar": "مؤشر الوقوع داخل المملكة (نعم/لا)",
+          "by": "comment"
+        },
+        "parcel_key": {
+          "ko": "필지 키",
+          "en": "Parcel key",
+          "ar": "مفتاح القطعة",
+          "by": "comment"
+        },
+        "created_user": {
+          "ko": "생성자",
+          "en": "Created by",
+          "ar": "أنشأه",
+          "by": "comment"
+        },
+        "created_date": {
+          "ko": "생성일",
+          "en": "Creation date",
+          "ar": "تاريخ الإنشاء",
+          "by": "comment"
+        },
+        "last_edited_user": {
+          "ko": "수정자",
+          "en": "Modified by",
+          "ar": "عدّله",
+          "by": "comment"
+        },
+        "last_edited_date": {
+          "ko": "수정일",
+          "en": "Modification date",
+          "ar": "تاريخ التعديل",
+          "by": "comment"
+        },
+        "priorityarea": {
+          "ko": "우선지역 여부 (0: 일반 지역)",
+          "en": "Priority area indicator (0: ordinary area)",
+          "ar": "مؤشر المنطقة ذات الأولوية (0: منطقة عادية)",
+          "by": "comment"
+        },
+        "shape_area": {
+          "ko": "면적 (㎡)",
+          "en": "Area (m²)",
+          "ar": "المساحة (م²)",
+          "by": "comment"
+        },
+        "shape_len": {
+          "ko": "둘레 길이 (m)",
+          "en": "Perimeter length (m)",
+          "ar": "طول المحيط (م)",
+          "by": "comment"
+        },
+        "geom": {
+          "ko": "도형 정보 (공간 정보, 멀티폴리곤 EPSG:4326)",
+          "en": "Geometry (spatial information, multipolygon, EPSG:4326)",
+          "ar": "الشكل الهندسي (معلومات مكانية، مضلعات متعددة، EPSG:4326)",
+          "by": "comment"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    }
+  ]
+}

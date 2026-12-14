@@ -16,9 +16,18 @@ from schema_scope import SCOPE_PATH, ScopeError, build_catalog, load_scope
 DOMAINS = ROOT / "knowledge/semantics/domains"
 
 
+LABEL_BY = {"comment", "comment-of-same-name", "name-rule", "manual"}
+
+
 def localized(value):
-    return (isinstance(value, dict) and value.keys() == {"ko", "en"}
-            and all(isinstance(text, str) and text.strip() for text in value.values()))
+    """Korean and English text are required; Arabic is optional. `by` records where a field label came from."""
+    return (isinstance(value, dict) and {"ko", "en"} <= value.keys() <= {"ko", "en", "ar", "by"}
+            and all(isinstance(value[lang], str) and value[lang].strip() for lang in value.keys() - {"by"})
+            and value.get("by", "manual") in LABEL_BY)
+
+
+def trilingual(value):
+    return localized(value) and "ar" in value
 
 
 def check_domain(domain, scope_domain, scope_tables):
@@ -39,6 +48,8 @@ def check_domain(domain, scope_domain, scope_tables):
                 or not isinstance(fields, dict) or not fields or not all(localized(label) for label in fields.values())
                 or not localized(dataset.get("limits"))):
             return f"데이터셋 {dataset.get('id')!r} 정의가 올바르지 않거나 범위 밖 테이블을 가리킵니다."
+        if not (trilingual(dataset["title"]) and trilingual(dataset["limits"]) and all(map(trilingual, fields.values()))):
+            return f"데이터셋 {dataset['id']!r}의 제목·한계·항목에 한국어, 영어, 아랍어가 모두 필요합니다."
         fields_of[dataset["id"]] = fields
     if not fields_of:
         return "데이터셋이 하나 이상 필요합니다."

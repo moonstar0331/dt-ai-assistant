@@ -1,0 +1,90 @@
+# table	ko	en	ar
+ncdt.RCMC_ProjectsBoundaryRetouchas	RCMC 프로젝트 경계 보정	RCMC project boundary retouch	تعديل حدود مشاريع RCMC
+ncdt.aaGovernorateS	주(州) 경계	Governorate boundaries	حدود المحافظات
+ncdt.aaRegionS	지역 경계	Region boundaries	حدود المناطق
+ncdt.bbMunicipalityS	지자체 경계	Municipality boundaries	حدود البلديات
+ncdt.bbistrictS	행정구 경계	District boundaries	حدود الأحياء
+ncdt.ksa_amana	아마나(광역 시청) 목록	Amana (regional municipality) list	قائمة الأمانات
+ncdt.raDistrictS	행정구 경계(RA)	District boundaries (RA)	حدود الأحياء (RA)
+ncdt.raMunicipalityS	지자체 경계(RA)	Municipality boundaries (RA)	حدود البلديات (RA)
+ncdt.cpSubDivisionParcelS	구획 필지	Subdivision parcels	قطع التقسيم
+ncdt.lmAgriculturalFaciltitiesP	농업 시설 토지 이용	Agricultural facilities land use	استخدام الأرض للمنشآت الزراعية
+ncdt.lmCommercialServicesP	상업 서비스 토지 이용	Commercial services land use	استخدام الأرض للخدمات التجارية
+ncdt.lmCulturalServicesP	문화 서비스 토지 이용	Cultural services land use	استخدام الأرض للخدمات الثقافية
+ncdt.lmEducationalServicesP	교육 서비스 토지 이용	Educational services land use	استخدام الأرض للخدمات التعليمية
+ncdt.lmGovernmentalServicesP	공공 서비스 토지 이용	Governmental services land use	استخدام الأرض للخدمات الحكومية
+ncdt.lmHealthServicesP	보건 서비스 토지 이용	Health services land use	استخدام الأرض للخدمات الصحية
+ncdt.lmManufacturingServicesP	제조 서비스 토지 이용	Manufacturing services land use	استخدام الأرض للخدمات الصناعية
+ncdt.lmMunicipalityServicesP	지자체 서비스 토지 이용	Municipality services land use	استخدام الأرض للخدمات البلدية
+ncdt.lmParksAndRecreationP	공원·휴양 토지 이용	Parks and recreation land use	استخدام الأرض للحدائق والترفيه
+ncdt.lmPublicFaciltitiesP	공공 시설 토지 이용	Public facilities land use	استخدام الأرض للمرافق العامة
+ncdt.lmReligiousServicesP	종교 서비스 토지 이용	Religious services land use	استخدام الأرض للخدمات الدينية
+ncdt.lmResidentialServicesP	주거 서비스 토지 이용	Residential services land use	استخدام الأرض للخدمات السكنية
+ncdt.lmSocialServicesP	사회 서비스 토지 이용	Social services land use	استخدام الأرض للخدمات الاجتماعية
+ncdt.lmSportServicesP	체육 서비스 토지 이용	Sport services land use	استخدام الأرض للخدمات الرياضية
+ncdt.lmTouristFaciltitiesP	관광 시설 토지 이용	Tourist facilities land use	استخدام الأرض للمرافق السياحية
+ncdt.highway_access_monitoring	고속도로 출입 모니터링	Highway access monitoring	مراقبة الدخول إلى الطريق السريع
+ncdt.highway_asphalt_surface	고속도로 아스팔트 노면	Highway asphalt surface	سطح الأسفلت في الطريق السريع
+ncdt.highway_barrier	고속도로 방호벽	Highway barriers	حواجز الطريق السريع
+ncdt.highway_building	고속도로 건축물	Highway buildings	مباني الطريق السريع
+ncdt.highway_curb	고속도로 연석	Highway curbs	أحجار الرصيف في الطريق السريع
+ncdt.highway_green_area	고속도로 녹지	Highway green areas	المساحات الخضراء في الطريق السريع
+ncdt.highway_lighting	고속도로 조명	Highway lighting	إنارة الطريق السريع
+ncdt.highway_parking	고속도로 주차	Highway parking	مواقف الطريق السريع
+ncdt.highway_pavement	고속도로 포장	Highway pavement	رصف الطريق السريع
+ncdt.highway_pedestrian_crossing	고속도로 보행자 횡단	Highway pedestrian crossings	معابر المشاة في الطريق السريع
+ncdt.highway_public_realm	고속도로 공공 공간	Highway public realm	الفضاء العام في الطريق السريع
+ncdt.highway_road_centerline	고속도로 중심선	Highway road centerline	خط منتصف الطريق السريع
+ncdt.highway_road_marking	고속도로 노면 표시	Highway road markings	علامات الطريق السريع
+ncdt.highway_sand	고속도로 모래 구간	Highway sand areas	مناطق الرمال في الطريق السريع
+ncdt.highway_street_furniture	고속도로 도로 시설물	Highway street furniture	أثاث الطريق السريع
+ncdt.highway_tree	고속도로 수목	Highway trees	أشجار الطريق السريع
+ncdt.highway_utility_assets	고속도로 공공 설비	Highway utility assets	أصول المرافق في الطريق السريع
+ncdt.highway_zebra_crossing	고속도로 횡단보도	Highway zebra crossings	معابر الحمار الوحشي في الطريق السريع
+ncdt.roadgraph_en	도로 그래프(영문)	Road graph (English)	الرسم البياني للطرق (إنجليزي)
+ncdt.BuildingHight	건물 높이	Building height	ارتفاع المباني
+ncdt.buBuildingFootPrintS	건물 외곽선	Building footprints	بصمات المباني
+ncdt.building_info_jeddah	건물 정보(제다)	Building information (Jeddah)	معلومات المباني (جدة)
+ncdt.building_info_madinah	건물 정보(마디나)	Building information (Madinah)	معلومات المباني (المدينة المنورة)
+ncdt.building_info_madinah_new	건물 정보(마디나 신규)	Building information (Madinah, new)	معلومات المباني (المدينة المنورة، جديد)
+ncdt.building_info_makkah	건물 정보(메카)	Building information (Makkah)	معلومات المباني (مكة المكرمة)
+ncdt.buildinginfo	건물 정보	Building information	معلومات المباني
+ncdt.house_en	주택(영문)	Houses (English)	المساكن (إنجليزي)
+ncdt.ksa_building_lod_path	건물 LOD 경로	Building LOD paths	مسارات مستوى التفاصيل للمباني
+ncdt.lcBaladyBuildinglicenseP	발라디 건축 허가	Balady building licenses	رخص البناء في بلدي
+ncdt.lcBaladyBuildinglicenseP_260121	발라디 건축 허가(2026-01-21본)	Balady building licenses (2026-01-21 copy)	رخص البناء في بلدي (نسخة 2026-01-21)
+ncdt.lcBaladyKrokyLicenseS	발라디 크로키 허가	Balady kroki licenses	رخص الكروكي في بلدي
+ncdt.population_grid	인구 격자	Population grid	شبكة السكان
+ncdt.asset_park	공원	Parks	الحدائق
+ncdt.asset_park_buffer_car_noplan	공원 차량 접근권 버퍼(비계획)	Park car-access buffer (unplanned)	نطاق وصول السيارات إلى الحدائق (غير مخطط)
+ncdt.asset_park_buffer_car_plan	공원 차량 접근권 버퍼(계획)	Park car-access buffer (planned)	نطاق وصول السيارات إلى الحدائق (مخطط)
+ncdt.asset_park_buffer_walk_noplan	공원 보행 접근권 버퍼(비계획)	Park walking-access buffer (unplanned)	نطاق وصول المشاة إلى الحدائق (غير مخطط)
+ncdt.asset_park_buffer_walk_plan	공원 보행 접근권 버퍼(계획)	Park walking-access buffer (planned)	نطاق وصول المشاة إلى الحدائق (مخطط)
+ncdt.asset_park_car_noplan	공원 차량 접근성 분석(비계획)	Park car-access analysis (unplanned)	تحليل وصول السيارات إلى الحدائق (غير مخطط)
+ncdt.asset_park_car_plan	공원 차량 접근성 분석(계획)	Park car-access analysis (planned)	تحليل وصول السيارات إلى الحدائق (مخطط)
+ncdt.asset_park_facility_info	공원 시설 정보	Park facility information	معلومات مرافق الحدائق
+ncdt.asset_park_walk_noplan	공원 보행 접근성 분석(비계획)	Park walking-access analysis (unplanned)	تحليل وصول المشاة إلى الحدائق (غير مخطط)
+ncdt.asset_park_walk_plan	공원 보행 접근성 분석(계획)	Park walking-access analysis (planned)	تحليل وصول المشاة إلى الحدائق (مخطط)
+ncdt.asset_hospital	병원	Hospitals	المستشفيات
+ncdt.asset_mosque	모스크	Mosques	المساجد
+ncdt.asset_school	학교	Schools	المدارس
+ncdt.ksa_library_save	라이브러리 저장 항목	Saved library items	عناصر المكتبة المحفوظة
+ncdt.ksa_mapserverfootprint	맵서버 건물 외곽선	Map server footprints	بصمات خادم الخرائط
+ncdt.ksa_mapserverkroki	맵서버 크로키	Map server kroki	كروكي خادم الخرائط
+ncdt.ksa_inspection_building_main_occupancy_code	점검 건물 주 점유 코드	Inspection main building occupancy codes	رموز الإشغال الرئيسي للمباني في التفتيش
+ncdt.ksa_inspection_construction_license_type_map	점검 건축 허가 유형 매핑	Inspection construction license type mapping	ربط أنواع رخص البناء في التفتيش
+ncdt.ksa_inspection_regulatory_code	점검 규제 코드	Inspection regulatory codes	الرموز التنظيمية للتفتيش
+ncdt.ksa_inspection_translation	점검 번역	Inspection translations	ترجمات التفتيش
+ncdt.ksa_inspection_violation_description_map	점검 위반 설명 매핑	Inspection violation description mapping	ربط أوصاف المخالفات في التفتيش
+ncdt.ncbm_final_match	NCBM 최종 매칭	NCBM final matching	المطابقة النهائية لـ NCBM
+ncdt.regulatory_information	규제 정보	Regulatory information	المعلومات التنظيمية
+ncdt.violation_description_map	위반 설명 매핑	Violation description mapping	ربط أوصاف المخالفات
+ncdt.vw_inspection_visits_urbimv	점검 방문 뷰(URBIMV)	Inspection visits view (URBIMV)	عرض زيارات التفتيش (URBIMV)
+ncdt.ksa_ncbm_batch_history	NCBM 배치 이력	NCBM batch history	سجل دفعات NCBM
+ncdt.ksa_ncbm_building_license_stats	NCBM 건축 허가 통계	NCBM building license statistics	إحصاءات رخص البناء في NCBM
+ncdt.ksa_ncbm_building_license_type_stats	NCBM 건축 허가 유형별 통계	NCBM building license type statistics	إحصاءات أنواع رخص البناء في NCBM
+ncdt.ksa_ncbm_building_municipality_stats	NCBM 지자체별 건물 통계	NCBM building statistics by municipality	إحصاءات المباني حسب البلدية في NCBM
+ncdt.ksa_ncbm_city_municipality_type_stats	NCBM 도시·지자체 유형별 통계	NCBM city and municipality type statistics	إحصاءات المدن وأنواع البلديات في NCBM
+ncdt.ksa_ncbm_license_stats	NCBM 허가 통계	NCBM license statistics	إحصاءات الرخص في NCBM
+ncdt.ksa_ncbm_municipality_code	NCBM 지자체 코드	NCBM municipality codes	رموز البلديات في NCBM
+ncdt.ksa_ncbm_zone_municipality_type_stats	NCBM 구역·지자체 유형별 통계	NCBM zone and municipality type statistics	إحصاءات المناطق وأنواع البلديات في NCBM

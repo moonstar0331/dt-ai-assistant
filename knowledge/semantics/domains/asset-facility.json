@@ -1,0 +1,1115 @@
+{
+  "version": 1,
+  "domain": "asset-facility",
+  "aliases": [
+    "병원",
+    "모스크",
+    "학교",
+    "hospital",
+    "hospitals",
+    "mosque",
+    "mosques",
+    "school",
+    "schools",
+    "المستشفيات",
+    "المساجد",
+    "المدارس"
+  ],
+  "datasets": [
+    {
+      "id": "asset-hospital",
+      "table": "ncdt.asset_hospital",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "병원",
+        "en": "Hospitals",
+        "ar": "المستشفيات"
+      },
+      "fields": {
+        "id": {
+          "ko": "ID",
+          "en": "ID",
+          "ar": "معرّف",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        },
+        "fid": {
+          "ko": "FID",
+          "en": "FID",
+          "ar": "FID",
+          "by": "name-rule"
+        },
+        "OBJECTID": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "LICENSENO": {
+          "ko": "허가 번호",
+          "en": "License number",
+          "ar": "رقم رخصة",
+          "by": "name-rule"
+        },
+        "XCOORDINAT": {
+          "ko": "X 좌표",
+          "en": "X coordinate",
+          "ar": "إحداثي X",
+          "by": "name-rule"
+        },
+        "YCOORDINAT": {
+          "ko": "Y 좌표",
+          "en": "Y coordinate",
+          "ar": "إحداثي Y",
+          "by": "name-rule"
+        },
+        "STREETCODE": {
+          "ko": "도로 코드",
+          "en": "Street code",
+          "ar": "رمز شارع",
+          "by": "name-rule"
+        },
+        "STREET_NAM": {
+          "ko": "도로 명칭",
+          "en": "Street name",
+          "ar": "اسم شارع",
+          "by": "name-rule"
+        },
+        "LICENSETYP": {
+          "ko": "허가 유형",
+          "en": "License type",
+          "ar": "نوع الرخصة",
+          "by": "name-rule"
+        },
+        "LICENSET_1": {
+          "ko": "허가 유형 1",
+          "en": "License type 1",
+          "ar": "نوع الرخصة 1",
+          "by": "name-rule"
+        },
+        "LICENSDATE": {
+          "ko": "허가 일자",
+          "en": "License date",
+          "ar": "تاريخ رخصة",
+          "by": "name-rule"
+        },
+        "SADAD_END_": {
+          "ko": "SADAD 종료",
+          "en": "SADAD end",
+          "ar": "نهاية سداد",
+          "by": "name-rule"
+        },
+        "OWNERNAME": {
+          "ko": "소유자 명칭",
+          "en": "Owner name",
+          "ar": "اسم مالك",
+          "by": "name-rule"
+        },
+        "OWNERID": {
+          "ko": "소유자 ID",
+          "en": "Owner ID",
+          "ar": "معرّف مالك",
+          "by": "name-rule"
+        },
+        "BUILDINGLI": {
+          "ko": "건축 허가",
+          "en": "Building license",
+          "ar": "رخصة البناء",
+          "by": "name-rule"
+        },
+        "ACTIVITY": {
+          "ko": "활동",
+          "en": "Activity",
+          "ar": "نشاط",
+          "by": "name-rule"
+        },
+        "ACTIVITY_D": {
+          "ko": "활동 설명",
+          "en": "Activity description",
+          "ar": "وصف نشاط",
+          "by": "name-rule"
+        },
+        "TRADENAME": {
+          "ko": "상호 명칭",
+          "en": "Trade name",
+          "ar": "اسم تجاري",
+          "by": "name-rule"
+        },
+        "PARCELNO": {
+          "ko": "필지 번호",
+          "en": "Parcel number",
+          "ar": "رقم قطعة",
+          "by": "name-rule"
+        },
+        "PLANENO": {
+          "ko": "계획 번호",
+          "en": "Plan number",
+          "ar": "رقم مخطط",
+          "by": "name-rule"
+        },
+        "DEEDID": {
+          "ko": "증서 ID",
+          "en": "Deed ID",
+          "ar": "معرّف صك",
+          "by": "name-rule"
+        },
+        "SHOPAREAME": {
+          "ko": "상점 면적",
+          "en": "Shop area",
+          "ar": "مساحة محل",
+          "by": "name-rule"
+        },
+        "BILLBOARDA": {
+          "ko": "광고판 면적",
+          "en": "Billboard area",
+          "ar": "مساحة لوحة إعلانية",
+          "by": "name-rule"
+        },
+        "SIGNBOARDA": {
+          "ko": "간판 게시판 면적",
+          "en": "Sign board area",
+          "ar": "مساحة لوحة لافتة",
+          "by": "name-rule"
+        },
+        "ISIC_NUMBE": {
+          "ko": "ISIC 번호",
+          "en": "ISIC number",
+          "ar": "رقم ISIC",
+          "by": "name-rule"
+        },
+        "ISIC_DESC": {
+          "ko": "ISIC 설명",
+          "en": "ISIC description",
+          "ar": "وصف ISIC",
+          "by": "name-rule"
+        },
+        "GROUP_ID": {
+          "ko": "그룹 ID",
+          "en": "Group ID",
+          "ar": "معرّف مجموعة",
+          "by": "name-rule"
+        },
+        "GROUP_NAME": {
+          "ko": "그룹 명칭",
+          "en": "Group name",
+          "ar": "اسم مجموعة",
+          "by": "name-rule"
+        },
+        "LICENSE_ST": {
+          "ko": "허가 상태",
+          "en": "License status",
+          "ar": "حالة رخصة",
+          "by": "name-rule"
+        },
+        "STATUS_ID": {
+          "ko": "상태 ID",
+          "en": "Status ID",
+          "ar": "معرّف حالة",
+          "by": "name-rule"
+        },
+        "GENDER": {
+          "ko": "성별",
+          "en": "Gender",
+          "ar": "جنس",
+          "by": "name-rule"
+        },
+        "ACTVITY_TY": {
+          "ko": "활동 유형",
+          "en": "Activity type",
+          "ar": "نوع نشاط",
+          "by": "name-rule"
+        },
+        "ACTVITY_WI": {
+          "ko": "활동 WI",
+          "en": "Activity WI",
+          "ar": "WI نشاط",
+          "by": "name-rule"
+        },
+        "ACTIVITY_C": {
+          "ko": "활동 코드",
+          "en": "Activity code",
+          "ar": "رمز نشاط",
+          "by": "name-rule"
+        },
+        "UPDATE_FLA": {
+          "ko": "갱신 여부",
+          "en": "Update flag",
+          "ar": "مؤشر تحديث",
+          "by": "name-rule"
+        },
+        "CREATED_US": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "CREATED_DA": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "LAST_EDITE": {
+          "ko": "최종 수정",
+          "en": "Last edited",
+          "ar": "تعديل آخر",
+          "by": "name-rule"
+        },
+        "LAST_EDI_1": {
+          "ko": "최종 수정 1",
+          "en": "Last edited 1",
+          "ar": "تعديل آخر 1",
+          "by": "name-rule"
+        },
+        "SOURCECRS": {
+          "ko": "출처 좌표계",
+          "en": "Source coordinate reference system",
+          "ar": "نظام الإحداثيات مصدر",
+          "by": "name-rule"
+        },
+        "VALIDATION": {
+          "ko": "검증",
+          "en": "Validation",
+          "ar": "تحقق",
+          "by": "name-rule"
+        },
+        "WGS84_X": {
+          "ko": "WGS84 X",
+          "en": "WGS84 X",
+          "ar": "X WGS84",
+          "by": "name-rule"
+        },
+        "WGS84_Y": {
+          "ko": "WGS84 Y",
+          "en": "WGS84 Y",
+          "ar": "Y WGS84",
+          "by": "name-rule"
+        },
+        "OWNERMOBIL": {
+          "ko": "소유자 휴대폰",
+          "en": "Owner mobile",
+          "ar": "جوال مالك",
+          "by": "name-rule"
+        },
+        "AGENTNAME": {
+          "ko": "대리인 명칭",
+          "en": "Agent name",
+          "ar": "اسم وكيل",
+          "by": "name-rule"
+        },
+        "AGENTID": {
+          "ko": "대리인 ID",
+          "en": "Agent ID",
+          "ar": "معرّف الوكيل",
+          "by": "name-rule"
+        },
+        "AGENTMOBIL": {
+          "ko": "대리인 휴대폰",
+          "en": "Agent mobile",
+          "ar": "جوال وكيل",
+          "by": "name-rule"
+        },
+        "OWNER_TYPE": {
+          "ko": "소유자 유형",
+          "en": "Owner type",
+          "ar": "نوع مالك",
+          "by": "name-rule"
+        },
+        "C_TYPE_NAM": {
+          "ko": "C 유형 명칭",
+          "en": "C type name",
+          "ar": "اسم نوع C",
+          "by": "name-rule"
+        },
+        "PRIORITYAR": {
+          "ko": "우선 아랍어",
+          "en": "Priority Arabic",
+          "ar": "أولوية بالعربية",
+          "by": "name-rule"
+        },
+        "FINANTIAL_": {
+          "ko": "재정",
+          "en": "Financial",
+          "ar": "مالي",
+          "by": "name-rule"
+        },
+        "UUID": {
+          "ko": "UUID",
+          "en": "UUID",
+          "ar": "UUID",
+          "by": "name-rule"
+        },
+        "REQ_ID": {
+          "ko": "요청 ID",
+          "en": "Request ID",
+          "ar": "معرّف طلب",
+          "by": "name-rule"
+        },
+        "REQ_STATUS": {
+          "ko": "요청 상태",
+          "en": "Request status",
+          "ar": "حالة طلب",
+          "by": "name-rule"
+        },
+        "REQ_STAT_1": {
+          "ko": "요청 상태 1",
+          "en": "Request status 1",
+          "ar": "حالة طلب 1",
+          "by": "name-rule"
+        },
+        "REQ_TYPE_I": {
+          "ko": "요청 유형 ID",
+          "en": "Request type ID",
+          "ar": "معرّف نوع طلب",
+          "by": "name-rule"
+        },
+        "REQ_TYPE_N": {
+          "ko": "요청 유형 명칭",
+          "en": "Request type name",
+          "ar": "اسم نوع طلب",
+          "by": "name-rule"
+        },
+        "REQ_ENTRY_": {
+          "ko": "요청 입력",
+          "en": "Request entry",
+          "ar": "إدخال طلب",
+          "by": "name-rule"
+        },
+        "REQ_ENTR_1": {
+          "ko": "요청 입력 1",
+          "en": "Request entry 1",
+          "ar": "إدخال طلب 1",
+          "by": "name-rule"
+        },
+        "PRIORITY_1": {
+          "ko": "우선 1",
+          "en": "Priority 1",
+          "ar": "أولوية 1",
+          "by": "name-rule"
+        },
+        "REGION_ID": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "AMANA_ID": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "GOVERNORAT": {
+          "ko": "주(州)",
+          "en": "Governorate",
+          "ar": "محافظة",
+          "by": "name-rule"
+        },
+        "MUNICIPALI": {
+          "ko": "지자체",
+          "en": "Municipality",
+          "ar": "بلدية",
+          "by": "name-rule"
+        },
+        "SUBMUNICIP": {
+          "ko": "하위 지자체",
+          "en": "Sub-municipality",
+          "ar": "بلدية فرعية",
+          "by": "name-rule"
+        },
+        "DISTRICT_I": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "CITY_ID": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "AMANABALAD": {
+          "ko": "아마나 발라드",
+          "en": "Amana Balad",
+          "ar": "بلد أمانة",
+          "by": "name-rule"
+        },
+        "MUNICIPA_1": {
+          "ko": "지자체 1",
+          "en": "Municipality 1",
+          "ar": "بلدية 1",
+          "by": "name-rule"
+        },
+        "DISTRICTBA": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "SUNDAY": {
+          "ko": "일요일",
+          "en": "Sunday",
+          "ar": "الأحد",
+          "by": "name-rule"
+        },
+        "MONDAY": {
+          "ko": "월요일",
+          "en": "Monday",
+          "ar": "الاثنين",
+          "by": "name-rule"
+        },
+        "TUESDAY": {
+          "ko": "화요일",
+          "en": "Tuesday",
+          "ar": "الثلاثاء",
+          "by": "name-rule"
+        },
+        "WEDNESDAY": {
+          "ko": "수요일",
+          "en": "Wednesday",
+          "ar": "الأربعاء",
+          "by": "name-rule"
+        },
+        "THURSDAY": {
+          "ko": "목요일",
+          "en": "Thursday",
+          "ar": "الخميس",
+          "by": "name-rule"
+        },
+        "FRIDAY": {
+          "ko": "금요일",
+          "en": "Friday",
+          "ar": "الجمعة",
+          "by": "name-rule"
+        },
+        "SATURDAY": {
+          "ko": "토요일",
+          "en": "Saturday",
+          "ar": "السبت",
+          "by": "name-rule"
+        },
+        "RATE": {
+          "ko": "비율",
+          "en": "Rate",
+          "ar": "معدل",
+          "by": "name-rule"
+        },
+        "OPENSTATUS": {
+          "ko": "개방 상태",
+          "en": "Open status",
+          "ar": "حالة مفتوح",
+          "by": "name-rule"
+        },
+        "REVIEW": {
+          "ko": "리뷰",
+          "en": "Review",
+          "ar": "مراجعة",
+          "by": "name-rule"
+        },
+        "PLACEGUID": {
+          "ko": "장소 GUID",
+          "en": "Place GUID",
+          "ar": "GUID مكان",
+          "by": "name-rule"
+        },
+        "GLOBALID": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "amanacode": {
+          "ko": "아마나 코드",
+          "en": "Amana code",
+          "ar": "رمز أمانة",
+          "by": "name-rule"
+        },
+        "height": {
+          "ko": "높이",
+          "en": "Height",
+          "ar": "ارتفاع",
+          "by": "name-rule"
+        },
+        "build_year": {
+          "ko": "건축 연도",
+          "en": "Build year",
+          "ar": "سنة بناء",
+          "by": "name-rule"
+        },
+        "build_age": {
+          "ko": "건축 연령",
+          "en": "Build age",
+          "ar": "عمر بناء",
+          "by": "name-rule"
+        },
+        "originalla": {
+          "ko": "ORIGINALLA",
+          "en": "ORIGINALLA",
+          "ar": "ORIGINALLA",
+          "by": "name-rule"
+        },
+        "classification": {
+          "ko": "자산 분류",
+          "en": "Asset classification",
+          "ar": "تصنيف الأصل",
+          "by": "comment"
+        },
+        "grade": {
+          "ko": "자산 등급",
+          "en": "Asset grade",
+          "ar": "درجة الأصل",
+          "by": "comment"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "asset-mosque",
+      "table": "ncdt.asset_mosque",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "모스크",
+        "en": "Mosques",
+        "ar": "المساجد"
+      },
+      "fields": {
+        "id": {
+          "ko": "ID",
+          "en": "ID",
+          "ar": "معرّف",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        },
+        "fid": {
+          "ko": "FID",
+          "en": "FID",
+          "ar": "FID",
+          "by": "name-rule"
+        },
+        "OBJECTID": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "DATASOURCE": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "DESCRIPTIO": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "REGION_ID": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "AMANA_ID": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "GOVERNORAT": {
+          "ko": "주(州)",
+          "en": "Governorate",
+          "ar": "محافظة",
+          "by": "name-rule"
+        },
+        "MUNICIPALI": {
+          "ko": "지자체",
+          "en": "Municipality",
+          "ar": "بلدية",
+          "by": "name-rule"
+        },
+        "DISTRICT_I": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIO": {
+          "ko": "구획",
+          "en": "Subdivision",
+          "ar": "تقسيم",
+          "by": "name-rule"
+        },
+        "BLOCK_ID": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "PARCEL_ID": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "RELIGIOUSS": {
+          "ko": "종교 서비스",
+          "en": "Religious services",
+          "ar": "خدمات دينية",
+          "by": "name-rule"
+        },
+        "RELIGIOU_1": {
+          "ko": "종교 서비스 1",
+          "en": "Religious services 1",
+          "ar": "خدمات دينية 1",
+          "by": "name-rule"
+        },
+        "RELIGIOU_2": {
+          "ko": "종교 서비스 2",
+          "en": "Religious services 2",
+          "ar": "خدمات دينية 2",
+          "by": "name-rule"
+        },
+        "BUILTAREA": {
+          "ko": "건축 면적",
+          "en": "Built area",
+          "ar": "مساحة مبني",
+          "by": "name-rule"
+        },
+        "SERVICESTY": {
+          "ko": "서비스 유형",
+          "en": "Services type",
+          "ar": "نوع خدمات",
+          "by": "name-rule"
+        },
+        "GLOBALID": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "DATAOWNER": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "CREATED_US": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "CREATED_DA": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "LAST_EDITE": {
+          "ko": "최종 수정",
+          "en": "Last edited",
+          "ar": "تعديل آخر",
+          "by": "name-rule"
+        },
+        "LAST_EDI_1": {
+          "ko": "최종 수정 1",
+          "en": "Last edited 1",
+          "ar": "تعديل آخر 1",
+          "by": "name-rule"
+        },
+        "AMANATRACK": {
+          "ko": "아마나 추적",
+          "en": "Amana track",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "AMANABALAD": {
+          "ko": "아마나 발라드",
+          "en": "Amana Balad",
+          "ar": "بلد أمانة",
+          "by": "name-rule"
+        },
+        "MUNICIPA_1": {
+          "ko": "지자체 1",
+          "en": "Municipality 1",
+          "ar": "بلدية 1",
+          "by": "name-rule"
+        },
+        "DISTRICTBA": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "TEMPORARYS": {
+          "ko": "임시 대피소",
+          "en": "Temporary shelters",
+          "ar": "ملاجئ مؤقت",
+          "by": "name-rule"
+        },
+        "RELIGIOU_3": {
+          "ko": "종교 서비스 3",
+          "en": "Religious services 3",
+          "ar": "خدمات دينية 3",
+          "by": "name-rule"
+        },
+        "SUBMUNICIP": {
+          "ko": "하위 지자체",
+          "en": "Sub-municipality",
+          "ar": "بلدية فرعية",
+          "by": "name-rule"
+        },
+        "CITY_ID": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "UUID": {
+          "ko": "UUID",
+          "en": "UUID",
+          "ar": "UUID",
+          "by": "name-rule"
+        },
+        "amanacode": {
+          "ko": "아마나 코드",
+          "en": "Amana code",
+          "ar": "رمز أمانة",
+          "by": "name-rule"
+        },
+        "height": {
+          "ko": "높이",
+          "en": "Height",
+          "ar": "ارتفاع",
+          "by": "name-rule"
+        },
+        "build_year": {
+          "ko": "건축 연도",
+          "en": "Build year",
+          "ar": "سنة بناء",
+          "by": "name-rule"
+        },
+        "build_age": {
+          "ko": "건축 연령",
+          "en": "Build age",
+          "ar": "عمر بناء",
+          "by": "name-rule"
+        },
+        "originalla": {
+          "ko": "ORIGINALLA",
+          "en": "ORIGINALLA",
+          "ar": "ORIGINALLA",
+          "by": "name-rule"
+        },
+        "classification": {
+          "ko": "자산 분류",
+          "en": "Asset classification",
+          "ar": "تصنيف الأصل",
+          "by": "comment"
+        },
+        "grade": {
+          "ko": "자산 등급",
+          "en": "Asset grade",
+          "ar": "درجة الأصل",
+          "by": "comment"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "asset-school",
+      "table": "ncdt.asset_school",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "학교",
+        "en": "Schools",
+        "ar": "المدارس"
+      },
+      "fields": {
+        "id": {
+          "ko": "ID",
+          "en": "ID",
+          "ar": "معرّف",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        },
+        "fid": {
+          "ko": "FID",
+          "en": "FID",
+          "ar": "FID",
+          "by": "name-rule"
+        },
+        "OBJECTID": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "ID": {
+          "ko": "ID",
+          "en": "ID",
+          "ar": "معرّف",
+          "by": "name-rule"
+        },
+        "NAME": {
+          "ko": "명칭",
+          "en": "Name",
+          "ar": "اسم",
+          "by": "name-rule"
+        },
+        "URL": {
+          "ko": "URL",
+          "en": "URL",
+          "ar": "رابط",
+          "by": "name-rule"
+        },
+        "RATE": {
+          "ko": "비율",
+          "en": "Rate",
+          "ar": "معدل",
+          "by": "name-rule"
+        },
+        "REVIEWS": {
+          "ko": "리뷰",
+          "en": "Reviews",
+          "ar": "مراجعات",
+          "by": "name-rule"
+        },
+        "ADDRESS": {
+          "ko": "주소",
+          "en": "Address",
+          "ar": "عنوان",
+          "by": "name-rule"
+        },
+        "PLACE_TYPE": {
+          "ko": "장소 유형",
+          "en": "Place type",
+          "ar": "نوع مكان",
+          "by": "name-rule"
+        },
+        "PLACE_ID": {
+          "ko": "장소 ID",
+          "en": "Place ID",
+          "ar": "معرّف مكان",
+          "by": "name-rule"
+        },
+        "TEXT": {
+          "ko": "텍스트",
+          "en": "Text",
+          "ar": "نص",
+          "by": "name-rule"
+        },
+        "PID": {
+          "ko": "PID",
+          "en": "PID",
+          "ar": "PID",
+          "by": "name-rule"
+        },
+        "STATUS": {
+          "ko": "상태",
+          "en": "Status",
+          "ar": "حالة",
+          "by": "name-rule"
+        },
+        "LAT": {
+          "ko": "위도",
+          "en": "Latitude",
+          "ar": "خط العرض",
+          "by": "name-rule"
+        },
+        "LNG": {
+          "ko": "경도",
+          "en": "Longitude",
+          "ar": "خط الطول",
+          "by": "name-rule"
+        },
+        "ENGLISH": {
+          "ko": "영어",
+          "en": "English",
+          "ar": "الإنجليزية",
+          "by": "name-rule"
+        },
+        "LANG": {
+          "ko": "언어",
+          "en": "Language",
+          "ar": "لغة",
+          "by": "name-rule"
+        },
+        "ARABIC": {
+          "ko": "아랍어",
+          "en": "Arabic",
+          "ar": "العربية",
+          "by": "name-rule"
+        },
+        "REGION_ID": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "AMANA_ID": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "GOVERNORAT": {
+          "ko": "주(州)",
+          "en": "Governorate",
+          "ar": "محافظة",
+          "by": "name-rule"
+        },
+        "MUNICIPALI": {
+          "ko": "지자체",
+          "en": "Municipality",
+          "ar": "بلدية",
+          "by": "name-rule"
+        },
+        "SUBMUNICIP": {
+          "ko": "하위 지자체",
+          "en": "Sub-municipality",
+          "ar": "بلدية فرعية",
+          "by": "name-rule"
+        },
+        "DISTRICT_I": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "CITY_ID": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "AMANABALAD": {
+          "ko": "아마나 발라드",
+          "en": "Amana Balad",
+          "ar": "بلد أمانة",
+          "by": "name-rule"
+        },
+        "MUNICIPA_1": {
+          "ko": "지자체 1",
+          "en": "Municipality 1",
+          "ar": "بلدية 1",
+          "by": "name-rule"
+        },
+        "DISTRICTBA": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "CREATED_US": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "CREATED_DA": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "LAST_EDITE": {
+          "ko": "최종 수정",
+          "en": "Last edited",
+          "ar": "تعديل آخر",
+          "by": "name-rule"
+        },
+        "LAST_EDI_1": {
+          "ko": "최종 수정 1",
+          "en": "Last edited 1",
+          "ar": "تعديل آخر 1",
+          "by": "name-rule"
+        },
+        "UUID": {
+          "ko": "UUID",
+          "en": "UUID",
+          "ar": "UUID",
+          "by": "name-rule"
+        },
+        "GLOBALID": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "amanacode": {
+          "ko": "아마나 코드",
+          "en": "Amana code",
+          "ar": "رمز أمانة",
+          "by": "name-rule"
+        },
+        "height": {
+          "ko": "높이",
+          "en": "Height",
+          "ar": "ارتفاع",
+          "by": "name-rule"
+        },
+        "build_year": {
+          "ko": "건축 연도",
+          "en": "Build year",
+          "ar": "سنة بناء",
+          "by": "name-rule"
+        },
+        "build_age": {
+          "ko": "건축 연령",
+          "en": "Build age",
+          "ar": "عمر بناء",
+          "by": "name-rule"
+        },
+        "originalla": {
+          "ko": "ORIGINALLA",
+          "en": "ORIGINALLA",
+          "ar": "ORIGINALLA",
+          "by": "name-rule"
+        },
+        "classification": {
+          "ko": "자산 분류",
+          "en": "Asset classification",
+          "ar": "تصنيف الأصل",
+          "by": "comment"
+        },
+        "grade": {
+          "ko": "자산 등급",
+          "en": "Asset grade",
+          "ar": "درجة الأصل",
+          "by": "comment"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    }
+  ]
+}

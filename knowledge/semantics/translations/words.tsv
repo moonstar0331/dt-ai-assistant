@@ -1,0 +1,512 @@
+# word	ko	en	ar	(tail)
+id	ID	ID	معرّف
+code	코드	code	رمز
+name	명칭	name	اسم
+number	번호	number	رقم
+no	번호	number	رقم
+num	번호	number	رقم
+type	유형	type	نوع
+status	상태	status	حالة
+date	일자	date	تاريخ
+time	시각	time	وقت
+area	면적	area	مساحة
+length	길이	length	طول
+len	길이	length	طول
+leng	길이	length	طول
+height	높이	height	ارتفاع
+hight	높이	height	ارتفاع
+width	폭	width	عرض
+count	건수	count	عدد
+cnt	수	count	عدد
+qty	수량	quantity	كمية
+description	설명	description	وصف
+desc	설명	description	وصف
+descriptio	설명	description	وصف
+user	사용자	user	مستخدم
+created	생성	created	إنشاء
+edited	수정	edited	تعديل
+edite	수정	edited	تعديل
+last	최종	last	آخر
+updated	갱신	updated	تحديث
+update	갱신	update	تحديث
+flag	여부	flag	مؤشر
+geom	형상	geometry	شكل هندسي
+shape	형상	shape	شكل
+global	전역	global	عام
+unified	통합	unified	موحد
+unq	고유	unique	فريد
+unique	고유	unique	فريد
+park	공원	park	حديقة
+parks	공원	parks	حدائق
+and	및	and	و
+recreation	휴양	recreation	ترفيه
+parksandrecreation	공원·휴양	parks and recreation	حدائق وترفيه
+agriculturalfaciltities	농업 시설	agricultural facilities	منشآت زراعية
+agriculturalfaciltitied	농업 시설	agricultural facilities	منشآت زراعية
+commercialservices	상업 서비스	commercial services	خدمات تجارية
+culturalservices	문화 서비스	cultural services	خدمات ثقافية
+educationalservices	교육 서비스	educational services	خدمات تعليمية
+governmentalservices	공공 서비스	governmental services	خدمات حكومية
+healthservices	보건 서비스	health services	خدمات صحية
+manufacturingservices	제조 서비스	manufacturing services	خدمات صناعية
+municipalityservices	지자체 서비스	municipality services	خدمات بلدية
+religiousservices	종교 서비스	religious services	خدمات دينية
+residentialservices	주거 서비스	residential services	خدمات سكنية
+socialservices	사회 서비스	social services	خدمات اجتماعية
+sportservices	체육 서비스	sport services	خدمات رياضية
+publicfaciltities	공공 시설	public facilities	مرافق عامة
+publicfacilites	공공 시설	public facilities	مرافق عامة
+touristfaciltities	관광 시설	tourist facilities	مرافق سياحية
+services	서비스	services	خدمات
+service	서비스	service	خدمة
+ar	아랍어	Arabic	بالعربية	tail
+en	영어	English	بالإنجليزية	tail
+ko	한국어	Korean	بالكورية	tail
+kr	한국어	Korean	بالكورية	tail
+m	m	m	م	tail
+m2	㎡	m²	م²	tail
+deg	도	deg	درجة	tail
+region	지역	region	منطقة
+regions	지역	regions	مناطق
+governorate	주(州)	governorate	محافظة
+government	정부	government	حكومة
+governorat	주(州)	governorate	محافظة
+governme	주(州)	governorate	محافظة
+amana	아마나	Amana	أمانة
+ammana	아마나	Amana	أمانة
+baladi	발라디	Baladi	بلدي
+baladia	발라디야	Baladiya	بلدية
+municipality	지자체	municipality	بلدية
+municipali	지자체	municipality	بلدية
+municipa	지자체	municipality	بلدية
+submunicipality	하위 지자체	sub-municipality	بلدية فرعية
+submunicip	하위 지자체	sub-municipality	بلدية فرعية
+submunic	하위 지자체	sub-municipality	بلدية فرعية
+district	행정구	district	حي
+districts	행정구	districts	أحياء
+subdistrict	하위 행정구	sub-district	حي فرعي
+city	도시	city	مدينة
+sector	섹터	sector	قطاع
+zone	구역	zone	منطقة
+block	블록	block	بلوك
+blocked	차단	blocked	محظور
+parcel	필지	parcel	قطعة
+parcels	필지	parcels	قطع
+subdivision	구획	subdivision	تقسيم
+subdivisio	구획	subdivision	تقسيم
+plan	계획	plan	مخطط
+planned	계획	planned	مخطط له
+street	도로	street	شارع
+streets	도로	streets	شوارع
+road	도로	road	طريق
+roads	도로	roads	طرق
+centerline	중심선	centerline	خط المنتصف
+grid	격자	grid	شبكة
+edge	엣지	edge	حافة
+link	링크	link	رابط
+level	레벨	level	مستوى
+from	시작	from	من
+to	종료	to	إلى
+building	건물	building	مبنى
+buildings	건물	buildings	مباني
+built	건축	built	مبني
+footprint	건축 면적	footprint	بصمة
+license	허가	license	رخصة
+licensed	허가	licensed	مرخص
+licence	허가	licence	رخصة
+licens	허가	license	رخصة
+licensedate	허가일	license date	تاريخ الرخصة
+licensetyp	허가 유형	license type	نوع الرخصة
+licenset	허가 유형	license type	نوع الرخصة
+unlicensed	무허가	unlicensed	غير مرخص
+expiry	만료	expiry	انتهاء
+issue	발급	issue	إصدار
+approval	승인	approval	موافقة
+approved	승인	approved	معتمد
+is	여부	is	هل
+has	보유 여부	has	لديه
+owner	소유자	owner	مالك
+ownership	소유권	ownership	ملكية
+nationality	국적	nationality	جنسية
+gender	성별	gender	جنس
+email	이메일	email	بريد إلكتروني
+mobile	휴대폰	mobile	جوال
+phone	전화	phone	هاتف
+address	주소	address	عنوان
+agent	대리인	agent	وكيل
+agentid	대리인 ID	agent ID	معرّف الوكيل
+contract	계약	contract	عقد
+contractor	시공사	contractor	مقاول
+consultant	컨설턴트	consultant	استشاري
+project	프로젝트	project	مشروع
+period	기간	period	فترة
+maintenance	유지보수	maintenance	صيانة
+schedule	일정	schedule	جدول
+follow	후속 조치	follow-up	متابعة
+of	의	of	من
+classification	분류	classification	تصنيف
+class	분류	class	فئة
+category	범주	category	فئة
+categories	범주	categories	فئات
+group	그룹	group	مجموعة
+source	출처	source	مصدر
+data	데이터	data	بيانات
+dataowner	데이터 소유 기관	data owner	جهة مالكة للبيانات
+datasource	데이터 출처	data source	مصدر البيانات
+crs	좌표계	coordinate reference system	نظام الإحداثيات
+x	X	X	X
+y	Y	Y	Y
+z	Z	Z	Z
+lat	위도	latitude	خط العرض
+latitude	위도	latitude	خط العرض
+lng	경도	longitude	خط الطول
+longitude	경도	longitude	خط الطول
+coordinate	좌표	coordinate	إحداثي
+coordinat	좌표	coordinate	إحداثي
+easting	동향 좌표	easting	الإحداثي الشرقي
+northing	북향 좌표	northing	الإحداثي الشمالي
+elevation	고도	elevation	ارتفاع
+centroid	중심점	centroid	مركز ثقل
+center	중심	center	مركز
+point	점	point	نقطة
+wgs84	WGS84	WGS84	WGS84
+east	동측	east	شرق
+west	서측	west	غرب
+north	북측	north	شمال
+south	남측	south	جنوب
+boarder	경계	boundary	حد
+border	경계	boundary	حد
+setback	이격	setback	ارتداد
+direction	방향	direction	اتجاه
+span	길이	span	امتداد
+floors	층수	floors	طوابق
+floor	층	floor	طابق
+total	전체	total	إجمالي
+population	인구	population	سكان
+totalpopulation	총인구	total population	إجمالي السكان
+density	밀도	density	كثافة
+capacity	수용 인원	capacity	سعة
+invested	투자	invested	مستثمر
+official	공식	official	رسمي
+officiala	공식 면적	official area	المساحة الرسمية
+original	원본	original	أصلي
+priority	우선	priority	أولوية
+ratio	비율	ratio	نسبة
+rate	비율	rate	معدل
+percentage	비율	percentage	نسبة
+coverage	커버리지	coverage	تغطية
+value	값	value	قيمة
+weight	가중치	weight	وزن
+radius	반경	radius	نصف قطر
+distance	거리	distance	مسافة
+dist	거리	distance	مسافة
+attract	유인	attraction	جذب
+attrct	유인	attraction	جذب
+supply	공급	supply	عرض
+sply	공급	supply	عرض
+demand	수요	demand	طلب
+pop	인구	population	سكان
+gravity	중력 모형	gravity	جاذبية
+weak	취약	weak	ضعف
+factor	계수	factor	عامل
+weakfactor	취약 계수	weakness factor	عامل الضعف
+noplan	비계획	unplanned	غير مخطط
+car	차량	car	سيارة
+wk	보행	walking	مشي
+walk	보행	walk	مشي
+parking	주차	parking	مواقف
+slot	면	slot	موقف
+playground	놀이터	playground	ملعب أطفال
+playing	놀이	playing	لعب
+play	놀이	play	لعب
+equip	기구	equipment	معدات
+sports	체육	sports	رياضة
+fac	시설	facility	مرافق
+facility	시설	facility	مرفق
+facilities	시설	facilities	مرافق
+toilet	화장실	toilet	دورة مياه
+wc	화장실	WC	دورة مياه
+bench	벤치	bench	مقعد
+greenarea	녹지	green area	مساحة خضراء
+green	녹지	green	أخضر
+trees	수목	trees	أشجار
+tree	수목	tree	شجرة
+trash	쓰레기	trash	نفايات
+cans	통	cans	حاويات
+kids	어린이	kids	أطفال
+irrigation	관개	irrigation	ري
+system	시스템	system	نظام
+plantation	식재	plantation	زراعة
+fence	울타리	fence	سياج
+entrances	출입구	entrances	مداخل
+entrance	출입구	entrance	مدخل
+open	개방	open	مفتوح
+light	조명	light	إضاءة
+lighting	조명	lighting	إنارة
+staging	단계	staging	مراحل
+review	리뷰	review	مراجعة
+reviews	리뷰	reviews	مراجعات
+rating	평점	rating	تقييم
+grade	등급	grade	درجة
+caption	캡션	caption	تعليق
+text	텍스트	text	نص
+url	URL	URL	رابط
+uuid	UUID	UUID	UUID
+guid	GUID	GUID	GUID
+place	장소	place	مكان
+postal	우편	postal	بريدي
+post	우편	post	بريد
+index	번호	index	فهرس
+okato	OKATO	OKATO	OKATO
+oktmo	OKTMO	OKTMO	OKTMO
+monday	월요일	Monday	الاثنين
+tuesday	화요일	Tuesday	الثلاثاء
+wednesday	수요일	Wednesday	الأربعاء
+thursday	목요일	Thursday	الخميس
+friday	금요일	Friday	الجمعة
+saturday	토요일	Saturday	السبت
+sunday	일요일	Sunday	الأحد
+start	시작	start	بداية
+end	종료	end	نهاية
+activity	활동	activity	نشاط
+actvity	활동	activity	نشاط
+isic	ISIC	ISIC	ISIC
+inspection	점검	inspection	تفتيش
+inspector	검사관	inspector	مفتش
+visit	방문	visit	زيارة
+visits	방문	visits	زيارات
+violation	위반	violation	مخالفة
+violations	위반	violations	مخالفات
+regulatory	규제	regulatory	تنظيمي
+information	정보	information	معلومات
+translation	번역	translation	ترجمة
+occupancy	점유	occupancy	إشغال
+occupation	점유	occupation	إشغال
+main	주	main	رئيسي
+sub	세부	sub	فرعي
+subtype	세부 유형	subtype	نوع فرعي
+use	용도	use	استخدام
+used	사용	used	مستخدم
+landuse	토지 이용	land use	استخدام الأرض
+land	토지	land	أرض
+details	세부	details	تفاصيل
+purpose	용도	purpose	غرض
+resolved	해석 완료	resolved	محلول
+material	자재	material	مادة
+structure	구조	structure	هيكل
+condition	상태	condition	حالة
+finish	마감	finish	تشطيب
+electricity	전기	electricity	كهرباء
+electrical	전기	electrical	كهربائي
+water	상수	water	مياه
+sewer	하수	sewer	صرف
+wastewater	폐수	wastewater	مياه الصرف
+telecome	통신	telecom	اتصالات
+fire	소방	fire	حريق
+health	보건	health	صحة
+directorate	청	directorate	مديرية
+police	경찰	police	شرطة
+hospital	병원	hospital	مستشفى
+mosque	모스크	mosque	مسجد
+school	학교	school	مدرسة
+bed	병상	bed	سرير
+beds	병상	beds	أسرّة
+doctor	의사	doctor	طبيب
+nurses	간호사	nurses	ممرضات
+ambulance	구급차	ambulance	إسعاف
+intensive	집중	intensive	مركز
+care	치료	care	عناية
+rooms	실	rooms	غرف
+dead	사망	dead	متوفى
+vehicle	차량	vehicle	مركبة
+staff	직원	staff	موظفون
+supporting	지원	supporting	مساند
+workers	근로자	workers	عمال
+batch	배치	batch	دفعة
+history	이력	history	سجل
+stage	단계	stage	مرحلة
+keyword	키워드	keyword	كلمة مفتاحية
+glossary	용어집	glossary	مسرد
+lang	언어	language	لغة
+english	영어	English	الإنجليزية
+arabic	아랍어	Arabic	العربية
+rule	규칙	rule	قاعدة
+error	오류	error	خطأ
+message	메시지	message	رسالة
+entry	입력	entry	إدخال
+mode	방식	mode	وضع
+req	요청	request	طلب
+request	요청	request	طلب
+requestno	신청 번호	request number	رقم الطلب
+validation	검증	validation	تحقق
+asset	자산	asset	أصل
+img	이미지	image	صورة
+file	파일	file	ملف
+nm	이름	name	اسم
+base	기준	base	أساس
+top	상단	top	أعلى
+rotation	회전	rotation	دوران
+attributes	속성	attributes	خصائص
+attrs	속성	attributes	خصائص
+json	JSON	JSON	JSON
+feature	피처	feature	عنصر
+geometry	형상	geometry	شكل هندسي
+cad	CAD	CAD	CAD
+layer	레이어	layer	طبقة
+handle	핸들	handle	مقبض
+confidence	신뢰도	confidence	ثقة
+row	행	row	صف
+fid	FID	FID	FID
+object	객체	object	كائن
+objectid	객체 ID	object ID	معرّف الكائن
+dem	DEM	DEM	DEM
+dsm	DSM	DSM	DSM
+min	최소	minimum	أدنى
+max	최대	maximum	أقصى
+mean	평균	mean	متوسط
+tall	고층	tall	مرتفع
+sum	합계	sum	مجموع
+joined	결합	joined	مرتبط
+spatial	공간	spatial	مكاني
+not	아님	not	غير
+inside	내부	inside	داخل
+ksa	사우디	KSA	المملكة
+red	적색	red	أحمر
+in	내부	in	داخل
+out	외부	out	خارج
+key	키	key	مفتاح
+library	라이브러리	library	مكتبة
+save	저장	save	حفظ
+member	회원	member	عضو
+glb	GLB	GLB	GLB
+yn	여부	indicator	مؤشر
+del	삭제	deleted	محذوف
+legacy	레거시	legacy	قديم
+lod	LOD	LOD	LOD
+path	경로	path	مسار
+active	활성	active	نشط
+uri	URI	URI	URI
+syscode	시스템 코드	system code	رمز النظام
+detection	탐지	detection	كشف
+operations	운영	operations	عمليات
+table	테이블	table	جدول
+tables	테이블	tables	جداول
+quantities	수량	quantities	كميات
+policy	정책	policy	سياسة
+contractannualvalue	연간 계약 금액	annual contract value	القيمة السنوية للعقد
+
+month	월	month	شهر
+administration	행정	administration	إدارة
+apartments	아파트	apartments	شقق
+approvedby	승인자	approved by	الموافق
+asbuilt	준공	as-built	كما نُفذ
+remarks	비고	remarks	ملاحظات
+billboard	광고판	billboard	لوحة إعلانية
+board	게시판	board	لوحة
+sign	간판	sign	لافتة
+shop	상점	shop	محل
+build	건축	build	بناء
+age	연령	age	عمر
+year	연도	year	سنة
+buildingli	건축 허가	building license	رخصة البناء
+buildingpe	건축 허가	building permit	تصريح البناء
+conformable	적합	conformable	مطابق
+with	함께	with	مع
+enviroment	환경	environment	بيئة
+environment	환경	environment	بيئة
+construction	건설	construction	إنشاء
+const	건설	construction	إنشاء
+court	법원	court	محكمة
+called	호출	called	استدعاء
+hijri	히즈라력	Hijri	هجري
+operating	운영	operating	تشغيل
+registration	등록	registration	تسجيل
+working	작업	working	عمل
+deed	증서	deed	صك
+coefficient	계수	coefficient	معامل
+dis	거리	distance	مسافة
+draw	도면	drawing	رسم
+drawing	도면	drawing	رسم
+note	비고	note	ملاحظة
+cheak	확인	check	تحقق
+check	확인	check	تحقق
+checker	확인자	checker	مدقق
+defection	편차	deviation	انحراف
+financial	재정	financial	مالي
+finantial	재정	financial	مالي
+grass	잔디	grass	عشب
+grassarea	잔디 면적	grass area	مساحة العشب
+high	고	high	عالٍ
+house	주택	house	مسكن
+commercial	상업	commercial	تجاري
+there	존재	there	هناك
+kd	KD	KD	KD
+kroki	크로키	kroki	كروكي
+expired	만료	expired	منتهي
+licenced	허가	licensed	مرخص
+full	전체	full	كامل
+short	약식	short	مختصر
+mainaxis	주축	main axis	المحور الرئيسي
+axis	축	axis	محور
+mazaramana	MAZARAMANA	MAZARAMANA	MAZARAMANA
+measured	실측	measured	مقاس
+mortuary	영안실	mortuary	مشرحة
+nakhil	야자	palm	نخيل
+neigh	이웃	neighbor	جار
+old	이전	old	قديم
+property	부동산	property	عقار
+permit	허가	permit	تصريح
+pid	PID	PID	PID
+plaza	광장	plaza	ساحة
+ppt	PPT	PPT	PPT
+prominence	두드러짐	prominence	بروز
+rbndbck	RBNDBCK	RBNDBCK	RBNDBCK
+rbndstrght	RBNDSTRGHT	RBNDSTRGHT	RBNDSTRGHT
+real	실물	real	حقيقي
+estate	부동산	estate	عقار
+front	전면	front	أمام
+rear	후면	rear	خلف
+side	측면	side	جانب
+sadad	SADAD	SADAD	سداد
+seats	좌석	seats	مقاعد
+smart	스마트	smart	ذكي
+exists	존재	exists	موجود
+stadium	경기장	stadium	استاد
+store	매장	store	متجر
+part	부분	part	جزء
+supervision	감리	supervision	إشراف
+temporary	임시	temporary	مؤقت
+shelters	대피소	shelters	ملاجئ
+trade	상호	trade	تجاري
+unblock	차단 해제	unblock	رفع الحظر
+reason	사유	reason	سبب
+units	세대	units	وحدات
+uturn	유턴	U-turn	دوران للخلف
+wasel	와셀	Wasel	واصل
+rto	비율	ratio	نسبة
+track	추적	track	تتبع
+tracking	추적	tracking	تتبع
+balad	발라드	Balad	بلد
+gis	GIS	GIS	نظم المعلومات الجغرافية
+an	분석	analysis	تحليل
+bl	건축 허가	building license	رخصة البناء
+bi	건물 정보	building info	معلومات المبنى
+bf	건물 외곽선	building footprint	بصمة المبنى
+res	결과	result	نتيجة
+result	결과	result	نتيجة
+c	C	C	C
+wi	WI	WI	WI
+plying	놀이	playing	لعب
+originalla	ORIGINALLA	ORIGINALLA	ORIGINALLA
+uni	통합	unified	موحد
+religiou	종교 서비스	religious services	خدمات دينية
+religiouss	종교 서비스	religious services	خدمات دينية
+at	일시	at	في
+by	자	by	بواسطة
+wgs	WGS	WGS	WGS
+
+transfer	이전	transfer	نقل
+developed	개발	developed	مطوَّر
+restriction	제한	restriction	قيد
+mobil	휴대폰	mobile	جوال
+info	정보	info	معلومات

@@ -1,0 +1,236 @@
+Buildings inside the Red Zone(with license) (내부 적색 건물 수 (인가됨))	Number of licensed buildings inside the red zone	عدد المباني المرخصة داخل المنطقة الحمراء
+Buildings outside the Red Zone (외부 적색 건물 수)	Number of buildings outside the red zone	عدد المباني خارج المنطقة الحمراء
+Buildings with license 인가된 건물 수	Number of licensed buildings	عدد المباني المرخصة
+Buildings without license 미인가 건물 수	Number of unlicensed buildings	عدد المباني غير المرخصة
+Builidngs inside the Red Zone(without license) 내부 적색 건물 수 (미인가)	Number of unlicensed buildings inside the red zone	عدد المباني غير المرخصة داخل المنطقة الحمراء
+GLB URL	GLB URL	رابط ملف GLB
+GLB파일명	GLB file name	اسم ملف GLB
+LOD 경로	LOD path	مسار مستوى التفاصيل (LOD)
+LOD 경로 테이블	LOD path table	جدول مسارات مستوى التفاصيل (LOD)
+LOD 분류	LOD category	فئة مستوى التفاصيل (LOD)
+LOD 서비스 이름	LOD service name	اسم خدمة مستوى التفاصيل (LOD)
+WGS84 경도	WGS84 longitude	خط الطول WGS84
+WGS84 위도	WGS84 latitude	خط العرض WGS84
+construction_license 매핑	Construction license mapping	ربط رخص البناء
+flyto 중심점, LOD 중심 좌표	Fly-to center point, LOD center coordinates	نقطة مركز الانتقال السريع وإحداثيات مركز مستوى التفاصيل (LOD)
+geoserver param	GeoServer parameter	معلمة GeoServer
+감리사무소 ID	Supervision office ID	معرّف مكتب الإشراف
+감리사무소 명칭	Supervision office name	اسم مكتب الإشراف
+감리사무소 연락처	Supervision office contact number	رقم التواصل لمكتب الإشراف
+감리사무소 이메일	Supervision office email	البريد الإلكتروني لمكتب الإشراف
+객체 ID	Object ID	معرّف الكائن
+건물 LOD 경로 고유 식별자	Unique identifier of the building LOD path	المعرّف الفريد لمسار مستوى التفاصيل للمبنى
+건물 높이	Building height	ارتفاع المبنى
+건물 높이 (m)	Building height (m)	ارتفاع المبنى (م)
+건물 높이 최대값 (m)	Maximum building height (m)	أقصى ارتفاع للمبنى (م)
+건물 높이 최소값 (m)	Minimum building height (m)	أدنى ارتفاع للمبنى (م)
+건물 높이 평균값 (m)	Mean building height (m)	متوسط ارتفاع المبنى (م)
+건물 설명 코드	Building description code	رمز وصف المبنى
+건물 주소	Building address	عنوان المبنى
+건설 알림 단계 ID	Construction notice stage ID	معرّف مرحلة إشعار البناء
+건설 알림 단계 설명	Construction notice stage description	وصف مرحلة إشعار البناء
+건축 면적	Building area	مساحة البناء
+건축 허가 번호	Building permit number	رقم رخصة البناء
+건축 허가 유형	Building permit type	نوع رخصة البناء
+건폐율 (%)	Building coverage ratio (%)	نسبة البناء (%)
+검사 케이스 ID	Inspection case ID	معرّف حالة التفتيش
+경도	Longitude	خط الطول
+경도 (X)	Longitude (X)	خط الطول (X)
+계획 번호	Plan number	رقم المخطط
+고층 영역 면적 (㎡)	High-rise area (m²)	مساحة الجزء المرتفع (م²)
+공간 정보 (위치 정보, multipoint)	Spatial information (location, multipoint)	المعلومات المكانية (الموقع، نقاط متعددة)
+공간정보	Spatial information	المعلومات المكانية
+구역 ID	Zone ID	معرّف المنطقة
+구역 이름	Zone name	اسم المنطقة
+구획도 번호	Subdivision plan number	رقم مخطط التقسيم
+국적 코드	Nationality code	رمز الجنسية
+국적명 (예: سعودي = 사우디 국민)	Nationality name (e.g., سعودي = Saudi national)	اسم الجنسية (مثال: سعودي)
+기초 데이터	Basic data	البيانات الأساسية
+기타 구분 타입 (예: 'balady')	Other classification type (e.g., 'balady')	نوع التصنيف الآخر (مثال: 'balady')
+남측 경계 설명	South boundary description	وصف الحد الجنوبي
+남측 경계 정보	South boundary information	معلومات الحد الجنوبي
+남측 길이	South side length	طول الجهة الجنوبية
+남측 길이 (m)	South side length (m)	طول الجهة الجنوبية (م)
+남측 이격 거리	South setback distance	مسافة الارتداد الجنوبي
+남측 이격 방향	South setback direction	اتجاه الارتداد الجنوبي
+다음 점검 예정일	Next scheduled inspection date	تاريخ التفتيش القادم المقرر
+단계 번호	Stage number	رقم المرحلة
+단열 유리 성능 값	Insulating glass performance value	قيمة أداء الزجاج العازل
+단열 유리 종류	Insulating glass type	نوع الزجاج العازل
+담장/벽체 유형	Fence/wall type	نوع السور/الجدار
+데이터 소유 기관	Data owner organization	الجهة المالكة للبيانات
+도형 정보 (공간 정보, 멀티폴리곤 EPSG:4326)	Geometry (spatial information, multipolygon, EPSG:4326)	الشكل الهندسي (معلومات مكانية، مضلعات متعددة، EPSG:4326)
+동측 경계 설명	East boundary description	وصف الحد الشرقي
+동측 경계 정보	East boundary information	معلومات الحد الشرقي
+동측 길이	East side length	طول الجهة الشرقية
+동측 길이 (m)	East side length (m)	طول الجهة الشرقية (م)
+동측 이격 거리	East setback distance	مسافة الارتداد الشرقي
+동측 이격 방향	East setback direction	اتجاه الارتداد الشرقي
+둘레 길이 (m)	Perimeter length (m)	طول المحيط (م)
+등록 방식 설명 (예: APPLICATION)	Entry method description (e.g., APPLICATION)	وصف طريقة التسجيل (مثال: APPLICATION)
+등록 방식 코드	Entry method code	رمز طريقة التسجيل
+라이브러리 저장 항목	Library save item	عنصر محفوظ في المكتبة
+라이브러리ID	Library ID	معرّف المكتبة
+라이브러리저장ID	Library save ID	معرّف الحفظ في المكتبة
+라이브러리저장그룹ID	Library save group ID	معرّف مجموعة الحفظ في المكتبة
+레거시 사용자ID	Legacy user ID	معرّف المستخدم القديم
+레거시 생성자ID	Legacy creator ID	معرّف المنشئ القديم
+레거시 수정자ID	Legacy editor ID	معرّف المعدِّل القديم
+면적 (㎡)	Area (m²)	المساحة (م²)
+발라디야 GIS 코드	Baladiya GIS code	رمز نظم المعلومات الجغرافية للبلدية
+발라디야 ID (기초지자체)	Baladiya ID (municipality)	معرّف البلدية
+발라디야 명칭	Baladiya name	اسم البلدية
+발라디야(기초 지방정부) ID	Baladiya (municipality) ID	معرّف البلدية
+방문 상태	Visit status	حالة الزيارة
+방문 유형 코드	Visit type code	رمز نوع الزيارة
+부동산 ID	Real estate ID	معرّف العقار
+부지 마스터 ID	Site master ID	معرّف الموقع الرئيسي
+부지 메인 ID	Site main ID	معرّف الموقع الرئيسي
+부지 서브 ID	Site sub ID	معرّف الموقع الفرعي
+부지 세부 ID	Site detail ID	معرّف الموقع الفرعي
+북측 경계 설명	North boundary description	وصف الحد الشمالي
+북측 경계 정보	North boundary information	معلومات الحد الشمالي
+북측 길이	North side length	طول الجهة الشمالية
+북측 길이 (m)	North side length (m)	طول الجهة الشمالية (م)
+북측 이격 거리	North setback distance	مسافة الارتداد الشمالي
+북측 이격 방향	North setback direction	اتجاه الارتداد الشمالي
+불합격/고위험 건수	Number of failed/high-risk cases	عدد الحالات الراسبة/عالية الخطورة
+사용 여부	In use indicator	مؤشر الاستخدام
+사용여부	In use indicator	مؤشر الاستخدام
+사용자ID	User ID	معرّف المستخدم
+사우디 내 여부 (Yes/No)	Inside Saudi Arabia indicator (Yes/No)	مؤشر الوقوع داخل المملكة (نعم/لا)
+삭제여부	Deleted indicator	مؤشر الحذف
+생성일	Creation date	تاريخ الإنشاء
+생성일시	Creation date and time	تاريخ ووقت الإنشاء
+생성자	Created by	أنشأه
+서측 경계 설명	West boundary description	وصف الحد الغربي
+서측 경계 정보	West boundary information	معلومات الحد الغربي
+서측 길이	West side length	طول الجهة الغربية
+서측 길이 (m)	West side length (m)	طول الجهة الغربية (م)
+서측 이격 거리	West setback distance	مسافة الارتداد الغربي
+서측 이격 방향	West setback direction	اتجاه الارتداد الغربي
+설계 사무소 ID	Design office ID	معرّف مكتب التصميم
+설계 사무소 이름	Design office name	اسم مكتب التصميم
+설계 사무소 이메일	Design office email	البريد الإلكتروني لمكتب التصميم
+설계사무소 ID	Design office ID	معرّف مكتب التصميم
+설계사무소 명칭	Design office name	اسم مكتب التصميم
+설계사무소 이메일	Design office email	البريد الإلكتروني لمكتب التصميم
+성별 코드	Gender code	رمز الجنس
+세부 점유 번호	Sub-occupancy number	رقم الإشغال الفرعي
+세부 점유 설명	Sub-occupancy description	وصف الإشغال الفرعي
+세부 점유 유형	Sub-occupancy type	نوع الإشغال الفرعي
+세부 점유 유형 번호	Sub-occupancy type number	رقم نوع الإشغال الفرعي
+세부 점유 유형명 (예: R-3, 2세대 이하 주택)	Sub-occupancy type name (e.g., R-3, housing for two households or fewer)	اسم نوع الإشغال الفرعي (مثال: R-3، مساكن لأسرتين أو أقل)
+소유 문서 날짜	Ownership document date	تاريخ وثيقة الملكية
+소유 문서 번호	Ownership document number	رقم وثيقة الملكية
+소유 문서명 (예: صك = 등기 문서)	Ownership document name (e.g., صك = title deed)	اسم وثيقة الملكية (مثال: صك)
+소유권 문서 발급일	Ownership document issue date	تاريخ إصدار وثيقة الملكية
+소유권 문서 번호	Ownership document number	رقم وثيقة الملكية
+소유권 문서명	Ownership document name	اسم وثيقة الملكية
+소유자 ID	Owner ID	معرّف المالك
+소유자 성별	Owner gender	جنس المالك
+소유자 식별번호	Owner identification number	رقم هوية المالك
+소유자 이름	Owner name	اسم المالك
+소유자 이메일	Owner email	البريد الإلكتروني للمالك
+소유자 휴대폰 번호	Owner mobile number	رقم جوال المالك
+소유주 성별 (예: انثى = 여성)	Owner gender (e.g., انثى = female)	جنس المالك (مثال: انثى)
+소유주 식별번호 (예: 주민번호 등)	Owner identification number (e.g., national ID number)	رقم هوية المالك (مثال: رقم الهوية الوطنية)
+소유주 이름	Owner name	اسم المالك
+소유주 이메일	Owner email	البريد الإلكتروني للمالك
+소유주 휴대폰 번호	Owner mobile number	رقم جوال المالك
+수정일	Modification date	تاريخ التعديل
+수정일시	Modification date and time	تاريخ ووقت التعديل
+수정자	Modified by	عدّله
+승인 여부 (1: 승인)	Approved indicator (1: approved)	مؤشر الموافقة (1: تمت الموافقة)
+시공사 ID	Contractor ID	معرّف المقاول
+시공사 이메일	Contractor email	البريد الإلكتروني للمقاول
+시공사 정보	Contractor information	معلومات المقاول
+시공사 휴대폰번호	Contractor mobile number	رقم جوال المقاول
+식별번호 종류	Identification number type	نوع رقم الهوية
+식별번호 종류 코드	Identification number type code	رمز نوع رقم الهوية
+식별번호 종류명	Identification number type name	اسم نوع رقم الهوية
+신청 번호	Request number	رقم الطلب
+아마나 GIS 코드	Amana GIS code	رمز نظم المعلومات الجغرافية للأمانة
+아마나 ID (시청/광역행정단위)	Amana ID (city hall / regional administrative unit)	معرّف الأمانة
+아마나 명칭	Amana name	اسم الأمانة
+아마나 허가 번호	Amana license number	رقم رخصة الأمانة
+아마나(광역 시청) ID	Amana (regional city hall) ID	معرّف الأمانة
+엔지니어링 계약업체 ID	Engineering contractor ID	معرّف المكتب الهندسي المتعاقد
+엔지니어링 계약업체 이메일	Engineering contractor email	البريد الإلكتروني للمكتب الهندسي المتعاقد
+엔지니어링 계약업체 휴대폰번호	Engineering contractor mobile number	رقم جوال المكتب الهندسي المتعاقد
+연계 상태	Join status	حالة الربط
+외벽 관련 매개변수	Exterior wall parameter	معلمة الجدار الخارجي
+외벽 단열 성능 값	Exterior wall insulation performance value	قيمة أداء العزل للجدار الخارجي
+외벽 단열재 유형	Exterior wall insulation type	نوع عزل الجدار الخارجي
+외벽 단열재 종류	Exterior wall insulation type	نوع عزل الجدار الخارجي
+외벽 열전도율	Exterior wall thermal conductivity	الموصلية الحرارية للجدار الخارجي
+용도 코드	Purpose code	رمز الغرض
+용도명 (예: اصدار رخصة بناء = 건축 허가 발급)	Purpose name (e.g., اصدار رخصة بناء = issuance of a building permit)	اسم الغرض (مثال: اصدار رخصة بناء)
+우선 지역 여부	Priority area indicator	مؤشر المنطقة ذات الأولوية
+우선지역 여부 (0: 일반 지역)	Priority area indicator (0: ordinary area)	مؤشر المنطقة ذات الأولوية (0: منطقة عادية)
+울타리 유형	Fence type	نوع السياج
+울타리 유형 ID	Fence type ID	معرّف نوع السياج
+원본 데이터 출처 코드	Source data origin code	رمز مصدر البيانات الأصلية
+원본 좌표계	Source coordinate reference system	نظام الإحداثيات الأصلي
+위도	Latitude	خط العرض
+위도 (Y)	Latitude (Y)	خط العرض (Y)
+위치 상태	Location status	حالة الموقع
+입력 모드	Entry mode	وضع الإدخال
+입력 모드 설명	Entry mode description	وصف وضع الإدخال
+자산 등급	Asset grade	درجة الأصل
+자산 분류	Asset classification	تصنيف الأصل
+전역 고유 ID	Global unique ID	المعرّف الفريد العام
+점검 유형	Inspection type	نوع التفتيش
+점검 유형 ID	Inspection type ID	معرّف نوع التفتيش
+점유 신청 ID	Occupancy request ID	معرّف طلب الإشغال
+점유 증명서	Occupancy certificate	شهادة الإشغال
+주 범주 설명	Main category description	وصف الفئة الرئيسية
+주 용도 코드	Main use code	رمز الاستخدام الرئيسي
+주 용도명	Main use name	اسم الاستخدام الرئيسي
+주 용도명 (예: سكني = 주거용)	Main use name (e.g., سكني = residential)	اسم الاستخدام الرئيسي (مثال: سكني)
+주 점유 번호	Main occupancy number	رقم الإشغال الرئيسي
+주 점유 유형	Main occupancy type	نوع الإشغال الرئيسي
+주 점유 유형 번호	Main occupancy type number	رقم نوع الإشغال الرئيسي
+주 점유 유형명 (예: المباني السكنية)	Main occupancy type name (e.g., المباني السكنية = residential buildings)	اسم نوع الإشغال الرئيسي (مثال: المباني السكنية)
+준수 정도	Degree of compliance	درجة الامتثال
+지구 이름	District name	اسم الحي
+지구 코드	District code	رمز الحي
+지붕 단열 성능 값	Roof insulation performance value	قيمة أداء العزل للسطح
+지붕 단열재 종류	Roof insulation type	نوع عزل السطح
+지오메트리	Geometry	الشكل الهندسي
+지정된 검사관	Assigned inspector	المفتش المكلّف
+지형고도 최대값 (m)	Maximum terrain elevation (m)	أقصى ارتفاع للتضاريس (م)
+지형고도 최소값 (m)	Minimum terrain elevation (m)	أدنى ارتفاع للتضاريس (م)
+지형고도 평균값 (m)	Mean terrain elevation (m)	متوسط ارتفاع التضاريس (م)
+창호 열전도율	Window thermal conductivity	الموصلية الحرارية للنوافذ
+처리 여부	Processed indicator	مؤشر المعالجة
+천장 단열재 유형	Ceiling insulation type	نوع عزل السقف
+천장 열전도율	Ceiling thermal conductivity	الموصلية الحرارية للسقف
+총 부지 면적 (㎡)	Total land area (m²)	إجمالي مساحة الأرض (م²)
+최종 검사일	Last inspection date	تاريخ آخر فحص
+최종 등급	Final grade	الدرجة النهائية
+최종 수정일	Last modified date	تاريخ آخر تعديل
+최종 수정자	Last modified by	آخر من عدّل
+최종 점검일	Last inspection date	تاريخ آخر تفتيش
+층 수	Number of floors	عدد الطوابق
+층수	Number of floors	عدد الطوابق
+크로키 GUID (고유 식별자)	Kroki GUID (unique identifier)	المعرّف الفريد للكروكي (GUID)
+크로키 번호	Kroki number	رقم الكروكي
+크로키 번호 (허가 식별 번호)	Kroki number (permit identification number)	رقم الكروكي (رقم تعريف الرخصة)
+표면고도 최대값 (m)	Maximum surface elevation (m)	أقصى ارتفاع للسطح (م)
+표면고도 최소값 (m)	Minimum surface elevation (m)	أدنى ارتفاع للسطح (م)
+표면고도 평균값 (m)	Mean surface elevation (m)	متوسط ارتفاع السطح (م)
+필지 번호	Parcel number	رقم القطعة
+필지 키	Parcel key	مفتاح القطعة
+하위 시청 ID	Sub-municipality ID	معرّف البلدية الفرعية
+행정 구역 명칭	Administrative district name	اسم الحي الإداري
+행정 구역 코드	Administrative district code	رمز الحي الإداري
+허가 만료일	License expiry date	تاريخ انتهاء الرخصة
+허가 발급일	License issue date	تاريخ إصدار الرخصة
+허가 발급일 (히즈라력)	License issue date (Hijri calendar)	تاريخ إصدار الرخصة (هجري)
+허가 상태 코드	License status code	رمز حالة الرخصة
+허가 상태명	License status name	اسم حالة الرخصة
+허가 상태명 (예: سارية = 유효함)	License status name (e.g., سارية = valid)	اسم حالة الرخصة (مثال: سارية)
+허가 종류 설명	License type description	وصف نوع الرخصة
+허가 종류 코드	License type code	رمز نوع الرخصة
+허가 종류명	License type name	اسم نوع الرخصة

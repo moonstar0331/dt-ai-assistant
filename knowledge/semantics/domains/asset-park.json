@@ -19,38 +19,5923 @@
       "table": "ncdt.asset_park",
       "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
       "title": {
-        "ko": "공원 데이터 항목 (개발 스키마)",
-        "en": "Park dataset fields (development schema)"
+        "ko": "공원 데이터 항목",
+        "en": "Park dataset fields",
+        "ar": "حقول بيانات الحدائق"
       },
       "fields": {
         "park_unq_ID": {
           "ko": "공원 식별값",
-          "en": "park identifier"
+          "en": "park identifier",
+          "ar": "معرّف الحديقة",
+          "by": "manual"
         },
         "amanacode": {
           "ko": "도시 단위 조회 코드",
-          "en": "city-level lookup code"
+          "en": "city-level lookup code",
+          "ar": "رمز البحث على مستوى المدينة",
+          "by": "manual"
         },
         "DISTRICTBALADI": {
           "ko": "행정구역을 연결하는 코드",
-          "en": "district code used to link administrative areas"
+          "en": "district code used to link administrative areas",
+          "ar": "رمز الحي الذي يربط المناطق الإدارية",
+          "by": "manual"
         },
         "geom": {
           "ko": "지도에서 공원 경계를 나타내는 면 형상",
-          "en": "polygon geometry representing park boundaries on the map"
+          "en": "polygon geometry representing park boundaries on the map",
+          "ar": "شكل مضلع يمثل حدود الحديقة على الخريطة",
+          "by": "manual"
         },
         "CLASSIFICATION": {
           "ko": "공원 분류",
-          "en": "park classification"
+          "en": "park classification",
+          "ar": "تصنيف الحديقة",
+          "by": "manual"
         },
         "planned_park": {
           "ko": "계획 공원 여부",
-          "en": "planned-park indicator"
+          "en": "planned-park indicator",
+          "ar": "مؤشر الحديقة المخططة",
+          "by": "manual"
         }
       },
       "limits": {
-        "ko": "플랫폼 개발 스키마에서 확인한 주요 항목을 설명합니다. 운영 환경의 데이터 제공 범위, 전체 항목 수, 개별 공원 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
-        "en": "This describes selected fields from the platform development schema. It does not establish production coverage, the total number of fields, individual park records, or the source refresh date."
+        "ko": "테이블 정의에서 확인한 주요 항목을 설명합니다. 실제 데이터 제공 범위, 전체 항목 수, 개별 공원 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes selected fields from the table definition. It does not establish data coverage, the total number of fields, individual park records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف حقولاً مختارة من تعريف الجدول. ولا يحدد نطاق البيانات الفعلي أو العدد الإجمالي للحقول أو سجلات الحدائق الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "asset-park-buffer-car-noplan",
+      "table": "ncdt.asset_park_buffer_car_noplan",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "공원 차량 접근권 버퍼(비계획)",
+        "en": "Park car-access buffer (unplanned)",
+        "ar": "نطاق وصول السيارات إلى الحدائق (غير مخطط)"
+      },
+      "fields": {
+        "fid": {
+          "ko": "FID",
+          "en": "FID",
+          "ar": "FID",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        },
+        "OBJECTID": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "CREATED_USER": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "CREATED_DATE": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_USER": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_DATE": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "DATASOURCE": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "DESCRIPTION": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "REGION_ID": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "SECTOR_ID": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "AMANA_ID": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "GOVERNORATE_ID": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITY_ID": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "CITY_ID": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "DISTRICT_ID": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLAN_ID": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "BLOCK_ID": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "PARCEL_ID": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_ID": {
+          "ko": "공원·휴양 ID",
+          "en": "Parks and recreation ID",
+          "ar": "معرّف حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONTYPE": {
+          "ko": "공원·휴양 유형",
+          "en": "Parks and recreation type",
+          "ar": "نوع حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_AR": {
+          "ko": "공원·휴양 명칭 아랍어",
+          "en": "Parks and recreation name Arabic",
+          "ar": "اسم حدائق وترفيه بالعربية",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_EN": {
+          "ko": "공원·휴양 명칭 영어",
+          "en": "Parks and recreation name English",
+          "ar": "اسم حدائق وترفيه بالإنجليزية",
+          "by": "name-rule"
+        },
+        "OWNER": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "SCHEDULEOFMAINTENANCEANDFOLLOW": {
+          "en": "Schedule of maintenance and follow-up",
+          "ko": "유지보수 및 후속 조치 일정",
+          "ar": "جدول متابعة و صيانة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSCHEDULE": {
+          "ko": "관개 일정",
+          "en": "Irrigation schedule",
+          "ar": "جدول ري",
+          "by": "name-rule"
+        },
+        "QUANTITIESTABLES": {
+          "ko": "수량 테이블",
+          "en": "Quantities tables",
+          "ar": "جداول كميات",
+          "by": "name-rule"
+        },
+        "STADIUMCAPACITY": {
+          "ko": "경기장 수용 인원",
+          "en": "Stadium capacity",
+          "ar": "سعة استاد",
+          "by": "name-rule"
+        },
+        "PARKSTATUS": {
+          "ko": "공원 상태",
+          "en": "Park status",
+          "ar": "حالة حديقة",
+          "by": "name-rule"
+        },
+        "PROJECTNAME": {
+          "ko": "프로젝트 명칭",
+          "en": "Project name",
+          "ar": "اسم مشروع",
+          "by": "name-rule"
+        },
+        "PARKTYPE": {
+          "ko": "공원 유형",
+          "en": "Park type",
+          "ar": "نوع حديقة",
+          "by": "name-rule"
+        },
+        "PARKING": {
+          "ko": "주차",
+          "en": "Parking",
+          "ar": "مواقف",
+          "by": "name-rule"
+        },
+        "WC": {
+          "ko": "화장실",
+          "en": "WC",
+          "ar": "دورة مياه",
+          "by": "name-rule"
+        },
+        "COURT": {
+          "ko": "법원",
+          "en": "Court",
+          "ar": "محكمة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSYSTEM": {
+          "ko": "관개 시스템",
+          "en": "Irrigation system",
+          "ar": "نظام ري",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSTATUS": {
+          "ko": "관개 상태",
+          "en": "Irrigation status",
+          "ar": "حالة ري",
+          "by": "name-rule"
+        },
+        "FENCE": {
+          "ko": "울타리",
+          "en": "Fence",
+          "ar": "سياج",
+          "by": "name-rule"
+        },
+        "PLANTATION": {
+          "ko": "식재",
+          "en": "Plantation",
+          "ar": "زراعة",
+          "by": "name-rule"
+        },
+        "MAINTENANCE": {
+          "ko": "유지보수",
+          "en": "Maintenance",
+          "ar": "صيانة",
+          "by": "name-rule"
+        },
+        "DATEOFMAINTENANCE": {
+          "en": "Date of maintenance",
+          "ko": "유지보수 일자",
+          "ar": "تاريخ صيانة",
+          "by": "name-rule"
+        },
+        "INVESTED": {
+          "ko": "투자",
+          "en": "Invested",
+          "ar": "مستثمر",
+          "by": "name-rule"
+        },
+        "BUILT": {
+          "ko": "건축",
+          "en": "Built",
+          "ar": "مبني",
+          "by": "name-rule"
+        },
+        "OFFICIALAREA": {
+          "ko": "공식 면적",
+          "en": "Official area",
+          "ar": "مساحة رسمي",
+          "by": "name-rule"
+        },
+        "PUBLICFACILITES": {
+          "ko": "공공 시설",
+          "en": "Public facilities",
+          "ar": "مرافق عامة",
+          "by": "name-rule"
+        },
+        "STREET_ID": {
+          "ko": "도로 ID",
+          "en": "Street ID",
+          "ar": "معرّف شارع",
+          "by": "name-rule"
+        },
+        "SERVICESTYPEDESCRIPTION": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_UNIFIED_ID": {
+          "ko": "공원·휴양 통합 ID",
+          "en": "Parks and recreation unified ID",
+          "ar": "معرّف موحد حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "GLOSSARYID": {
+          "ko": "용어집 ID",
+          "en": "Glossary ID",
+          "ar": "معرّف مسرد",
+          "by": "name-rule"
+        },
+        "PARKCATEGORY": {
+          "ko": "공원 범주",
+          "en": "Park category",
+          "ar": "فئة حديقة",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_AR": {
+          "ko": "도로 중심선 명칭 아랍어",
+          "en": "Road centerline name Arabic",
+          "ar": "اسم خط المنتصف طريق بالعربية",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_EN": {
+          "ko": "도로 중심선 명칭 영어",
+          "en": "Road centerline name English",
+          "ar": "اسم خط المنتصف طريق بالإنجليزية",
+          "by": "name-rule"
+        },
+        "REALESTATEID": {
+          "ko": "실물 부동산 ID",
+          "en": "Real estate ID",
+          "ar": "معرّف عقار حقيقي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLANNAME": {
+          "ko": "구획 계획 명칭",
+          "en": "Subdivision plan name",
+          "ar": "اسم مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "CLASSIFICATION": {
+          "ko": "분류",
+          "en": "Classification",
+          "ar": "تصنيف",
+          "by": "name-rule"
+        },
+        "GRASSAREA": {
+          "ko": "잔디 면적",
+          "en": "Grass area",
+          "ar": "مساحة العشب",
+          "by": "name-rule"
+        },
+        "PLANTATIONAREA": {
+          "ko": "식재 면적",
+          "en": "Plantation area",
+          "ar": "مساحة زراعة",
+          "by": "name-rule"
+        },
+        "TRASHCANSNUMBER": {
+          "ko": "쓰레기 통 번호",
+          "en": "Trash cans number",
+          "ar": "رقم حاويات نفايات",
+          "by": "name-rule"
+        },
+        "SMARTSEATSEXISTS": {
+          "ko": "스마트 좌석 존재",
+          "en": "Smart seats exists",
+          "ar": "موجود مقاعد ذكي",
+          "by": "name-rule"
+        },
+        "LIGHTTYPE": {
+          "ko": "조명 유형",
+          "en": "Light type",
+          "ar": "نوع إضاءة",
+          "by": "name-rule"
+        },
+        "SEATSNUMER": {
+          "ko": "좌석 번호",
+          "en": "Seats number",
+          "ar": "رقم مقاعد",
+          "by": "name-rule"
+        },
+        "PLAYINGAREA": {
+          "ko": "놀이 면적",
+          "en": "Playing area",
+          "ar": "مساحة لعب",
+          "by": "name-rule"
+        },
+        "KIDSPLYINGAREA": {
+          "ko": "어린이 놀이 면적",
+          "en": "Kids playing area",
+          "ar": "مساحة لعب أطفال",
+          "by": "name-rule"
+        },
+        "PROJECTMAINTENANCEPERIOD": {
+          "ko": "프로젝트 유지보수 기간",
+          "en": "Project maintenance period",
+          "ar": "فترة صيانة مشروع",
+          "by": "name-rule"
+        },
+        "PLAYGROUNDNUMBER": {
+          "ko": "놀이터 번호",
+          "en": "Playground number",
+          "ar": "رقم ملعب أطفال",
+          "by": "name-rule"
+        },
+        "KIDSAREANUMBER": {
+          "ko": "어린이 면적 번호",
+          "en": "Kids area number",
+          "ar": "رقم مساحة أطفال",
+          "by": "name-rule"
+        },
+        "TREESNUMBER": {
+          "ko": "수목 번호",
+          "en": "Trees number",
+          "ar": "رقم أشجار",
+          "by": "name-rule"
+        },
+        "NAKHILNUMBER": {
+          "ko": "야자 번호",
+          "en": "Palm number",
+          "ar": "رقم نخيل",
+          "by": "name-rule"
+        },
+        "AMANABALADI": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITYBALADI": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "DISTRICTBALADI": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "SHAPE_Length": {
+          "ko": "형상 길이",
+          "en": "Shape length",
+          "ar": "طول شكل",
+          "by": "name-rule"
+        },
+        "SHAPE_Area": {
+          "ko": "형상 면적",
+          "en": "Shape area",
+          "ar": "مساحة شكل",
+          "by": "name-rule"
+        },
+        "Draw_fid": {
+          "ko": "도면 FID",
+          "en": "Drawing FID",
+          "ar": "FID رسم",
+          "by": "name-rule"
+        },
+        "Draw_park_id": {
+          "ko": "도면 공원 ID",
+          "en": "Drawing park ID",
+          "ar": "معرّف حديقة رسم",
+          "by": "name-rule"
+        },
+        "Draw_ppt_num": {
+          "ko": "도면 PPT 번호",
+          "en": "Drawing PPT number",
+          "ar": "رقم PPT رسم",
+          "by": "name-rule"
+        },
+        "Draw_cheak": {
+          "ko": "도면 확인",
+          "en": "Drawing check",
+          "ar": "تحقق رسم",
+          "by": "name-rule"
+        },
+        "Draw_region_ar": {
+          "ko": "도면 지역 아랍어",
+          "en": "Drawing region Arabic",
+          "ar": "منطقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_region_en": {
+          "ko": "도면 지역 영어",
+          "en": "Drawing region English",
+          "ar": "منطقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_region_ko": {
+          "ko": "도면 지역 한국어",
+          "en": "Drawing region Korean",
+          "ar": "منطقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ar": {
+          "ko": "도면 공원 명칭 아랍어",
+          "en": "Drawing park name Arabic",
+          "ar": "اسم حديقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_en": {
+          "ko": "도면 공원 명칭 영어",
+          "en": "Drawing park name English",
+          "ar": "اسم حديقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ko": {
+          "ko": "도면 공원 명칭 한국어",
+          "en": "Drawing park name Korean",
+          "ar": "اسم حديقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_parking_cnt": {
+          "ko": "도면 주차 수",
+          "en": "Drawing parking count",
+          "ar": "عدد مواقف رسم",
+          "by": "name-rule"
+        },
+        "Draw_bench_cnt": {
+          "ko": "도면 벤치 수",
+          "en": "Drawing bench count",
+          "ar": "عدد مقعد رسم",
+          "by": "name-rule"
+        },
+        "Draw_toilet_cnt": {
+          "ko": "도면 화장실 수",
+          "en": "Drawing toilet count",
+          "ar": "عدد دورة مياه رسم",
+          "by": "name-rule"
+        },
+        "Draw_green_area": {
+          "ko": "도면 녹지 면적",
+          "en": "Drawing green area",
+          "ar": "مساحة أخضر رسم",
+          "by": "name-rule"
+        },
+        "Draw_walk_info": {
+          "ko": "도면 보행 정보",
+          "en": "Drawing walk info",
+          "ar": "معلومات مشي رسم",
+          "by": "name-rule"
+        },
+        "Draw_playground_cnt": {
+          "ko": "도면 놀이터 수",
+          "en": "Drawing playground count",
+          "ar": "عدد ملعب أطفال رسم",
+          "by": "name-rule"
+        },
+        "Draw_play_equip_cnt": {
+          "ko": "도면 놀이 기구 수",
+          "en": "Drawing play equipment count",
+          "ar": "عدد معدات لعب رسم",
+          "by": "name-rule"
+        },
+        "Draw_sports_fac_cnt": {
+          "ko": "도면 체육 시설 수",
+          "en": "Drawing sports facility count",
+          "ar": "عدد مرافق رياضة رسم",
+          "by": "name-rule"
+        },
+        "Draw_note": {
+          "ko": "도면 비고",
+          "en": "Drawing note",
+          "ar": "ملاحظة رسم",
+          "by": "name-rule"
+        },
+        "Park_area": {
+          "ko": "공원 면적",
+          "en": "Park area",
+          "ar": "مساحة حديقة",
+          "by": "name-rule"
+        },
+        "park_unq_ID": {
+          "ko": "공원 고유 ID",
+          "en": "Park unique ID",
+          "ar": "معرّف فريد حديقة",
+          "by": "name-rule"
+        },
+        "parking_slot": {
+          "ko": "주차 면",
+          "en": "Parking slot",
+          "ar": "موقف مواقف",
+          "by": "name-rule"
+        },
+        "capacity": {
+          "ko": "수용 인원",
+          "en": "Capacity",
+          "ar": "سعة",
+          "by": "name-rule"
+        },
+        "value_parking": {
+          "ko": "값 주차",
+          "en": "Value parking",
+          "ar": "مواقف قيمة",
+          "by": "name-rule"
+        },
+        "value_bench": {
+          "ko": "값 벤치",
+          "en": "Value bench",
+          "ar": "مقعد قيمة",
+          "by": "name-rule"
+        },
+        "value_toilet": {
+          "ko": "값 화장실",
+          "en": "Value toilet",
+          "ar": "دورة مياه قيمة",
+          "by": "name-rule"
+        },
+        "value_greenarea": {
+          "ko": "값 녹지",
+          "en": "Value green area",
+          "ar": "مساحة خضراء قيمة",
+          "by": "name-rule"
+        },
+        "value_playequip": {
+          "ko": "값 놀이 기구",
+          "en": "Value play equipment",
+          "ar": "معدات لعب قيمة",
+          "by": "name-rule"
+        },
+        "value_sports_fac": {
+          "ko": "값 체육 시설",
+          "en": "Value sports facility",
+          "ar": "مرافق رياضة قيمة",
+          "by": "name-rule"
+        },
+        "value_sum": {
+          "ko": "값 합계",
+          "en": "Value sum",
+          "ar": "مجموع قيمة",
+          "by": "name-rule"
+        },
+        "car_area_weight": {
+          "ko": "차량 면적 가중치",
+          "en": "Car area weight",
+          "ar": "وزن مساحة سيارة",
+          "by": "name-rule"
+        },
+        "car_radius_weight": {
+          "ko": "차량 반경 가중치",
+          "en": "Car radius weight",
+          "ar": "وزن نصف قطر سيارة",
+          "by": "name-rule"
+        },
+        "car_parking_slot_weight": {
+          "ko": "차량 주차 면 가중치",
+          "en": "Car parking slot weight",
+          "ar": "وزن موقف مواقف سيارة",
+          "by": "name-rule"
+        },
+        "car_attrct_radius": {
+          "ko": "차량 유인 반경",
+          "en": "Car attraction radius",
+          "ar": "نصف قطر جذب سيارة",
+          "by": "name-rule"
+        },
+        "wk_area_weight": {
+          "ko": "보행 면적 가중치",
+          "en": "Walking area weight",
+          "ar": "وزن مساحة مشي",
+          "by": "name-rule"
+        },
+        "wk_typeweight": {
+          "ko": "보행 유형 가중치",
+          "en": "Walking type weight",
+          "ar": "وزن نوع مشي",
+          "by": "name-rule"
+        },
+        "dis_coefficient": {
+          "ko": "거리 계수",
+          "en": "Distance coefficient",
+          "ar": "معامل مسافة",
+          "by": "name-rule"
+        },
+        "planned_park": {
+          "ko": "계획 공원",
+          "en": "Planned park",
+          "ar": "حديقة مخطط له",
+          "by": "name-rule"
+        },
+        "park_attract": {
+          "ko": "공원 유인",
+          "en": "Park attraction",
+          "ar": "جذب حديقة",
+          "by": "name-rule"
+        },
+        "wk_attract_radius": {
+          "ko": "보행 유인 반경",
+          "en": "Walking attraction radius",
+          "ar": "نصف قطر جذب مشي",
+          "by": "name-rule"
+        },
+        "car_attract_sum": {
+          "ko": "차량 유인 합계",
+          "en": "Car attraction sum",
+          "ar": "مجموع جذب سيارة",
+          "by": "name-rule"
+        },
+        "car_attract_pop": {
+          "ko": "차량 유인 인구",
+          "en": "Car attraction population",
+          "ar": "سكان جذب سيارة",
+          "by": "name-rule"
+        },
+        "demand_supply": {
+          "ko": "수요 공급",
+          "en": "Demand supply",
+          "ar": "عرض طلب",
+          "by": "name-rule"
+        },
+        "attract_grade": {
+          "ko": "유인 등급",
+          "en": "Attraction grade",
+          "ar": "درجة جذب",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "asset-park-buffer-car-plan",
+      "table": "ncdt.asset_park_buffer_car_plan",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "공원 차량 접근권 버퍼(계획)",
+        "en": "Park car-access buffer (planned)",
+        "ar": "نطاق وصول السيارات إلى الحدائق (مخطط)"
+      },
+      "fields": {
+        "fid": {
+          "ko": "FID",
+          "en": "FID",
+          "ar": "FID",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        },
+        "OBJECTID": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "CREATED_USER": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "CREATED_DATE": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_USER": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_DATE": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "DATASOURCE": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "DESCRIPTION": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "REGION_ID": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "SECTOR_ID": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "AMANA_ID": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "GOVERNORATE_ID": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITY_ID": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "CITY_ID": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "DISTRICT_ID": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLAN_ID": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "BLOCK_ID": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "PARCEL_ID": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_ID": {
+          "ko": "공원·휴양 ID",
+          "en": "Parks and recreation ID",
+          "ar": "معرّف حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONTYPE": {
+          "ko": "공원·휴양 유형",
+          "en": "Parks and recreation type",
+          "ar": "نوع حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_AR": {
+          "ko": "공원·휴양 명칭 아랍어",
+          "en": "Parks and recreation name Arabic",
+          "ar": "اسم حدائق وترفيه بالعربية",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_EN": {
+          "ko": "공원·휴양 명칭 영어",
+          "en": "Parks and recreation name English",
+          "ar": "اسم حدائق وترفيه بالإنجليزية",
+          "by": "name-rule"
+        },
+        "OWNER": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "SCHEDULEOFMAINTENANCEANDFOLLOW": {
+          "en": "Schedule of maintenance and follow-up",
+          "ko": "유지보수 및 후속 조치 일정",
+          "ar": "جدول متابعة و صيانة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSCHEDULE": {
+          "ko": "관개 일정",
+          "en": "Irrigation schedule",
+          "ar": "جدول ري",
+          "by": "name-rule"
+        },
+        "QUANTITIESTABLES": {
+          "ko": "수량 테이블",
+          "en": "Quantities tables",
+          "ar": "جداول كميات",
+          "by": "name-rule"
+        },
+        "STADIUMCAPACITY": {
+          "ko": "경기장 수용 인원",
+          "en": "Stadium capacity",
+          "ar": "سعة استاد",
+          "by": "name-rule"
+        },
+        "PARKSTATUS": {
+          "ko": "공원 상태",
+          "en": "Park status",
+          "ar": "حالة حديقة",
+          "by": "name-rule"
+        },
+        "PROJECTNAME": {
+          "ko": "프로젝트 명칭",
+          "en": "Project name",
+          "ar": "اسم مشروع",
+          "by": "name-rule"
+        },
+        "PARKTYPE": {
+          "ko": "공원 유형",
+          "en": "Park type",
+          "ar": "نوع حديقة",
+          "by": "name-rule"
+        },
+        "PARKING": {
+          "ko": "주차",
+          "en": "Parking",
+          "ar": "مواقف",
+          "by": "name-rule"
+        },
+        "WC": {
+          "ko": "화장실",
+          "en": "WC",
+          "ar": "دورة مياه",
+          "by": "name-rule"
+        },
+        "COURT": {
+          "ko": "법원",
+          "en": "Court",
+          "ar": "محكمة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSYSTEM": {
+          "ko": "관개 시스템",
+          "en": "Irrigation system",
+          "ar": "نظام ري",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSTATUS": {
+          "ko": "관개 상태",
+          "en": "Irrigation status",
+          "ar": "حالة ري",
+          "by": "name-rule"
+        },
+        "FENCE": {
+          "ko": "울타리",
+          "en": "Fence",
+          "ar": "سياج",
+          "by": "name-rule"
+        },
+        "PLANTATION": {
+          "ko": "식재",
+          "en": "Plantation",
+          "ar": "زراعة",
+          "by": "name-rule"
+        },
+        "MAINTENANCE": {
+          "ko": "유지보수",
+          "en": "Maintenance",
+          "ar": "صيانة",
+          "by": "name-rule"
+        },
+        "DATEOFMAINTENANCE": {
+          "en": "Date of maintenance",
+          "ko": "유지보수 일자",
+          "ar": "تاريخ صيانة",
+          "by": "name-rule"
+        },
+        "INVESTED": {
+          "ko": "투자",
+          "en": "Invested",
+          "ar": "مستثمر",
+          "by": "name-rule"
+        },
+        "BUILT": {
+          "ko": "건축",
+          "en": "Built",
+          "ar": "مبني",
+          "by": "name-rule"
+        },
+        "OFFICIALAREA": {
+          "ko": "공식 면적",
+          "en": "Official area",
+          "ar": "مساحة رسمي",
+          "by": "name-rule"
+        },
+        "PUBLICFACILITES": {
+          "ko": "공공 시설",
+          "en": "Public facilities",
+          "ar": "مرافق عامة",
+          "by": "name-rule"
+        },
+        "STREET_ID": {
+          "ko": "도로 ID",
+          "en": "Street ID",
+          "ar": "معرّف شارع",
+          "by": "name-rule"
+        },
+        "SERVICESTYPEDESCRIPTION": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_UNIFIED_ID": {
+          "ko": "공원·휴양 통합 ID",
+          "en": "Parks and recreation unified ID",
+          "ar": "معرّف موحد حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "GLOSSARYID": {
+          "ko": "용어집 ID",
+          "en": "Glossary ID",
+          "ar": "معرّف مسرد",
+          "by": "name-rule"
+        },
+        "PARKCATEGORY": {
+          "ko": "공원 범주",
+          "en": "Park category",
+          "ar": "فئة حديقة",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_AR": {
+          "ko": "도로 중심선 명칭 아랍어",
+          "en": "Road centerline name Arabic",
+          "ar": "اسم خط المنتصف طريق بالعربية",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_EN": {
+          "ko": "도로 중심선 명칭 영어",
+          "en": "Road centerline name English",
+          "ar": "اسم خط المنتصف طريق بالإنجليزية",
+          "by": "name-rule"
+        },
+        "REALESTATEID": {
+          "ko": "실물 부동산 ID",
+          "en": "Real estate ID",
+          "ar": "معرّف عقار حقيقي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLANNAME": {
+          "ko": "구획 계획 명칭",
+          "en": "Subdivision plan name",
+          "ar": "اسم مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "CLASSIFICATION": {
+          "ko": "분류",
+          "en": "Classification",
+          "ar": "تصنيف",
+          "by": "name-rule"
+        },
+        "GRASSAREA": {
+          "ko": "잔디 면적",
+          "en": "Grass area",
+          "ar": "مساحة العشب",
+          "by": "name-rule"
+        },
+        "PLANTATIONAREA": {
+          "ko": "식재 면적",
+          "en": "Plantation area",
+          "ar": "مساحة زراعة",
+          "by": "name-rule"
+        },
+        "TRASHCANSNUMBER": {
+          "ko": "쓰레기 통 번호",
+          "en": "Trash cans number",
+          "ar": "رقم حاويات نفايات",
+          "by": "name-rule"
+        },
+        "SMARTSEATSEXISTS": {
+          "ko": "스마트 좌석 존재",
+          "en": "Smart seats exists",
+          "ar": "موجود مقاعد ذكي",
+          "by": "name-rule"
+        },
+        "LIGHTTYPE": {
+          "ko": "조명 유형",
+          "en": "Light type",
+          "ar": "نوع إضاءة",
+          "by": "name-rule"
+        },
+        "SEATSNUMER": {
+          "ko": "좌석 번호",
+          "en": "Seats number",
+          "ar": "رقم مقاعد",
+          "by": "name-rule"
+        },
+        "PLAYINGAREA": {
+          "ko": "놀이 면적",
+          "en": "Playing area",
+          "ar": "مساحة لعب",
+          "by": "name-rule"
+        },
+        "KIDSPLYINGAREA": {
+          "ko": "어린이 놀이 면적",
+          "en": "Kids playing area",
+          "ar": "مساحة لعب أطفال",
+          "by": "name-rule"
+        },
+        "PROJECTMAINTENANCEPERIOD": {
+          "ko": "프로젝트 유지보수 기간",
+          "en": "Project maintenance period",
+          "ar": "فترة صيانة مشروع",
+          "by": "name-rule"
+        },
+        "PLAYGROUNDNUMBER": {
+          "ko": "놀이터 번호",
+          "en": "Playground number",
+          "ar": "رقم ملعب أطفال",
+          "by": "name-rule"
+        },
+        "KIDSAREANUMBER": {
+          "ko": "어린이 면적 번호",
+          "en": "Kids area number",
+          "ar": "رقم مساحة أطفال",
+          "by": "name-rule"
+        },
+        "TREESNUMBER": {
+          "ko": "수목 번호",
+          "en": "Trees number",
+          "ar": "رقم أشجار",
+          "by": "name-rule"
+        },
+        "NAKHILNUMBER": {
+          "ko": "야자 번호",
+          "en": "Palm number",
+          "ar": "رقم نخيل",
+          "by": "name-rule"
+        },
+        "AMANABALADI": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITYBALADI": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "DISTRICTBALADI": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "SHAPE_Length": {
+          "ko": "형상 길이",
+          "en": "Shape length",
+          "ar": "طول شكل",
+          "by": "name-rule"
+        },
+        "SHAPE_Area": {
+          "ko": "형상 면적",
+          "en": "Shape area",
+          "ar": "مساحة شكل",
+          "by": "name-rule"
+        },
+        "Draw_fid": {
+          "ko": "도면 FID",
+          "en": "Drawing FID",
+          "ar": "FID رسم",
+          "by": "name-rule"
+        },
+        "Draw_park_id": {
+          "ko": "도면 공원 ID",
+          "en": "Drawing park ID",
+          "ar": "معرّف حديقة رسم",
+          "by": "name-rule"
+        },
+        "Draw_ppt_num": {
+          "ko": "도면 PPT 번호",
+          "en": "Drawing PPT number",
+          "ar": "رقم PPT رسم",
+          "by": "name-rule"
+        },
+        "Draw_cheak": {
+          "ko": "도면 확인",
+          "en": "Drawing check",
+          "ar": "تحقق رسم",
+          "by": "name-rule"
+        },
+        "Draw_region_ar": {
+          "ko": "도면 지역 아랍어",
+          "en": "Drawing region Arabic",
+          "ar": "منطقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_region_en": {
+          "ko": "도면 지역 영어",
+          "en": "Drawing region English",
+          "ar": "منطقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_region_ko": {
+          "ko": "도면 지역 한국어",
+          "en": "Drawing region Korean",
+          "ar": "منطقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ar": {
+          "ko": "도면 공원 명칭 아랍어",
+          "en": "Drawing park name Arabic",
+          "ar": "اسم حديقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_en": {
+          "ko": "도면 공원 명칭 영어",
+          "en": "Drawing park name English",
+          "ar": "اسم حديقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ko": {
+          "ko": "도면 공원 명칭 한국어",
+          "en": "Drawing park name Korean",
+          "ar": "اسم حديقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_parking_cnt": {
+          "ko": "도면 주차 수",
+          "en": "Drawing parking count",
+          "ar": "عدد مواقف رسم",
+          "by": "name-rule"
+        },
+        "Draw_bench_cnt": {
+          "ko": "도면 벤치 수",
+          "en": "Drawing bench count",
+          "ar": "عدد مقعد رسم",
+          "by": "name-rule"
+        },
+        "Draw_toilet_cnt": {
+          "ko": "도면 화장실 수",
+          "en": "Drawing toilet count",
+          "ar": "عدد دورة مياه رسم",
+          "by": "name-rule"
+        },
+        "Draw_green_area": {
+          "ko": "도면 녹지 면적",
+          "en": "Drawing green area",
+          "ar": "مساحة أخضر رسم",
+          "by": "name-rule"
+        },
+        "Draw_walk_info": {
+          "ko": "도면 보행 정보",
+          "en": "Drawing walk info",
+          "ar": "معلومات مشي رسم",
+          "by": "name-rule"
+        },
+        "Draw_playground_cnt": {
+          "ko": "도면 놀이터 수",
+          "en": "Drawing playground count",
+          "ar": "عدد ملعب أطفال رسم",
+          "by": "name-rule"
+        },
+        "Draw_play_equip_cnt": {
+          "ko": "도면 놀이 기구 수",
+          "en": "Drawing play equipment count",
+          "ar": "عدد معدات لعب رسم",
+          "by": "name-rule"
+        },
+        "Draw_sports_fac_cnt": {
+          "ko": "도면 체육 시설 수",
+          "en": "Drawing sports facility count",
+          "ar": "عدد مرافق رياضة رسم",
+          "by": "name-rule"
+        },
+        "Draw_note": {
+          "ko": "도면 비고",
+          "en": "Drawing note",
+          "ar": "ملاحظة رسم",
+          "by": "name-rule"
+        },
+        "Park_area": {
+          "ko": "공원 면적",
+          "en": "Park area",
+          "ar": "مساحة حديقة",
+          "by": "name-rule"
+        },
+        "park_unq_ID": {
+          "ko": "공원 고유 ID",
+          "en": "Park unique ID",
+          "ar": "معرّف فريد حديقة",
+          "by": "name-rule"
+        },
+        "parking_slot": {
+          "ko": "주차 면",
+          "en": "Parking slot",
+          "ar": "موقف مواقف",
+          "by": "name-rule"
+        },
+        "capacity": {
+          "ko": "수용 인원",
+          "en": "Capacity",
+          "ar": "سعة",
+          "by": "name-rule"
+        },
+        "value_parking": {
+          "ko": "값 주차",
+          "en": "Value parking",
+          "ar": "مواقف قيمة",
+          "by": "name-rule"
+        },
+        "value_bench": {
+          "ko": "값 벤치",
+          "en": "Value bench",
+          "ar": "مقعد قيمة",
+          "by": "name-rule"
+        },
+        "value_toilet": {
+          "ko": "값 화장실",
+          "en": "Value toilet",
+          "ar": "دورة مياه قيمة",
+          "by": "name-rule"
+        },
+        "value_greenarea": {
+          "ko": "값 녹지",
+          "en": "Value green area",
+          "ar": "مساحة خضراء قيمة",
+          "by": "name-rule"
+        },
+        "value_playequip": {
+          "ko": "값 놀이 기구",
+          "en": "Value play equipment",
+          "ar": "معدات لعب قيمة",
+          "by": "name-rule"
+        },
+        "value_sports_fac": {
+          "ko": "값 체육 시설",
+          "en": "Value sports facility",
+          "ar": "مرافق رياضة قيمة",
+          "by": "name-rule"
+        },
+        "value_sum": {
+          "ko": "값 합계",
+          "en": "Value sum",
+          "ar": "مجموع قيمة",
+          "by": "name-rule"
+        },
+        "car_area_weight": {
+          "ko": "차량 면적 가중치",
+          "en": "Car area weight",
+          "ar": "وزن مساحة سيارة",
+          "by": "name-rule"
+        },
+        "car_radius_weight": {
+          "ko": "차량 반경 가중치",
+          "en": "Car radius weight",
+          "ar": "وزن نصف قطر سيارة",
+          "by": "name-rule"
+        },
+        "car_parking_slot_weight": {
+          "ko": "차량 주차 면 가중치",
+          "en": "Car parking slot weight",
+          "ar": "وزن موقف مواقف سيارة",
+          "by": "name-rule"
+        },
+        "car_attrct_radius": {
+          "ko": "차량 유인 반경",
+          "en": "Car attraction radius",
+          "ar": "نصف قطر جذب سيارة",
+          "by": "name-rule"
+        },
+        "wk_area_weight": {
+          "ko": "보행 면적 가중치",
+          "en": "Walking area weight",
+          "ar": "وزن مساحة مشي",
+          "by": "name-rule"
+        },
+        "wk_typeweight": {
+          "ko": "보행 유형 가중치",
+          "en": "Walking type weight",
+          "ar": "وزن نوع مشي",
+          "by": "name-rule"
+        },
+        "dis_coefficient": {
+          "ko": "거리 계수",
+          "en": "Distance coefficient",
+          "ar": "معامل مسافة",
+          "by": "name-rule"
+        },
+        "planned_park": {
+          "ko": "계획 공원",
+          "en": "Planned park",
+          "ar": "حديقة مخطط له",
+          "by": "name-rule"
+        },
+        "park_attract": {
+          "ko": "공원 유인",
+          "en": "Park attraction",
+          "ar": "جذب حديقة",
+          "by": "name-rule"
+        },
+        "wk_attract_radius": {
+          "ko": "보행 유인 반경",
+          "en": "Walking attraction radius",
+          "ar": "نصف قطر جذب مشي",
+          "by": "name-rule"
+        },
+        "car_attract_sum": {
+          "ko": "차량 유인 합계",
+          "en": "Car attraction sum",
+          "ar": "مجموع جذب سيارة",
+          "by": "name-rule"
+        },
+        "car_attract_pop": {
+          "ko": "차량 유인 인구",
+          "en": "Car attraction population",
+          "ar": "سكان جذب سيارة",
+          "by": "name-rule"
+        },
+        "demand_supply": {
+          "ko": "수요 공급",
+          "en": "Demand supply",
+          "ar": "عرض طلب",
+          "by": "name-rule"
+        },
+        "attract_grade": {
+          "ko": "유인 등급",
+          "en": "Attraction grade",
+          "ar": "درجة جذب",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "asset-park-buffer-walk-noplan",
+      "table": "ncdt.asset_park_buffer_walk_noplan",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "공원 보행 접근권 버퍼(비계획)",
+        "en": "Park walking-access buffer (unplanned)",
+        "ar": "نطاق وصول المشاة إلى الحدائق (غير مخطط)"
+      },
+      "fields": {
+        "fid": {
+          "ko": "FID",
+          "en": "FID",
+          "ar": "FID",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        },
+        "OBJECTID": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "CREATED_USER": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "CREATED_DATE": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_USER": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_DATE": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "DATASOURCE": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "DESCRIPTION": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "REGION_ID": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "SECTOR_ID": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "AMANA_ID": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "GOVERNORATE_ID": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITY_ID": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "CITY_ID": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "DISTRICT_ID": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLAN_ID": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "BLOCK_ID": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "PARCEL_ID": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_ID": {
+          "ko": "공원·휴양 ID",
+          "en": "Parks and recreation ID",
+          "ar": "معرّف حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONTYPE": {
+          "ko": "공원·휴양 유형",
+          "en": "Parks and recreation type",
+          "ar": "نوع حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_AR": {
+          "ko": "공원·휴양 명칭 아랍어",
+          "en": "Parks and recreation name Arabic",
+          "ar": "اسم حدائق وترفيه بالعربية",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_EN": {
+          "ko": "공원·휴양 명칭 영어",
+          "en": "Parks and recreation name English",
+          "ar": "اسم حدائق وترفيه بالإنجليزية",
+          "by": "name-rule"
+        },
+        "OWNER": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "SCHEDULEOFMAINTENANCEANDFOLLOW": {
+          "en": "Schedule of maintenance and follow-up",
+          "ko": "유지보수 및 후속 조치 일정",
+          "ar": "جدول متابعة و صيانة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSCHEDULE": {
+          "ko": "관개 일정",
+          "en": "Irrigation schedule",
+          "ar": "جدول ري",
+          "by": "name-rule"
+        },
+        "QUANTITIESTABLES": {
+          "ko": "수량 테이블",
+          "en": "Quantities tables",
+          "ar": "جداول كميات",
+          "by": "name-rule"
+        },
+        "STADIUMCAPACITY": {
+          "ko": "경기장 수용 인원",
+          "en": "Stadium capacity",
+          "ar": "سعة استاد",
+          "by": "name-rule"
+        },
+        "PARKSTATUS": {
+          "ko": "공원 상태",
+          "en": "Park status",
+          "ar": "حالة حديقة",
+          "by": "name-rule"
+        },
+        "PROJECTNAME": {
+          "ko": "프로젝트 명칭",
+          "en": "Project name",
+          "ar": "اسم مشروع",
+          "by": "name-rule"
+        },
+        "PARKTYPE": {
+          "ko": "공원 유형",
+          "en": "Park type",
+          "ar": "نوع حديقة",
+          "by": "name-rule"
+        },
+        "PARKING": {
+          "ko": "주차",
+          "en": "Parking",
+          "ar": "مواقف",
+          "by": "name-rule"
+        },
+        "WC": {
+          "ko": "화장실",
+          "en": "WC",
+          "ar": "دورة مياه",
+          "by": "name-rule"
+        },
+        "COURT": {
+          "ko": "법원",
+          "en": "Court",
+          "ar": "محكمة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSYSTEM": {
+          "ko": "관개 시스템",
+          "en": "Irrigation system",
+          "ar": "نظام ري",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSTATUS": {
+          "ko": "관개 상태",
+          "en": "Irrigation status",
+          "ar": "حالة ري",
+          "by": "name-rule"
+        },
+        "FENCE": {
+          "ko": "울타리",
+          "en": "Fence",
+          "ar": "سياج",
+          "by": "name-rule"
+        },
+        "PLANTATION": {
+          "ko": "식재",
+          "en": "Plantation",
+          "ar": "زراعة",
+          "by": "name-rule"
+        },
+        "MAINTENANCE": {
+          "ko": "유지보수",
+          "en": "Maintenance",
+          "ar": "صيانة",
+          "by": "name-rule"
+        },
+        "DATEOFMAINTENANCE": {
+          "en": "Date of maintenance",
+          "ko": "유지보수 일자",
+          "ar": "تاريخ صيانة",
+          "by": "name-rule"
+        },
+        "INVESTED": {
+          "ko": "투자",
+          "en": "Invested",
+          "ar": "مستثمر",
+          "by": "name-rule"
+        },
+        "BUILT": {
+          "ko": "건축",
+          "en": "Built",
+          "ar": "مبني",
+          "by": "name-rule"
+        },
+        "OFFICIALAREA": {
+          "ko": "공식 면적",
+          "en": "Official area",
+          "ar": "مساحة رسمي",
+          "by": "name-rule"
+        },
+        "PUBLICFACILITES": {
+          "ko": "공공 시설",
+          "en": "Public facilities",
+          "ar": "مرافق عامة",
+          "by": "name-rule"
+        },
+        "STREET_ID": {
+          "ko": "도로 ID",
+          "en": "Street ID",
+          "ar": "معرّف شارع",
+          "by": "name-rule"
+        },
+        "SERVICESTYPEDESCRIPTION": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_UNIFIED_ID": {
+          "ko": "공원·휴양 통합 ID",
+          "en": "Parks and recreation unified ID",
+          "ar": "معرّف موحد حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "GLOSSARYID": {
+          "ko": "용어집 ID",
+          "en": "Glossary ID",
+          "ar": "معرّف مسرد",
+          "by": "name-rule"
+        },
+        "PARKCATEGORY": {
+          "ko": "공원 범주",
+          "en": "Park category",
+          "ar": "فئة حديقة",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_AR": {
+          "ko": "도로 중심선 명칭 아랍어",
+          "en": "Road centerline name Arabic",
+          "ar": "اسم خط المنتصف طريق بالعربية",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_EN": {
+          "ko": "도로 중심선 명칭 영어",
+          "en": "Road centerline name English",
+          "ar": "اسم خط المنتصف طريق بالإنجليزية",
+          "by": "name-rule"
+        },
+        "REALESTATEID": {
+          "ko": "실물 부동산 ID",
+          "en": "Real estate ID",
+          "ar": "معرّف عقار حقيقي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLANNAME": {
+          "ko": "구획 계획 명칭",
+          "en": "Subdivision plan name",
+          "ar": "اسم مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "CLASSIFICATION": {
+          "ko": "분류",
+          "en": "Classification",
+          "ar": "تصنيف",
+          "by": "name-rule"
+        },
+        "GRASSAREA": {
+          "ko": "잔디 면적",
+          "en": "Grass area",
+          "ar": "مساحة العشب",
+          "by": "name-rule"
+        },
+        "PLANTATIONAREA": {
+          "ko": "식재 면적",
+          "en": "Plantation area",
+          "ar": "مساحة زراعة",
+          "by": "name-rule"
+        },
+        "TRASHCANSNUMBER": {
+          "ko": "쓰레기 통 번호",
+          "en": "Trash cans number",
+          "ar": "رقم حاويات نفايات",
+          "by": "name-rule"
+        },
+        "SMARTSEATSEXISTS": {
+          "ko": "스마트 좌석 존재",
+          "en": "Smart seats exists",
+          "ar": "موجود مقاعد ذكي",
+          "by": "name-rule"
+        },
+        "LIGHTTYPE": {
+          "ko": "조명 유형",
+          "en": "Light type",
+          "ar": "نوع إضاءة",
+          "by": "name-rule"
+        },
+        "SEATSNUMER": {
+          "ko": "좌석 번호",
+          "en": "Seats number",
+          "ar": "رقم مقاعد",
+          "by": "name-rule"
+        },
+        "PLAYINGAREA": {
+          "ko": "놀이 면적",
+          "en": "Playing area",
+          "ar": "مساحة لعب",
+          "by": "name-rule"
+        },
+        "KIDSPLYINGAREA": {
+          "ko": "어린이 놀이 면적",
+          "en": "Kids playing area",
+          "ar": "مساحة لعب أطفال",
+          "by": "name-rule"
+        },
+        "PROJECTMAINTENANCEPERIOD": {
+          "ko": "프로젝트 유지보수 기간",
+          "en": "Project maintenance period",
+          "ar": "فترة صيانة مشروع",
+          "by": "name-rule"
+        },
+        "PLAYGROUNDNUMBER": {
+          "ko": "놀이터 번호",
+          "en": "Playground number",
+          "ar": "رقم ملعب أطفال",
+          "by": "name-rule"
+        },
+        "KIDSAREANUMBER": {
+          "ko": "어린이 면적 번호",
+          "en": "Kids area number",
+          "ar": "رقم مساحة أطفال",
+          "by": "name-rule"
+        },
+        "TREESNUMBER": {
+          "ko": "수목 번호",
+          "en": "Trees number",
+          "ar": "رقم أشجار",
+          "by": "name-rule"
+        },
+        "NAKHILNUMBER": {
+          "ko": "야자 번호",
+          "en": "Palm number",
+          "ar": "رقم نخيل",
+          "by": "name-rule"
+        },
+        "AMANABALADI": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITYBALADI": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "DISTRICTBALADI": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "SHAPE_Length": {
+          "ko": "형상 길이",
+          "en": "Shape length",
+          "ar": "طول شكل",
+          "by": "name-rule"
+        },
+        "SHAPE_Area": {
+          "ko": "형상 면적",
+          "en": "Shape area",
+          "ar": "مساحة شكل",
+          "by": "name-rule"
+        },
+        "Draw_fid": {
+          "ko": "도면 FID",
+          "en": "Drawing FID",
+          "ar": "FID رسم",
+          "by": "name-rule"
+        },
+        "Draw_park_id": {
+          "ko": "도면 공원 ID",
+          "en": "Drawing park ID",
+          "ar": "معرّف حديقة رسم",
+          "by": "name-rule"
+        },
+        "Draw_ppt_num": {
+          "ko": "도면 PPT 번호",
+          "en": "Drawing PPT number",
+          "ar": "رقم PPT رسم",
+          "by": "name-rule"
+        },
+        "Draw_cheak": {
+          "ko": "도면 확인",
+          "en": "Drawing check",
+          "ar": "تحقق رسم",
+          "by": "name-rule"
+        },
+        "Draw_region_ar": {
+          "ko": "도면 지역 아랍어",
+          "en": "Drawing region Arabic",
+          "ar": "منطقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_region_en": {
+          "ko": "도면 지역 영어",
+          "en": "Drawing region English",
+          "ar": "منطقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_region_ko": {
+          "ko": "도면 지역 한국어",
+          "en": "Drawing region Korean",
+          "ar": "منطقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ar": {
+          "ko": "도면 공원 명칭 아랍어",
+          "en": "Drawing park name Arabic",
+          "ar": "اسم حديقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_en": {
+          "ko": "도면 공원 명칭 영어",
+          "en": "Drawing park name English",
+          "ar": "اسم حديقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ko": {
+          "ko": "도면 공원 명칭 한국어",
+          "en": "Drawing park name Korean",
+          "ar": "اسم حديقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_parking_cnt": {
+          "ko": "도면 주차 수",
+          "en": "Drawing parking count",
+          "ar": "عدد مواقف رسم",
+          "by": "name-rule"
+        },
+        "Draw_bench_cnt": {
+          "ko": "도면 벤치 수",
+          "en": "Drawing bench count",
+          "ar": "عدد مقعد رسم",
+          "by": "name-rule"
+        },
+        "Draw_toilet_cnt": {
+          "ko": "도면 화장실 수",
+          "en": "Drawing toilet count",
+          "ar": "عدد دورة مياه رسم",
+          "by": "name-rule"
+        },
+        "Draw_green_area": {
+          "ko": "도면 녹지 면적",
+          "en": "Drawing green area",
+          "ar": "مساحة أخضر رسم",
+          "by": "name-rule"
+        },
+        "Draw_walk_info": {
+          "ko": "도면 보행 정보",
+          "en": "Drawing walk info",
+          "ar": "معلومات مشي رسم",
+          "by": "name-rule"
+        },
+        "Draw_playground_cnt": {
+          "ko": "도면 놀이터 수",
+          "en": "Drawing playground count",
+          "ar": "عدد ملعب أطفال رسم",
+          "by": "name-rule"
+        },
+        "Draw_play_equip_cnt": {
+          "ko": "도면 놀이 기구 수",
+          "en": "Drawing play equipment count",
+          "ar": "عدد معدات لعب رسم",
+          "by": "name-rule"
+        },
+        "Draw_sports_fac_cnt": {
+          "ko": "도면 체육 시설 수",
+          "en": "Drawing sports facility count",
+          "ar": "عدد مرافق رياضة رسم",
+          "by": "name-rule"
+        },
+        "Draw_note": {
+          "ko": "도면 비고",
+          "en": "Drawing note",
+          "ar": "ملاحظة رسم",
+          "by": "name-rule"
+        },
+        "Park_area": {
+          "ko": "공원 면적",
+          "en": "Park area",
+          "ar": "مساحة حديقة",
+          "by": "name-rule"
+        },
+        "park_unq_ID": {
+          "ko": "공원 고유 ID",
+          "en": "Park unique ID",
+          "ar": "معرّف فريد حديقة",
+          "by": "name-rule"
+        },
+        "parking_slot": {
+          "ko": "주차 면",
+          "en": "Parking slot",
+          "ar": "موقف مواقف",
+          "by": "name-rule"
+        },
+        "capacity": {
+          "ko": "수용 인원",
+          "en": "Capacity",
+          "ar": "سعة",
+          "by": "name-rule"
+        },
+        "value_parking": {
+          "ko": "값 주차",
+          "en": "Value parking",
+          "ar": "مواقف قيمة",
+          "by": "name-rule"
+        },
+        "value_bench": {
+          "ko": "값 벤치",
+          "en": "Value bench",
+          "ar": "مقعد قيمة",
+          "by": "name-rule"
+        },
+        "value_toilet": {
+          "ko": "값 화장실",
+          "en": "Value toilet",
+          "ar": "دورة مياه قيمة",
+          "by": "name-rule"
+        },
+        "value_greenarea": {
+          "ko": "값 녹지",
+          "en": "Value green area",
+          "ar": "مساحة خضراء قيمة",
+          "by": "name-rule"
+        },
+        "value_playequip": {
+          "ko": "값 놀이 기구",
+          "en": "Value play equipment",
+          "ar": "معدات لعب قيمة",
+          "by": "name-rule"
+        },
+        "value_sports_fac": {
+          "ko": "값 체육 시설",
+          "en": "Value sports facility",
+          "ar": "مرافق رياضة قيمة",
+          "by": "name-rule"
+        },
+        "value_sum": {
+          "ko": "값 합계",
+          "en": "Value sum",
+          "ar": "مجموع قيمة",
+          "by": "name-rule"
+        },
+        "car_area_weight": {
+          "ko": "차량 면적 가중치",
+          "en": "Car area weight",
+          "ar": "وزن مساحة سيارة",
+          "by": "name-rule"
+        },
+        "car_radius_weight": {
+          "ko": "차량 반경 가중치",
+          "en": "Car radius weight",
+          "ar": "وزن نصف قطر سيارة",
+          "by": "name-rule"
+        },
+        "car_parking_slot_weight": {
+          "ko": "차량 주차 면 가중치",
+          "en": "Car parking slot weight",
+          "ar": "وزن موقف مواقف سيارة",
+          "by": "name-rule"
+        },
+        "car_attrct_radius": {
+          "ko": "차량 유인 반경",
+          "en": "Car attraction radius",
+          "ar": "نصف قطر جذب سيارة",
+          "by": "name-rule"
+        },
+        "wk_area_weight": {
+          "ko": "보행 면적 가중치",
+          "en": "Walking area weight",
+          "ar": "وزن مساحة مشي",
+          "by": "name-rule"
+        },
+        "wk_typeweight": {
+          "ko": "보행 유형 가중치",
+          "en": "Walking type weight",
+          "ar": "وزن نوع مشي",
+          "by": "name-rule"
+        },
+        "dis_coefficient": {
+          "ko": "거리 계수",
+          "en": "Distance coefficient",
+          "ar": "معامل مسافة",
+          "by": "name-rule"
+        },
+        "planned_park": {
+          "ko": "계획 공원",
+          "en": "Planned park",
+          "ar": "حديقة مخطط له",
+          "by": "name-rule"
+        },
+        "park_attract": {
+          "ko": "공원 유인",
+          "en": "Park attraction",
+          "ar": "جذب حديقة",
+          "by": "name-rule"
+        },
+        "wk_attract_radius": {
+          "ko": "보행 유인 반경",
+          "en": "Walking attraction radius",
+          "ar": "نصف قطر جذب مشي",
+          "by": "name-rule"
+        },
+        "wk_attract_sum": {
+          "ko": "보행 유인 합계",
+          "en": "Walking attraction sum",
+          "ar": "مجموع جذب مشي",
+          "by": "name-rule"
+        },
+        "wk_attract_pop": {
+          "ko": "보행 유인 인구",
+          "en": "Walking attraction population",
+          "ar": "سكان جذب مشي",
+          "by": "name-rule"
+        },
+        "demand_supply": {
+          "ko": "수요 공급",
+          "en": "Demand supply",
+          "ar": "عرض طلب",
+          "by": "name-rule"
+        },
+        "attract_grade": {
+          "ko": "유인 등급",
+          "en": "Attraction grade",
+          "ar": "درجة جذب",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "asset-park-buffer-walk-plan",
+      "table": "ncdt.asset_park_buffer_walk_plan",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "공원 보행 접근권 버퍼(계획)",
+        "en": "Park walking-access buffer (planned)",
+        "ar": "نطاق وصول المشاة إلى الحدائق (مخطط)"
+      },
+      "fields": {
+        "fid": {
+          "ko": "FID",
+          "en": "FID",
+          "ar": "FID",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        },
+        "OBJECTID": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "CREATED_USER": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "CREATED_DATE": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_USER": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_DATE": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "DATASOURCE": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "DESCRIPTION": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "REGION_ID": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "SECTOR_ID": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "AMANA_ID": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "GOVERNORATE_ID": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITY_ID": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "CITY_ID": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "DISTRICT_ID": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLAN_ID": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "BLOCK_ID": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "PARCEL_ID": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_ID": {
+          "ko": "공원·휴양 ID",
+          "en": "Parks and recreation ID",
+          "ar": "معرّف حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONTYPE": {
+          "ko": "공원·휴양 유형",
+          "en": "Parks and recreation type",
+          "ar": "نوع حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_AR": {
+          "ko": "공원·휴양 명칭 아랍어",
+          "en": "Parks and recreation name Arabic",
+          "ar": "اسم حدائق وترفيه بالعربية",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_EN": {
+          "ko": "공원·휴양 명칭 영어",
+          "en": "Parks and recreation name English",
+          "ar": "اسم حدائق وترفيه بالإنجليزية",
+          "by": "name-rule"
+        },
+        "OWNER": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "SCHEDULEOFMAINTENANCEANDFOLLOW": {
+          "en": "Schedule of maintenance and follow-up",
+          "ko": "유지보수 및 후속 조치 일정",
+          "ar": "جدول متابعة و صيانة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSCHEDULE": {
+          "ko": "관개 일정",
+          "en": "Irrigation schedule",
+          "ar": "جدول ري",
+          "by": "name-rule"
+        },
+        "QUANTITIESTABLES": {
+          "ko": "수량 테이블",
+          "en": "Quantities tables",
+          "ar": "جداول كميات",
+          "by": "name-rule"
+        },
+        "STADIUMCAPACITY": {
+          "ko": "경기장 수용 인원",
+          "en": "Stadium capacity",
+          "ar": "سعة استاد",
+          "by": "name-rule"
+        },
+        "PARKSTATUS": {
+          "ko": "공원 상태",
+          "en": "Park status",
+          "ar": "حالة حديقة",
+          "by": "name-rule"
+        },
+        "PROJECTNAME": {
+          "ko": "프로젝트 명칭",
+          "en": "Project name",
+          "ar": "اسم مشروع",
+          "by": "name-rule"
+        },
+        "PARKTYPE": {
+          "ko": "공원 유형",
+          "en": "Park type",
+          "ar": "نوع حديقة",
+          "by": "name-rule"
+        },
+        "PARKING": {
+          "ko": "주차",
+          "en": "Parking",
+          "ar": "مواقف",
+          "by": "name-rule"
+        },
+        "WC": {
+          "ko": "화장실",
+          "en": "WC",
+          "ar": "دورة مياه",
+          "by": "name-rule"
+        },
+        "COURT": {
+          "ko": "법원",
+          "en": "Court",
+          "ar": "محكمة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSYSTEM": {
+          "ko": "관개 시스템",
+          "en": "Irrigation system",
+          "ar": "نظام ري",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSTATUS": {
+          "ko": "관개 상태",
+          "en": "Irrigation status",
+          "ar": "حالة ري",
+          "by": "name-rule"
+        },
+        "FENCE": {
+          "ko": "울타리",
+          "en": "Fence",
+          "ar": "سياج",
+          "by": "name-rule"
+        },
+        "PLANTATION": {
+          "ko": "식재",
+          "en": "Plantation",
+          "ar": "زراعة",
+          "by": "name-rule"
+        },
+        "MAINTENANCE": {
+          "ko": "유지보수",
+          "en": "Maintenance",
+          "ar": "صيانة",
+          "by": "name-rule"
+        },
+        "DATEOFMAINTENANCE": {
+          "en": "Date of maintenance",
+          "ko": "유지보수 일자",
+          "ar": "تاريخ صيانة",
+          "by": "name-rule"
+        },
+        "INVESTED": {
+          "ko": "투자",
+          "en": "Invested",
+          "ar": "مستثمر",
+          "by": "name-rule"
+        },
+        "BUILT": {
+          "ko": "건축",
+          "en": "Built",
+          "ar": "مبني",
+          "by": "name-rule"
+        },
+        "OFFICIALAREA": {
+          "ko": "공식 면적",
+          "en": "Official area",
+          "ar": "مساحة رسمي",
+          "by": "name-rule"
+        },
+        "PUBLICFACILITES": {
+          "ko": "공공 시설",
+          "en": "Public facilities",
+          "ar": "مرافق عامة",
+          "by": "name-rule"
+        },
+        "STREET_ID": {
+          "ko": "도로 ID",
+          "en": "Street ID",
+          "ar": "معرّف شارع",
+          "by": "name-rule"
+        },
+        "SERVICESTYPEDESCRIPTION": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_UNIFIED_ID": {
+          "ko": "공원·휴양 통합 ID",
+          "en": "Parks and recreation unified ID",
+          "ar": "معرّف موحد حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "GLOSSARYID": {
+          "ko": "용어집 ID",
+          "en": "Glossary ID",
+          "ar": "معرّف مسرد",
+          "by": "name-rule"
+        },
+        "PARKCATEGORY": {
+          "ko": "공원 범주",
+          "en": "Park category",
+          "ar": "فئة حديقة",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_AR": {
+          "ko": "도로 중심선 명칭 아랍어",
+          "en": "Road centerline name Arabic",
+          "ar": "اسم خط المنتصف طريق بالعربية",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_EN": {
+          "ko": "도로 중심선 명칭 영어",
+          "en": "Road centerline name English",
+          "ar": "اسم خط المنتصف طريق بالإنجليزية",
+          "by": "name-rule"
+        },
+        "REALESTATEID": {
+          "ko": "실물 부동산 ID",
+          "en": "Real estate ID",
+          "ar": "معرّف عقار حقيقي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLANNAME": {
+          "ko": "구획 계획 명칭",
+          "en": "Subdivision plan name",
+          "ar": "اسم مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "CLASSIFICATION": {
+          "ko": "분류",
+          "en": "Classification",
+          "ar": "تصنيف",
+          "by": "name-rule"
+        },
+        "GRASSAREA": {
+          "ko": "잔디 면적",
+          "en": "Grass area",
+          "ar": "مساحة العشب",
+          "by": "name-rule"
+        },
+        "PLANTATIONAREA": {
+          "ko": "식재 면적",
+          "en": "Plantation area",
+          "ar": "مساحة زراعة",
+          "by": "name-rule"
+        },
+        "TRASHCANSNUMBER": {
+          "ko": "쓰레기 통 번호",
+          "en": "Trash cans number",
+          "ar": "رقم حاويات نفايات",
+          "by": "name-rule"
+        },
+        "SMARTSEATSEXISTS": {
+          "ko": "스마트 좌석 존재",
+          "en": "Smart seats exists",
+          "ar": "موجود مقاعد ذكي",
+          "by": "name-rule"
+        },
+        "LIGHTTYPE": {
+          "ko": "조명 유형",
+          "en": "Light type",
+          "ar": "نوع إضاءة",
+          "by": "name-rule"
+        },
+        "SEATSNUMER": {
+          "ko": "좌석 번호",
+          "en": "Seats number",
+          "ar": "رقم مقاعد",
+          "by": "name-rule"
+        },
+        "PLAYINGAREA": {
+          "ko": "놀이 면적",
+          "en": "Playing area",
+          "ar": "مساحة لعب",
+          "by": "name-rule"
+        },
+        "KIDSPLYINGAREA": {
+          "ko": "어린이 놀이 면적",
+          "en": "Kids playing area",
+          "ar": "مساحة لعب أطفال",
+          "by": "name-rule"
+        },
+        "PROJECTMAINTENANCEPERIOD": {
+          "ko": "프로젝트 유지보수 기간",
+          "en": "Project maintenance period",
+          "ar": "فترة صيانة مشروع",
+          "by": "name-rule"
+        },
+        "PLAYGROUNDNUMBER": {
+          "ko": "놀이터 번호",
+          "en": "Playground number",
+          "ar": "رقم ملعب أطفال",
+          "by": "name-rule"
+        },
+        "KIDSAREANUMBER": {
+          "ko": "어린이 면적 번호",
+          "en": "Kids area number",
+          "ar": "رقم مساحة أطفال",
+          "by": "name-rule"
+        },
+        "TREESNUMBER": {
+          "ko": "수목 번호",
+          "en": "Trees number",
+          "ar": "رقم أشجار",
+          "by": "name-rule"
+        },
+        "NAKHILNUMBER": {
+          "ko": "야자 번호",
+          "en": "Palm number",
+          "ar": "رقم نخيل",
+          "by": "name-rule"
+        },
+        "AMANABALADI": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITYBALADI": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "DISTRICTBALADI": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "SHAPE_Length": {
+          "ko": "형상 길이",
+          "en": "Shape length",
+          "ar": "طول شكل",
+          "by": "name-rule"
+        },
+        "SHAPE_Area": {
+          "ko": "형상 면적",
+          "en": "Shape area",
+          "ar": "مساحة شكل",
+          "by": "name-rule"
+        },
+        "Draw_fid": {
+          "ko": "도면 FID",
+          "en": "Drawing FID",
+          "ar": "FID رسم",
+          "by": "name-rule"
+        },
+        "Draw_park_id": {
+          "ko": "도면 공원 ID",
+          "en": "Drawing park ID",
+          "ar": "معرّف حديقة رسم",
+          "by": "name-rule"
+        },
+        "Draw_ppt_num": {
+          "ko": "도면 PPT 번호",
+          "en": "Drawing PPT number",
+          "ar": "رقم PPT رسم",
+          "by": "name-rule"
+        },
+        "Draw_cheak": {
+          "ko": "도면 확인",
+          "en": "Drawing check",
+          "ar": "تحقق رسم",
+          "by": "name-rule"
+        },
+        "Draw_region_ar": {
+          "ko": "도면 지역 아랍어",
+          "en": "Drawing region Arabic",
+          "ar": "منطقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_region_en": {
+          "ko": "도면 지역 영어",
+          "en": "Drawing region English",
+          "ar": "منطقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_region_ko": {
+          "ko": "도면 지역 한국어",
+          "en": "Drawing region Korean",
+          "ar": "منطقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ar": {
+          "ko": "도면 공원 명칭 아랍어",
+          "en": "Drawing park name Arabic",
+          "ar": "اسم حديقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_en": {
+          "ko": "도면 공원 명칭 영어",
+          "en": "Drawing park name English",
+          "ar": "اسم حديقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ko": {
+          "ko": "도면 공원 명칭 한국어",
+          "en": "Drawing park name Korean",
+          "ar": "اسم حديقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_parking_cnt": {
+          "ko": "도면 주차 수",
+          "en": "Drawing parking count",
+          "ar": "عدد مواقف رسم",
+          "by": "name-rule"
+        },
+        "Draw_bench_cnt": {
+          "ko": "도면 벤치 수",
+          "en": "Drawing bench count",
+          "ar": "عدد مقعد رسم",
+          "by": "name-rule"
+        },
+        "Draw_toilet_cnt": {
+          "ko": "도면 화장실 수",
+          "en": "Drawing toilet count",
+          "ar": "عدد دورة مياه رسم",
+          "by": "name-rule"
+        },
+        "Draw_green_area": {
+          "ko": "도면 녹지 면적",
+          "en": "Drawing green area",
+          "ar": "مساحة أخضر رسم",
+          "by": "name-rule"
+        },
+        "Draw_walk_info": {
+          "ko": "도면 보행 정보",
+          "en": "Drawing walk info",
+          "ar": "معلومات مشي رسم",
+          "by": "name-rule"
+        },
+        "Draw_playground_cnt": {
+          "ko": "도면 놀이터 수",
+          "en": "Drawing playground count",
+          "ar": "عدد ملعب أطفال رسم",
+          "by": "name-rule"
+        },
+        "Draw_play_equip_cnt": {
+          "ko": "도면 놀이 기구 수",
+          "en": "Drawing play equipment count",
+          "ar": "عدد معدات لعب رسم",
+          "by": "name-rule"
+        },
+        "Draw_sports_fac_cnt": {
+          "ko": "도면 체육 시설 수",
+          "en": "Drawing sports facility count",
+          "ar": "عدد مرافق رياضة رسم",
+          "by": "name-rule"
+        },
+        "Draw_note": {
+          "ko": "도면 비고",
+          "en": "Drawing note",
+          "ar": "ملاحظة رسم",
+          "by": "name-rule"
+        },
+        "Park_area": {
+          "ko": "공원 면적",
+          "en": "Park area",
+          "ar": "مساحة حديقة",
+          "by": "name-rule"
+        },
+        "park_unq_ID": {
+          "ko": "공원 고유 ID",
+          "en": "Park unique ID",
+          "ar": "معرّف فريد حديقة",
+          "by": "name-rule"
+        },
+        "parking_slot": {
+          "ko": "주차 면",
+          "en": "Parking slot",
+          "ar": "موقف مواقف",
+          "by": "name-rule"
+        },
+        "capacity": {
+          "ko": "수용 인원",
+          "en": "Capacity",
+          "ar": "سعة",
+          "by": "name-rule"
+        },
+        "value_parking": {
+          "ko": "값 주차",
+          "en": "Value parking",
+          "ar": "مواقف قيمة",
+          "by": "name-rule"
+        },
+        "value_bench": {
+          "ko": "값 벤치",
+          "en": "Value bench",
+          "ar": "مقعد قيمة",
+          "by": "name-rule"
+        },
+        "value_toilet": {
+          "ko": "값 화장실",
+          "en": "Value toilet",
+          "ar": "دورة مياه قيمة",
+          "by": "name-rule"
+        },
+        "value_greenarea": {
+          "ko": "값 녹지",
+          "en": "Value green area",
+          "ar": "مساحة خضراء قيمة",
+          "by": "name-rule"
+        },
+        "value_playequip": {
+          "ko": "값 놀이 기구",
+          "en": "Value play equipment",
+          "ar": "معدات لعب قيمة",
+          "by": "name-rule"
+        },
+        "value_sports_fac": {
+          "ko": "값 체육 시설",
+          "en": "Value sports facility",
+          "ar": "مرافق رياضة قيمة",
+          "by": "name-rule"
+        },
+        "value_sum": {
+          "ko": "값 합계",
+          "en": "Value sum",
+          "ar": "مجموع قيمة",
+          "by": "name-rule"
+        },
+        "car_area_weight": {
+          "ko": "차량 면적 가중치",
+          "en": "Car area weight",
+          "ar": "وزن مساحة سيارة",
+          "by": "name-rule"
+        },
+        "car_radius_weight": {
+          "ko": "차량 반경 가중치",
+          "en": "Car radius weight",
+          "ar": "وزن نصف قطر سيارة",
+          "by": "name-rule"
+        },
+        "car_parking_slot_weight": {
+          "ko": "차량 주차 면 가중치",
+          "en": "Car parking slot weight",
+          "ar": "وزن موقف مواقف سيارة",
+          "by": "name-rule"
+        },
+        "car_attrct_radius": {
+          "ko": "차량 유인 반경",
+          "en": "Car attraction radius",
+          "ar": "نصف قطر جذب سيارة",
+          "by": "name-rule"
+        },
+        "wk_area_weight": {
+          "ko": "보행 면적 가중치",
+          "en": "Walking area weight",
+          "ar": "وزن مساحة مشي",
+          "by": "name-rule"
+        },
+        "wk_typeweight": {
+          "ko": "보행 유형 가중치",
+          "en": "Walking type weight",
+          "ar": "وزن نوع مشي",
+          "by": "name-rule"
+        },
+        "dis_coefficient": {
+          "ko": "거리 계수",
+          "en": "Distance coefficient",
+          "ar": "معامل مسافة",
+          "by": "name-rule"
+        },
+        "planned_park": {
+          "ko": "계획 공원",
+          "en": "Planned park",
+          "ar": "حديقة مخطط له",
+          "by": "name-rule"
+        },
+        "park_attract": {
+          "ko": "공원 유인",
+          "en": "Park attraction",
+          "ar": "جذب حديقة",
+          "by": "name-rule"
+        },
+        "wk_attract_radius": {
+          "ko": "보행 유인 반경",
+          "en": "Walking attraction radius",
+          "ar": "نصف قطر جذب مشي",
+          "by": "name-rule"
+        },
+        "wk_attract_sum": {
+          "ko": "보행 유인 합계",
+          "en": "Walking attraction sum",
+          "ar": "مجموع جذب مشي",
+          "by": "name-rule"
+        },
+        "wk_attract_pop": {
+          "ko": "보행 유인 인구",
+          "en": "Walking attraction population",
+          "ar": "سكان جذب مشي",
+          "by": "name-rule"
+        },
+        "demand_supply": {
+          "ko": "수요 공급",
+          "en": "Demand supply",
+          "ar": "عرض طلب",
+          "by": "name-rule"
+        },
+        "attract_grade": {
+          "ko": "유인 등급",
+          "en": "Attraction grade",
+          "ar": "درجة جذب",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "asset-park-car-noplan",
+      "table": "ncdt.asset_park_car_noplan",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "공원 차량 접근성 분석(비계획)",
+        "en": "Park car-access analysis (unplanned)",
+        "ar": "تحليل وصول السيارات إلى الحدائق (غير مخطط)"
+      },
+      "fields": {
+        "fid": {
+          "ko": "FID",
+          "en": "FID",
+          "ar": "FID",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        },
+        "OBJECTID": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "CREATED_USER": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "CREATED_DATE": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_USER": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_DATE": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "DATASOURCE": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "DESCRIPTION": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "REGION_ID": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "SECTOR_ID": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "AMANA_ID": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "GOVERNORATE_ID": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITY_ID": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "CITY_ID": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "DISTRICT_ID": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLAN_ID": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "BLOCK_ID": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "PARCEL_ID": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_ID": {
+          "ko": "공원·휴양 ID",
+          "en": "Parks and recreation ID",
+          "ar": "معرّف حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONTYPE": {
+          "ko": "공원·휴양 유형",
+          "en": "Parks and recreation type",
+          "ar": "نوع حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_AR": {
+          "ko": "공원·휴양 명칭 아랍어",
+          "en": "Parks and recreation name Arabic",
+          "ar": "اسم حدائق وترفيه بالعربية",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_EN": {
+          "ko": "공원·휴양 명칭 영어",
+          "en": "Parks and recreation name English",
+          "ar": "اسم حدائق وترفيه بالإنجليزية",
+          "by": "name-rule"
+        },
+        "OWNER": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "SCHEDULEOFMAINTENANCEANDFOLLOW": {
+          "en": "Schedule of maintenance and follow-up",
+          "ko": "유지보수 및 후속 조치 일정",
+          "ar": "جدول متابعة و صيانة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSCHEDULE": {
+          "ko": "관개 일정",
+          "en": "Irrigation schedule",
+          "ar": "جدول ري",
+          "by": "name-rule"
+        },
+        "QUANTITIESTABLES": {
+          "ko": "수량 테이블",
+          "en": "Quantities tables",
+          "ar": "جداول كميات",
+          "by": "name-rule"
+        },
+        "STADIUMCAPACITY": {
+          "ko": "경기장 수용 인원",
+          "en": "Stadium capacity",
+          "ar": "سعة استاد",
+          "by": "name-rule"
+        },
+        "PARKSTATUS": {
+          "ko": "공원 상태",
+          "en": "Park status",
+          "ar": "حالة حديقة",
+          "by": "name-rule"
+        },
+        "PROJECTNAME": {
+          "ko": "프로젝트 명칭",
+          "en": "Project name",
+          "ar": "اسم مشروع",
+          "by": "name-rule"
+        },
+        "PARKTYPE": {
+          "ko": "공원 유형",
+          "en": "Park type",
+          "ar": "نوع حديقة",
+          "by": "name-rule"
+        },
+        "PARKING": {
+          "ko": "주차",
+          "en": "Parking",
+          "ar": "مواقف",
+          "by": "name-rule"
+        },
+        "WC": {
+          "ko": "화장실",
+          "en": "WC",
+          "ar": "دورة مياه",
+          "by": "name-rule"
+        },
+        "COURT": {
+          "ko": "법원",
+          "en": "Court",
+          "ar": "محكمة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSYSTEM": {
+          "ko": "관개 시스템",
+          "en": "Irrigation system",
+          "ar": "نظام ري",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSTATUS": {
+          "ko": "관개 상태",
+          "en": "Irrigation status",
+          "ar": "حالة ري",
+          "by": "name-rule"
+        },
+        "FENCE": {
+          "ko": "울타리",
+          "en": "Fence",
+          "ar": "سياج",
+          "by": "name-rule"
+        },
+        "PLANTATION": {
+          "ko": "식재",
+          "en": "Plantation",
+          "ar": "زراعة",
+          "by": "name-rule"
+        },
+        "MAINTENANCE": {
+          "ko": "유지보수",
+          "en": "Maintenance",
+          "ar": "صيانة",
+          "by": "name-rule"
+        },
+        "DATEOFMAINTENANCE": {
+          "en": "Date of maintenance",
+          "ko": "유지보수 일자",
+          "ar": "تاريخ صيانة",
+          "by": "name-rule"
+        },
+        "INVESTED": {
+          "ko": "투자",
+          "en": "Invested",
+          "ar": "مستثمر",
+          "by": "name-rule"
+        },
+        "BUILT": {
+          "ko": "건축",
+          "en": "Built",
+          "ar": "مبني",
+          "by": "name-rule"
+        },
+        "OFFICIALAREA": {
+          "ko": "공식 면적",
+          "en": "Official area",
+          "ar": "مساحة رسمي",
+          "by": "name-rule"
+        },
+        "PUBLICFACILITES": {
+          "ko": "공공 시설",
+          "en": "Public facilities",
+          "ar": "مرافق عامة",
+          "by": "name-rule"
+        },
+        "STREET_ID": {
+          "ko": "도로 ID",
+          "en": "Street ID",
+          "ar": "معرّف شارع",
+          "by": "name-rule"
+        },
+        "SERVICESTYPEDESCRIPTION": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_UNIFIED_ID": {
+          "ko": "공원·휴양 통합 ID",
+          "en": "Parks and recreation unified ID",
+          "ar": "معرّف موحد حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "GLOSSARYID": {
+          "ko": "용어집 ID",
+          "en": "Glossary ID",
+          "ar": "معرّف مسرد",
+          "by": "name-rule"
+        },
+        "PARKCATEGORY": {
+          "ko": "공원 범주",
+          "en": "Park category",
+          "ar": "فئة حديقة",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_AR": {
+          "ko": "도로 중심선 명칭 아랍어",
+          "en": "Road centerline name Arabic",
+          "ar": "اسم خط المنتصف طريق بالعربية",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_EN": {
+          "ko": "도로 중심선 명칭 영어",
+          "en": "Road centerline name English",
+          "ar": "اسم خط المنتصف طريق بالإنجليزية",
+          "by": "name-rule"
+        },
+        "REALESTATEID": {
+          "ko": "실물 부동산 ID",
+          "en": "Real estate ID",
+          "ar": "معرّف عقار حقيقي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLANNAME": {
+          "ko": "구획 계획 명칭",
+          "en": "Subdivision plan name",
+          "ar": "اسم مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "CLASSIFICATION": {
+          "ko": "분류",
+          "en": "Classification",
+          "ar": "تصنيف",
+          "by": "name-rule"
+        },
+        "GRASSAREA": {
+          "ko": "잔디 면적",
+          "en": "Grass area",
+          "ar": "مساحة العشب",
+          "by": "name-rule"
+        },
+        "PLANTATIONAREA": {
+          "ko": "식재 면적",
+          "en": "Plantation area",
+          "ar": "مساحة زراعة",
+          "by": "name-rule"
+        },
+        "TRASHCANSNUMBER": {
+          "ko": "쓰레기 통 번호",
+          "en": "Trash cans number",
+          "ar": "رقم حاويات نفايات",
+          "by": "name-rule"
+        },
+        "SMARTSEATSEXISTS": {
+          "ko": "스마트 좌석 존재",
+          "en": "Smart seats exists",
+          "ar": "موجود مقاعد ذكي",
+          "by": "name-rule"
+        },
+        "LIGHTTYPE": {
+          "ko": "조명 유형",
+          "en": "Light type",
+          "ar": "نوع إضاءة",
+          "by": "name-rule"
+        },
+        "SEATSNUMER": {
+          "ko": "좌석 번호",
+          "en": "Seats number",
+          "ar": "رقم مقاعد",
+          "by": "name-rule"
+        },
+        "PLAYINGAREA": {
+          "ko": "놀이 면적",
+          "en": "Playing area",
+          "ar": "مساحة لعب",
+          "by": "name-rule"
+        },
+        "KIDSPLYINGAREA": {
+          "ko": "어린이 놀이 면적",
+          "en": "Kids playing area",
+          "ar": "مساحة لعب أطفال",
+          "by": "name-rule"
+        },
+        "PROJECTMAINTENANCEPERIOD": {
+          "ko": "프로젝트 유지보수 기간",
+          "en": "Project maintenance period",
+          "ar": "فترة صيانة مشروع",
+          "by": "name-rule"
+        },
+        "PLAYGROUNDNUMBER": {
+          "ko": "놀이터 번호",
+          "en": "Playground number",
+          "ar": "رقم ملعب أطفال",
+          "by": "name-rule"
+        },
+        "KIDSAREANUMBER": {
+          "ko": "어린이 면적 번호",
+          "en": "Kids area number",
+          "ar": "رقم مساحة أطفال",
+          "by": "name-rule"
+        },
+        "TREESNUMBER": {
+          "ko": "수목 번호",
+          "en": "Trees number",
+          "ar": "رقم أشجار",
+          "by": "name-rule"
+        },
+        "NAKHILNUMBER": {
+          "ko": "야자 번호",
+          "en": "Palm number",
+          "ar": "رقم نخيل",
+          "by": "name-rule"
+        },
+        "AMANABALADI": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITYBALADI": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "DISTRICTBALADI": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "SHAPE_Length": {
+          "ko": "형상 길이",
+          "en": "Shape length",
+          "ar": "طول شكل",
+          "by": "name-rule"
+        },
+        "SHAPE_Area": {
+          "ko": "형상 면적",
+          "en": "Shape area",
+          "ar": "مساحة شكل",
+          "by": "name-rule"
+        },
+        "Draw_fid": {
+          "ko": "도면 FID",
+          "en": "Drawing FID",
+          "ar": "FID رسم",
+          "by": "name-rule"
+        },
+        "Draw_park_id": {
+          "ko": "도면 공원 ID",
+          "en": "Drawing park ID",
+          "ar": "معرّف حديقة رسم",
+          "by": "name-rule"
+        },
+        "Draw_ppt_num": {
+          "ko": "도면 PPT 번호",
+          "en": "Drawing PPT number",
+          "ar": "رقم PPT رسم",
+          "by": "name-rule"
+        },
+        "Draw_cheak": {
+          "ko": "도면 확인",
+          "en": "Drawing check",
+          "ar": "تحقق رسم",
+          "by": "name-rule"
+        },
+        "Draw_region_ar": {
+          "ko": "도면 지역 아랍어",
+          "en": "Drawing region Arabic",
+          "ar": "منطقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_region_en": {
+          "ko": "도면 지역 영어",
+          "en": "Drawing region English",
+          "ar": "منطقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_region_ko": {
+          "ko": "도면 지역 한국어",
+          "en": "Drawing region Korean",
+          "ar": "منطقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ar": {
+          "ko": "도면 공원 명칭 아랍어",
+          "en": "Drawing park name Arabic",
+          "ar": "اسم حديقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_en": {
+          "ko": "도면 공원 명칭 영어",
+          "en": "Drawing park name English",
+          "ar": "اسم حديقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ko": {
+          "ko": "도면 공원 명칭 한국어",
+          "en": "Drawing park name Korean",
+          "ar": "اسم حديقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_parking_cnt": {
+          "ko": "도면 주차 수",
+          "en": "Drawing parking count",
+          "ar": "عدد مواقف رسم",
+          "by": "name-rule"
+        },
+        "Draw_bench_cnt": {
+          "ko": "도면 벤치 수",
+          "en": "Drawing bench count",
+          "ar": "عدد مقعد رسم",
+          "by": "name-rule"
+        },
+        "Draw_toilet_cnt": {
+          "ko": "도면 화장실 수",
+          "en": "Drawing toilet count",
+          "ar": "عدد دورة مياه رسم",
+          "by": "name-rule"
+        },
+        "Draw_green_area": {
+          "ko": "도면 녹지 면적",
+          "en": "Drawing green area",
+          "ar": "مساحة أخضر رسم",
+          "by": "name-rule"
+        },
+        "Draw_walk_info": {
+          "ko": "도면 보행 정보",
+          "en": "Drawing walk info",
+          "ar": "معلومات مشي رسم",
+          "by": "name-rule"
+        },
+        "Draw_playground_cnt": {
+          "ko": "도면 놀이터 수",
+          "en": "Drawing playground count",
+          "ar": "عدد ملعب أطفال رسم",
+          "by": "name-rule"
+        },
+        "Draw_play_equip_cnt": {
+          "ko": "도면 놀이 기구 수",
+          "en": "Drawing play equipment count",
+          "ar": "عدد معدات لعب رسم",
+          "by": "name-rule"
+        },
+        "Draw_sports_fac_cnt": {
+          "ko": "도면 체육 시설 수",
+          "en": "Drawing sports facility count",
+          "ar": "عدد مرافق رياضة رسم",
+          "by": "name-rule"
+        },
+        "Draw_note": {
+          "ko": "도면 비고",
+          "en": "Drawing note",
+          "ar": "ملاحظة رسم",
+          "by": "name-rule"
+        },
+        "Park_area": {
+          "ko": "공원 면적",
+          "en": "Park area",
+          "ar": "مساحة حديقة",
+          "by": "name-rule"
+        },
+        "park_unq_ID": {
+          "ko": "공원 고유 ID",
+          "en": "Park unique ID",
+          "ar": "معرّف فريد حديقة",
+          "by": "name-rule"
+        },
+        "parking_slot": {
+          "ko": "주차 면",
+          "en": "Parking slot",
+          "ar": "موقف مواقف",
+          "by": "name-rule"
+        },
+        "capacity": {
+          "ko": "수용 인원",
+          "en": "Capacity",
+          "ar": "سعة",
+          "by": "name-rule"
+        },
+        "value_parking": {
+          "ko": "값 주차",
+          "en": "Value parking",
+          "ar": "مواقف قيمة",
+          "by": "name-rule"
+        },
+        "value_bench": {
+          "ko": "값 벤치",
+          "en": "Value bench",
+          "ar": "مقعد قيمة",
+          "by": "name-rule"
+        },
+        "value_toilet": {
+          "ko": "값 화장실",
+          "en": "Value toilet",
+          "ar": "دورة مياه قيمة",
+          "by": "name-rule"
+        },
+        "value_greenarea": {
+          "ko": "값 녹지",
+          "en": "Value green area",
+          "ar": "مساحة خضراء قيمة",
+          "by": "name-rule"
+        },
+        "value_playequip": {
+          "ko": "값 놀이 기구",
+          "en": "Value play equipment",
+          "ar": "معدات لعب قيمة",
+          "by": "name-rule"
+        },
+        "value_sports_fac": {
+          "ko": "값 체육 시설",
+          "en": "Value sports facility",
+          "ar": "مرافق رياضة قيمة",
+          "by": "name-rule"
+        },
+        "value_sum": {
+          "ko": "값 합계",
+          "en": "Value sum",
+          "ar": "مجموع قيمة",
+          "by": "name-rule"
+        },
+        "car_area_weight": {
+          "ko": "차량 면적 가중치",
+          "en": "Car area weight",
+          "ar": "وزن مساحة سيارة",
+          "by": "name-rule"
+        },
+        "car_radius_weight": {
+          "ko": "차량 반경 가중치",
+          "en": "Car radius weight",
+          "ar": "وزن نصف قطر سيارة",
+          "by": "name-rule"
+        },
+        "car_parking_slot_weight": {
+          "ko": "차량 주차 면 가중치",
+          "en": "Car parking slot weight",
+          "ar": "وزن موقف مواقف سيارة",
+          "by": "name-rule"
+        },
+        "car_attrct_radius": {
+          "ko": "차량 유인 반경",
+          "en": "Car attraction radius",
+          "ar": "نصف قطر جذب سيارة",
+          "by": "name-rule"
+        },
+        "wk_area_weight": {
+          "ko": "보행 면적 가중치",
+          "en": "Walking area weight",
+          "ar": "وزن مساحة مشي",
+          "by": "name-rule"
+        },
+        "wk_typeweight": {
+          "ko": "보행 유형 가중치",
+          "en": "Walking type weight",
+          "ar": "وزن نوع مشي",
+          "by": "name-rule"
+        },
+        "dis_coefficient": {
+          "ko": "거리 계수",
+          "en": "Distance coefficient",
+          "ar": "معامل مسافة",
+          "by": "name-rule"
+        },
+        "planned_park": {
+          "ko": "계획 공원",
+          "en": "Planned park",
+          "ar": "حديقة مخطط له",
+          "by": "name-rule"
+        },
+        "park_attract": {
+          "ko": "공원 유인",
+          "en": "Park attraction",
+          "ar": "جذب حديقة",
+          "by": "name-rule"
+        },
+        "wk_attract_radius": {
+          "ko": "보행 유인 반경",
+          "en": "Walking attraction radius",
+          "ar": "نصف قطر جذب مشي",
+          "by": "name-rule"
+        },
+        "car_attract_sum": {
+          "ko": "차량 유인 합계",
+          "en": "Car attraction sum",
+          "ar": "مجموع جذب سيارة",
+          "by": "name-rule"
+        },
+        "car_attract_pop": {
+          "ko": "차량 유인 인구",
+          "en": "Car attraction population",
+          "ar": "سكان جذب سيارة",
+          "by": "name-rule"
+        },
+        "demand_supply": {
+          "ko": "수요 공급",
+          "en": "Demand supply",
+          "ar": "عرض طلب",
+          "by": "name-rule"
+        },
+        "attract_grade": {
+          "ko": "유인 등급",
+          "en": "Attraction grade",
+          "ar": "درجة جذب",
+          "by": "name-rule"
+        },
+        "amanacode": {
+          "ko": "아마나 코드",
+          "en": "Amana code",
+          "ar": "رمز أمانة",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "asset-park-car-plan",
+      "table": "ncdt.asset_park_car_plan",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "공원 차량 접근성 분석(계획)",
+        "en": "Park car-access analysis (planned)",
+        "ar": "تحليل وصول السيارات إلى الحدائق (مخطط)"
+      },
+      "fields": {
+        "fid": {
+          "ko": "FID",
+          "en": "FID",
+          "ar": "FID",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        },
+        "OBJECTID": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "CREATED_USER": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "CREATED_DATE": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_USER": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_DATE": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "DATASOURCE": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "DESCRIPTION": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "REGION_ID": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "SECTOR_ID": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "AMANA_ID": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "GOVERNORATE_ID": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITY_ID": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "CITY_ID": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "DISTRICT_ID": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLAN_ID": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "BLOCK_ID": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "PARCEL_ID": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_ID": {
+          "ko": "공원·휴양 ID",
+          "en": "Parks and recreation ID",
+          "ar": "معرّف حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONTYPE": {
+          "ko": "공원·휴양 유형",
+          "en": "Parks and recreation type",
+          "ar": "نوع حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_AR": {
+          "ko": "공원·휴양 명칭 아랍어",
+          "en": "Parks and recreation name Arabic",
+          "ar": "اسم حدائق وترفيه بالعربية",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_EN": {
+          "ko": "공원·휴양 명칭 영어",
+          "en": "Parks and recreation name English",
+          "ar": "اسم حدائق وترفيه بالإنجليزية",
+          "by": "name-rule"
+        },
+        "OWNER": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "SCHEDULEOFMAINTENANCEANDFOLLOW": {
+          "en": "Schedule of maintenance and follow-up",
+          "ko": "유지보수 및 후속 조치 일정",
+          "ar": "جدول متابعة و صيانة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSCHEDULE": {
+          "ko": "관개 일정",
+          "en": "Irrigation schedule",
+          "ar": "جدول ري",
+          "by": "name-rule"
+        },
+        "QUANTITIESTABLES": {
+          "ko": "수량 테이블",
+          "en": "Quantities tables",
+          "ar": "جداول كميات",
+          "by": "name-rule"
+        },
+        "STADIUMCAPACITY": {
+          "ko": "경기장 수용 인원",
+          "en": "Stadium capacity",
+          "ar": "سعة استاد",
+          "by": "name-rule"
+        },
+        "PARKSTATUS": {
+          "ko": "공원 상태",
+          "en": "Park status",
+          "ar": "حالة حديقة",
+          "by": "name-rule"
+        },
+        "PROJECTNAME": {
+          "ko": "프로젝트 명칭",
+          "en": "Project name",
+          "ar": "اسم مشروع",
+          "by": "name-rule"
+        },
+        "PARKTYPE": {
+          "ko": "공원 유형",
+          "en": "Park type",
+          "ar": "نوع حديقة",
+          "by": "name-rule"
+        },
+        "PARKING": {
+          "ko": "주차",
+          "en": "Parking",
+          "ar": "مواقف",
+          "by": "name-rule"
+        },
+        "WC": {
+          "ko": "화장실",
+          "en": "WC",
+          "ar": "دورة مياه",
+          "by": "name-rule"
+        },
+        "COURT": {
+          "ko": "법원",
+          "en": "Court",
+          "ar": "محكمة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSYSTEM": {
+          "ko": "관개 시스템",
+          "en": "Irrigation system",
+          "ar": "نظام ري",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSTATUS": {
+          "ko": "관개 상태",
+          "en": "Irrigation status",
+          "ar": "حالة ري",
+          "by": "name-rule"
+        },
+        "FENCE": {
+          "ko": "울타리",
+          "en": "Fence",
+          "ar": "سياج",
+          "by": "name-rule"
+        },
+        "PLANTATION": {
+          "ko": "식재",
+          "en": "Plantation",
+          "ar": "زراعة",
+          "by": "name-rule"
+        },
+        "MAINTENANCE": {
+          "ko": "유지보수",
+          "en": "Maintenance",
+          "ar": "صيانة",
+          "by": "name-rule"
+        },
+        "DATEOFMAINTENANCE": {
+          "en": "Date of maintenance",
+          "ko": "유지보수 일자",
+          "ar": "تاريخ صيانة",
+          "by": "name-rule"
+        },
+        "INVESTED": {
+          "ko": "투자",
+          "en": "Invested",
+          "ar": "مستثمر",
+          "by": "name-rule"
+        },
+        "BUILT": {
+          "ko": "건축",
+          "en": "Built",
+          "ar": "مبني",
+          "by": "name-rule"
+        },
+        "OFFICIALAREA": {
+          "ko": "공식 면적",
+          "en": "Official area",
+          "ar": "مساحة رسمي",
+          "by": "name-rule"
+        },
+        "PUBLICFACILITES": {
+          "ko": "공공 시설",
+          "en": "Public facilities",
+          "ar": "مرافق عامة",
+          "by": "name-rule"
+        },
+        "STREET_ID": {
+          "ko": "도로 ID",
+          "en": "Street ID",
+          "ar": "معرّف شارع",
+          "by": "name-rule"
+        },
+        "SERVICESTYPEDESCRIPTION": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_UNIFIED_ID": {
+          "ko": "공원·휴양 통합 ID",
+          "en": "Parks and recreation unified ID",
+          "ar": "معرّف موحد حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "GLOSSARYID": {
+          "ko": "용어집 ID",
+          "en": "Glossary ID",
+          "ar": "معرّف مسرد",
+          "by": "name-rule"
+        },
+        "PARKCATEGORY": {
+          "ko": "공원 범주",
+          "en": "Park category",
+          "ar": "فئة حديقة",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_AR": {
+          "ko": "도로 중심선 명칭 아랍어",
+          "en": "Road centerline name Arabic",
+          "ar": "اسم خط المنتصف طريق بالعربية",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_EN": {
+          "ko": "도로 중심선 명칭 영어",
+          "en": "Road centerline name English",
+          "ar": "اسم خط المنتصف طريق بالإنجليزية",
+          "by": "name-rule"
+        },
+        "REALESTATEID": {
+          "ko": "실물 부동산 ID",
+          "en": "Real estate ID",
+          "ar": "معرّف عقار حقيقي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLANNAME": {
+          "ko": "구획 계획 명칭",
+          "en": "Subdivision plan name",
+          "ar": "اسم مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "CLASSIFICATION": {
+          "ko": "분류",
+          "en": "Classification",
+          "ar": "تصنيف",
+          "by": "name-rule"
+        },
+        "GRASSAREA": {
+          "ko": "잔디 면적",
+          "en": "Grass area",
+          "ar": "مساحة العشب",
+          "by": "name-rule"
+        },
+        "PLANTATIONAREA": {
+          "ko": "식재 면적",
+          "en": "Plantation area",
+          "ar": "مساحة زراعة",
+          "by": "name-rule"
+        },
+        "TRASHCANSNUMBER": {
+          "ko": "쓰레기 통 번호",
+          "en": "Trash cans number",
+          "ar": "رقم حاويات نفايات",
+          "by": "name-rule"
+        },
+        "SMARTSEATSEXISTS": {
+          "ko": "스마트 좌석 존재",
+          "en": "Smart seats exists",
+          "ar": "موجود مقاعد ذكي",
+          "by": "name-rule"
+        },
+        "LIGHTTYPE": {
+          "ko": "조명 유형",
+          "en": "Light type",
+          "ar": "نوع إضاءة",
+          "by": "name-rule"
+        },
+        "SEATSNUMER": {
+          "ko": "좌석 번호",
+          "en": "Seats number",
+          "ar": "رقم مقاعد",
+          "by": "name-rule"
+        },
+        "PLAYINGAREA": {
+          "ko": "놀이 면적",
+          "en": "Playing area",
+          "ar": "مساحة لعب",
+          "by": "name-rule"
+        },
+        "KIDSPLYINGAREA": {
+          "ko": "어린이 놀이 면적",
+          "en": "Kids playing area",
+          "ar": "مساحة لعب أطفال",
+          "by": "name-rule"
+        },
+        "PROJECTMAINTENANCEPERIOD": {
+          "ko": "프로젝트 유지보수 기간",
+          "en": "Project maintenance period",
+          "ar": "فترة صيانة مشروع",
+          "by": "name-rule"
+        },
+        "PLAYGROUNDNUMBER": {
+          "ko": "놀이터 번호",
+          "en": "Playground number",
+          "ar": "رقم ملعب أطفال",
+          "by": "name-rule"
+        },
+        "KIDSAREANUMBER": {
+          "ko": "어린이 면적 번호",
+          "en": "Kids area number",
+          "ar": "رقم مساحة أطفال",
+          "by": "name-rule"
+        },
+        "TREESNUMBER": {
+          "ko": "수목 번호",
+          "en": "Trees number",
+          "ar": "رقم أشجار",
+          "by": "name-rule"
+        },
+        "NAKHILNUMBER": {
+          "ko": "야자 번호",
+          "en": "Palm number",
+          "ar": "رقم نخيل",
+          "by": "name-rule"
+        },
+        "AMANABALADI": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITYBALADI": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "DISTRICTBALADI": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "SHAPE_Length": {
+          "ko": "형상 길이",
+          "en": "Shape length",
+          "ar": "طول شكل",
+          "by": "name-rule"
+        },
+        "SHAPE_Area": {
+          "ko": "형상 면적",
+          "en": "Shape area",
+          "ar": "مساحة شكل",
+          "by": "name-rule"
+        },
+        "Draw_fid": {
+          "ko": "도면 FID",
+          "en": "Drawing FID",
+          "ar": "FID رسم",
+          "by": "name-rule"
+        },
+        "Draw_park_id": {
+          "ko": "도면 공원 ID",
+          "en": "Drawing park ID",
+          "ar": "معرّف حديقة رسم",
+          "by": "name-rule"
+        },
+        "Draw_ppt_num": {
+          "ko": "도면 PPT 번호",
+          "en": "Drawing PPT number",
+          "ar": "رقم PPT رسم",
+          "by": "name-rule"
+        },
+        "Draw_cheak": {
+          "ko": "도면 확인",
+          "en": "Drawing check",
+          "ar": "تحقق رسم",
+          "by": "name-rule"
+        },
+        "Draw_region_ar": {
+          "ko": "도면 지역 아랍어",
+          "en": "Drawing region Arabic",
+          "ar": "منطقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_region_en": {
+          "ko": "도면 지역 영어",
+          "en": "Drawing region English",
+          "ar": "منطقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_region_ko": {
+          "ko": "도면 지역 한국어",
+          "en": "Drawing region Korean",
+          "ar": "منطقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ar": {
+          "ko": "도면 공원 명칭 아랍어",
+          "en": "Drawing park name Arabic",
+          "ar": "اسم حديقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_en": {
+          "ko": "도면 공원 명칭 영어",
+          "en": "Drawing park name English",
+          "ar": "اسم حديقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ko": {
+          "ko": "도면 공원 명칭 한국어",
+          "en": "Drawing park name Korean",
+          "ar": "اسم حديقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_parking_cnt": {
+          "ko": "도면 주차 수",
+          "en": "Drawing parking count",
+          "ar": "عدد مواقف رسم",
+          "by": "name-rule"
+        },
+        "Draw_bench_cnt": {
+          "ko": "도면 벤치 수",
+          "en": "Drawing bench count",
+          "ar": "عدد مقعد رسم",
+          "by": "name-rule"
+        },
+        "Draw_toilet_cnt": {
+          "ko": "도면 화장실 수",
+          "en": "Drawing toilet count",
+          "ar": "عدد دورة مياه رسم",
+          "by": "name-rule"
+        },
+        "Draw_green_area": {
+          "ko": "도면 녹지 면적",
+          "en": "Drawing green area",
+          "ar": "مساحة أخضر رسم",
+          "by": "name-rule"
+        },
+        "Draw_walk_info": {
+          "ko": "도면 보행 정보",
+          "en": "Drawing walk info",
+          "ar": "معلومات مشي رسم",
+          "by": "name-rule"
+        },
+        "Draw_playground_cnt": {
+          "ko": "도면 놀이터 수",
+          "en": "Drawing playground count",
+          "ar": "عدد ملعب أطفال رسم",
+          "by": "name-rule"
+        },
+        "Draw_play_equip_cnt": {
+          "ko": "도면 놀이 기구 수",
+          "en": "Drawing play equipment count",
+          "ar": "عدد معدات لعب رسم",
+          "by": "name-rule"
+        },
+        "Draw_sports_fac_cnt": {
+          "ko": "도면 체육 시설 수",
+          "en": "Drawing sports facility count",
+          "ar": "عدد مرافق رياضة رسم",
+          "by": "name-rule"
+        },
+        "Draw_note": {
+          "ko": "도면 비고",
+          "en": "Drawing note",
+          "ar": "ملاحظة رسم",
+          "by": "name-rule"
+        },
+        "Park_area": {
+          "ko": "공원 면적",
+          "en": "Park area",
+          "ar": "مساحة حديقة",
+          "by": "name-rule"
+        },
+        "park_unq_ID": {
+          "ko": "공원 고유 ID",
+          "en": "Park unique ID",
+          "ar": "معرّف فريد حديقة",
+          "by": "name-rule"
+        },
+        "parking_slot": {
+          "ko": "주차 면",
+          "en": "Parking slot",
+          "ar": "موقف مواقف",
+          "by": "name-rule"
+        },
+        "capacity": {
+          "ko": "수용 인원",
+          "en": "Capacity",
+          "ar": "سعة",
+          "by": "name-rule"
+        },
+        "value_parking": {
+          "ko": "값 주차",
+          "en": "Value parking",
+          "ar": "مواقف قيمة",
+          "by": "name-rule"
+        },
+        "value_bench": {
+          "ko": "값 벤치",
+          "en": "Value bench",
+          "ar": "مقعد قيمة",
+          "by": "name-rule"
+        },
+        "value_toilet": {
+          "ko": "값 화장실",
+          "en": "Value toilet",
+          "ar": "دورة مياه قيمة",
+          "by": "name-rule"
+        },
+        "value_greenarea": {
+          "ko": "값 녹지",
+          "en": "Value green area",
+          "ar": "مساحة خضراء قيمة",
+          "by": "name-rule"
+        },
+        "value_playequip": {
+          "ko": "값 놀이 기구",
+          "en": "Value play equipment",
+          "ar": "معدات لعب قيمة",
+          "by": "name-rule"
+        },
+        "value_sports_fac": {
+          "ko": "값 체육 시설",
+          "en": "Value sports facility",
+          "ar": "مرافق رياضة قيمة",
+          "by": "name-rule"
+        },
+        "value_sum": {
+          "ko": "값 합계",
+          "en": "Value sum",
+          "ar": "مجموع قيمة",
+          "by": "name-rule"
+        },
+        "car_area_weight": {
+          "ko": "차량 면적 가중치",
+          "en": "Car area weight",
+          "ar": "وزن مساحة سيارة",
+          "by": "name-rule"
+        },
+        "car_radius_weight": {
+          "ko": "차량 반경 가중치",
+          "en": "Car radius weight",
+          "ar": "وزن نصف قطر سيارة",
+          "by": "name-rule"
+        },
+        "car_parking_slot_weight": {
+          "ko": "차량 주차 면 가중치",
+          "en": "Car parking slot weight",
+          "ar": "وزن موقف مواقف سيارة",
+          "by": "name-rule"
+        },
+        "car_attrct_radius": {
+          "ko": "차량 유인 반경",
+          "en": "Car attraction radius",
+          "ar": "نصف قطر جذب سيارة",
+          "by": "name-rule"
+        },
+        "wk_area_weight": {
+          "ko": "보행 면적 가중치",
+          "en": "Walking area weight",
+          "ar": "وزن مساحة مشي",
+          "by": "name-rule"
+        },
+        "wk_typeweight": {
+          "ko": "보행 유형 가중치",
+          "en": "Walking type weight",
+          "ar": "وزن نوع مشي",
+          "by": "name-rule"
+        },
+        "dis_coefficient": {
+          "ko": "거리 계수",
+          "en": "Distance coefficient",
+          "ar": "معامل مسافة",
+          "by": "name-rule"
+        },
+        "planned_park": {
+          "ko": "계획 공원",
+          "en": "Planned park",
+          "ar": "حديقة مخطط له",
+          "by": "name-rule"
+        },
+        "park_attract": {
+          "ko": "공원 유인",
+          "en": "Park attraction",
+          "ar": "جذب حديقة",
+          "by": "name-rule"
+        },
+        "wk_attract_radius": {
+          "ko": "보행 유인 반경",
+          "en": "Walking attraction radius",
+          "ar": "نصف قطر جذب مشي",
+          "by": "name-rule"
+        },
+        "car_attract_sum": {
+          "ko": "차량 유인 합계",
+          "en": "Car attraction sum",
+          "ar": "مجموع جذب سيارة",
+          "by": "name-rule"
+        },
+        "car_attract_pop": {
+          "ko": "차량 유인 인구",
+          "en": "Car attraction population",
+          "ar": "سكان جذب سيارة",
+          "by": "name-rule"
+        },
+        "demand_supply": {
+          "ko": "수요 공급",
+          "en": "Demand supply",
+          "ar": "عرض طلب",
+          "by": "name-rule"
+        },
+        "attract_grade": {
+          "ko": "유인 등급",
+          "en": "Attraction grade",
+          "ar": "درجة جذب",
+          "by": "name-rule"
+        },
+        "amanacode": {
+          "ko": "아마나 코드",
+          "en": "Amana code",
+          "ar": "رمز أمانة",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "asset-park-facility-info",
+      "table": "ncdt.asset_park_facility_info",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "공원 시설 정보",
+        "en": "Park facility information",
+        "ar": "معلومات مرافق الحدائق"
+      },
+      "fields": {
+        "fid": {
+          "ko": "FID",
+          "en": "FID",
+          "ar": "FID",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        },
+        "park_id": {
+          "ko": "공원 ID",
+          "en": "Park ID",
+          "ar": "معرّف حديقة",
+          "by": "name-rule"
+        },
+        "ppt_num": {
+          "ko": "PPT 번호",
+          "en": "PPT number",
+          "ar": "رقم PPT",
+          "by": "name-rule"
+        },
+        "cheak": {
+          "ko": "확인",
+          "en": "Check",
+          "ar": "تحقق",
+          "by": "name-rule"
+        },
+        "region_ar": {
+          "ko": "지역 아랍어",
+          "en": "Region Arabic",
+          "ar": "منطقة بالعربية",
+          "by": "name-rule"
+        },
+        "region_en": {
+          "ko": "지역 영어",
+          "en": "Region English",
+          "ar": "منطقة بالإنجليزية",
+          "by": "name-rule"
+        },
+        "region_ko": {
+          "ko": "지역 한국어",
+          "en": "Region Korean",
+          "ar": "منطقة بالكورية",
+          "by": "name-rule"
+        },
+        "park_name_ar": {
+          "ko": "공원 명칭 아랍어",
+          "en": "Park name Arabic",
+          "ar": "اسم حديقة بالعربية",
+          "by": "name-rule"
+        },
+        "park_name_en": {
+          "ko": "공원 명칭 영어",
+          "en": "Park name English",
+          "ar": "اسم حديقة بالإنجليزية",
+          "by": "name-rule"
+        },
+        "park_name_ko": {
+          "ko": "공원 명칭 한국어",
+          "en": "Park name Korean",
+          "ar": "اسم حديقة بالكورية",
+          "by": "name-rule"
+        },
+        "parking_cnt": {
+          "ko": "주차 수",
+          "en": "Parking count",
+          "ar": "عدد مواقف",
+          "by": "name-rule"
+        },
+        "bench_cnt": {
+          "ko": "벤치 수",
+          "en": "Bench count",
+          "ar": "عدد مقعد",
+          "by": "name-rule"
+        },
+        "toilet_cnt": {
+          "ko": "화장실 수",
+          "en": "Toilet count",
+          "ar": "عدد دورة مياه",
+          "by": "name-rule"
+        },
+        "green_area": {
+          "ko": "녹지 면적",
+          "en": "Green area",
+          "ar": "مساحة أخضر",
+          "by": "name-rule"
+        },
+        "walk_info": {
+          "ko": "보행 정보",
+          "en": "Walk info",
+          "ar": "معلومات مشي",
+          "by": "name-rule"
+        },
+        "playground_cnt": {
+          "ko": "놀이터 수",
+          "en": "Playground count",
+          "ar": "عدد ملعب أطفال",
+          "by": "name-rule"
+        },
+        "play_equip_cnt": {
+          "ko": "놀이 기구 수",
+          "en": "Play equipment count",
+          "ar": "عدد معدات لعب",
+          "by": "name-rule"
+        },
+        "sports_fac_cnt": {
+          "ko": "체육 시설 수",
+          "en": "Sports facility count",
+          "ar": "عدد مرافق رياضة",
+          "by": "name-rule"
+        },
+        "note": {
+          "ko": "비고",
+          "en": "Note",
+          "ar": "ملاحظة",
+          "by": "name-rule"
+        },
+        "global_id": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "asset-park-walk-noplan",
+      "table": "ncdt.asset_park_walk_noplan",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "공원 보행 접근성 분석(비계획)",
+        "en": "Park walking-access analysis (unplanned)",
+        "ar": "تحليل وصول المشاة إلى الحدائق (غير مخطط)"
+      },
+      "fields": {
+        "fid": {
+          "ko": "FID",
+          "en": "FID",
+          "ar": "FID",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        },
+        "OBJECTID": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "CREATED_USER": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "CREATED_DATE": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_USER": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_DATE": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "DATASOURCE": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "DESCRIPTION": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "REGION_ID": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "SECTOR_ID": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "AMANA_ID": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "GOVERNORATE_ID": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITY_ID": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "CITY_ID": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "DISTRICT_ID": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLAN_ID": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "BLOCK_ID": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "PARCEL_ID": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_ID": {
+          "ko": "공원·휴양 ID",
+          "en": "Parks and recreation ID",
+          "ar": "معرّف حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONTYPE": {
+          "ko": "공원·휴양 유형",
+          "en": "Parks and recreation type",
+          "ar": "نوع حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_AR": {
+          "ko": "공원·휴양 명칭 아랍어",
+          "en": "Parks and recreation name Arabic",
+          "ar": "اسم حدائق وترفيه بالعربية",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_EN": {
+          "ko": "공원·휴양 명칭 영어",
+          "en": "Parks and recreation name English",
+          "ar": "اسم حدائق وترفيه بالإنجليزية",
+          "by": "name-rule"
+        },
+        "OWNER": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "SCHEDULEOFMAINTENANCEANDFOLLOW": {
+          "en": "Schedule of maintenance and follow-up",
+          "ko": "유지보수 및 후속 조치 일정",
+          "ar": "جدول متابعة و صيانة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSCHEDULE": {
+          "ko": "관개 일정",
+          "en": "Irrigation schedule",
+          "ar": "جدول ري",
+          "by": "name-rule"
+        },
+        "QUANTITIESTABLES": {
+          "ko": "수량 테이블",
+          "en": "Quantities tables",
+          "ar": "جداول كميات",
+          "by": "name-rule"
+        },
+        "STADIUMCAPACITY": {
+          "ko": "경기장 수용 인원",
+          "en": "Stadium capacity",
+          "ar": "سعة استاد",
+          "by": "name-rule"
+        },
+        "PARKSTATUS": {
+          "ko": "공원 상태",
+          "en": "Park status",
+          "ar": "حالة حديقة",
+          "by": "name-rule"
+        },
+        "PROJECTNAME": {
+          "ko": "프로젝트 명칭",
+          "en": "Project name",
+          "ar": "اسم مشروع",
+          "by": "name-rule"
+        },
+        "PARKTYPE": {
+          "ko": "공원 유형",
+          "en": "Park type",
+          "ar": "نوع حديقة",
+          "by": "name-rule"
+        },
+        "PARKING": {
+          "ko": "주차",
+          "en": "Parking",
+          "ar": "مواقف",
+          "by": "name-rule"
+        },
+        "WC": {
+          "ko": "화장실",
+          "en": "WC",
+          "ar": "دورة مياه",
+          "by": "name-rule"
+        },
+        "COURT": {
+          "ko": "법원",
+          "en": "Court",
+          "ar": "محكمة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSYSTEM": {
+          "ko": "관개 시스템",
+          "en": "Irrigation system",
+          "ar": "نظام ري",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSTATUS": {
+          "ko": "관개 상태",
+          "en": "Irrigation status",
+          "ar": "حالة ري",
+          "by": "name-rule"
+        },
+        "FENCE": {
+          "ko": "울타리",
+          "en": "Fence",
+          "ar": "سياج",
+          "by": "name-rule"
+        },
+        "PLANTATION": {
+          "ko": "식재",
+          "en": "Plantation",
+          "ar": "زراعة",
+          "by": "name-rule"
+        },
+        "MAINTENANCE": {
+          "ko": "유지보수",
+          "en": "Maintenance",
+          "ar": "صيانة",
+          "by": "name-rule"
+        },
+        "DATEOFMAINTENANCE": {
+          "en": "Date of maintenance",
+          "ko": "유지보수 일자",
+          "ar": "تاريخ صيانة",
+          "by": "name-rule"
+        },
+        "INVESTED": {
+          "ko": "투자",
+          "en": "Invested",
+          "ar": "مستثمر",
+          "by": "name-rule"
+        },
+        "BUILT": {
+          "ko": "건축",
+          "en": "Built",
+          "ar": "مبني",
+          "by": "name-rule"
+        },
+        "OFFICIALAREA": {
+          "ko": "공식 면적",
+          "en": "Official area",
+          "ar": "مساحة رسمي",
+          "by": "name-rule"
+        },
+        "PUBLICFACILITES": {
+          "ko": "공공 시설",
+          "en": "Public facilities",
+          "ar": "مرافق عامة",
+          "by": "name-rule"
+        },
+        "STREET_ID": {
+          "ko": "도로 ID",
+          "en": "Street ID",
+          "ar": "معرّف شارع",
+          "by": "name-rule"
+        },
+        "SERVICESTYPEDESCRIPTION": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_UNIFIED_ID": {
+          "ko": "공원·휴양 통합 ID",
+          "en": "Parks and recreation unified ID",
+          "ar": "معرّف موحد حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "GLOSSARYID": {
+          "ko": "용어집 ID",
+          "en": "Glossary ID",
+          "ar": "معرّف مسرد",
+          "by": "name-rule"
+        },
+        "PARKCATEGORY": {
+          "ko": "공원 범주",
+          "en": "Park category",
+          "ar": "فئة حديقة",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_AR": {
+          "ko": "도로 중심선 명칭 아랍어",
+          "en": "Road centerline name Arabic",
+          "ar": "اسم خط المنتصف طريق بالعربية",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_EN": {
+          "ko": "도로 중심선 명칭 영어",
+          "en": "Road centerline name English",
+          "ar": "اسم خط المنتصف طريق بالإنجليزية",
+          "by": "name-rule"
+        },
+        "REALESTATEID": {
+          "ko": "실물 부동산 ID",
+          "en": "Real estate ID",
+          "ar": "معرّف عقار حقيقي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLANNAME": {
+          "ko": "구획 계획 명칭",
+          "en": "Subdivision plan name",
+          "ar": "اسم مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "CLASSIFICATION": {
+          "ko": "분류",
+          "en": "Classification",
+          "ar": "تصنيف",
+          "by": "name-rule"
+        },
+        "GRASSAREA": {
+          "ko": "잔디 면적",
+          "en": "Grass area",
+          "ar": "مساحة العشب",
+          "by": "name-rule"
+        },
+        "PLANTATIONAREA": {
+          "ko": "식재 면적",
+          "en": "Plantation area",
+          "ar": "مساحة زراعة",
+          "by": "name-rule"
+        },
+        "TRASHCANSNUMBER": {
+          "ko": "쓰레기 통 번호",
+          "en": "Trash cans number",
+          "ar": "رقم حاويات نفايات",
+          "by": "name-rule"
+        },
+        "SMARTSEATSEXISTS": {
+          "ko": "스마트 좌석 존재",
+          "en": "Smart seats exists",
+          "ar": "موجود مقاعد ذكي",
+          "by": "name-rule"
+        },
+        "LIGHTTYPE": {
+          "ko": "조명 유형",
+          "en": "Light type",
+          "ar": "نوع إضاءة",
+          "by": "name-rule"
+        },
+        "SEATSNUMER": {
+          "ko": "좌석 번호",
+          "en": "Seats number",
+          "ar": "رقم مقاعد",
+          "by": "name-rule"
+        },
+        "PLAYINGAREA": {
+          "ko": "놀이 면적",
+          "en": "Playing area",
+          "ar": "مساحة لعب",
+          "by": "name-rule"
+        },
+        "KIDSPLYINGAREA": {
+          "ko": "어린이 놀이 면적",
+          "en": "Kids playing area",
+          "ar": "مساحة لعب أطفال",
+          "by": "name-rule"
+        },
+        "PROJECTMAINTENANCEPERIOD": {
+          "ko": "프로젝트 유지보수 기간",
+          "en": "Project maintenance period",
+          "ar": "فترة صيانة مشروع",
+          "by": "name-rule"
+        },
+        "PLAYGROUNDNUMBER": {
+          "ko": "놀이터 번호",
+          "en": "Playground number",
+          "ar": "رقم ملعب أطفال",
+          "by": "name-rule"
+        },
+        "KIDSAREANUMBER": {
+          "ko": "어린이 면적 번호",
+          "en": "Kids area number",
+          "ar": "رقم مساحة أطفال",
+          "by": "name-rule"
+        },
+        "TREESNUMBER": {
+          "ko": "수목 번호",
+          "en": "Trees number",
+          "ar": "رقم أشجار",
+          "by": "name-rule"
+        },
+        "NAKHILNUMBER": {
+          "ko": "야자 번호",
+          "en": "Palm number",
+          "ar": "رقم نخيل",
+          "by": "name-rule"
+        },
+        "AMANABALADI": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITYBALADI": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "DISTRICTBALADI": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "SHAPE_Length": {
+          "ko": "형상 길이",
+          "en": "Shape length",
+          "ar": "طول شكل",
+          "by": "name-rule"
+        },
+        "SHAPE_Area": {
+          "ko": "형상 면적",
+          "en": "Shape area",
+          "ar": "مساحة شكل",
+          "by": "name-rule"
+        },
+        "Draw_fid": {
+          "ko": "도면 FID",
+          "en": "Drawing FID",
+          "ar": "FID رسم",
+          "by": "name-rule"
+        },
+        "Draw_park_id": {
+          "ko": "도면 공원 ID",
+          "en": "Drawing park ID",
+          "ar": "معرّف حديقة رسم",
+          "by": "name-rule"
+        },
+        "Draw_ppt_num": {
+          "ko": "도면 PPT 번호",
+          "en": "Drawing PPT number",
+          "ar": "رقم PPT رسم",
+          "by": "name-rule"
+        },
+        "Draw_cheak": {
+          "ko": "도면 확인",
+          "en": "Drawing check",
+          "ar": "تحقق رسم",
+          "by": "name-rule"
+        },
+        "Draw_region_ar": {
+          "ko": "도면 지역 아랍어",
+          "en": "Drawing region Arabic",
+          "ar": "منطقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_region_en": {
+          "ko": "도면 지역 영어",
+          "en": "Drawing region English",
+          "ar": "منطقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_region_ko": {
+          "ko": "도면 지역 한국어",
+          "en": "Drawing region Korean",
+          "ar": "منطقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ar": {
+          "ko": "도면 공원 명칭 아랍어",
+          "en": "Drawing park name Arabic",
+          "ar": "اسم حديقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_en": {
+          "ko": "도면 공원 명칭 영어",
+          "en": "Drawing park name English",
+          "ar": "اسم حديقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ko": {
+          "ko": "도면 공원 명칭 한국어",
+          "en": "Drawing park name Korean",
+          "ar": "اسم حديقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_parking_cnt": {
+          "ko": "도면 주차 수",
+          "en": "Drawing parking count",
+          "ar": "عدد مواقف رسم",
+          "by": "name-rule"
+        },
+        "Draw_bench_cnt": {
+          "ko": "도면 벤치 수",
+          "en": "Drawing bench count",
+          "ar": "عدد مقعد رسم",
+          "by": "name-rule"
+        },
+        "Draw_toilet_cnt": {
+          "ko": "도면 화장실 수",
+          "en": "Drawing toilet count",
+          "ar": "عدد دورة مياه رسم",
+          "by": "name-rule"
+        },
+        "Draw_green_area": {
+          "ko": "도면 녹지 면적",
+          "en": "Drawing green area",
+          "ar": "مساحة أخضر رسم",
+          "by": "name-rule"
+        },
+        "Draw_walk_info": {
+          "ko": "도면 보행 정보",
+          "en": "Drawing walk info",
+          "ar": "معلومات مشي رسم",
+          "by": "name-rule"
+        },
+        "Draw_playground_cnt": {
+          "ko": "도면 놀이터 수",
+          "en": "Drawing playground count",
+          "ar": "عدد ملعب أطفال رسم",
+          "by": "name-rule"
+        },
+        "Draw_play_equip_cnt": {
+          "ko": "도면 놀이 기구 수",
+          "en": "Drawing play equipment count",
+          "ar": "عدد معدات لعب رسم",
+          "by": "name-rule"
+        },
+        "Draw_sports_fac_cnt": {
+          "ko": "도면 체육 시설 수",
+          "en": "Drawing sports facility count",
+          "ar": "عدد مرافق رياضة رسم",
+          "by": "name-rule"
+        },
+        "Draw_note": {
+          "ko": "도면 비고",
+          "en": "Drawing note",
+          "ar": "ملاحظة رسم",
+          "by": "name-rule"
+        },
+        "Park_area": {
+          "ko": "공원 면적",
+          "en": "Park area",
+          "ar": "مساحة حديقة",
+          "by": "name-rule"
+        },
+        "park_unq_ID": {
+          "ko": "공원 고유 ID",
+          "en": "Park unique ID",
+          "ar": "معرّف فريد حديقة",
+          "by": "name-rule"
+        },
+        "parking_slot": {
+          "ko": "주차 면",
+          "en": "Parking slot",
+          "ar": "موقف مواقف",
+          "by": "name-rule"
+        },
+        "capacity": {
+          "ko": "수용 인원",
+          "en": "Capacity",
+          "ar": "سعة",
+          "by": "name-rule"
+        },
+        "value_parking": {
+          "ko": "값 주차",
+          "en": "Value parking",
+          "ar": "مواقف قيمة",
+          "by": "name-rule"
+        },
+        "value_bench": {
+          "ko": "값 벤치",
+          "en": "Value bench",
+          "ar": "مقعد قيمة",
+          "by": "name-rule"
+        },
+        "value_toilet": {
+          "ko": "값 화장실",
+          "en": "Value toilet",
+          "ar": "دورة مياه قيمة",
+          "by": "name-rule"
+        },
+        "value_greenarea": {
+          "ko": "값 녹지",
+          "en": "Value green area",
+          "ar": "مساحة خضراء قيمة",
+          "by": "name-rule"
+        },
+        "value_playequip": {
+          "ko": "값 놀이 기구",
+          "en": "Value play equipment",
+          "ar": "معدات لعب قيمة",
+          "by": "name-rule"
+        },
+        "value_sports_fac": {
+          "ko": "값 체육 시설",
+          "en": "Value sports facility",
+          "ar": "مرافق رياضة قيمة",
+          "by": "name-rule"
+        },
+        "value_sum": {
+          "ko": "값 합계",
+          "en": "Value sum",
+          "ar": "مجموع قيمة",
+          "by": "name-rule"
+        },
+        "car_area_weight": {
+          "ko": "차량 면적 가중치",
+          "en": "Car area weight",
+          "ar": "وزن مساحة سيارة",
+          "by": "name-rule"
+        },
+        "car_radius_weight": {
+          "ko": "차량 반경 가중치",
+          "en": "Car radius weight",
+          "ar": "وزن نصف قطر سيارة",
+          "by": "name-rule"
+        },
+        "car_parking_slot_weight": {
+          "ko": "차량 주차 면 가중치",
+          "en": "Car parking slot weight",
+          "ar": "وزن موقف مواقف سيارة",
+          "by": "name-rule"
+        },
+        "car_attrct_radius": {
+          "ko": "차량 유인 반경",
+          "en": "Car attraction radius",
+          "ar": "نصف قطر جذب سيارة",
+          "by": "name-rule"
+        },
+        "wk_area_weight": {
+          "ko": "보행 면적 가중치",
+          "en": "Walking area weight",
+          "ar": "وزن مساحة مشي",
+          "by": "name-rule"
+        },
+        "wk_typeweight": {
+          "ko": "보행 유형 가중치",
+          "en": "Walking type weight",
+          "ar": "وزن نوع مشي",
+          "by": "name-rule"
+        },
+        "dis_coefficient": {
+          "ko": "거리 계수",
+          "en": "Distance coefficient",
+          "ar": "معامل مسافة",
+          "by": "name-rule"
+        },
+        "planned_park": {
+          "ko": "계획 공원",
+          "en": "Planned park",
+          "ar": "حديقة مخطط له",
+          "by": "name-rule"
+        },
+        "park_attract": {
+          "ko": "공원 유인",
+          "en": "Park attraction",
+          "ar": "جذب حديقة",
+          "by": "name-rule"
+        },
+        "wk_attract_radius": {
+          "ko": "보행 유인 반경",
+          "en": "Walking attraction radius",
+          "ar": "نصف قطر جذب مشي",
+          "by": "name-rule"
+        },
+        "wk_attract_sum": {
+          "ko": "보행 유인 합계",
+          "en": "Walking attraction sum",
+          "ar": "مجموع جذب مشي",
+          "by": "name-rule"
+        },
+        "wk_attract_pop": {
+          "ko": "보행 유인 인구",
+          "en": "Walking attraction population",
+          "ar": "سكان جذب مشي",
+          "by": "name-rule"
+        },
+        "demand_supply": {
+          "ko": "수요 공급",
+          "en": "Demand supply",
+          "ar": "عرض طلب",
+          "by": "name-rule"
+        },
+        "attract_grade": {
+          "ko": "유인 등급",
+          "en": "Attraction grade",
+          "ar": "درجة جذب",
+          "by": "name-rule"
+        },
+        "amanacode": {
+          "ko": "아마나 코드",
+          "en": "Amana code",
+          "ar": "رمز أمانة",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "asset-park-walk-plan",
+      "table": "ncdt.asset_park_walk_plan",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "공원 보행 접근성 분석(계획)",
+        "en": "Park walking-access analysis (planned)",
+        "ar": "تحليل وصول المشاة إلى الحدائق (مخطط)"
+      },
+      "fields": {
+        "fid": {
+          "ko": "FID",
+          "en": "FID",
+          "ar": "FID",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        },
+        "OBJECTID": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "CREATED_USER": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "CREATED_DATE": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_USER": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_DATE": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "DATASOURCE": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "DESCRIPTION": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "REGION_ID": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "SECTOR_ID": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "AMANA_ID": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "GOVERNORATE_ID": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITY_ID": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "CITY_ID": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "DISTRICT_ID": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLAN_ID": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "BLOCK_ID": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "PARCEL_ID": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_ID": {
+          "ko": "공원·휴양 ID",
+          "en": "Parks and recreation ID",
+          "ar": "معرّف حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONTYPE": {
+          "ko": "공원·휴양 유형",
+          "en": "Parks and recreation type",
+          "ar": "نوع حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_AR": {
+          "ko": "공원·휴양 명칭 아랍어",
+          "en": "Parks and recreation name Arabic",
+          "ar": "اسم حدائق وترفيه بالعربية",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATIONNAME_EN": {
+          "ko": "공원·휴양 명칭 영어",
+          "en": "Parks and recreation name English",
+          "ar": "اسم حدائق وترفيه بالإنجليزية",
+          "by": "name-rule"
+        },
+        "OWNER": {
+          "ko": "소유자",
+          "en": "Owner",
+          "ar": "مالك",
+          "by": "name-rule"
+        },
+        "SCHEDULEOFMAINTENANCEANDFOLLOW": {
+          "en": "Schedule of maintenance and follow-up",
+          "ko": "유지보수 및 후속 조치 일정",
+          "ar": "جدول متابعة و صيانة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSCHEDULE": {
+          "ko": "관개 일정",
+          "en": "Irrigation schedule",
+          "ar": "جدول ري",
+          "by": "name-rule"
+        },
+        "QUANTITIESTABLES": {
+          "ko": "수량 테이블",
+          "en": "Quantities tables",
+          "ar": "جداول كميات",
+          "by": "name-rule"
+        },
+        "STADIUMCAPACITY": {
+          "ko": "경기장 수용 인원",
+          "en": "Stadium capacity",
+          "ar": "سعة استاد",
+          "by": "name-rule"
+        },
+        "PARKSTATUS": {
+          "ko": "공원 상태",
+          "en": "Park status",
+          "ar": "حالة حديقة",
+          "by": "name-rule"
+        },
+        "PROJECTNAME": {
+          "ko": "프로젝트 명칭",
+          "en": "Project name",
+          "ar": "اسم مشروع",
+          "by": "name-rule"
+        },
+        "PARKTYPE": {
+          "ko": "공원 유형",
+          "en": "Park type",
+          "ar": "نوع حديقة",
+          "by": "name-rule"
+        },
+        "PARKING": {
+          "ko": "주차",
+          "en": "Parking",
+          "ar": "مواقف",
+          "by": "name-rule"
+        },
+        "WC": {
+          "ko": "화장실",
+          "en": "WC",
+          "ar": "دورة مياه",
+          "by": "name-rule"
+        },
+        "COURT": {
+          "ko": "법원",
+          "en": "Court",
+          "ar": "محكمة",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSYSTEM": {
+          "ko": "관개 시스템",
+          "en": "Irrigation system",
+          "ar": "نظام ري",
+          "by": "name-rule"
+        },
+        "IRRIGATIONSTATUS": {
+          "ko": "관개 상태",
+          "en": "Irrigation status",
+          "ar": "حالة ري",
+          "by": "name-rule"
+        },
+        "FENCE": {
+          "ko": "울타리",
+          "en": "Fence",
+          "ar": "سياج",
+          "by": "name-rule"
+        },
+        "PLANTATION": {
+          "ko": "식재",
+          "en": "Plantation",
+          "ar": "زراعة",
+          "by": "name-rule"
+        },
+        "MAINTENANCE": {
+          "ko": "유지보수",
+          "en": "Maintenance",
+          "ar": "صيانة",
+          "by": "name-rule"
+        },
+        "DATEOFMAINTENANCE": {
+          "en": "Date of maintenance",
+          "ko": "유지보수 일자",
+          "ar": "تاريخ صيانة",
+          "by": "name-rule"
+        },
+        "INVESTED": {
+          "ko": "투자",
+          "en": "Invested",
+          "ar": "مستثمر",
+          "by": "name-rule"
+        },
+        "BUILT": {
+          "ko": "건축",
+          "en": "Built",
+          "ar": "مبني",
+          "by": "name-rule"
+        },
+        "OFFICIALAREA": {
+          "ko": "공식 면적",
+          "en": "Official area",
+          "ar": "مساحة رسمي",
+          "by": "name-rule"
+        },
+        "PUBLICFACILITES": {
+          "ko": "공공 시설",
+          "en": "Public facilities",
+          "ar": "مرافق عامة",
+          "by": "name-rule"
+        },
+        "STREET_ID": {
+          "ko": "도로 ID",
+          "en": "Street ID",
+          "ar": "معرّف شارع",
+          "by": "name-rule"
+        },
+        "SERVICESTYPEDESCRIPTION": {
+          "ko": "서비스 유형 설명",
+          "en": "Services type description",
+          "ar": "وصف نوع خدمات",
+          "by": "name-rule"
+        },
+        "PARKSANDRECREATION_UNIFIED_ID": {
+          "ko": "공원·휴양 통합 ID",
+          "en": "Parks and recreation unified ID",
+          "ar": "معرّف موحد حدائق وترفيه",
+          "by": "name-rule"
+        },
+        "GLOSSARYID": {
+          "ko": "용어집 ID",
+          "en": "Glossary ID",
+          "ar": "معرّف مسرد",
+          "by": "name-rule"
+        },
+        "PARKCATEGORY": {
+          "ko": "공원 범주",
+          "en": "Park category",
+          "ar": "فئة حديقة",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_AR": {
+          "ko": "도로 중심선 명칭 아랍어",
+          "en": "Road centerline name Arabic",
+          "ar": "اسم خط المنتصف طريق بالعربية",
+          "by": "name-rule"
+        },
+        "ROADCENTERLINENAME_EN": {
+          "ko": "도로 중심선 명칭 영어",
+          "en": "Road centerline name English",
+          "ar": "اسم خط المنتصف طريق بالإنجليزية",
+          "by": "name-rule"
+        },
+        "REALESTATEID": {
+          "ko": "실물 부동산 ID",
+          "en": "Real estate ID",
+          "ar": "معرّف عقار حقيقي",
+          "by": "name-rule"
+        },
+        "SUBDIVISIONPLANNAME": {
+          "ko": "구획 계획 명칭",
+          "en": "Subdivision plan name",
+          "ar": "اسم مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "CLASSIFICATION": {
+          "ko": "분류",
+          "en": "Classification",
+          "ar": "تصنيف",
+          "by": "name-rule"
+        },
+        "GRASSAREA": {
+          "ko": "잔디 면적",
+          "en": "Grass area",
+          "ar": "مساحة العشب",
+          "by": "name-rule"
+        },
+        "PLANTATIONAREA": {
+          "ko": "식재 면적",
+          "en": "Plantation area",
+          "ar": "مساحة زراعة",
+          "by": "name-rule"
+        },
+        "TRASHCANSNUMBER": {
+          "ko": "쓰레기 통 번호",
+          "en": "Trash cans number",
+          "ar": "رقم حاويات نفايات",
+          "by": "name-rule"
+        },
+        "SMARTSEATSEXISTS": {
+          "ko": "스마트 좌석 존재",
+          "en": "Smart seats exists",
+          "ar": "موجود مقاعد ذكي",
+          "by": "name-rule"
+        },
+        "LIGHTTYPE": {
+          "ko": "조명 유형",
+          "en": "Light type",
+          "ar": "نوع إضاءة",
+          "by": "name-rule"
+        },
+        "SEATSNUMER": {
+          "ko": "좌석 번호",
+          "en": "Seats number",
+          "ar": "رقم مقاعد",
+          "by": "name-rule"
+        },
+        "PLAYINGAREA": {
+          "ko": "놀이 면적",
+          "en": "Playing area",
+          "ar": "مساحة لعب",
+          "by": "name-rule"
+        },
+        "KIDSPLYINGAREA": {
+          "ko": "어린이 놀이 면적",
+          "en": "Kids playing area",
+          "ar": "مساحة لعب أطفال",
+          "by": "name-rule"
+        },
+        "PROJECTMAINTENANCEPERIOD": {
+          "ko": "프로젝트 유지보수 기간",
+          "en": "Project maintenance period",
+          "ar": "فترة صيانة مشروع",
+          "by": "name-rule"
+        },
+        "PLAYGROUNDNUMBER": {
+          "ko": "놀이터 번호",
+          "en": "Playground number",
+          "ar": "رقم ملعب أطفال",
+          "by": "name-rule"
+        },
+        "KIDSAREANUMBER": {
+          "ko": "어린이 면적 번호",
+          "en": "Kids area number",
+          "ar": "رقم مساحة أطفال",
+          "by": "name-rule"
+        },
+        "TREESNUMBER": {
+          "ko": "수목 번호",
+          "en": "Trees number",
+          "ar": "رقم أشجار",
+          "by": "name-rule"
+        },
+        "NAKHILNUMBER": {
+          "ko": "야자 번호",
+          "en": "Palm number",
+          "ar": "رقم نخيل",
+          "by": "name-rule"
+        },
+        "AMANABALADI": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITYBALADI": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "DISTRICTBALADI": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "SHAPE_Length": {
+          "ko": "형상 길이",
+          "en": "Shape length",
+          "ar": "طول شكل",
+          "by": "name-rule"
+        },
+        "SHAPE_Area": {
+          "ko": "형상 면적",
+          "en": "Shape area",
+          "ar": "مساحة شكل",
+          "by": "name-rule"
+        },
+        "Draw_fid": {
+          "ko": "도면 FID",
+          "en": "Drawing FID",
+          "ar": "FID رسم",
+          "by": "name-rule"
+        },
+        "Draw_park_id": {
+          "ko": "도면 공원 ID",
+          "en": "Drawing park ID",
+          "ar": "معرّف حديقة رسم",
+          "by": "name-rule"
+        },
+        "Draw_ppt_num": {
+          "ko": "도면 PPT 번호",
+          "en": "Drawing PPT number",
+          "ar": "رقم PPT رسم",
+          "by": "name-rule"
+        },
+        "Draw_cheak": {
+          "ko": "도면 확인",
+          "en": "Drawing check",
+          "ar": "تحقق رسم",
+          "by": "name-rule"
+        },
+        "Draw_region_ar": {
+          "ko": "도면 지역 아랍어",
+          "en": "Drawing region Arabic",
+          "ar": "منطقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_region_en": {
+          "ko": "도면 지역 영어",
+          "en": "Drawing region English",
+          "ar": "منطقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_region_ko": {
+          "ko": "도면 지역 한국어",
+          "en": "Drawing region Korean",
+          "ar": "منطقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ar": {
+          "ko": "도면 공원 명칭 아랍어",
+          "en": "Drawing park name Arabic",
+          "ar": "اسم حديقة رسم بالعربية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_en": {
+          "ko": "도면 공원 명칭 영어",
+          "en": "Drawing park name English",
+          "ar": "اسم حديقة رسم بالإنجليزية",
+          "by": "name-rule"
+        },
+        "Draw_park_name_ko": {
+          "ko": "도면 공원 명칭 한국어",
+          "en": "Drawing park name Korean",
+          "ar": "اسم حديقة رسم بالكورية",
+          "by": "name-rule"
+        },
+        "Draw_parking_cnt": {
+          "ko": "도면 주차 수",
+          "en": "Drawing parking count",
+          "ar": "عدد مواقف رسم",
+          "by": "name-rule"
+        },
+        "Draw_bench_cnt": {
+          "ko": "도면 벤치 수",
+          "en": "Drawing bench count",
+          "ar": "عدد مقعد رسم",
+          "by": "name-rule"
+        },
+        "Draw_toilet_cnt": {
+          "ko": "도면 화장실 수",
+          "en": "Drawing toilet count",
+          "ar": "عدد دورة مياه رسم",
+          "by": "name-rule"
+        },
+        "Draw_green_area": {
+          "ko": "도면 녹지 면적",
+          "en": "Drawing green area",
+          "ar": "مساحة أخضر رسم",
+          "by": "name-rule"
+        },
+        "Draw_walk_info": {
+          "ko": "도면 보행 정보",
+          "en": "Drawing walk info",
+          "ar": "معلومات مشي رسم",
+          "by": "name-rule"
+        },
+        "Draw_playground_cnt": {
+          "ko": "도면 놀이터 수",
+          "en": "Drawing playground count",
+          "ar": "عدد ملعب أطفال رسم",
+          "by": "name-rule"
+        },
+        "Draw_play_equip_cnt": {
+          "ko": "도면 놀이 기구 수",
+          "en": "Drawing play equipment count",
+          "ar": "عدد معدات لعب رسم",
+          "by": "name-rule"
+        },
+        "Draw_sports_fac_cnt": {
+          "ko": "도면 체육 시설 수",
+          "en": "Drawing sports facility count",
+          "ar": "عدد مرافق رياضة رسم",
+          "by": "name-rule"
+        },
+        "Draw_note": {
+          "ko": "도면 비고",
+          "en": "Drawing note",
+          "ar": "ملاحظة رسم",
+          "by": "name-rule"
+        },
+        "Park_area": {
+          "ko": "공원 면적",
+          "en": "Park area",
+          "ar": "مساحة حديقة",
+          "by": "name-rule"
+        },
+        "park_unq_ID": {
+          "ko": "공원 고유 ID",
+          "en": "Park unique ID",
+          "ar": "معرّف فريد حديقة",
+          "by": "name-rule"
+        },
+        "parking_slot": {
+          "ko": "주차 면",
+          "en": "Parking slot",
+          "ar": "موقف مواقف",
+          "by": "name-rule"
+        },
+        "capacity": {
+          "ko": "수용 인원",
+          "en": "Capacity",
+          "ar": "سعة",
+          "by": "name-rule"
+        },
+        "value_parking": {
+          "ko": "값 주차",
+          "en": "Value parking",
+          "ar": "مواقف قيمة",
+          "by": "name-rule"
+        },
+        "value_bench": {
+          "ko": "값 벤치",
+          "en": "Value bench",
+          "ar": "مقعد قيمة",
+          "by": "name-rule"
+        },
+        "value_toilet": {
+          "ko": "값 화장실",
+          "en": "Value toilet",
+          "ar": "دورة مياه قيمة",
+          "by": "name-rule"
+        },
+        "value_greenarea": {
+          "ko": "값 녹지",
+          "en": "Value green area",
+          "ar": "مساحة خضراء قيمة",
+          "by": "name-rule"
+        },
+        "value_playequip": {
+          "ko": "값 놀이 기구",
+          "en": "Value play equipment",
+          "ar": "معدات لعب قيمة",
+          "by": "name-rule"
+        },
+        "value_sports_fac": {
+          "ko": "값 체육 시설",
+          "en": "Value sports facility",
+          "ar": "مرافق رياضة قيمة",
+          "by": "name-rule"
+        },
+        "value_sum": {
+          "ko": "값 합계",
+          "en": "Value sum",
+          "ar": "مجموع قيمة",
+          "by": "name-rule"
+        },
+        "car_area_weight": {
+          "ko": "차량 면적 가중치",
+          "en": "Car area weight",
+          "ar": "وزن مساحة سيارة",
+          "by": "name-rule"
+        },
+        "car_radius_weight": {
+          "ko": "차량 반경 가중치",
+          "en": "Car radius weight",
+          "ar": "وزن نصف قطر سيارة",
+          "by": "name-rule"
+        },
+        "car_parking_slot_weight": {
+          "ko": "차량 주차 면 가중치",
+          "en": "Car parking slot weight",
+          "ar": "وزن موقف مواقف سيارة",
+          "by": "name-rule"
+        },
+        "car_attrct_radius": {
+          "ko": "차량 유인 반경",
+          "en": "Car attraction radius",
+          "ar": "نصف قطر جذب سيارة",
+          "by": "name-rule"
+        },
+        "wk_area_weight": {
+          "ko": "보행 면적 가중치",
+          "en": "Walking area weight",
+          "ar": "وزن مساحة مشي",
+          "by": "name-rule"
+        },
+        "wk_typeweight": {
+          "ko": "보행 유형 가중치",
+          "en": "Walking type weight",
+          "ar": "وزن نوع مشي",
+          "by": "name-rule"
+        },
+        "dis_coefficient": {
+          "ko": "거리 계수",
+          "en": "Distance coefficient",
+          "ar": "معامل مسافة",
+          "by": "name-rule"
+        },
+        "planned_park": {
+          "ko": "계획 공원",
+          "en": "Planned park",
+          "ar": "حديقة مخطط له",
+          "by": "name-rule"
+        },
+        "park_attract": {
+          "ko": "공원 유인",
+          "en": "Park attraction",
+          "ar": "جذب حديقة",
+          "by": "name-rule"
+        },
+        "wk_attract_radius": {
+          "ko": "보행 유인 반경",
+          "en": "Walking attraction radius",
+          "ar": "نصف قطر جذب مشي",
+          "by": "name-rule"
+        },
+        "wk_attract_sum": {
+          "ko": "보행 유인 합계",
+          "en": "Walking attraction sum",
+          "ar": "مجموع جذب مشي",
+          "by": "name-rule"
+        },
+        "wk_attract_pop": {
+          "ko": "보행 유인 인구",
+          "en": "Walking attraction population",
+          "ar": "سكان جذب مشي",
+          "by": "name-rule"
+        },
+        "demand_supply": {
+          "ko": "수요 공급",
+          "en": "Demand supply",
+          "ar": "عرض طلب",
+          "by": "name-rule"
+        },
+        "attract_grade": {
+          "ko": "유인 등급",
+          "en": "Attraction grade",
+          "ar": "درجة جذب",
+          "by": "name-rule"
+        },
+        "amanacode": {
+          "ko": "아마나 코드",
+          "en": "Amana code",
+          "ar": "رمز أمانة",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
       }
     }
   ],
@@ -83,7 +5968,8 @@
       "source": "asset-analysis/partner-back-asset/src/main/resources/mapper/AssetMapper.xml",
       "title": {
         "ko": "공원 통계의 집계 단위",
-        "en": "Park statistics counting rules"
+        "en": "Park statistics counting rules",
+        "ar": "قواعد احتساب إحصاءات الحدائق"
       },
       "entity_key_candidate": [
         "amanacode",
@@ -96,8 +5982,9 @@
         "planned_park"
       ],
       "definition": {
-        "ko": "행 수는 조회 결과의 각 행을 셉니다. 자산 분석 통계 코드는 선택한 도시의 공원 자료를 행정구역에 연결한 다음 그룹별 행 수를 셉니다. 분류별 통계는 계획 공원을 별도로 분류하며 도시 전체의 통계 건수에는 포함합니다. 플랫폼 개발 스키마의 공원 테이블은 도시 코드와 공원 식별값의 조합에 유일 제약을 둡니다. 고유 공원 수를 계산할 때는 합의한 식별 기준으로 같은 공원의 중복 행을 한 번만 셉니다.",
-        "en": "A row count counts each result row. The asset analysis statistics join park records to administrative areas for the selected city and count the rows per group. Classification groups planned parks separately, and the city-wide total includes them. The platform development schema has a uniqueness constraint on the combination of city code and park identifier for parks. A distinct park count would count duplicate rows for the same park only once using an agreed key."
+        "ko": "행 수는 조회 결과의 각 행을 셉니다. 자산 분석 통계 코드는 선택한 도시의 공원 자료를 행정구역에 연결한 다음 그룹별 행 수를 셉니다. 분류별 통계는 계획 공원을 별도로 분류하며 도시 전체의 통계 건수에는 포함합니다. 공원 테이블은 도시 코드와 공원 식별값의 조합에 유일 제약을 둡니다. 고유 공원 수를 계산할 때는 합의한 식별 기준으로 같은 공원의 중복 행을 한 번만 셉니다.",
+        "en": "A row count counts each result row. The asset analysis statistics join park records to administrative areas for the selected city and count the rows per group. Classification groups planned parks separately, and the city-wide total includes them. The park table has a uniqueness constraint on the combination of city code and park identifier. A distinct park count would count duplicate rows for the same park only once using an agreed key.",
+        "ar": "يُحتسب عدد الصفوف بعدد كل صف في نتيجة الاستعلام. تربط إحصاءات تحليل الأصول سجلات الحدائق للمدينة المحددة بالمناطق الإدارية ثم تحسب عدد الصفوف لكل مجموعة. يصنّف التصنيف الحدائق المخططة بشكل منفصل، ويشمل الإجمالي على مستوى المدينة هذه الحدائق. يتضمن جدول الحدائق قيداً فريداً على مجموعة رمز المدينة ومعرّف الحديقة. وعند حساب عدد الحدائق الفريدة تُحتسب الصفوف المكررة للحديقة نفسها مرة واحدة فقط وفق معيار تعريف متفق عليه."
       },
       "query_status": "definition-only"
     }

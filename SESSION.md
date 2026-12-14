@@ -62,6 +62,13 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-14 · Claude · E-32.3 설명 번역 채우기
+- 한 일: 범위 안 89개 테이블·3,343개 컬럼의 한·영·아랍어 설명을 도메인 파일 11개에 채움. DDL 코멘트 236종 번역, 이름 단어 사전, 테이블 제목, 도메인 별칭 작성. `semantic_layer.localized`에 `ar`·`by` 허용. asset-park에 `ar` 추가, "개발 스키마" 문구 제거.
+- 바꾼 파일: `tools/semantic_draft.py`(신규), `tools/semantic_layer.py`, `knowledge/semantics/translations/*`(신규), `knowledge/semantics/domains/*.json`(10개 신규, asset-park 수정), `docs/plans.md`
+- 검증(실행한 것만): `semantic_layer.py` → 11개 도메인 verified; `unittest discover` → 84 OK; `build_knowledge_cards.py --check`, `check_registry.py` 통과
+- 다음에 할 일: E-32.4 라우터를 도메인 별칭 기반으로 전환, 회귀 평가
+- 결정 필요: 도메인 별칭 초안 확인, name-rule 번역 품질 수준 허용 여부
+
 ### 2026-12-14 · Claude · E-32.2 보강 층 일반화와 공원 이관
 - 한 일: 도메인별 보강 파일 형식(`knowledge/semantics/domains/<도메인>.json`)과 로더·drift 검증(`tools/semantic_layer.py`)을 만들고, `parks.json`·`park-count.json`을 `asset-park.json`으로 이관했다. 관리 화면 조인을 하드코딩(`JOINS`)에서 도메인 파일로 옮겼다. `collect_erd`가 유니크 제약(`uniqueKeys`)도 수집하고 `build_catalog`는 `strict=False`로 일부 테이블 누락을 허용한다.
 - 바꾼 파일: `knowledge/semantics/domains/asset-park.json`(신규), `tools/semantic_layer.py`(신규), `tools/schema_catalog.py`, `tools/schema_scope.py`, `tools/schema_knowledge.py`(`load()`만 교체, 공개 인터페이스 유지), `tools/assistant_inspector.py`, 삭제 `knowledge/schema/parks.json`·`knowledge/semantics/park-count.json`(git 이력에 있음, 삭제는 미커밋), `README.md`·`knowledge/README.md`·`tools/README.md`·`docs/` 링크와 안내

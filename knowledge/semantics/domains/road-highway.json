@@ -1,0 +1,2629 @@
+{
+  "version": 1,
+  "domain": "road-highway",
+  "aliases": [
+    "도로",
+    "고속도로",
+    "road",
+    "roads",
+    "highway",
+    "highways",
+    "street",
+    "streets",
+    "الطرق",
+    "الطريق",
+    "طريق سريع",
+    "الشوارع"
+  ],
+  "datasets": [
+    {
+      "id": "highway-access-monitoring",
+      "table": "ncdt.highway_access_monitoring",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 출입 모니터링",
+        "en": "Highway access monitoring",
+        "ar": "مراقبة الدخول إلى الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "facility_type": {
+          "ko": "시설 유형",
+          "en": "Facility type",
+          "ar": "نوع مرفق",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-asphalt-surface",
+      "table": "ncdt.highway_asphalt_surface",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 아스팔트 노면",
+        "en": "Highway asphalt surface",
+        "ar": "سطح الأسفلت في الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "feature_id": {
+          "ko": "피처 ID",
+          "en": "Feature ID",
+          "ar": "معرّف عنصر",
+          "by": "name-rule"
+        },
+        "asset_category": {
+          "ko": "자산 범주",
+          "en": "Asset category",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "asset_class": {
+          "ko": "자산 분류",
+          "en": "Asset class",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "geometry_class": {
+          "ko": "형상 분류",
+          "en": "Geometry class",
+          "ar": "فئة شكل هندسي",
+          "by": "name-rule"
+        },
+        "cad_layer": {
+          "ko": "CAD 레이어",
+          "en": "CAD layer",
+          "ar": "طبقة CAD",
+          "by": "name-rule"
+        },
+        "cad_block": {
+          "ko": "CAD 블록",
+          "en": "CAD block",
+          "ar": "بلوك CAD",
+          "by": "name-rule"
+        },
+        "cad_handle": {
+          "ko": "CAD 핸들",
+          "en": "CAD handle",
+          "ar": "مقبض CAD",
+          "by": "name-rule"
+        },
+        "source_type": {
+          "ko": "출처 유형",
+          "en": "Source type",
+          "ar": "نوع مصدر",
+          "by": "name-rule"
+        },
+        "text_value": {
+          "ko": "텍스트 값",
+          "en": "Text value",
+          "ar": "قيمة نص",
+          "by": "name-rule"
+        },
+        "easting": {
+          "ko": "동향 좌표",
+          "en": "Easting",
+          "ar": "الإحداثي الشرقي",
+          "by": "name-rule"
+        },
+        "northing": {
+          "ko": "북향 좌표",
+          "en": "Northing",
+          "ar": "الإحداثي الشمالي",
+          "by": "name-rule"
+        },
+        "elevation_m": {
+          "ko": "고도 m",
+          "en": "Elevation m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "rotation_deg": {
+          "ko": "회전 도",
+          "en": "Rotation deg",
+          "ar": "دوران درجة",
+          "by": "name-rule"
+        },
+        "length_m": {
+          "ko": "길이 m",
+          "en": "Length m",
+          "ar": "طول م",
+          "by": "name-rule"
+        },
+        "area_m2": {
+          "ko": "면적 m 2",
+          "en": "Area m 2",
+          "ar": "مساحة م 2",
+          "by": "name-rule"
+        },
+        "attributes_json": {
+          "ko": "속성 JSON",
+          "en": "Attributes JSON",
+          "ar": "JSON خصائص",
+          "by": "name-rule"
+        },
+        "base_z_m": {
+          "ko": "기준 Z m",
+          "en": "Base Z m",
+          "ar": "Z أساس م",
+          "by": "name-rule"
+        },
+        "top_z_m": {
+          "ko": "상단 Z m",
+          "en": "Top Z m",
+          "ar": "Z أعلى م",
+          "by": "name-rule"
+        },
+        "height_m": {
+          "ko": "높이 m",
+          "en": "Height m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "height_source": {
+          "ko": "높이 출처",
+          "en": "Height source",
+          "ar": "مصدر ارتفاع",
+          "by": "name-rule"
+        },
+        "height_confidence": {
+          "ko": "높이 신뢰도",
+          "en": "Height confidence",
+          "ar": "ثقة ارتفاع",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-barrier",
+      "table": "ncdt.highway_barrier",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 방호벽",
+        "en": "Highway barriers",
+        "ar": "حواجز الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "feature_id": {
+          "ko": "피처 ID",
+          "en": "Feature ID",
+          "ar": "معرّف عنصر",
+          "by": "name-rule"
+        },
+        "asset_category": {
+          "ko": "자산 범주",
+          "en": "Asset category",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "asset_class": {
+          "ko": "자산 분류",
+          "en": "Asset class",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "geometry_class": {
+          "ko": "형상 분류",
+          "en": "Geometry class",
+          "ar": "فئة شكل هندسي",
+          "by": "name-rule"
+        },
+        "cad_layer": {
+          "ko": "CAD 레이어",
+          "en": "CAD layer",
+          "ar": "طبقة CAD",
+          "by": "name-rule"
+        },
+        "cad_block": {
+          "ko": "CAD 블록",
+          "en": "CAD block",
+          "ar": "بلوك CAD",
+          "by": "name-rule"
+        },
+        "cad_handle": {
+          "ko": "CAD 핸들",
+          "en": "CAD handle",
+          "ar": "مقبض CAD",
+          "by": "name-rule"
+        },
+        "source_type": {
+          "ko": "출처 유형",
+          "en": "Source type",
+          "ar": "نوع مصدر",
+          "by": "name-rule"
+        },
+        "text_value": {
+          "ko": "텍스트 값",
+          "en": "Text value",
+          "ar": "قيمة نص",
+          "by": "name-rule"
+        },
+        "easting": {
+          "ko": "동향 좌표",
+          "en": "Easting",
+          "ar": "الإحداثي الشرقي",
+          "by": "name-rule"
+        },
+        "northing": {
+          "ko": "북향 좌표",
+          "en": "Northing",
+          "ar": "الإحداثي الشمالي",
+          "by": "name-rule"
+        },
+        "elevation_m": {
+          "ko": "고도 m",
+          "en": "Elevation m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "rotation_deg": {
+          "ko": "회전 도",
+          "en": "Rotation deg",
+          "ar": "دوران درجة",
+          "by": "name-rule"
+        },
+        "length_m": {
+          "ko": "길이 m",
+          "en": "Length m",
+          "ar": "طول م",
+          "by": "name-rule"
+        },
+        "area_m2": {
+          "ko": "면적 m 2",
+          "en": "Area m 2",
+          "ar": "مساحة م 2",
+          "by": "name-rule"
+        },
+        "attributes_json": {
+          "ko": "속성 JSON",
+          "en": "Attributes JSON",
+          "ar": "JSON خصائص",
+          "by": "name-rule"
+        },
+        "base_z_m": {
+          "ko": "기준 Z m",
+          "en": "Base Z m",
+          "ar": "Z أساس م",
+          "by": "name-rule"
+        },
+        "top_z_m": {
+          "ko": "상단 Z m",
+          "en": "Top Z m",
+          "ar": "Z أعلى م",
+          "by": "name-rule"
+        },
+        "height_m": {
+          "ko": "높이 m",
+          "en": "Height m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "height_source": {
+          "ko": "높이 출처",
+          "en": "Height source",
+          "ar": "مصدر ارتفاع",
+          "by": "name-rule"
+        },
+        "height_confidence": {
+          "ko": "높이 신뢰도",
+          "en": "Height confidence",
+          "ar": "ثقة ارتفاع",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-building",
+      "table": "ncdt.highway_building",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 건축물",
+        "en": "Highway buildings",
+        "ar": "مباني الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "feature_id": {
+          "ko": "피처 ID",
+          "en": "Feature ID",
+          "ar": "معرّف عنصر",
+          "by": "name-rule"
+        },
+        "asset_category": {
+          "ko": "자산 범주",
+          "en": "Asset category",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "asset_class": {
+          "ko": "자산 분류",
+          "en": "Asset class",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "geometry_class": {
+          "ko": "형상 분류",
+          "en": "Geometry class",
+          "ar": "فئة شكل هندسي",
+          "by": "name-rule"
+        },
+        "cad_layer": {
+          "ko": "CAD 레이어",
+          "en": "CAD layer",
+          "ar": "طبقة CAD",
+          "by": "name-rule"
+        },
+        "cad_block": {
+          "ko": "CAD 블록",
+          "en": "CAD block",
+          "ar": "بلوك CAD",
+          "by": "name-rule"
+        },
+        "cad_handle": {
+          "ko": "CAD 핸들",
+          "en": "CAD handle",
+          "ar": "مقبض CAD",
+          "by": "name-rule"
+        },
+        "source_type": {
+          "ko": "출처 유형",
+          "en": "Source type",
+          "ar": "نوع مصدر",
+          "by": "name-rule"
+        },
+        "text_value": {
+          "ko": "텍스트 값",
+          "en": "Text value",
+          "ar": "قيمة نص",
+          "by": "name-rule"
+        },
+        "easting": {
+          "ko": "동향 좌표",
+          "en": "Easting",
+          "ar": "الإحداثي الشرقي",
+          "by": "name-rule"
+        },
+        "northing": {
+          "ko": "북향 좌표",
+          "en": "Northing",
+          "ar": "الإحداثي الشمالي",
+          "by": "name-rule"
+        },
+        "elevation_m": {
+          "ko": "고도 m",
+          "en": "Elevation m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "rotation_deg": {
+          "ko": "회전 도",
+          "en": "Rotation deg",
+          "ar": "دوران درجة",
+          "by": "name-rule"
+        },
+        "length_m": {
+          "ko": "길이 m",
+          "en": "Length m",
+          "ar": "طول م",
+          "by": "name-rule"
+        },
+        "area_m2": {
+          "ko": "면적 m 2",
+          "en": "Area m 2",
+          "ar": "مساحة م 2",
+          "by": "name-rule"
+        },
+        "attributes_json": {
+          "ko": "속성 JSON",
+          "en": "Attributes JSON",
+          "ar": "JSON خصائص",
+          "by": "name-rule"
+        },
+        "base_z_m": {
+          "ko": "기준 Z m",
+          "en": "Base Z m",
+          "ar": "Z أساس م",
+          "by": "name-rule"
+        },
+        "top_z_m": {
+          "ko": "상단 Z m",
+          "en": "Top Z m",
+          "ar": "Z أعلى م",
+          "by": "name-rule"
+        },
+        "height_m": {
+          "ko": "높이 m",
+          "en": "Height m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "height_source": {
+          "ko": "높이 출처",
+          "en": "Height source",
+          "ar": "مصدر ارتفاع",
+          "by": "name-rule"
+        },
+        "height_confidence": {
+          "ko": "높이 신뢰도",
+          "en": "Height confidence",
+          "ar": "ثقة ارتفاع",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-curb",
+      "table": "ncdt.highway_curb",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 연석",
+        "en": "Highway curbs",
+        "ar": "أحجار الرصيف في الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "feature_id": {
+          "ko": "피처 ID",
+          "en": "Feature ID",
+          "ar": "معرّف عنصر",
+          "by": "name-rule"
+        },
+        "asset_category": {
+          "ko": "자산 범주",
+          "en": "Asset category",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "asset_class": {
+          "ko": "자산 분류",
+          "en": "Asset class",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "geometry_class": {
+          "ko": "형상 분류",
+          "en": "Geometry class",
+          "ar": "فئة شكل هندسي",
+          "by": "name-rule"
+        },
+        "cad_layer": {
+          "ko": "CAD 레이어",
+          "en": "CAD layer",
+          "ar": "طبقة CAD",
+          "by": "name-rule"
+        },
+        "cad_block": {
+          "ko": "CAD 블록",
+          "en": "CAD block",
+          "ar": "بلوك CAD",
+          "by": "name-rule"
+        },
+        "cad_handle": {
+          "ko": "CAD 핸들",
+          "en": "CAD handle",
+          "ar": "مقبض CAD",
+          "by": "name-rule"
+        },
+        "source_type": {
+          "ko": "출처 유형",
+          "en": "Source type",
+          "ar": "نوع مصدر",
+          "by": "name-rule"
+        },
+        "text_value": {
+          "ko": "텍스트 값",
+          "en": "Text value",
+          "ar": "قيمة نص",
+          "by": "name-rule"
+        },
+        "easting": {
+          "ko": "동향 좌표",
+          "en": "Easting",
+          "ar": "الإحداثي الشرقي",
+          "by": "name-rule"
+        },
+        "northing": {
+          "ko": "북향 좌표",
+          "en": "Northing",
+          "ar": "الإحداثي الشمالي",
+          "by": "name-rule"
+        },
+        "elevation_m": {
+          "ko": "고도 m",
+          "en": "Elevation m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "rotation_deg": {
+          "ko": "회전 도",
+          "en": "Rotation deg",
+          "ar": "دوران درجة",
+          "by": "name-rule"
+        },
+        "length_m": {
+          "ko": "길이 m",
+          "en": "Length m",
+          "ar": "طول م",
+          "by": "name-rule"
+        },
+        "area_m2": {
+          "ko": "면적 m 2",
+          "en": "Area m 2",
+          "ar": "مساحة م 2",
+          "by": "name-rule"
+        },
+        "attributes_json": {
+          "ko": "속성 JSON",
+          "en": "Attributes JSON",
+          "ar": "JSON خصائص",
+          "by": "name-rule"
+        },
+        "base_z_m": {
+          "ko": "기준 Z m",
+          "en": "Base Z m",
+          "ar": "Z أساس م",
+          "by": "name-rule"
+        },
+        "top_z_m": {
+          "ko": "상단 Z m",
+          "en": "Top Z m",
+          "ar": "Z أعلى م",
+          "by": "name-rule"
+        },
+        "height_m": {
+          "ko": "높이 m",
+          "en": "Height m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "height_source": {
+          "ko": "높이 출처",
+          "en": "Height source",
+          "ar": "مصدر ارتفاع",
+          "by": "name-rule"
+        },
+        "height_confidence": {
+          "ko": "높이 신뢰도",
+          "en": "Height confidence",
+          "ar": "ثقة ارتفاع",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-green-area",
+      "table": "ncdt.highway_green_area",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 녹지",
+        "en": "Highway green areas",
+        "ar": "المساحات الخضراء في الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "feature_id": {
+          "ko": "피처 ID",
+          "en": "Feature ID",
+          "ar": "معرّف عنصر",
+          "by": "name-rule"
+        },
+        "asset_category": {
+          "ko": "자산 범주",
+          "en": "Asset category",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "asset_class": {
+          "ko": "자산 분류",
+          "en": "Asset class",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "geometry_class": {
+          "ko": "형상 분류",
+          "en": "Geometry class",
+          "ar": "فئة شكل هندسي",
+          "by": "name-rule"
+        },
+        "cad_layer": {
+          "ko": "CAD 레이어",
+          "en": "CAD layer",
+          "ar": "طبقة CAD",
+          "by": "name-rule"
+        },
+        "cad_block": {
+          "ko": "CAD 블록",
+          "en": "CAD block",
+          "ar": "بلوك CAD",
+          "by": "name-rule"
+        },
+        "cad_handle": {
+          "ko": "CAD 핸들",
+          "en": "CAD handle",
+          "ar": "مقبض CAD",
+          "by": "name-rule"
+        },
+        "source_type": {
+          "ko": "출처 유형",
+          "en": "Source type",
+          "ar": "نوع مصدر",
+          "by": "name-rule"
+        },
+        "text_value": {
+          "ko": "텍스트 값",
+          "en": "Text value",
+          "ar": "قيمة نص",
+          "by": "name-rule"
+        },
+        "easting": {
+          "ko": "동향 좌표",
+          "en": "Easting",
+          "ar": "الإحداثي الشرقي",
+          "by": "name-rule"
+        },
+        "northing": {
+          "ko": "북향 좌표",
+          "en": "Northing",
+          "ar": "الإحداثي الشمالي",
+          "by": "name-rule"
+        },
+        "elevation_m": {
+          "ko": "고도 m",
+          "en": "Elevation m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "rotation_deg": {
+          "ko": "회전 도",
+          "en": "Rotation deg",
+          "ar": "دوران درجة",
+          "by": "name-rule"
+        },
+        "length_m": {
+          "ko": "길이 m",
+          "en": "Length m",
+          "ar": "طول م",
+          "by": "name-rule"
+        },
+        "area_m2": {
+          "ko": "면적 m 2",
+          "en": "Area m 2",
+          "ar": "مساحة م 2",
+          "by": "name-rule"
+        },
+        "attributes_json": {
+          "ko": "속성 JSON",
+          "en": "Attributes JSON",
+          "ar": "JSON خصائص",
+          "by": "name-rule"
+        },
+        "base_z_m": {
+          "ko": "기준 Z m",
+          "en": "Base Z m",
+          "ar": "Z أساس م",
+          "by": "name-rule"
+        },
+        "top_z_m": {
+          "ko": "상단 Z m",
+          "en": "Top Z m",
+          "ar": "Z أعلى م",
+          "by": "name-rule"
+        },
+        "height_m": {
+          "ko": "높이 m",
+          "en": "Height m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "height_source": {
+          "ko": "높이 출처",
+          "en": "Height source",
+          "ar": "مصدر ارتفاع",
+          "by": "name-rule"
+        },
+        "height_confidence": {
+          "ko": "높이 신뢰도",
+          "en": "Height confidence",
+          "ar": "ثقة ارتفاع",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-lighting",
+      "table": "ncdt.highway_lighting",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 조명",
+        "en": "Highway lighting",
+        "ar": "إنارة الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "facility_type": {
+          "ko": "시설 유형",
+          "en": "Facility type",
+          "ar": "نوع مرفق",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-parking",
+      "table": "ncdt.highway_parking",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 주차",
+        "en": "Highway parking",
+        "ar": "مواقف الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "feature_id": {
+          "ko": "피처 ID",
+          "en": "Feature ID",
+          "ar": "معرّف عنصر",
+          "by": "name-rule"
+        },
+        "asset_category": {
+          "ko": "자산 범주",
+          "en": "Asset category",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "asset_class": {
+          "ko": "자산 분류",
+          "en": "Asset class",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "geometry_class": {
+          "ko": "형상 분류",
+          "en": "Geometry class",
+          "ar": "فئة شكل هندسي",
+          "by": "name-rule"
+        },
+        "cad_layer": {
+          "ko": "CAD 레이어",
+          "en": "CAD layer",
+          "ar": "طبقة CAD",
+          "by": "name-rule"
+        },
+        "cad_block": {
+          "ko": "CAD 블록",
+          "en": "CAD block",
+          "ar": "بلوك CAD",
+          "by": "name-rule"
+        },
+        "cad_handle": {
+          "ko": "CAD 핸들",
+          "en": "CAD handle",
+          "ar": "مقبض CAD",
+          "by": "name-rule"
+        },
+        "source_type": {
+          "ko": "출처 유형",
+          "en": "Source type",
+          "ar": "نوع مصدر",
+          "by": "name-rule"
+        },
+        "text_value": {
+          "ko": "텍스트 값",
+          "en": "Text value",
+          "ar": "قيمة نص",
+          "by": "name-rule"
+        },
+        "easting": {
+          "ko": "동향 좌표",
+          "en": "Easting",
+          "ar": "الإحداثي الشرقي",
+          "by": "name-rule"
+        },
+        "northing": {
+          "ko": "북향 좌표",
+          "en": "Northing",
+          "ar": "الإحداثي الشمالي",
+          "by": "name-rule"
+        },
+        "elevation_m": {
+          "ko": "고도 m",
+          "en": "Elevation m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "rotation_deg": {
+          "ko": "회전 도",
+          "en": "Rotation deg",
+          "ar": "دوران درجة",
+          "by": "name-rule"
+        },
+        "length_m": {
+          "ko": "길이 m",
+          "en": "Length m",
+          "ar": "طول م",
+          "by": "name-rule"
+        },
+        "area_m2": {
+          "ko": "면적 m 2",
+          "en": "Area m 2",
+          "ar": "مساحة م 2",
+          "by": "name-rule"
+        },
+        "attributes_json": {
+          "ko": "속성 JSON",
+          "en": "Attributes JSON",
+          "ar": "JSON خصائص",
+          "by": "name-rule"
+        },
+        "base_z_m": {
+          "ko": "기준 Z m",
+          "en": "Base Z m",
+          "ar": "Z أساس م",
+          "by": "name-rule"
+        },
+        "top_z_m": {
+          "ko": "상단 Z m",
+          "en": "Top Z m",
+          "ar": "Z أعلى م",
+          "by": "name-rule"
+        },
+        "height_m": {
+          "ko": "높이 m",
+          "en": "Height m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "height_source": {
+          "ko": "높이 출처",
+          "en": "Height source",
+          "ar": "مصدر ارتفاع",
+          "by": "name-rule"
+        },
+        "height_confidence": {
+          "ko": "높이 신뢰도",
+          "en": "Height confidence",
+          "ar": "ثقة ارتفاع",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-pavement",
+      "table": "ncdt.highway_pavement",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 포장",
+        "en": "Highway pavement",
+        "ar": "رصف الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "feature_id": {
+          "ko": "피처 ID",
+          "en": "Feature ID",
+          "ar": "معرّف عنصر",
+          "by": "name-rule"
+        },
+        "asset_category": {
+          "ko": "자산 범주",
+          "en": "Asset category",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "asset_class": {
+          "ko": "자산 분류",
+          "en": "Asset class",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "geometry_class": {
+          "ko": "형상 분류",
+          "en": "Geometry class",
+          "ar": "فئة شكل هندسي",
+          "by": "name-rule"
+        },
+        "cad_layer": {
+          "ko": "CAD 레이어",
+          "en": "CAD layer",
+          "ar": "طبقة CAD",
+          "by": "name-rule"
+        },
+        "cad_block": {
+          "ko": "CAD 블록",
+          "en": "CAD block",
+          "ar": "بلوك CAD",
+          "by": "name-rule"
+        },
+        "cad_handle": {
+          "ko": "CAD 핸들",
+          "en": "CAD handle",
+          "ar": "مقبض CAD",
+          "by": "name-rule"
+        },
+        "source_type": {
+          "ko": "출처 유형",
+          "en": "Source type",
+          "ar": "نوع مصدر",
+          "by": "name-rule"
+        },
+        "text_value": {
+          "ko": "텍스트 값",
+          "en": "Text value",
+          "ar": "قيمة نص",
+          "by": "name-rule"
+        },
+        "easting": {
+          "ko": "동향 좌표",
+          "en": "Easting",
+          "ar": "الإحداثي الشرقي",
+          "by": "name-rule"
+        },
+        "northing": {
+          "ko": "북향 좌표",
+          "en": "Northing",
+          "ar": "الإحداثي الشمالي",
+          "by": "name-rule"
+        },
+        "elevation_m": {
+          "ko": "고도 m",
+          "en": "Elevation m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "rotation_deg": {
+          "ko": "회전 도",
+          "en": "Rotation deg",
+          "ar": "دوران درجة",
+          "by": "name-rule"
+        },
+        "length_m": {
+          "ko": "길이 m",
+          "en": "Length m",
+          "ar": "طول م",
+          "by": "name-rule"
+        },
+        "area_m2": {
+          "ko": "면적 m 2",
+          "en": "Area m 2",
+          "ar": "مساحة م 2",
+          "by": "name-rule"
+        },
+        "attributes_json": {
+          "ko": "속성 JSON",
+          "en": "Attributes JSON",
+          "ar": "JSON خصائص",
+          "by": "name-rule"
+        },
+        "base_z_m": {
+          "ko": "기준 Z m",
+          "en": "Base Z m",
+          "ar": "Z أساس م",
+          "by": "name-rule"
+        },
+        "top_z_m": {
+          "ko": "상단 Z m",
+          "en": "Top Z m",
+          "ar": "Z أعلى م",
+          "by": "name-rule"
+        },
+        "height_m": {
+          "ko": "높이 m",
+          "en": "Height m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "height_source": {
+          "ko": "높이 출처",
+          "en": "Height source",
+          "ar": "مصدر ارتفاع",
+          "by": "name-rule"
+        },
+        "height_confidence": {
+          "ko": "높이 신뢰도",
+          "en": "Height confidence",
+          "ar": "ثقة ارتفاع",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-pedestrian-crossing",
+      "table": "ncdt.highway_pedestrian_crossing",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 보행자 횡단",
+        "en": "Highway pedestrian crossings",
+        "ar": "معابر المشاة في الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "feature_id": {
+          "ko": "피처 ID",
+          "en": "Feature ID",
+          "ar": "معرّف عنصر",
+          "by": "name-rule"
+        },
+        "asset_category": {
+          "ko": "자산 범주",
+          "en": "Asset category",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "asset_class": {
+          "ko": "자산 분류",
+          "en": "Asset class",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "geometry_class": {
+          "ko": "형상 분류",
+          "en": "Geometry class",
+          "ar": "فئة شكل هندسي",
+          "by": "name-rule"
+        },
+        "cad_layer": {
+          "ko": "CAD 레이어",
+          "en": "CAD layer",
+          "ar": "طبقة CAD",
+          "by": "name-rule"
+        },
+        "cad_block": {
+          "ko": "CAD 블록",
+          "en": "CAD block",
+          "ar": "بلوك CAD",
+          "by": "name-rule"
+        },
+        "cad_handle": {
+          "ko": "CAD 핸들",
+          "en": "CAD handle",
+          "ar": "مقبض CAD",
+          "by": "name-rule"
+        },
+        "source_type": {
+          "ko": "출처 유형",
+          "en": "Source type",
+          "ar": "نوع مصدر",
+          "by": "name-rule"
+        },
+        "text_value": {
+          "ko": "텍스트 값",
+          "en": "Text value",
+          "ar": "قيمة نص",
+          "by": "name-rule"
+        },
+        "easting": {
+          "ko": "동향 좌표",
+          "en": "Easting",
+          "ar": "الإحداثي الشرقي",
+          "by": "name-rule"
+        },
+        "northing": {
+          "ko": "북향 좌표",
+          "en": "Northing",
+          "ar": "الإحداثي الشمالي",
+          "by": "name-rule"
+        },
+        "elevation_m": {
+          "ko": "고도 m",
+          "en": "Elevation m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "rotation_deg": {
+          "ko": "회전 도",
+          "en": "Rotation deg",
+          "ar": "دوران درجة",
+          "by": "name-rule"
+        },
+        "length_m": {
+          "ko": "길이 m",
+          "en": "Length m",
+          "ar": "طول م",
+          "by": "name-rule"
+        },
+        "area_m2": {
+          "ko": "면적 m 2",
+          "en": "Area m 2",
+          "ar": "مساحة م 2",
+          "by": "name-rule"
+        },
+        "attributes_json": {
+          "ko": "속성 JSON",
+          "en": "Attributes JSON",
+          "ar": "JSON خصائص",
+          "by": "name-rule"
+        },
+        "base_z_m": {
+          "ko": "기준 Z m",
+          "en": "Base Z m",
+          "ar": "Z أساس م",
+          "by": "name-rule"
+        },
+        "top_z_m": {
+          "ko": "상단 Z m",
+          "en": "Top Z m",
+          "ar": "Z أعلى م",
+          "by": "name-rule"
+        },
+        "height_m": {
+          "ko": "높이 m",
+          "en": "Height m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "height_source": {
+          "ko": "높이 출처",
+          "en": "Height source",
+          "ar": "مصدر ارتفاع",
+          "by": "name-rule"
+        },
+        "height_confidence": {
+          "ko": "높이 신뢰도",
+          "en": "Height confidence",
+          "ar": "ثقة ارتفاع",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-public-realm",
+      "table": "ncdt.highway_public_realm",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 공공 공간",
+        "en": "Highway public realm",
+        "ar": "الفضاء العام في الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "facility_type": {
+          "ko": "시설 유형",
+          "en": "Facility type",
+          "ar": "نوع مرفق",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-road-centerline",
+      "table": "ncdt.highway_road_centerline",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 중심선",
+        "en": "Highway road centerline",
+        "ar": "خط منتصف الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "feature_id": {
+          "ko": "피처 ID",
+          "en": "Feature ID",
+          "ar": "معرّف عنصر",
+          "by": "name-rule"
+        },
+        "asset_category": {
+          "ko": "자산 범주",
+          "en": "Asset category",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "asset_class": {
+          "ko": "자산 분류",
+          "en": "Asset class",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "geometry_class": {
+          "ko": "형상 분류",
+          "en": "Geometry class",
+          "ar": "فئة شكل هندسي",
+          "by": "name-rule"
+        },
+        "cad_layer": {
+          "ko": "CAD 레이어",
+          "en": "CAD layer",
+          "ar": "طبقة CAD",
+          "by": "name-rule"
+        },
+        "cad_block": {
+          "ko": "CAD 블록",
+          "en": "CAD block",
+          "ar": "بلوك CAD",
+          "by": "name-rule"
+        },
+        "cad_handle": {
+          "ko": "CAD 핸들",
+          "en": "CAD handle",
+          "ar": "مقبض CAD",
+          "by": "name-rule"
+        },
+        "source_type": {
+          "ko": "출처 유형",
+          "en": "Source type",
+          "ar": "نوع مصدر",
+          "by": "name-rule"
+        },
+        "text_value": {
+          "ko": "텍스트 값",
+          "en": "Text value",
+          "ar": "قيمة نص",
+          "by": "name-rule"
+        },
+        "easting": {
+          "ko": "동향 좌표",
+          "en": "Easting",
+          "ar": "الإحداثي الشرقي",
+          "by": "name-rule"
+        },
+        "northing": {
+          "ko": "북향 좌표",
+          "en": "Northing",
+          "ar": "الإحداثي الشمالي",
+          "by": "name-rule"
+        },
+        "elevation_m": {
+          "ko": "고도 m",
+          "en": "Elevation m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "rotation_deg": {
+          "ko": "회전 도",
+          "en": "Rotation deg",
+          "ar": "دوران درجة",
+          "by": "name-rule"
+        },
+        "length_m": {
+          "ko": "길이 m",
+          "en": "Length m",
+          "ar": "طول م",
+          "by": "name-rule"
+        },
+        "area_m2": {
+          "ko": "면적 m 2",
+          "en": "Area m 2",
+          "ar": "مساحة م 2",
+          "by": "name-rule"
+        },
+        "attributes_json": {
+          "ko": "속성 JSON",
+          "en": "Attributes JSON",
+          "ar": "JSON خصائص",
+          "by": "name-rule"
+        },
+        "base_z_m": {
+          "ko": "기준 Z m",
+          "en": "Base Z m",
+          "ar": "Z أساس م",
+          "by": "name-rule"
+        },
+        "top_z_m": {
+          "ko": "상단 Z m",
+          "en": "Top Z m",
+          "ar": "Z أعلى م",
+          "by": "name-rule"
+        },
+        "height_m": {
+          "ko": "높이 m",
+          "en": "Height m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "height_source": {
+          "ko": "높이 출처",
+          "en": "Height source",
+          "ar": "مصدر ارتفاع",
+          "by": "name-rule"
+        },
+        "height_confidence": {
+          "ko": "높이 신뢰도",
+          "en": "Height confidence",
+          "ar": "ثقة ارتفاع",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-road-marking",
+      "table": "ncdt.highway_road_marking",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 노면 표시",
+        "en": "Highway road markings",
+        "ar": "علامات الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "feature_id": {
+          "ko": "피처 ID",
+          "en": "Feature ID",
+          "ar": "معرّف عنصر",
+          "by": "name-rule"
+        },
+        "asset_category": {
+          "ko": "자산 범주",
+          "en": "Asset category",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "asset_class": {
+          "ko": "자산 분류",
+          "en": "Asset class",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "geometry_class": {
+          "ko": "형상 분류",
+          "en": "Geometry class",
+          "ar": "فئة شكل هندسي",
+          "by": "name-rule"
+        },
+        "cad_layer": {
+          "ko": "CAD 레이어",
+          "en": "CAD layer",
+          "ar": "طبقة CAD",
+          "by": "name-rule"
+        },
+        "cad_block": {
+          "ko": "CAD 블록",
+          "en": "CAD block",
+          "ar": "بلوك CAD",
+          "by": "name-rule"
+        },
+        "cad_handle": {
+          "ko": "CAD 핸들",
+          "en": "CAD handle",
+          "ar": "مقبض CAD",
+          "by": "name-rule"
+        },
+        "source_type": {
+          "ko": "출처 유형",
+          "en": "Source type",
+          "ar": "نوع مصدر",
+          "by": "name-rule"
+        },
+        "text_value": {
+          "ko": "텍스트 값",
+          "en": "Text value",
+          "ar": "قيمة نص",
+          "by": "name-rule"
+        },
+        "easting": {
+          "ko": "동향 좌표",
+          "en": "Easting",
+          "ar": "الإحداثي الشرقي",
+          "by": "name-rule"
+        },
+        "northing": {
+          "ko": "북향 좌표",
+          "en": "Northing",
+          "ar": "الإحداثي الشمالي",
+          "by": "name-rule"
+        },
+        "elevation_m": {
+          "ko": "고도 m",
+          "en": "Elevation m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "rotation_deg": {
+          "ko": "회전 도",
+          "en": "Rotation deg",
+          "ar": "دوران درجة",
+          "by": "name-rule"
+        },
+        "length_m": {
+          "ko": "길이 m",
+          "en": "Length m",
+          "ar": "طول م",
+          "by": "name-rule"
+        },
+        "area_m2": {
+          "ko": "면적 m 2",
+          "en": "Area m 2",
+          "ar": "مساحة م 2",
+          "by": "name-rule"
+        },
+        "attributes_json": {
+          "ko": "속성 JSON",
+          "en": "Attributes JSON",
+          "ar": "JSON خصائص",
+          "by": "name-rule"
+        },
+        "base_z_m": {
+          "ko": "기준 Z m",
+          "en": "Base Z m",
+          "ar": "Z أساس م",
+          "by": "name-rule"
+        },
+        "top_z_m": {
+          "ko": "상단 Z m",
+          "en": "Top Z m",
+          "ar": "Z أعلى م",
+          "by": "name-rule"
+        },
+        "height_m": {
+          "ko": "높이 m",
+          "en": "Height m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "height_source": {
+          "ko": "높이 출처",
+          "en": "Height source",
+          "ar": "مصدر ارتفاع",
+          "by": "name-rule"
+        },
+        "height_confidence": {
+          "ko": "높이 신뢰도",
+          "en": "Height confidence",
+          "ar": "ثقة ارتفاع",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-sand",
+      "table": "ncdt.highway_sand",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 모래 구간",
+        "en": "Highway sand areas",
+        "ar": "مناطق الرمال في الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "feature_id": {
+          "ko": "피처 ID",
+          "en": "Feature ID",
+          "ar": "معرّف عنصر",
+          "by": "name-rule"
+        },
+        "asset_category": {
+          "ko": "자산 범주",
+          "en": "Asset category",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "asset_class": {
+          "ko": "자산 분류",
+          "en": "Asset class",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "geometry_class": {
+          "ko": "형상 분류",
+          "en": "Geometry class",
+          "ar": "فئة شكل هندسي",
+          "by": "name-rule"
+        },
+        "cad_layer": {
+          "ko": "CAD 레이어",
+          "en": "CAD layer",
+          "ar": "طبقة CAD",
+          "by": "name-rule"
+        },
+        "cad_block": {
+          "ko": "CAD 블록",
+          "en": "CAD block",
+          "ar": "بلوك CAD",
+          "by": "name-rule"
+        },
+        "cad_handle": {
+          "ko": "CAD 핸들",
+          "en": "CAD handle",
+          "ar": "مقبض CAD",
+          "by": "name-rule"
+        },
+        "source_type": {
+          "ko": "출처 유형",
+          "en": "Source type",
+          "ar": "نوع مصدر",
+          "by": "name-rule"
+        },
+        "text_value": {
+          "ko": "텍스트 값",
+          "en": "Text value",
+          "ar": "قيمة نص",
+          "by": "name-rule"
+        },
+        "easting": {
+          "ko": "동향 좌표",
+          "en": "Easting",
+          "ar": "الإحداثي الشرقي",
+          "by": "name-rule"
+        },
+        "northing": {
+          "ko": "북향 좌표",
+          "en": "Northing",
+          "ar": "الإحداثي الشمالي",
+          "by": "name-rule"
+        },
+        "elevation_m": {
+          "ko": "고도 m",
+          "en": "Elevation m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "rotation_deg": {
+          "ko": "회전 도",
+          "en": "Rotation deg",
+          "ar": "دوران درجة",
+          "by": "name-rule"
+        },
+        "length_m": {
+          "ko": "길이 m",
+          "en": "Length m",
+          "ar": "طول م",
+          "by": "name-rule"
+        },
+        "area_m2": {
+          "ko": "면적 m 2",
+          "en": "Area m 2",
+          "ar": "مساحة م 2",
+          "by": "name-rule"
+        },
+        "attributes_json": {
+          "ko": "속성 JSON",
+          "en": "Attributes JSON",
+          "ar": "JSON خصائص",
+          "by": "name-rule"
+        },
+        "base_z_m": {
+          "ko": "기준 Z m",
+          "en": "Base Z m",
+          "ar": "Z أساس م",
+          "by": "name-rule"
+        },
+        "top_z_m": {
+          "ko": "상단 Z m",
+          "en": "Top Z m",
+          "ar": "Z أعلى م",
+          "by": "name-rule"
+        },
+        "height_m": {
+          "ko": "높이 m",
+          "en": "Height m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "height_source": {
+          "ko": "높이 출처",
+          "en": "Height source",
+          "ar": "مصدر ارتفاع",
+          "by": "name-rule"
+        },
+        "height_confidence": {
+          "ko": "높이 신뢰도",
+          "en": "Height confidence",
+          "ar": "ثقة ارتفاع",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-street-furniture",
+      "table": "ncdt.highway_street_furniture",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 도로 시설물",
+        "en": "Highway street furniture",
+        "ar": "أثاث الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "feature_id": {
+          "ko": "피처 ID",
+          "en": "Feature ID",
+          "ar": "معرّف عنصر",
+          "by": "name-rule"
+        },
+        "asset_category": {
+          "ko": "자산 범주",
+          "en": "Asset category",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "asset_class": {
+          "ko": "자산 분류",
+          "en": "Asset class",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "geometry_class": {
+          "ko": "형상 분류",
+          "en": "Geometry class",
+          "ar": "فئة شكل هندسي",
+          "by": "name-rule"
+        },
+        "cad_layer": {
+          "ko": "CAD 레이어",
+          "en": "CAD layer",
+          "ar": "طبقة CAD",
+          "by": "name-rule"
+        },
+        "cad_block": {
+          "ko": "CAD 블록",
+          "en": "CAD block",
+          "ar": "بلوك CAD",
+          "by": "name-rule"
+        },
+        "cad_handle": {
+          "ko": "CAD 핸들",
+          "en": "CAD handle",
+          "ar": "مقبض CAD",
+          "by": "name-rule"
+        },
+        "source_type": {
+          "ko": "출처 유형",
+          "en": "Source type",
+          "ar": "نوع مصدر",
+          "by": "name-rule"
+        },
+        "text_value": {
+          "ko": "텍스트 값",
+          "en": "Text value",
+          "ar": "قيمة نص",
+          "by": "name-rule"
+        },
+        "easting": {
+          "ko": "동향 좌표",
+          "en": "Easting",
+          "ar": "الإحداثي الشرقي",
+          "by": "name-rule"
+        },
+        "northing": {
+          "ko": "북향 좌표",
+          "en": "Northing",
+          "ar": "الإحداثي الشمالي",
+          "by": "name-rule"
+        },
+        "elevation_m": {
+          "ko": "고도 m",
+          "en": "Elevation m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "rotation_deg": {
+          "ko": "회전 도",
+          "en": "Rotation deg",
+          "ar": "دوران درجة",
+          "by": "name-rule"
+        },
+        "length_m": {
+          "ko": "길이 m",
+          "en": "Length m",
+          "ar": "طول م",
+          "by": "name-rule"
+        },
+        "area_m2": {
+          "ko": "면적 m 2",
+          "en": "Area m 2",
+          "ar": "مساحة م 2",
+          "by": "name-rule"
+        },
+        "attributes_json": {
+          "ko": "속성 JSON",
+          "en": "Attributes JSON",
+          "ar": "JSON خصائص",
+          "by": "name-rule"
+        },
+        "base_z_m": {
+          "ko": "기준 Z m",
+          "en": "Base Z m",
+          "ar": "Z أساس م",
+          "by": "name-rule"
+        },
+        "top_z_m": {
+          "ko": "상단 Z m",
+          "en": "Top Z m",
+          "ar": "Z أعلى م",
+          "by": "name-rule"
+        },
+        "height_m": {
+          "ko": "높이 m",
+          "en": "Height m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "height_source": {
+          "ko": "높이 출처",
+          "en": "Height source",
+          "ar": "مصدر ارتفاع",
+          "by": "name-rule"
+        },
+        "height_confidence": {
+          "ko": "높이 신뢰도",
+          "en": "Height confidence",
+          "ar": "ثقة ارتفاع",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-tree",
+      "table": "ncdt.highway_tree",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 수목",
+        "en": "Highway trees",
+        "ar": "أشجار الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "feature_id": {
+          "ko": "피처 ID",
+          "en": "Feature ID",
+          "ar": "معرّف عنصر",
+          "by": "name-rule"
+        },
+        "asset_category": {
+          "ko": "자산 범주",
+          "en": "Asset category",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "asset_class": {
+          "ko": "자산 분류",
+          "en": "Asset class",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "geometry_class": {
+          "ko": "형상 분류",
+          "en": "Geometry class",
+          "ar": "فئة شكل هندسي",
+          "by": "name-rule"
+        },
+        "cad_layer": {
+          "ko": "CAD 레이어",
+          "en": "CAD layer",
+          "ar": "طبقة CAD",
+          "by": "name-rule"
+        },
+        "cad_block": {
+          "ko": "CAD 블록",
+          "en": "CAD block",
+          "ar": "بلوك CAD",
+          "by": "name-rule"
+        },
+        "cad_handle": {
+          "ko": "CAD 핸들",
+          "en": "CAD handle",
+          "ar": "مقبض CAD",
+          "by": "name-rule"
+        },
+        "source_type": {
+          "ko": "출처 유형",
+          "en": "Source type",
+          "ar": "نوع مصدر",
+          "by": "name-rule"
+        },
+        "text_value": {
+          "ko": "텍스트 값",
+          "en": "Text value",
+          "ar": "قيمة نص",
+          "by": "name-rule"
+        },
+        "easting": {
+          "ko": "동향 좌표",
+          "en": "Easting",
+          "ar": "الإحداثي الشرقي",
+          "by": "name-rule"
+        },
+        "northing": {
+          "ko": "북향 좌표",
+          "en": "Northing",
+          "ar": "الإحداثي الشمالي",
+          "by": "name-rule"
+        },
+        "elevation_m": {
+          "ko": "고도 m",
+          "en": "Elevation m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "rotation_deg": {
+          "ko": "회전 도",
+          "en": "Rotation deg",
+          "ar": "دوران درجة",
+          "by": "name-rule"
+        },
+        "length_m": {
+          "ko": "길이 m",
+          "en": "Length m",
+          "ar": "طول م",
+          "by": "name-rule"
+        },
+        "area_m2": {
+          "ko": "면적 m 2",
+          "en": "Area m 2",
+          "ar": "مساحة م 2",
+          "by": "name-rule"
+        },
+        "attributes_json": {
+          "ko": "속성 JSON",
+          "en": "Attributes JSON",
+          "ar": "JSON خصائص",
+          "by": "name-rule"
+        },
+        "base_z_m": {
+          "ko": "기준 Z m",
+          "en": "Base Z m",
+          "ar": "Z أساس م",
+          "by": "name-rule"
+        },
+        "top_z_m": {
+          "ko": "상단 Z m",
+          "en": "Top Z m",
+          "ar": "Z أعلى م",
+          "by": "name-rule"
+        },
+        "height_m": {
+          "ko": "높이 m",
+          "en": "Height m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "height_source": {
+          "ko": "높이 출처",
+          "en": "Height source",
+          "ar": "مصدر ارتفاع",
+          "by": "name-rule"
+        },
+        "height_confidence": {
+          "ko": "높이 신뢰도",
+          "en": "Height confidence",
+          "ar": "ثقة ارتفاع",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-utility-assets",
+      "table": "ncdt.highway_utility_assets",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 공공 설비",
+        "en": "Highway utility assets",
+        "ar": "أصول المرافق في الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "facility_type": {
+          "ko": "시설 유형",
+          "en": "Facility type",
+          "ar": "نوع مرفق",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "highway-zebra-crossing",
+      "table": "ncdt.highway_zebra_crossing",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "고속도로 횡단보도",
+        "en": "Highway zebra crossings",
+        "ar": "معابر الحمار الوحشي في الطريق السريع"
+      },
+      "fields": {
+        "service_id": {
+          "ko": "서비스 ID",
+          "en": "Service ID",
+          "ar": "معرّف خدمة",
+          "by": "name-rule"
+        },
+        "row_id": {
+          "ko": "행 ID",
+          "en": "Row ID",
+          "ar": "معرّف صف",
+          "by": "name-rule"
+        },
+        "feature_id": {
+          "ko": "피처 ID",
+          "en": "Feature ID",
+          "ar": "معرّف عنصر",
+          "by": "name-rule"
+        },
+        "asset_category": {
+          "ko": "자산 범주",
+          "en": "Asset category",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "asset_class": {
+          "ko": "자산 분류",
+          "en": "Asset class",
+          "ar": "فئة أصل",
+          "by": "name-rule"
+        },
+        "geometry_class": {
+          "ko": "형상 분류",
+          "en": "Geometry class",
+          "ar": "فئة شكل هندسي",
+          "by": "name-rule"
+        },
+        "cad_layer": {
+          "ko": "CAD 레이어",
+          "en": "CAD layer",
+          "ar": "طبقة CAD",
+          "by": "name-rule"
+        },
+        "cad_block": {
+          "ko": "CAD 블록",
+          "en": "CAD block",
+          "ar": "بلوك CAD",
+          "by": "name-rule"
+        },
+        "cad_handle": {
+          "ko": "CAD 핸들",
+          "en": "CAD handle",
+          "ar": "مقبض CAD",
+          "by": "name-rule"
+        },
+        "source_type": {
+          "ko": "출처 유형",
+          "en": "Source type",
+          "ar": "نوع مصدر",
+          "by": "name-rule"
+        },
+        "text_value": {
+          "ko": "텍스트 값",
+          "en": "Text value",
+          "ar": "قيمة نص",
+          "by": "name-rule"
+        },
+        "easting": {
+          "ko": "동향 좌표",
+          "en": "Easting",
+          "ar": "الإحداثي الشرقي",
+          "by": "name-rule"
+        },
+        "northing": {
+          "ko": "북향 좌표",
+          "en": "Northing",
+          "ar": "الإحداثي الشمالي",
+          "by": "name-rule"
+        },
+        "elevation_m": {
+          "ko": "고도 m",
+          "en": "Elevation m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "rotation_deg": {
+          "ko": "회전 도",
+          "en": "Rotation deg",
+          "ar": "دوران درجة",
+          "by": "name-rule"
+        },
+        "length_m": {
+          "ko": "길이 m",
+          "en": "Length m",
+          "ar": "طول م",
+          "by": "name-rule"
+        },
+        "area_m2": {
+          "ko": "면적 m 2",
+          "en": "Area m 2",
+          "ar": "مساحة م 2",
+          "by": "name-rule"
+        },
+        "attributes_json": {
+          "ko": "속성 JSON",
+          "en": "Attributes JSON",
+          "ar": "JSON خصائص",
+          "by": "name-rule"
+        },
+        "base_z_m": {
+          "ko": "기준 Z m",
+          "en": "Base Z m",
+          "ar": "Z أساس م",
+          "by": "name-rule"
+        },
+        "top_z_m": {
+          "ko": "상단 Z m",
+          "en": "Top Z m",
+          "ar": "Z أعلى م",
+          "by": "name-rule"
+        },
+        "height_m": {
+          "ko": "높이 m",
+          "en": "Height m",
+          "ar": "ارتفاع م",
+          "by": "name-rule"
+        },
+        "height_source": {
+          "ko": "높이 출처",
+          "en": "Height source",
+          "ar": "مصدر ارتفاع",
+          "by": "name-rule"
+        },
+        "height_confidence": {
+          "ko": "높이 신뢰도",
+          "en": "Height confidence",
+          "ar": "ثقة ارتفاع",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "roadgraph-en",
+      "table": "ncdt.roadgraph_en",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "도로 그래프(영문)",
+        "en": "Road graph (English)",
+        "ar": "الرسم البياني للطرق (إنجليزي)"
+      },
+      "fields": {
+        "OBJECTID": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        },
+        "ARROW": {
+          "ko": "행 아랍어",
+          "en": "Row Arabic",
+          "ar": "صف بالعربية",
+          "by": "name-rule"
+        },
+        "UTURN": {
+          "ko": "유턴",
+          "en": "U-turn",
+          "ar": "دوران للخلف",
+          "by": "name-rule"
+        },
+        "WIDTH": {
+          "ko": "폭",
+          "en": "Width",
+          "ar": "عرض",
+          "by": "name-rule"
+        },
+        "ZLEVELFROM": {
+          "ko": "Z 레벨 시작",
+          "en": "Z level from",
+          "ar": "من مستوى Z",
+          "by": "name-rule"
+        },
+        "ZLEVELTO": {
+          "ko": "Z 레벨 종료",
+          "en": "Z level to",
+          "ar": "إلى مستوى Z",
+          "by": "name-rule"
+        },
+        "ROADCLID": {
+          "ko": "도로 중심선 ID",
+          "en": "Road centerline ID",
+          "ar": "معرّف خط المنتصف طريق",
+          "by": "name-rule"
+        },
+        "STREETID": {
+          "ko": "도로 ID",
+          "en": "Street ID",
+          "ar": "معرّف شارع",
+          "by": "name-rule"
+        },
+        "EDGETYPEID": {
+          "ko": "엣지 유형 ID",
+          "en": "Edge type ID",
+          "ar": "معرّف نوع حافة",
+          "by": "name-rule"
+        },
+        "RBNDSTRGHT": {
+          "ko": "RBNDSTRGHT",
+          "en": "RBNDSTRGHT",
+          "ar": "RBNDSTRGHT",
+          "by": "name-rule"
+        },
+        "RBNDBCK": {
+          "ko": "RBNDBCK",
+          "en": "RBNDBCK",
+          "ar": "RBNDBCK",
+          "by": "name-rule"
+        },
+        "ROADGRID": {
+          "ko": "도로 격자",
+          "en": "Road grid",
+          "ar": "شبكة طريق",
+          "by": "name-rule"
+        },
+        "STREETNAME": {
+          "ko": "도로 명칭",
+          "en": "Street name",
+          "ar": "اسم شارع",
+          "by": "name-rule"
+        },
+        "REGION_ID": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "SECTOR_ID": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "AMANA_ID": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "GOVERNORATE_ID": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITY_ID": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "CITY_ID": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "DISTRICT_ID": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "AMANABALADI": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITYBALADI": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "DISTRICTBALADI": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "CREATED_USER": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "CREATED_DATE": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_USER": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_DATE": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "Shape_Length": {
+          "ko": "형상 길이",
+          "en": "Shape length",
+          "ar": "طول شكل",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    }
+  ]
+}

@@ -1,0 +1,1500 @@
+{
+  "version": 1,
+  "domain": "building",
+  "aliases": [
+    "건물",
+    "건축물",
+    "building",
+    "buildings",
+    "المباني",
+    "مبنى",
+    "مباني"
+  ],
+  "datasets": [
+    {
+      "id": "buildinghight",
+      "table": "ncdt.BuildingHight",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "건물 높이",
+        "en": "Building height",
+        "ar": "ارتفاع المباني"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "comment-of-same-name"
+        },
+        "syscode": {
+          "ko": "시스템 코드",
+          "en": "System code",
+          "ar": "رمز النظام",
+          "by": "name-rule"
+        },
+        "elevation": {
+          "ko": "고도",
+          "en": "Elevation",
+          "ar": "ارتفاع",
+          "by": "name-rule"
+        },
+        "height": {
+          "ko": "높이",
+          "en": "Height",
+          "ar": "ارتفاع",
+          "by": "name-rule"
+        },
+        "name": {
+          "ko": "명칭",
+          "en": "Name",
+          "ar": "اسم",
+          "by": "name-rule"
+        },
+        "type": {
+          "ko": "유형",
+          "en": "Type",
+          "ar": "نوع",
+          "by": "name-rule"
+        },
+        "caption": {
+          "ko": "캡션",
+          "en": "Caption",
+          "ar": "تعليق",
+          "by": "name-rule"
+        },
+        "purpose": {
+          "ko": "용도",
+          "en": "Purpose",
+          "ar": "غرض",
+          "by": "name-rule"
+        },
+        "postindex": {
+          "ko": "우편 번호",
+          "en": "Post index",
+          "ar": "فهرس بريد",
+          "by": "name-rule"
+        },
+        "entrances": {
+          "ko": "출입구",
+          "en": "Entrances",
+          "ar": "مداخل",
+          "by": "name-rule"
+        },
+        "apartments": {
+          "ko": "아파트",
+          "en": "Apartments",
+          "ar": "شقق",
+          "by": "name-rule"
+        },
+        "district": {
+          "ko": "행정구",
+          "en": "District",
+          "ar": "حي",
+          "by": "name-rule"
+        },
+        "districtid": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "city": {
+          "ko": "도시",
+          "en": "City",
+          "ar": "مدينة",
+          "by": "name-rule"
+        },
+        "cityid": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "street": {
+          "ko": "도로",
+          "en": "Street",
+          "ar": "شارع",
+          "by": "name-rule"
+        },
+        "streetid1": {
+          "ko": "도로 ID 1",
+          "en": "Street ID 1",
+          "ar": "معرّف شارع 1",
+          "by": "name-rule"
+        },
+        "number_": {
+          "ko": "번호",
+          "en": "Number",
+          "ar": "رقم",
+          "by": "name-rule"
+        },
+        "street2": {
+          "ko": "도로 2",
+          "en": "Street 2",
+          "ar": "شارع 2",
+          "by": "name-rule"
+        },
+        "streetid2": {
+          "ko": "도로 ID 2",
+          "en": "Street ID 2",
+          "ar": "معرّف شارع 2",
+          "by": "name-rule"
+        },
+        "number2": {
+          "ko": "번호 2",
+          "en": "Number 2",
+          "ar": "رقم 2",
+          "by": "name-rule"
+        },
+        "street3": {
+          "ko": "도로 3",
+          "en": "Street 3",
+          "ar": "شارع 3",
+          "by": "name-rule"
+        },
+        "streetid3": {
+          "ko": "도로 ID 3",
+          "en": "Street ID 3",
+          "ar": "معرّف شارع 3",
+          "by": "name-rule"
+        },
+        "number3": {
+          "ko": "번호 3",
+          "en": "Number 3",
+          "ar": "رقم 3",
+          "by": "name-rule"
+        },
+        "shape_area": {
+          "ko": "형상 면적",
+          "en": "Shape area",
+          "ar": "مساحة شكل",
+          "by": "name-rule"
+        },
+        "shape_len": {
+          "ko": "형상 길이",
+          "en": "Shape length",
+          "ar": "طول شكل",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "지오메트리",
+          "en": "Geometry",
+          "ar": "الشكل الهندسي",
+          "by": "comment-of-same-name"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "bubuildingfootprints",
+      "table": "ncdt.buBuildingFootPrintS",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "건물 외곽선",
+        "en": "Building footprints",
+        "ar": "بصمات المباني"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "comment-of-same-name"
+        },
+        "subtype": {
+          "ko": "세부 유형",
+          "en": "Subtype",
+          "ar": "نوع فرعي",
+          "by": "name-rule"
+        },
+        "detailslanduse": {
+          "ko": "세부 토지 이용",
+          "en": "Details land use",
+          "ar": "استخدام الأرض تفاصيل",
+          "by": "name-rule"
+        },
+        "detailslanduse_resolved": {
+          "ko": "세부 토지 이용 해석 완료",
+          "en": "Details land use resolved",
+          "ar": "محلول استخدام الأرض تفاصيل",
+          "by": "name-rule"
+        },
+        "mainlanduse": {
+          "ko": "주 토지 이용",
+          "en": "Main land use",
+          "ar": "استخدام الأرض رئيسي",
+          "by": "name-rule"
+        },
+        "mainlanduse_resolved": {
+          "ko": "주 토지 이용 해석 완료",
+          "en": "Main land use resolved",
+          "ar": "محلول استخدام الأرض رئيسي",
+          "by": "name-rule"
+        },
+        "datasource": {
+          "ko": "데이터 출처",
+          "en": "Data source",
+          "ar": "مصدر البيانات",
+          "by": "name-rule"
+        },
+        "description": {
+          "ko": "설명",
+          "en": "Description",
+          "ar": "وصف",
+          "by": "name-rule"
+        },
+        "region_id": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "sector_id": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "amana_id": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "governorate_id": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "municipality_id": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "city_id": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "district_id": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "subdivisionplan_id": {
+          "ko": "구획 계획 ID",
+          "en": "Subdivision plan ID",
+          "ar": "معرّف مخطط تقسيم",
+          "by": "name-rule"
+        },
+        "block_id": {
+          "ko": "블록 ID",
+          "en": "Block ID",
+          "ar": "معرّف بلوك",
+          "by": "name-rule"
+        },
+        "parcel_id": {
+          "ko": "필지 ID",
+          "en": "Parcel ID",
+          "ar": "معرّف قطعة",
+          "by": "name-rule"
+        },
+        "floorscount": {
+          "ko": "층수 건수",
+          "en": "Floors count",
+          "ar": "عدد طوابق",
+          "by": "name-rule"
+        },
+        "floorscount_resolved": {
+          "ko": "층수 건수 해석 완료",
+          "en": "Floors count resolved",
+          "ar": "محلول عدد طوابق",
+          "by": "name-rule"
+        },
+        "constructionyear": {
+          "ko": "건설 연도",
+          "en": "Construction year",
+          "ar": "سنة إنشاء",
+          "by": "name-rule"
+        },
+        "licensenumber": {
+          "ko": "허가 번호",
+          "en": "License number",
+          "ar": "رقم رخصة",
+          "by": "name-rule"
+        },
+        "buildingtype": {
+          "ko": "건물 유형",
+          "en": "Building type",
+          "ar": "نوع مبنى",
+          "by": "name-rule"
+        },
+        "buildingtype_resolved": {
+          "ko": "건물 유형 해석 완료",
+          "en": "Building type resolved",
+          "ar": "محلول نوع مبنى",
+          "by": "name-rule"
+        },
+        "buildingfootprint_id": {
+          "ko": "건물 건축 면적 ID",
+          "en": "Building footprint ID",
+          "ar": "معرّف بصمة مبنى",
+          "by": "name-rule"
+        },
+        "buildingnumber": {
+          "ko": "건물 번호",
+          "en": "Building number",
+          "ar": "رقم مبنى",
+          "by": "name-rule"
+        },
+        "street_id": {
+          "ko": "도로 ID",
+          "en": "Street ID",
+          "ar": "معرّف شارع",
+          "by": "name-rule"
+        },
+        "drawingnumber": {
+          "ko": "도면 번호",
+          "en": "Drawing number",
+          "ar": "رقم رسم",
+          "by": "name-rule"
+        },
+        "deednumber": {
+          "ko": "증서 번호",
+          "en": "Deed number",
+          "ar": "رقم صك",
+          "by": "name-rule"
+        },
+        "buildingname_ar": {
+          "ko": "건물 명칭 아랍어",
+          "en": "Building name Arabic",
+          "ar": "اسم مبنى بالعربية",
+          "by": "name-rule"
+        },
+        "buildingname_en": {
+          "ko": "건물 명칭 영어",
+          "en": "Building name English",
+          "ar": "اسم مبنى بالإنجليزية",
+          "by": "name-rule"
+        },
+        "ownername": {
+          "ko": "소유자 명칭",
+          "en": "Owner name",
+          "ar": "اسم مالك",
+          "by": "name-rule"
+        },
+        "status_ar": {
+          "ko": "상태 아랍어",
+          "en": "Status Arabic",
+          "ar": "حالة بالعربية",
+          "by": "name-rule"
+        },
+        "status_ar_resolved": {
+          "ko": "상태 해석 완료 아랍어",
+          "en": "Status resolved Arabic",
+          "ar": "محلول حالة بالعربية",
+          "by": "name-rule"
+        },
+        "status_en": {
+          "ko": "상태 영어",
+          "en": "Status English",
+          "ar": "حالة بالإنجليزية",
+          "by": "name-rule"
+        },
+        "status_en_resolved": {
+          "ko": "상태 해석 완료 영어",
+          "en": "Status resolved English",
+          "ar": "محلول حالة بالإنجليزية",
+          "by": "name-rule"
+        },
+        "materialname_ar": {
+          "ko": "자재 명칭 아랍어",
+          "en": "Material name Arabic",
+          "ar": "اسم مادة بالعربية",
+          "by": "name-rule"
+        },
+        "materialname_ar_resolved": {
+          "ko": "자재 명칭 해석 완료 아랍어",
+          "en": "Material name resolved Arabic",
+          "ar": "محلول اسم مادة بالعربية",
+          "by": "name-rule"
+        },
+        "materialname_en": {
+          "ko": "자재 명칭 영어",
+          "en": "Material name English",
+          "ar": "اسم مادة بالإنجليزية",
+          "by": "name-rule"
+        },
+        "materialname_en_resolved": {
+          "ko": "자재 명칭 해석 완료 영어",
+          "en": "Material name resolved English",
+          "ar": "محلول اسم مادة بالإنجليزية",
+          "by": "name-rule"
+        },
+        "height": {
+          "ko": "높이",
+          "en": "Height",
+          "ar": "ارتفاع",
+          "by": "name-rule"
+        },
+        "measuredarea": {
+          "ko": "실측 면적",
+          "en": "Measured area",
+          "ar": "مساحة مقاس",
+          "by": "name-rule"
+        },
+        "drawingname": {
+          "ko": "도면 명칭",
+          "en": "Drawing name",
+          "ar": "اسم رسم",
+          "by": "name-rule"
+        },
+        "waselnumber": {
+          "ko": "와셀 번호",
+          "en": "Wasel number",
+          "ar": "رقم واصل",
+          "by": "name-rule"
+        },
+        "permitstatus": {
+          "ko": "허가 상태",
+          "en": "Permit status",
+          "ar": "حالة تصريح",
+          "by": "name-rule"
+        },
+        "permitstatus_resolved": {
+          "ko": "허가 상태 해석 완료",
+          "en": "Permit status resolved",
+          "ar": "محلول حالة تصريح",
+          "by": "name-rule"
+        },
+        "ownershiptype": {
+          "ko": "소유권 유형",
+          "en": "Ownership type",
+          "ar": "نوع ملكية",
+          "by": "name-rule"
+        },
+        "ownershiptype_resolved": {
+          "ko": "소유권 유형 해석 완료",
+          "en": "Ownership type resolved",
+          "ar": "محلول نوع ملكية",
+          "by": "name-rule"
+        },
+        "buildingfootprint_unified_id": {
+          "ko": "건물 건축 면적 통합 ID",
+          "en": "Building footprint unified ID",
+          "ar": "معرّف موحد بصمة مبنى",
+          "by": "name-rule"
+        },
+        "dataowner": {
+          "ko": "데이터 소유 기관",
+          "en": "Data owner",
+          "ar": "جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "dataowner_resolved": {
+          "ko": "데이터 소유 기관 해석 완료",
+          "en": "Data owner resolved",
+          "ar": "محلول جهة مالكة للبيانات",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "globalid": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "amanatracking": {
+          "ko": "아마나 추적",
+          "en": "Amana tracking",
+          "ar": "تتبع أمانة",
+          "by": "name-rule"
+        },
+        "amanabaladi": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "municipalitybaladi": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "districtbaladi": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "structurecondition": {
+          "ko": "구조 상태",
+          "en": "Structure condition",
+          "ar": "حالة هيكل",
+          "by": "name-rule"
+        },
+        "structurecondition_resolved": {
+          "ko": "구조 상태 해석 완료",
+          "en": "Structure condition resolved",
+          "ar": "محلول حالة هيكل",
+          "by": "name-rule"
+        },
+        "parcelno": {
+          "ko": "필지 번호",
+          "en": "Parcel number",
+          "ar": "رقم قطعة",
+          "by": "name-rule"
+        },
+        "buildingoccupation": {
+          "ko": "건물 점유",
+          "en": "Building occupation",
+          "ar": "إشغال مبنى",
+          "by": "name-rule"
+        },
+        "buildingoccupation_resolved": {
+          "ko": "건물 점유 해석 완료",
+          "en": "Building occupation resolved",
+          "ar": "محلول إشغال مبنى",
+          "by": "name-rule"
+        },
+        "propertytype": {
+          "ko": "부동산 유형",
+          "en": "Property type",
+          "ar": "نوع عقار",
+          "by": "name-rule"
+        },
+        "areatype": {
+          "ko": "면적 유형",
+          "en": "Area type",
+          "ar": "نوع مساحة",
+          "by": "name-rule"
+        },
+        "areatype_resolved": {
+          "ko": "면적 유형 해석 완료",
+          "en": "Area type resolved",
+          "ar": "محلول نوع مساحة",
+          "by": "name-rule"
+        },
+        "invested": {
+          "ko": "투자",
+          "en": "Invested",
+          "ar": "مستثمر",
+          "by": "name-rule"
+        },
+        "invested_resolved": {
+          "ko": "투자 해석 완료",
+          "en": "Invested resolved",
+          "ar": "محلول مستثمر",
+          "by": "name-rule"
+        },
+        "shape_area": {
+          "ko": "형상 면적",
+          "en": "Shape area",
+          "ar": "مساحة شكل",
+          "by": "name-rule"
+        },
+        "shape_len": {
+          "ko": "형상 길이",
+          "en": "Shape length",
+          "ar": "طول شكل",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "지오메트리",
+          "en": "Geometry",
+          "ar": "الشكل الهندسي",
+          "by": "comment-of-same-name"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "building-info-jeddah",
+      "table": "ncdt.building_info_jeddah",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "건물 정보(제다)",
+        "en": "Building information (Jeddah)",
+        "ar": "معلومات المباني (جدة)"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "comment-of-same-name"
+        },
+        "area": {
+          "ko": "면적 (㎡)",
+          "en": "Area (m²)",
+          "ar": "المساحة (م²)",
+          "by": "comment-of-same-name"
+        },
+        "dem_min": {
+          "ko": "지형고도 최소값 (m)",
+          "en": "Minimum terrain elevation (m)",
+          "ar": "أدنى ارتفاع للتضاريس (م)",
+          "by": "comment-of-same-name"
+        },
+        "dem_max": {
+          "ko": "지형고도 최대값 (m)",
+          "en": "Maximum terrain elevation (m)",
+          "ar": "أقصى ارتفاع للتضاريس (م)",
+          "by": "comment-of-same-name"
+        },
+        "dem_mean": {
+          "ko": "지형고도 평균값 (m)",
+          "en": "Mean terrain elevation (m)",
+          "ar": "متوسط ارتفاع التضاريس (م)",
+          "by": "comment-of-same-name"
+        },
+        "dsm_min": {
+          "ko": "표면고도 최소값 (m)",
+          "en": "Minimum surface elevation (m)",
+          "ar": "أدنى ارتفاع للسطح (م)",
+          "by": "comment-of-same-name"
+        },
+        "dsm_max": {
+          "ko": "표면고도 최대값 (m)",
+          "en": "Maximum surface elevation (m)",
+          "ar": "أقصى ارتفاع للسطح (م)",
+          "by": "comment-of-same-name"
+        },
+        "dsm_mean": {
+          "ko": "표면고도 평균값 (m)",
+          "en": "Mean surface elevation (m)",
+          "ar": "متوسط ارتفاع السطح (م)",
+          "by": "comment-of-same-name"
+        },
+        "tall_area": {
+          "ko": "고층 영역 면적 (㎡)",
+          "en": "High-rise area (m²)",
+          "ar": "مساحة الجزء المرتفع (م²)",
+          "by": "comment-of-same-name"
+        },
+        "tall_min": {
+          "ko": "건물 높이 최소값 (m)",
+          "en": "Minimum building height (m)",
+          "ar": "أدنى ارتفاع للمبنى (م)",
+          "by": "comment-of-same-name"
+        },
+        "tall_max": {
+          "ko": "건물 높이 최대값 (m)",
+          "en": "Maximum building height (m)",
+          "ar": "أقصى ارتفاع للمبنى (م)",
+          "by": "comment-of-same-name"
+        },
+        "tall_mean": {
+          "ko": "건물 높이 평균값 (m)",
+          "en": "Mean building height (m)",
+          "ar": "متوسط ارتفاع المبنى (م)",
+          "by": "comment-of-same-name"
+        },
+        "geom": {
+          "ko": "지오메트리",
+          "en": "Geometry",
+          "ar": "الشكل الهندسي",
+          "by": "comment-of-same-name"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "building-info-madinah",
+      "table": "ncdt.building_info_madinah",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "건물 정보(마디나)",
+        "en": "Building information (Madinah)",
+        "ar": "معلومات المباني (المدينة المنورة)"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "comment-of-same-name"
+        },
+        "area": {
+          "ko": "면적 (㎡)",
+          "en": "Area (m²)",
+          "ar": "المساحة (م²)",
+          "by": "comment-of-same-name"
+        },
+        "dem_min": {
+          "ko": "지형고도 최소값 (m)",
+          "en": "Minimum terrain elevation (m)",
+          "ar": "أدنى ارتفاع للتضاريس (م)",
+          "by": "comment-of-same-name"
+        },
+        "dem_max": {
+          "ko": "지형고도 최대값 (m)",
+          "en": "Maximum terrain elevation (m)",
+          "ar": "أقصى ارتفاع للتضاريس (م)",
+          "by": "comment-of-same-name"
+        },
+        "dem_mean": {
+          "ko": "지형고도 평균값 (m)",
+          "en": "Mean terrain elevation (m)",
+          "ar": "متوسط ارتفاع التضاريس (م)",
+          "by": "comment-of-same-name"
+        },
+        "dsm_min": {
+          "ko": "표면고도 최소값 (m)",
+          "en": "Minimum surface elevation (m)",
+          "ar": "أدنى ارتفاع للسطح (م)",
+          "by": "comment-of-same-name"
+        },
+        "dsm_max": {
+          "ko": "표면고도 최대값 (m)",
+          "en": "Maximum surface elevation (m)",
+          "ar": "أقصى ارتفاع للسطح (م)",
+          "by": "comment-of-same-name"
+        },
+        "dsm_mean": {
+          "ko": "표면고도 평균값 (m)",
+          "en": "Mean surface elevation (m)",
+          "ar": "متوسط ارتفاع السطح (م)",
+          "by": "comment-of-same-name"
+        },
+        "tall_area": {
+          "ko": "고층 영역 면적 (㎡)",
+          "en": "High-rise area (m²)",
+          "ar": "مساحة الجزء المرتفع (م²)",
+          "by": "comment-of-same-name"
+        },
+        "tall_min": {
+          "ko": "건물 높이 최소값 (m)",
+          "en": "Minimum building height (m)",
+          "ar": "أدنى ارتفاع للمبنى (م)",
+          "by": "comment-of-same-name"
+        },
+        "tall_max": {
+          "ko": "건물 높이 최대값 (m)",
+          "en": "Maximum building height (m)",
+          "ar": "أقصى ارتفاع للمبنى (م)",
+          "by": "comment-of-same-name"
+        },
+        "tall_mean": {
+          "ko": "건물 높이 평균값 (m)",
+          "en": "Mean building height (m)",
+          "ar": "متوسط ارتفاع المبنى (م)",
+          "by": "comment-of-same-name"
+        },
+        "geom": {
+          "ko": "지오메트리",
+          "en": "Geometry",
+          "ar": "الشكل الهندسي",
+          "by": "comment-of-same-name"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "building-info-madinah-new",
+      "table": "ncdt.building_info_madinah_new",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "건물 정보(마디나 신규)",
+        "en": "Building information (Madinah, new)",
+        "ar": "معلومات المباني (المدينة المنورة، جديد)"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "comment-of-same-name"
+        },
+        "area": {
+          "ko": "면적 (㎡)",
+          "en": "Area (m²)",
+          "ar": "المساحة (م²)",
+          "by": "comment-of-same-name"
+        },
+        "dem_min": {
+          "ko": "지형고도 최소값 (m)",
+          "en": "Minimum terrain elevation (m)",
+          "ar": "أدنى ارتفاع للتضاريس (م)",
+          "by": "comment-of-same-name"
+        },
+        "dem_max": {
+          "ko": "지형고도 최대값 (m)",
+          "en": "Maximum terrain elevation (m)",
+          "ar": "أقصى ارتفاع للتضاريس (م)",
+          "by": "comment-of-same-name"
+        },
+        "dem_mean": {
+          "ko": "지형고도 평균값 (m)",
+          "en": "Mean terrain elevation (m)",
+          "ar": "متوسط ارتفاع التضاريس (م)",
+          "by": "comment-of-same-name"
+        },
+        "dsm_min": {
+          "ko": "표면고도 최소값 (m)",
+          "en": "Minimum surface elevation (m)",
+          "ar": "أدنى ارتفاع للسطح (م)",
+          "by": "comment-of-same-name"
+        },
+        "dsm_max": {
+          "ko": "표면고도 최대값 (m)",
+          "en": "Maximum surface elevation (m)",
+          "ar": "أقصى ارتفاع للسطح (م)",
+          "by": "comment-of-same-name"
+        },
+        "dsm_mean": {
+          "ko": "표면고도 평균값 (m)",
+          "en": "Mean surface elevation (m)",
+          "ar": "متوسط ارتفاع السطح (م)",
+          "by": "comment-of-same-name"
+        },
+        "tall_area": {
+          "ko": "고층 영역 면적 (㎡)",
+          "en": "High-rise area (m²)",
+          "ar": "مساحة الجزء المرتفع (م²)",
+          "by": "comment-of-same-name"
+        },
+        "tall_min": {
+          "ko": "건물 높이 최소값 (m)",
+          "en": "Minimum building height (m)",
+          "ar": "أدنى ارتفاع للمبنى (م)",
+          "by": "comment-of-same-name"
+        },
+        "tall_max": {
+          "ko": "건물 높이 최대값 (m)",
+          "en": "Maximum building height (m)",
+          "ar": "أقصى ارتفاع للمبنى (م)",
+          "by": "comment-of-same-name"
+        },
+        "tall_mean": {
+          "ko": "건물 높이 평균값 (m)",
+          "en": "Mean building height (m)",
+          "ar": "متوسط ارتفاع المبنى (م)",
+          "by": "comment-of-same-name"
+        },
+        "geom": {
+          "ko": "지오메트리",
+          "en": "Geometry",
+          "ar": "الشكل الهندسي",
+          "by": "comment-of-same-name"
+        },
+        "rn": {
+          "ko": "행 번호",
+          "en": "Row number",
+          "ar": "رقم صف",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "building-info-makkah",
+      "table": "ncdt.building_info_makkah",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "건물 정보(메카)",
+        "en": "Building information (Makkah)",
+        "ar": "معلومات المباني (مكة المكرمة)"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "comment-of-same-name"
+        },
+        "area": {
+          "ko": "면적 (㎡)",
+          "en": "Area (m²)",
+          "ar": "المساحة (م²)",
+          "by": "comment-of-same-name"
+        },
+        "dem_min": {
+          "ko": "지형고도 최소값 (m)",
+          "en": "Minimum terrain elevation (m)",
+          "ar": "أدنى ارتفاع للتضاريس (م)",
+          "by": "comment-of-same-name"
+        },
+        "dem_max": {
+          "ko": "지형고도 최대값 (m)",
+          "en": "Maximum terrain elevation (m)",
+          "ar": "أقصى ارتفاع للتضاريس (م)",
+          "by": "comment-of-same-name"
+        },
+        "dem_mean": {
+          "ko": "지형고도 평균값 (m)",
+          "en": "Mean terrain elevation (m)",
+          "ar": "متوسط ارتفاع التضاريس (م)",
+          "by": "comment-of-same-name"
+        },
+        "dsm_min": {
+          "ko": "표면고도 최소값 (m)",
+          "en": "Minimum surface elevation (m)",
+          "ar": "أدنى ارتفاع للسطح (م)",
+          "by": "comment-of-same-name"
+        },
+        "dsm_max": {
+          "ko": "표면고도 최대값 (m)",
+          "en": "Maximum surface elevation (m)",
+          "ar": "أقصى ارتفاع للسطح (م)",
+          "by": "comment-of-same-name"
+        },
+        "dsm_mean": {
+          "ko": "표면고도 평균값 (m)",
+          "en": "Mean surface elevation (m)",
+          "ar": "متوسط ارتفاع السطح (م)",
+          "by": "comment-of-same-name"
+        },
+        "tall_area": {
+          "ko": "고층 영역 면적 (㎡)",
+          "en": "High-rise area (m²)",
+          "ar": "مساحة الجزء المرتفع (م²)",
+          "by": "comment-of-same-name"
+        },
+        "tall_min": {
+          "ko": "건물 높이 최소값 (m)",
+          "en": "Minimum building height (m)",
+          "ar": "أدنى ارتفاع للمبنى (م)",
+          "by": "comment-of-same-name"
+        },
+        "tall_max": {
+          "ko": "건물 높이 최대값 (m)",
+          "en": "Maximum building height (m)",
+          "ar": "أقصى ارتفاع للمبنى (م)",
+          "by": "comment-of-same-name"
+        },
+        "tall_mean": {
+          "ko": "건물 높이 평균값 (m)",
+          "en": "Mean building height (m)",
+          "ar": "متوسط ارتفاع المبنى (م)",
+          "by": "comment-of-same-name"
+        },
+        "geom": {
+          "ko": "지오메트리",
+          "en": "Geometry",
+          "ar": "الشكل الهندسي",
+          "by": "comment-of-same-name"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "buildinginfo",
+      "table": "ncdt.buildinginfo",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "건물 정보",
+        "en": "Building information",
+        "ar": "معلومات المباني"
+      },
+      "fields": {
+        "objectid": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "comment"
+        },
+        "area": {
+          "ko": "면적 (㎡)",
+          "en": "Area (m²)",
+          "ar": "المساحة (م²)",
+          "by": "comment"
+        },
+        "dem_min": {
+          "ko": "지형고도 최소값 (m)",
+          "en": "Minimum terrain elevation (m)",
+          "ar": "أدنى ارتفاع للتضاريس (م)",
+          "by": "comment"
+        },
+        "dem_max": {
+          "ko": "지형고도 최대값 (m)",
+          "en": "Maximum terrain elevation (m)",
+          "ar": "أقصى ارتفاع للتضاريس (م)",
+          "by": "comment"
+        },
+        "dem_mean": {
+          "ko": "지형고도 평균값 (m)",
+          "en": "Mean terrain elevation (m)",
+          "ar": "متوسط ارتفاع التضاريس (م)",
+          "by": "comment"
+        },
+        "dsm_min": {
+          "ko": "표면고도 최소값 (m)",
+          "en": "Minimum surface elevation (m)",
+          "ar": "أدنى ارتفاع للسطح (م)",
+          "by": "comment"
+        },
+        "dsm_max": {
+          "ko": "표면고도 최대값 (m)",
+          "en": "Maximum surface elevation (m)",
+          "ar": "أقصى ارتفاع للسطح (م)",
+          "by": "comment"
+        },
+        "dsm_mean": {
+          "ko": "표면고도 평균값 (m)",
+          "en": "Mean surface elevation (m)",
+          "ar": "متوسط ارتفاع السطح (م)",
+          "by": "comment"
+        },
+        "tall_area": {
+          "ko": "고층 영역 면적 (㎡)",
+          "en": "High-rise area (m²)",
+          "ar": "مساحة الجزء المرتفع (م²)",
+          "by": "comment"
+        },
+        "tall_min": {
+          "ko": "건물 높이 최소값 (m)",
+          "en": "Minimum building height (m)",
+          "ar": "أدنى ارتفاع للمبنى (م)",
+          "by": "comment"
+        },
+        "tall_max": {
+          "ko": "건물 높이 최대값 (m)",
+          "en": "Maximum building height (m)",
+          "ar": "أقصى ارتفاع للمبنى (م)",
+          "by": "comment"
+        },
+        "tall_mean": {
+          "ko": "건물 높이 평균값 (m)",
+          "en": "Mean building height (m)",
+          "ar": "متوسط ارتفاع المبنى (م)",
+          "by": "comment"
+        },
+        "geom": {
+          "ko": "지오메트리",
+          "en": "Geometry",
+          "ar": "الشكل الهندسي",
+          "by": "comment"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "house-en",
+      "table": "ncdt.house_en",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "주택(영문)",
+        "en": "Houses (English)",
+        "ar": "المساكن (إنجليزي)"
+      },
+      "fields": {
+        "OBJECTID": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "comment-of-same-name"
+        },
+        "geom": {
+          "ko": "지오메트리",
+          "en": "Geometry",
+          "ar": "الشكل الهندسي",
+          "by": "comment-of-same-name"
+        },
+        "NAME": {
+          "ko": "명칭",
+          "en": "Name",
+          "ar": "اسم",
+          "by": "name-rule"
+        },
+        "TYPE": {
+          "ko": "유형",
+          "en": "Type",
+          "ar": "نوع",
+          "by": "name-rule"
+        },
+        "CAPTION": {
+          "ko": "캡션",
+          "en": "Caption",
+          "ar": "تعليق",
+          "by": "name-rule"
+        },
+        "PURPOSE": {
+          "ko": "용도",
+          "en": "Purpose",
+          "ar": "غرض",
+          "by": "name-rule"
+        },
+        "POSTINDEX": {
+          "ko": "우편 번호",
+          "en": "Post index",
+          "ar": "فهرس بريد",
+          "by": "name-rule"
+        },
+        "ELEVATION": {
+          "ko": "고도",
+          "en": "Elevation",
+          "ar": "ارتفاع",
+          "by": "name-rule"
+        },
+        "ENTRANCES": {
+          "ko": "출입구",
+          "en": "Entrances",
+          "ar": "مداخل",
+          "by": "name-rule"
+        },
+        "APARTMENTS": {
+          "ko": "아파트",
+          "en": "Apartments",
+          "ar": "شقق",
+          "by": "name-rule"
+        },
+        "DISTRICT": {
+          "ko": "행정구",
+          "en": "District",
+          "ar": "حي",
+          "by": "name-rule"
+        },
+        "DISTRICTID": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "HOUSEID": {
+          "ko": "주택 ID",
+          "en": "House ID",
+          "ar": "معرّف مسكن",
+          "by": "name-rule"
+        },
+        "CITY": {
+          "ko": "도시",
+          "en": "City",
+          "ar": "مدينة",
+          "by": "name-rule"
+        },
+        "CITYID": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "OKATO": {
+          "ko": "OKATO",
+          "en": "OKATO",
+          "ar": "OKATO",
+          "by": "name-rule"
+        },
+        "OKTMO": {
+          "ko": "OKTMO",
+          "en": "OKTMO",
+          "ar": "OKTMO",
+          "by": "name-rule"
+        },
+        "STREET": {
+          "ko": "도로",
+          "en": "Street",
+          "ar": "شارع",
+          "by": "name-rule"
+        },
+        "STREETID1": {
+          "ko": "도로 ID 1",
+          "en": "Street ID 1",
+          "ar": "معرّف شارع 1",
+          "by": "name-rule"
+        },
+        "NUMBER_": {
+          "ko": "번호",
+          "en": "Number",
+          "ar": "رقم",
+          "by": "name-rule"
+        },
+        "STREET2": {
+          "ko": "도로 2",
+          "en": "Street 2",
+          "ar": "شارع 2",
+          "by": "name-rule"
+        },
+        "STREETID2": {
+          "ko": "도로 ID 2",
+          "en": "Street ID 2",
+          "ar": "معرّف شارع 2",
+          "by": "name-rule"
+        },
+        "NUMBER2": {
+          "ko": "번호 2",
+          "en": "Number 2",
+          "ar": "رقم 2",
+          "by": "name-rule"
+        },
+        "STREET3": {
+          "ko": "도로 3",
+          "en": "Street 3",
+          "ar": "شارع 3",
+          "by": "name-rule"
+        },
+        "STREETID3": {
+          "ko": "도로 ID 3",
+          "en": "Street ID 3",
+          "ar": "معرّف شارع 3",
+          "by": "name-rule"
+        },
+        "NUMBER3": {
+          "ko": "번호 3",
+          "en": "Number 3",
+          "ar": "رقم 3",
+          "by": "name-rule"
+        },
+        "STREET4": {
+          "ko": "도로 4",
+          "en": "Street 4",
+          "ar": "شارع 4",
+          "by": "name-rule"
+        },
+        "STREETID4": {
+          "ko": "도로 ID 4",
+          "en": "Street ID 4",
+          "ar": "معرّف شارع 4",
+          "by": "name-rule"
+        },
+        "NUMBER4": {
+          "ko": "번호 4",
+          "en": "Number 4",
+          "ar": "رقم 4",
+          "by": "name-rule"
+        },
+        "REGION_ID": {
+          "ko": "지역 ID",
+          "en": "Region ID",
+          "ar": "معرّف منطقة",
+          "by": "name-rule"
+        },
+        "SECTOR_ID": {
+          "ko": "섹터 ID",
+          "en": "Sector ID",
+          "ar": "معرّف قطاع",
+          "by": "name-rule"
+        },
+        "AMANA_ID": {
+          "ko": "아마나 ID",
+          "en": "Amana ID",
+          "ar": "معرّف أمانة",
+          "by": "name-rule"
+        },
+        "GOVERNORATE_ID": {
+          "ko": "주(州) ID",
+          "en": "Governorate ID",
+          "ar": "معرّف محافظة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITY_ID": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "CITY_ID": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "DISTRICT_ID": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "AMANABALADI": {
+          "ko": "아마나 발라디",
+          "en": "Amana Baladi",
+          "ar": "بلدي أمانة",
+          "by": "name-rule"
+        },
+        "MUNICIPALITYBALADI": {
+          "ko": "지자체 발라디",
+          "en": "Municipality Baladi",
+          "ar": "بلدي بلدية",
+          "by": "name-rule"
+        },
+        "DISTRICTBALADI": {
+          "ko": "행정구 발라디",
+          "en": "District Baladi",
+          "ar": "بلدي حي",
+          "by": "name-rule"
+        },
+        "CREATED_USER": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "CREATED_DATE": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_USER": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "LAST_EDITED_DATE": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "Shape_Length": {
+          "ko": "형상 길이",
+          "en": "Shape length",
+          "ar": "طول شكل",
+          "by": "name-rule"
+        },
+        "Shape_Area": {
+          "ko": "형상 면적",
+          "en": "Shape area",
+          "ar": "مساحة شكل",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "ksa-building-lod-path",
+      "table": "ncdt.ksa_building_lod_path",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "건물 LOD 경로",
+        "en": "Building LOD paths",
+        "ar": "مسارات مستوى التفاصيل للمباني"
+      },
+      "fields": {
+        "id": {
+          "ko": "건물 LOD 경로 고유 식별자",
+          "en": "Unique identifier of the building LOD path",
+          "ar": "المعرّف الفريد لمسار مستوى التفاصيل للمبنى",
+          "by": "comment"
+        },
+        "service_name": {
+          "ko": "LOD 서비스 이름",
+          "en": "LOD service name",
+          "ar": "اسم خدمة مستوى التفاصيل (LOD)",
+          "by": "comment"
+        },
+        "service_uri": {
+          "ko": "LOD 경로",
+          "en": "LOD path",
+          "ar": "مسار مستوى التفاصيل (LOD)",
+          "by": "comment"
+        },
+        "is_active": {
+          "ko": "사용 여부",
+          "en": "In use indicator",
+          "ar": "مؤشر الاستخدام",
+          "by": "comment"
+        },
+        "red_out": {
+          "ko": "Buildings outside the Red Zone (외부 적색 건물 수)",
+          "en": "Number of buildings outside the red zone",
+          "ar": "عدد المباني خارج المنطقة الحمراء",
+          "by": "comment"
+        },
+        "red_in_licensed": {
+          "ko": "Buildings inside the Red Zone(with license) (내부 적색 건물 수 (인가됨))",
+          "en": "Number of licensed buildings inside the red zone",
+          "ar": "عدد المباني المرخصة داخل المنطقة الحمراء",
+          "by": "comment"
+        },
+        "red_in_unlicensed": {
+          "ko": "Builidngs inside the Red Zone(without license) 내부 적색 건물 수 (미인가)",
+          "en": "Number of unlicensed buildings inside the red zone",
+          "ar": "عدد المباني غير المرخصة داخل المنطقة الحمراء",
+          "by": "comment"
+        },
+        "licensed_count": {
+          "ko": "Buildings with license 인가된 건물 수",
+          "en": "Number of licensed buildings",
+          "ar": "عدد المباني المرخصة",
+          "by": "comment"
+        },
+        "unlicensed_count": {
+          "ko": "Buildings without license 미인가 건물 수",
+          "en": "Number of unlicensed buildings",
+          "ar": "عدد المباني غير المرخصة",
+          "by": "comment"
+        },
+        "lod_center": {
+          "ko": "flyto 중심점, LOD 중심 좌표",
+          "en": "Fly-to center point, LOD center coordinates",
+          "ar": "نقطة مركز الانتقال السريع وإحداثيات مركز مستوى التفاصيل (LOD)",
+          "by": "comment"
+        },
+        "lod_category": {
+          "ko": "LOD 분류",
+          "en": "LOD category",
+          "ar": "فئة مستوى التفاصيل (LOD)",
+          "by": "comment"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    }
+  ]
+}

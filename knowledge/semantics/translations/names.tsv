@@ -1,0 +1,47 @@
+# column name (lowercase)	words
+activity_c	activity code
+activity_d	activity description
+actvity_ty	activity type
+actvity_wi	activity wi
+agriculturalfaciltitied_unifie	agriculturalfaciltitied unified id
+agriculturalfaciltities_unifie	agriculturalfaciltities unified id
+governmentalservices_unified_i	governmentalservices unified id
+municipalityservices_unified_i	municipalityservices unified id
+isic_numbe	isic number
+last_edi_1	last edited 1
+license_st	license status
+planeno	plan number
+projectare	project area
+projectown	project owner
+projectsta	project status
+propertytr	property transfer
+regionanam	region name
+regionclas	region classification
+restrictio	restriction
+req_entr_1	request entry 1
+req_stat_1	request status 1
+req_type_i	request type id
+req_type_n	request type name
+rn	row number
+roadclid	road centerline id
+sadad_end_	sadad end
+seatsnumer	seats number
+shopareame	shop area
+signboarda	sign board area
+billboarda	billboard area
+servicesty	services type
+street_nam	street name
+temporarys	temporary shelters
+update_fla	update flag
+parceldveloped	parcel developed
+c_type_nam	c type name
+created_da	created date
+created_us	created user
+district_i	district id
+districtba	district baladi
+districtco	district code
+wgs84_x	wgs84 x
+wgs84_y	wgs84 y
+blockreason	blocked reason
+blockhdate	blocked date hijri
+unblockhdate	unblock date hijri

@@ -1,0 +1,11 @@
+# domain	aliases
+admin-boundary	행정구역|행정 구역|경계|아마나|지자체|도시 경계|administrative boundaries|administrative boundary|governorate|municipality|municipalities|district|districts|amana|الحدود الإدارية|المحافظات|البلديات|الأحياء|الأمانات
+land-use	토지 이용|토지이용|필지|land use|landuse|parcel|parcels|استخدام الأرض|استخدامات الأراضي|قطع الأراضي
+road-highway	도로|고속도로|road|roads|highway|highways|street|streets|الطرق|الطريق|طريق سريع|الشوارع
+building	건물|건축물|building|buildings|المباني|مبنى|مباني
+building-license	건축 허가|건축허가|building permit|building license|building licenses|رخص البناء|رخصة البناء|رخص البناء
+population	인구|인구 격자|population|population grid|السكان|شبكة السكان
+asset-facility	병원|모스크|학교|hospital|hospitals|mosque|mosques|school|schools|المستشفيات|المساجد|المدارس
+map-server	맵서버|라이브러리 저장|map server|saved library|خادم الخرائط|المكتبة المحفوظة
+inspection	점검|검사|위반|규제|inspection|inspections|violation|violations|التفتيش|المخالفات
+ncbm-statistics	ncbm|NCBM 통계|ncbm statistics|إحصاءات ncbm

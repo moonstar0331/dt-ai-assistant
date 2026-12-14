@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "domain": "population",
+  "aliases": [
+    "인구",
+    "인구 격자",
+    "population",
+    "population grid",
+    "السكان",
+    "شبكة السكان"
+  ],
+  "datasets": [
+    {
+      "id": "population-grid",
+      "table": "ncdt.population_grid",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "인구 격자",
+        "en": "Population grid",
+        "ar": "شبكة السكان"
+      },
+      "fields": {
+        "grid_id": {
+          "ko": "격자 ID",
+          "en": "Grid ID",
+          "ar": "معرّف شبكة",
+          "by": "name-rule"
+        },
+        "fid": {
+          "ko": "FID",
+          "en": "FID",
+          "ar": "FID",
+          "by": "name-rule"
+        },
+        "geom": {
+          "ko": "형상",
+          "en": "Geometry",
+          "ar": "شكل هندسي",
+          "by": "name-rule"
+        },
+        "OBJECTID": {
+          "ko": "객체 ID",
+          "en": "Object ID",
+          "ar": "معرّف الكائن",
+          "by": "name-rule"
+        },
+        "POPULATIONDENSITY_ID": {
+          "ko": "인구 밀도 ID",
+          "en": "Population density ID",
+          "ar": "معرّف كثافة سكان",
+          "by": "name-rule"
+        },
+        "TOTALPOPULATION": {
+          "ko": "총인구",
+          "en": "Total population",
+          "ar": "إجمالي السكان",
+          "by": "name-rule"
+        },
+        "CITY_ID": {
+          "ko": "도시 ID",
+          "en": "City ID",
+          "ar": "معرّف مدينة",
+          "by": "name-rule"
+        },
+        "DISTRICT_ID": {
+          "ko": "행정구 ID",
+          "en": "District ID",
+          "ar": "معرّف حي",
+          "by": "name-rule"
+        },
+        "GLOBALID": {
+          "ko": "전역 ID",
+          "en": "Global ID",
+          "ar": "معرّف عام",
+          "by": "name-rule"
+        },
+        "car_gravity_noplan": {
+          "ko": "차량 중력 모형 비계획",
+          "en": "Car gravity unplanned",
+          "ar": "غير مخطط جاذبية سيارة",
+          "by": "name-rule"
+        },
+        "car_sply_pop_noplan": {
+          "ko": "차량 공급 인구 비계획",
+          "en": "Car supply population unplanned",
+          "ar": "غير مخطط سكان عرض سيارة",
+          "by": "name-rule"
+        },
+        "car_sply_rto_noplan": {
+          "ko": "차량 공급 비율 비계획",
+          "en": "Car supply ratio unplanned",
+          "ar": "غير مخطط نسبة عرض سيارة",
+          "by": "name-rule"
+        },
+        "car_gravity_plan": {
+          "ko": "차량 중력 모형 계획",
+          "en": "Car gravity plan",
+          "ar": "مخطط جاذبية سيارة",
+          "by": "name-rule"
+        },
+        "car_sply_pop_plan": {
+          "ko": "차량 공급 인구 계획",
+          "en": "Car supply population plan",
+          "ar": "مخطط سكان عرض سيارة",
+          "by": "name-rule"
+        },
+        "car_sply_rto_plan": {
+          "ko": "차량 공급 비율 계획",
+          "en": "Car supply ratio plan",
+          "ar": "مخطط نسبة عرض سيارة",
+          "by": "name-rule"
+        },
+        "wk_gravity_noplan": {
+          "ko": "보행 중력 모형 비계획",
+          "en": "Walking gravity unplanned",
+          "ar": "غير مخطط جاذبية مشي",
+          "by": "name-rule"
+        },
+        "wk_sply_pop_noplan": {
+          "ko": "보행 공급 인구 비계획",
+          "en": "Walking supply population unplanned",
+          "ar": "غير مخطط سكان عرض مشي",
+          "by": "name-rule"
+        },
+        "wk_sply_rto_noplan": {
+          "ko": "보행 공급 비율 비계획",
+          "en": "Walking supply ratio unplanned",
+          "ar": "غير مخطط نسبة عرض مشي",
+          "by": "name-rule"
+        },
+        "wk_gravity_plan": {
+          "ko": "보행 중력 모형 계획",
+          "en": "Walking gravity plan",
+          "ar": "مخطط جاذبية مشي",
+          "by": "name-rule"
+        },
+        "wk_sply_pop_plan": {
+          "ko": "보행 공급 인구 계획",
+          "en": "Walking supply population plan",
+          "ar": "مخطط سكان عرض مشي",
+          "by": "name-rule"
+        },
+        "wk_sply_rto_plan": {
+          "ko": "보행 공급 비율 계획",
+          "en": "Walking supply ratio plan",
+          "ar": "مخطط نسبة عرض مشي",
+          "by": "name-rule"
+        },
+        "wk_park_ID_noplan": {
+          "ko": "보행 공원 ID 비계획",
+          "en": "Walking park ID unplanned",
+          "ar": "غير مخطط معرّف حديقة مشي",
+          "by": "name-rule"
+        },
+        "wk_park_qty_noplan": {
+          "ko": "보행 공원 수량 비계획",
+          "en": "Walking park quantity unplanned",
+          "ar": "غير مخطط كمية حديقة مشي",
+          "by": "name-rule"
+        },
+        "wk_park_ID_plan": {
+          "ko": "보행 공원 ID 계획",
+          "en": "Walking park ID plan",
+          "ar": "مخطط معرّف حديقة مشي",
+          "by": "name-rule"
+        },
+        "wk_park_qty_plan": {
+          "ko": "보행 공원 수량 계획",
+          "en": "Walking park quantity plan",
+          "ar": "مخطط كمية حديقة مشي",
+          "by": "name-rule"
+        },
+        "car_park_ID_plan": {
+          "ko": "차량 공원 ID 계획",
+          "en": "Car park ID plan",
+          "ar": "مخطط معرّف حديقة سيارة",
+          "by": "name-rule"
+        },
+        "car_park_qty_plan": {
+          "ko": "차량 공원 수량 계획",
+          "en": "Car park quantity plan",
+          "ar": "مخطط كمية حديقة سيارة",
+          "by": "name-rule"
+        },
+        "car_park_ID_noplan": {
+          "ko": "차량 공원 ID 비계획",
+          "en": "Car park ID unplanned",
+          "ar": "غير مخطط معرّف حديقة سيارة",
+          "by": "name-rule"
+        },
+        "car_park_qty_noplan": {
+          "ko": "차량 공원 수량 비계획",
+          "en": "Car park quantity unplanned",
+          "ar": "غير مخطط كمية حديقة سيارة",
+          "by": "name-rule"
+        },
+        "wk_weakfactor_noplan": {
+          "ko": "보행 취약 계수 비계획",
+          "en": "Walking weakness factor unplanned",
+          "ar": "غير مخطط عامل الضعف مشي",
+          "by": "name-rule"
+        },
+        "wk_weakfactor_plan": {
+          "ko": "보행 취약 계수 계획",
+          "en": "Walking weakness factor plan",
+          "ar": "مخطط عامل الضعف مشي",
+          "by": "name-rule"
+        },
+        "car_weakfactor_noplan": {
+          "ko": "차량 취약 계수 비계획",
+          "en": "Car weakness factor unplanned",
+          "ar": "غير مخطط عامل الضعف سيارة",
+          "by": "name-rule"
+        },
+        "car_weakfactor_plan": {
+          "ko": "차량 취약 계수 계획",
+          "en": "Car weakness factor plan",
+          "ar": "مخطط عامل الضعف سيارة",
+          "by": "name-rule"
+        },
+        "amanacode": {
+          "ko": "아마나 코드",
+          "en": "Amana code",
+          "ar": "رمز أمانة",
+          "by": "name-rule"
+        },
+        "height": {
+          "ko": "높이",
+          "en": "Height",
+          "ar": "ارتفاع",
+          "by": "name-rule"
+        },
+        "center_geom": {
+          "ko": "중심 형상",
+          "en": "Center geometry",
+          "ar": "شكل هندسي مركز",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    }
+  ]
+}

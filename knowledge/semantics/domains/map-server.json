@@ -1,0 +1,701 @@
+{
+  "version": 1,
+  "domain": "map-server",
+  "aliases": [
+    "맵서버",
+    "라이브러리 저장",
+    "map server",
+    "saved library",
+    "خادم الخرائط",
+    "المكتبة المحفوظة"
+  ],
+  "datasets": [
+    {
+      "id": "ksa-library-save",
+      "table": "ncdt.ksa_library_save",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "라이브러리 저장 항목",
+        "en": "Saved library items",
+        "ar": "عناصر المكتبة المحفوظة"
+      },
+      "fields": {
+        "library_save_id": {
+          "ko": "라이브러리저장ID",
+          "en": "Library save ID",
+          "ar": "معرّف الحفظ في المكتبة",
+          "by": "comment"
+        },
+        "library_save_group_id": {
+          "ko": "라이브러리저장그룹ID",
+          "en": "Library save group ID",
+          "ar": "معرّف مجموعة الحفظ في المكتبة",
+          "by": "comment"
+        },
+        "library_id": {
+          "ko": "라이브러리ID",
+          "en": "Library ID",
+          "ar": "معرّف المكتبة",
+          "by": "comment"
+        },
+        "member_id": {
+          "ko": "사용자ID",
+          "en": "User ID",
+          "ar": "معرّف المستخدم",
+          "by": "comment"
+        },
+        "glb_name": {
+          "ko": "GLB파일명",
+          "en": "GLB file name",
+          "ar": "اسم ملف GLB",
+          "by": "comment"
+        },
+        "glb_url": {
+          "ko": "GLB URL",
+          "en": "GLB URL",
+          "ar": "رابط ملف GLB",
+          "by": "comment"
+        },
+        "geom": {
+          "ko": "공간정보",
+          "en": "Spatial information",
+          "ar": "المعلومات المكانية",
+          "by": "comment"
+        },
+        "use_yn": {
+          "ko": "사용여부",
+          "en": "In use indicator",
+          "ar": "مؤشر الاستخدام",
+          "by": "comment"
+        },
+        "created_at": {
+          "ko": "생성일시",
+          "en": "Creation date and time",
+          "ar": "تاريخ ووقت الإنشاء",
+          "by": "comment"
+        },
+        "created_by": {
+          "ko": "생성자",
+          "en": "Created by",
+          "ar": "أنشأه",
+          "by": "comment"
+        },
+        "updated_at": {
+          "ko": "수정일시",
+          "en": "Modification date and time",
+          "ar": "تاريخ ووقت التعديل",
+          "by": "comment"
+        },
+        "updated_by": {
+          "ko": "수정자",
+          "en": "Modified by",
+          "ar": "عدّله",
+          "by": "comment"
+        },
+        "del_yn": {
+          "ko": "삭제여부",
+          "en": "Deleted indicator",
+          "ar": "مؤشر الحذف",
+          "by": "comment"
+        },
+        "legacy_created_by": {
+          "ko": "레거시 생성자ID",
+          "en": "Legacy creator ID",
+          "ar": "معرّف المنشئ القديم",
+          "by": "comment"
+        },
+        "legacy_updated_by": {
+          "ko": "레거시 수정자ID",
+          "en": "Legacy editor ID",
+          "ar": "معرّف المعدِّل القديم",
+          "by": "comment"
+        },
+        "legacy_user_id": {
+          "ko": "레거시 사용자ID",
+          "en": "Legacy user ID",
+          "ar": "معرّف المستخدم القديم",
+          "by": "comment"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "ksa-mapserverfootprint",
+      "table": "ncdt.ksa_mapserverfootprint",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "맵서버 건물 외곽선",
+        "en": "Map server footprints",
+        "ar": "بصمات خادم الخرائط"
+      },
+      "fields": {
+        "syscode": {
+          "ko": "시스템 코드",
+          "en": "System code",
+          "ar": "رمز النظام",
+          "by": "name-rule"
+        },
+        "bi_address": {
+          "ko": "건물 정보 주소",
+          "en": "Building info address",
+          "ar": "عنوان معلومات المبنى",
+          "by": "name-rule"
+        },
+        "bi_name": {
+          "ko": "건물 정보 명칭",
+          "en": "Building info name",
+          "ar": "اسم معلومات المبنى",
+          "by": "name-rule"
+        },
+        "bi_type": {
+          "ko": "건물 정보 유형",
+          "en": "Building info type",
+          "ar": "نوع معلومات المبنى",
+          "by": "name-rule"
+        },
+        "bi_purpose": {
+          "ko": "건물 정보 용도",
+          "en": "Building info purpose",
+          "ar": "غرض معلومات المبنى",
+          "by": "name-rule"
+        },
+        "bi_post": {
+          "ko": "건물 정보 우편",
+          "en": "Building info post",
+          "ar": "بريد معلومات المبنى",
+          "by": "name-rule"
+        },
+        "bi_floors": {
+          "ko": "건물 정보 층수",
+          "en": "Building info floors",
+          "ar": "طوابق معلومات المبنى",
+          "by": "name-rule"
+        },
+        "bf_height": {
+          "ko": "건물 외곽선 높이",
+          "en": "Building footprint height",
+          "ar": "ارتفاع بصمة المبنى",
+          "by": "name-rule"
+        },
+        "kd_krokino": {
+          "ko": "KD 크로키 번호",
+          "en": "KD kroki number",
+          "ar": "رقم كروكي KD",
+          "by": "name-rule"
+        },
+        "kd_status": {
+          "ko": "KD 상태",
+          "en": "KD status",
+          "ar": "حالة KD",
+          "by": "name-rule"
+        },
+        "bl_licenseno": {
+          "ko": "건축 허가 허가 번호",
+          "en": "Building license license number",
+          "ar": "رقم رخصة رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_status": {
+          "ko": "건축 허가 상태",
+          "en": "Building license status",
+          "ar": "حالة رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_expiry_date": {
+          "ko": "건축 허가 만료 일자",
+          "en": "Building license expiry date",
+          "ar": "تاريخ انتهاء رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_height": {
+          "ko": "건축 허가 높이",
+          "en": "Building license height",
+          "ar": "ارتفاع رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_floors": {
+          "ko": "건축 허가 층수",
+          "en": "Building license floors",
+          "ar": "طوابق رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_building_coverage_ratio": {
+          "ko": "건축 허가 건물 커버리지 비율",
+          "en": "Building license building coverage ratio",
+          "ar": "نسبة تغطية مبنى رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_land_area": {
+          "ko": "건축 허가 토지 면적",
+          "en": "Building license land area",
+          "ar": "مساحة أرض رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_setback_north": {
+          "ko": "건축 허가 이격 북측",
+          "en": "Building license setback north",
+          "ar": "شمال ارتداد رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_setback_south": {
+          "ko": "건축 허가 이격 남측",
+          "en": "Building license setback south",
+          "ar": "جنوب ارتداد رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_setback_west": {
+          "ko": "건축 허가 이격 서측",
+          "en": "Building license setback west",
+          "ar": "غرب ارتداد رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_setback_east": {
+          "ko": "건축 허가 이격 동측",
+          "en": "Building license setback east",
+          "ar": "شرق ارتداد رخصة البناء",
+          "by": "name-rule"
+        },
+        "an_expiry_date": {
+          "ko": "분석 만료 일자",
+          "en": "Analysis expiry date",
+          "ar": "تاريخ انتهاء تحليل",
+          "by": "name-rule"
+        },
+        "an_expiry_date_result": {
+          "ko": "분석 만료 일자 결과",
+          "en": "Analysis expiry date result",
+          "ar": "نتيجة تاريخ انتهاء تحليل",
+          "by": "name-rule"
+        },
+        "an_height": {
+          "ko": "분석 높이",
+          "en": "Analysis height",
+          "ar": "ارتفاع تحليل",
+          "by": "name-rule"
+        },
+        "an_height_result": {
+          "ko": "분석 높이 결과",
+          "en": "Analysis height result",
+          "ar": "نتيجة ارتفاع تحليل",
+          "by": "name-rule"
+        },
+        "an_floors": {
+          "ko": "분석 층수",
+          "en": "Analysis floors",
+          "ar": "طوابق تحليل",
+          "by": "name-rule"
+        },
+        "an_floors_result": {
+          "ko": "분석 층수 결과",
+          "en": "Analysis floors result",
+          "ar": "نتيجة طوابق تحليل",
+          "by": "name-rule"
+        },
+        "an_building_coverage_ratio": {
+          "ko": "분석 건물 커버리지 비율",
+          "en": "Analysis building coverage ratio",
+          "ar": "نسبة تغطية مبنى تحليل",
+          "by": "name-rule"
+        },
+        "an_building_coverage_ratio_res": {
+          "ko": "분석 건물 커버리지 비율 결과",
+          "en": "Analysis building coverage ratio result",
+          "ar": "نتيجة نسبة تغطية مبنى تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_north": {
+          "ko": "분석 이격 북측",
+          "en": "Analysis setback north",
+          "ar": "شمال ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_north_result": {
+          "ko": "분석 이격 북측 결과",
+          "en": "Analysis setback north result",
+          "ar": "نتيجة شمال ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_south": {
+          "ko": "분석 이격 남측",
+          "en": "Analysis setback south",
+          "ar": "جنوب ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_south_result": {
+          "ko": "분석 이격 남측 결과",
+          "en": "Analysis setback south result",
+          "ar": "نتيجة جنوب ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_west": {
+          "ko": "분석 이격 서측",
+          "en": "Analysis setback west",
+          "ar": "غرب ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_west_result": {
+          "ko": "분석 이격 서측 결과",
+          "en": "Analysis setback west result",
+          "ar": "نتيجة غرب ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_east": {
+          "ko": "분석 이격 동측",
+          "en": "Analysis setback east",
+          "ar": "شرق ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_east_result": {
+          "ko": "분석 이격 동측 결과",
+          "en": "Analysis setback east result",
+          "ar": "نتيجة شرق ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "shape": {
+          "ko": "형상",
+          "en": "Shape",
+          "ar": "شكل",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "shape_area": {
+          "ko": "형상 면적",
+          "en": "Shape area",
+          "ar": "مساحة شكل",
+          "by": "name-rule"
+        },
+        "shape_len": {
+          "ko": "형상 길이",
+          "en": "Shape length",
+          "ar": "طول شكل",
+          "by": "name-rule"
+        },
+        "called_date": {
+          "ko": "호출 일자",
+          "en": "Called date",
+          "ar": "تاريخ استدعاء",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "ksa-mapserverkroki",
+      "table": "ncdt.ksa_mapserverkroki",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "맵서버 크로키",
+        "en": "Map server kroki",
+        "ar": "كروكي خادم الخرائط"
+      },
+      "fields": {
+        "syscode": {
+          "ko": "시스템 코드",
+          "en": "System code",
+          "ar": "رمز النظام",
+          "by": "name-rule"
+        },
+        "bi_address": {
+          "ko": "건물 정보 주소",
+          "en": "Building info address",
+          "ar": "عنوان معلومات المبنى",
+          "by": "name-rule"
+        },
+        "bi_name": {
+          "ko": "건물 정보 명칭",
+          "en": "Building info name",
+          "ar": "اسم معلومات المبنى",
+          "by": "name-rule"
+        },
+        "bi_type": {
+          "ko": "건물 정보 유형",
+          "en": "Building info type",
+          "ar": "نوع معلومات المبنى",
+          "by": "name-rule"
+        },
+        "bi_purpose": {
+          "ko": "건물 정보 용도",
+          "en": "Building info purpose",
+          "ar": "غرض معلومات المبنى",
+          "by": "name-rule"
+        },
+        "bi_post": {
+          "ko": "건물 정보 우편",
+          "en": "Building info post",
+          "ar": "بريد معلومات المبنى",
+          "by": "name-rule"
+        },
+        "bi_floors": {
+          "ko": "건물 정보 층수",
+          "en": "Building info floors",
+          "ar": "طوابق معلومات المبنى",
+          "by": "name-rule"
+        },
+        "bf_height": {
+          "ko": "건물 외곽선 높이",
+          "en": "Building footprint height",
+          "ar": "ارتفاع بصمة المبنى",
+          "by": "name-rule"
+        },
+        "kd_krokino": {
+          "ko": "KD 크로키 번호",
+          "en": "KD kroki number",
+          "ar": "رقم كروكي KD",
+          "by": "name-rule"
+        },
+        "kd_status": {
+          "ko": "KD 상태",
+          "en": "KD status",
+          "ar": "حالة KD",
+          "by": "name-rule"
+        },
+        "bl_licenseno": {
+          "ko": "건축 허가 허가 번호",
+          "en": "Building license license number",
+          "ar": "رقم رخصة رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_status": {
+          "ko": "건축 허가 상태",
+          "en": "Building license status",
+          "ar": "حالة رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_expiry_date": {
+          "ko": "건축 허가 만료 일자",
+          "en": "Building license expiry date",
+          "ar": "تاريخ انتهاء رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_height": {
+          "ko": "건축 허가 높이",
+          "en": "Building license height",
+          "ar": "ارتفاع رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_floors": {
+          "ko": "건축 허가 층수",
+          "en": "Building license floors",
+          "ar": "طوابق رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_building_coverage_ratio": {
+          "ko": "건축 허가 건물 커버리지 비율",
+          "en": "Building license building coverage ratio",
+          "ar": "نسبة تغطية مبنى رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_land_area": {
+          "ko": "건축 허가 토지 면적",
+          "en": "Building license land area",
+          "ar": "مساحة أرض رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_setback_north": {
+          "ko": "건축 허가 이격 북측",
+          "en": "Building license setback north",
+          "ar": "شمال ارتداد رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_setback_south": {
+          "ko": "건축 허가 이격 남측",
+          "en": "Building license setback south",
+          "ar": "جنوب ارتداد رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_setback_west": {
+          "ko": "건축 허가 이격 서측",
+          "en": "Building license setback west",
+          "ar": "غرب ارتداد رخصة البناء",
+          "by": "name-rule"
+        },
+        "bl_setback_east": {
+          "ko": "건축 허가 이격 동측",
+          "en": "Building license setback east",
+          "ar": "شرق ارتداد رخصة البناء",
+          "by": "name-rule"
+        },
+        "an_expiry_date": {
+          "ko": "분석 만료 일자",
+          "en": "Analysis expiry date",
+          "ar": "تاريخ انتهاء تحليل",
+          "by": "name-rule"
+        },
+        "an_expiry_date_result": {
+          "ko": "분석 만료 일자 결과",
+          "en": "Analysis expiry date result",
+          "ar": "نتيجة تاريخ انتهاء تحليل",
+          "by": "name-rule"
+        },
+        "an_height": {
+          "ko": "분석 높이",
+          "en": "Analysis height",
+          "ar": "ارتفاع تحليل",
+          "by": "name-rule"
+        },
+        "an_height_result": {
+          "ko": "분석 높이 결과",
+          "en": "Analysis height result",
+          "ar": "نتيجة ارتفاع تحليل",
+          "by": "name-rule"
+        },
+        "an_floors": {
+          "ko": "분석 층수",
+          "en": "Analysis floors",
+          "ar": "طوابق تحليل",
+          "by": "name-rule"
+        },
+        "an_floors_result": {
+          "ko": "분석 층수 결과",
+          "en": "Analysis floors result",
+          "ar": "نتيجة طوابق تحليل",
+          "by": "name-rule"
+        },
+        "an_building_coverage_ratio": {
+          "ko": "분석 건물 커버리지 비율",
+          "en": "Analysis building coverage ratio",
+          "ar": "نسبة تغطية مبنى تحليل",
+          "by": "name-rule"
+        },
+        "an_building_coverage_ratio_res": {
+          "ko": "분석 건물 커버리지 비율 결과",
+          "en": "Analysis building coverage ratio result",
+          "ar": "نتيجة نسبة تغطية مبنى تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_north": {
+          "ko": "분석 이격 북측",
+          "en": "Analysis setback north",
+          "ar": "شمال ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_north_result": {
+          "ko": "분석 이격 북측 결과",
+          "en": "Analysis setback north result",
+          "ar": "نتيجة شمال ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_south": {
+          "ko": "분석 이격 남측",
+          "en": "Analysis setback south",
+          "ar": "جنوب ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_south_result": {
+          "ko": "분석 이격 남측 결과",
+          "en": "Analysis setback south result",
+          "ar": "نتيجة جنوب ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_west": {
+          "ko": "분석 이격 서측",
+          "en": "Analysis setback west",
+          "ar": "غرب ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_west_result": {
+          "ko": "분석 이격 서측 결과",
+          "en": "Analysis setback west result",
+          "ar": "نتيجة غرب ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_east": {
+          "ko": "분석 이격 동측",
+          "en": "Analysis setback east",
+          "ar": "شرق ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "an_setback_east_result": {
+          "ko": "분석 이격 동측 결과",
+          "en": "Analysis setback east result",
+          "ar": "نتيجة شرق ارتداد تحليل",
+          "by": "name-rule"
+        },
+        "shape": {
+          "ko": "형상",
+          "en": "Shape",
+          "ar": "شكل",
+          "by": "name-rule"
+        },
+        "created_user": {
+          "ko": "생성 사용자",
+          "en": "Created user",
+          "ar": "مستخدم إنشاء",
+          "by": "name-rule"
+        },
+        "created_date": {
+          "ko": "생성 일자",
+          "en": "Created date",
+          "ar": "تاريخ إنشاء",
+          "by": "name-rule"
+        },
+        "last_edited_user": {
+          "ko": "최종 수정 사용자",
+          "en": "Last edited user",
+          "ar": "مستخدم تعديل آخر",
+          "by": "name-rule"
+        },
+        "last_edited_date": {
+          "ko": "최종 수정 일자",
+          "en": "Last edited date",
+          "ar": "تاريخ تعديل آخر",
+          "by": "name-rule"
+        },
+        "shape_area": {
+          "ko": "형상 면적",
+          "en": "Shape area",
+          "ar": "مساحة شكل",
+          "by": "name-rule"
+        },
+        "shape_len": {
+          "ko": "형상 길이",
+          "en": "Shape length",
+          "ar": "طول شكل",
+          "by": "name-rule"
+        },
+        "called_date": {
+          "ko": "호출 일자",
+          "en": "Called date",
+          "ar": "تاريخ استدعاء",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    }
+  ]
+}

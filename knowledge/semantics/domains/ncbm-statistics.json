@@ -1,0 +1,484 @@
+{
+  "version": 1,
+  "domain": "ncbm-statistics",
+  "aliases": [
+    "ncbm",
+    "NCBM 통계",
+    "ncbm statistics",
+    "إحصاءات ncbm"
+  ],
+  "datasets": [
+    {
+      "id": "ksa-ncbm-batch-history",
+      "table": "ncdt.ksa_ncbm_batch_history",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "NCBM 배치 이력",
+        "en": "NCBM batch history",
+        "ar": "سجل دفعات NCBM"
+      },
+      "fields": {
+        "history_id": {
+          "ko": "이력 ID",
+          "en": "History ID",
+          "ar": "معرّف سجل",
+          "by": "name-rule"
+        },
+        "batch_name": {
+          "ko": "배치 명칭",
+          "en": "Batch name",
+          "ar": "اسم دفعة",
+          "by": "name-rule"
+        },
+        "start_time": {
+          "ko": "시작 시각",
+          "en": "Start time",
+          "ar": "وقت بداية",
+          "by": "name-rule"
+        },
+        "end_time": {
+          "ko": "종료 시각",
+          "en": "End time",
+          "ar": "وقت نهاية",
+          "by": "name-rule"
+        },
+        "status": {
+          "ko": "상태",
+          "en": "Status",
+          "ar": "حالة",
+          "by": "name-rule"
+        },
+        "error_message": {
+          "ko": "오류 메시지",
+          "en": "Error message",
+          "ar": "رسالة خطأ",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "ksa-ncbm-building-license-stats",
+      "table": "ncdt.ksa_ncbm_building_license_stats",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "NCBM 건축 허가 통계",
+        "en": "NCBM building license statistics",
+        "ar": "إحصاءات رخص البناء في NCBM"
+      },
+      "fields": {
+        "id": {
+          "ko": "ID",
+          "en": "ID",
+          "ar": "معرّف",
+          "by": "name-rule"
+        },
+        "history_id": {
+          "ko": "이력 ID",
+          "en": "History ID",
+          "ar": "معرّف سجل",
+          "by": "name-rule"
+        },
+        "amana_code": {
+          "ko": "아마나 코드",
+          "en": "Amana code",
+          "ar": "رمز أمانة",
+          "by": "name-rule"
+        },
+        "total_building_count": {
+          "ko": "전체 건물 건수",
+          "en": "Total building count",
+          "ar": "عدد مبنى إجمالي",
+          "by": "name-rule"
+        },
+        "spatial_joined_count": {
+          "ko": "공간 결합 건수",
+          "en": "Spatial joined count",
+          "ar": "عدد مرتبط مكاني",
+          "by": "name-rule"
+        },
+        "not_spatial_joined_count": {
+          "ko": "아님 공간 결합 건수",
+          "en": "Not spatial joined count",
+          "ar": "عدد مرتبط مكاني غير",
+          "by": "name-rule"
+        },
+        "created_at": {
+          "ko": "생성 일시",
+          "en": "Created at",
+          "ar": "في إنشاء",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "ksa-ncbm-building-license-type-stats",
+      "table": "ncdt.ksa_ncbm_building_license_type_stats",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "NCBM 건축 허가 유형별 통계",
+        "en": "NCBM building license type statistics",
+        "ar": "إحصاءات أنواع رخص البناء في NCBM"
+      },
+      "fields": {
+        "id": {
+          "ko": "ID",
+          "en": "ID",
+          "ar": "معرّف",
+          "by": "name-rule"
+        },
+        "history_id": {
+          "ko": "이력 ID",
+          "en": "History ID",
+          "ar": "معرّف سجل",
+          "by": "name-rule"
+        },
+        "amana_code": {
+          "ko": "아마나 코드",
+          "en": "Amana code",
+          "ar": "رمز أمانة",
+          "by": "name-rule"
+        },
+        "type": {
+          "ko": "유형",
+          "en": "Type",
+          "ar": "نوع",
+          "by": "name-rule"
+        },
+        "total_building_count": {
+          "ko": "전체 건물 건수",
+          "en": "Total building count",
+          "ar": "عدد مبنى إجمالي",
+          "by": "name-rule"
+        },
+        "spatial_joined_count": {
+          "ko": "공간 결합 건수",
+          "en": "Spatial joined count",
+          "ar": "عدد مرتبط مكاني",
+          "by": "name-rule"
+        },
+        "not_spatial_joined_count": {
+          "ko": "아님 공간 결합 건수",
+          "en": "Not spatial joined count",
+          "ar": "عدد مرتبط مكاني غير",
+          "by": "name-rule"
+        },
+        "created_at": {
+          "ko": "생성 일시",
+          "en": "Created at",
+          "ar": "في إنشاء",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "ksa-ncbm-building-municipality-stats",
+      "table": "ncdt.ksa_ncbm_building_municipality_stats",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "NCBM 지자체별 건물 통계",
+        "en": "NCBM building statistics by municipality",
+        "ar": "إحصاءات المباني حسب البلدية في NCBM"
+      },
+      "fields": {
+        "id": {
+          "ko": "ID",
+          "en": "ID",
+          "ar": "معرّف",
+          "by": "name-rule"
+        },
+        "history_id": {
+          "ko": "이력 ID",
+          "en": "History ID",
+          "ar": "معرّف سجل",
+          "by": "name-rule"
+        },
+        "amana_code": {
+          "ko": "아마나 코드",
+          "en": "Amana code",
+          "ar": "رمز أمانة",
+          "by": "name-rule"
+        },
+        "zone_name_ar": {
+          "ko": "구역 명칭 아랍어",
+          "en": "Zone name Arabic",
+          "ar": "اسم منطقة بالعربية",
+          "by": "name-rule"
+        },
+        "zone_name_en": {
+          "ko": "구역 명칭 영어",
+          "en": "Zone name English",
+          "ar": "اسم منطقة بالإنجليزية",
+          "by": "name-rule"
+        },
+        "total_building_count": {
+          "ko": "전체 건물 건수",
+          "en": "Total building count",
+          "ar": "عدد مبنى إجمالي",
+          "by": "name-rule"
+        },
+        "spatial_joined_count": {
+          "ko": "공간 결합 건수",
+          "en": "Spatial joined count",
+          "ar": "عدد مرتبط مكاني",
+          "by": "name-rule"
+        },
+        "not_spatial_joined_count": {
+          "ko": "아님 공간 결합 건수",
+          "en": "Not spatial joined count",
+          "ar": "عدد مرتبط مكاني غير",
+          "by": "name-rule"
+        },
+        "created_at": {
+          "ko": "생성 일시",
+          "en": "Created at",
+          "ar": "في إنشاء",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "ksa-ncbm-city-municipality-type-stats",
+      "table": "ncdt.ksa_ncbm_city_municipality_type_stats",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "NCBM 도시·지자체 유형별 통계",
+        "en": "NCBM city and municipality type statistics",
+        "ar": "إحصاءات المدن وأنواع البلديات في NCBM"
+      },
+      "fields": {
+        "id": {
+          "ko": "ID",
+          "en": "ID",
+          "ar": "معرّف",
+          "by": "name-rule"
+        },
+        "history_id": {
+          "ko": "이력 ID",
+          "en": "History ID",
+          "ar": "معرّف سجل",
+          "by": "name-rule"
+        },
+        "amana_code": {
+          "ko": "아마나 코드",
+          "en": "Amana code",
+          "ar": "رمز أمانة",
+          "by": "name-rule"
+        },
+        "license_type_name": {
+          "ko": "허가 유형 명칭",
+          "en": "License type name",
+          "ar": "اسم نوع رخصة",
+          "by": "name-rule"
+        },
+        "license_type_number": {
+          "ko": "허가 유형 번호",
+          "en": "License type number",
+          "ar": "رقم نوع رخصة",
+          "by": "name-rule"
+        },
+        "count": {
+          "ko": "건수",
+          "en": "Count",
+          "ar": "عدد",
+          "by": "name-rule"
+        },
+        "created_at": {
+          "ko": "생성 일시",
+          "en": "Created at",
+          "ar": "في إنشاء",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "ksa-ncbm-license-stats",
+      "table": "ncdt.ksa_ncbm_license_stats",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "NCBM 허가 통계",
+        "en": "NCBM license statistics",
+        "ar": "إحصاءات الرخص في NCBM"
+      },
+      "fields": {
+        "id": {
+          "ko": "ID",
+          "en": "ID",
+          "ar": "معرّف",
+          "by": "name-rule"
+        },
+        "history_id": {
+          "ko": "이력 ID",
+          "en": "History ID",
+          "ar": "معرّف سجل",
+          "by": "name-rule"
+        },
+        "amana_code": {
+          "ko": "아마나 코드",
+          "en": "Amana code",
+          "ar": "رمز أمانة",
+          "by": "name-rule"
+        },
+        "count": {
+          "ko": "건수",
+          "en": "Count",
+          "ar": "عدد",
+          "by": "name-rule"
+        },
+        "created_at": {
+          "ko": "생성 일시",
+          "en": "Created at",
+          "ar": "في إنشاء",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "ksa-ncbm-municipality-code",
+      "table": "ncdt.ksa_ncbm_municipality_code",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "NCBM 지자체 코드",
+        "en": "NCBM municipality codes",
+        "ar": "رموز البلديات في NCBM"
+      },
+      "fields": {
+        "id": {
+          "ko": "ID",
+          "en": "ID",
+          "ar": "معرّف",
+          "by": "name-rule"
+        },
+        "license_type_number": {
+          "ko": "허가 유형 번호",
+          "en": "License type number",
+          "ar": "رقم نوع رخصة",
+          "by": "name-rule"
+        },
+        "license_type_full_name_en": {
+          "ko": "허가 유형 전체 명칭 영어",
+          "en": "License type full name English",
+          "ar": "اسم كامل نوع رخصة بالإنجليزية",
+          "by": "name-rule"
+        },
+        "license_type_short_name_en": {
+          "ko": "허가 유형 약식 명칭 영어",
+          "en": "License type short name English",
+          "ar": "اسم مختصر نوع رخصة بالإنجليزية",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "ksa-ncbm-zone-municipality-type-stats",
+      "table": "ncdt.ksa_ncbm_zone_municipality_type_stats",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "NCBM 구역·지자체 유형별 통계",
+        "en": "NCBM zone and municipality type statistics",
+        "ar": "إحصاءات المناطق وأنواع البلديات في NCBM"
+      },
+      "fields": {
+        "id": {
+          "ko": "ID",
+          "en": "ID",
+          "ar": "معرّف",
+          "by": "name-rule"
+        },
+        "history_id": {
+          "ko": "이력 ID",
+          "en": "History ID",
+          "ar": "معرّف سجل",
+          "by": "name-rule"
+        },
+        "amana_code": {
+          "ko": "아마나 코드",
+          "en": "Amana code",
+          "ar": "رمز أمانة",
+          "by": "name-rule"
+        },
+        "originalla": {
+          "ko": "ORIGINALLA",
+          "en": "ORIGINALLA",
+          "ar": "ORIGINALLA",
+          "by": "name-rule"
+        },
+        "zone_name_ar": {
+          "ko": "구역 명칭 아랍어",
+          "en": "Zone name Arabic",
+          "ar": "اسم منطقة بالعربية",
+          "by": "name-rule"
+        },
+        "zone_name_en": {
+          "ko": "구역 명칭 영어",
+          "en": "Zone name English",
+          "ar": "اسم منطقة بالإنجليزية",
+          "by": "name-rule"
+        },
+        "license_type_name": {
+          "ko": "허가 유형 명칭",
+          "en": "License type name",
+          "ar": "اسم نوع رخصة",
+          "by": "name-rule"
+        },
+        "license_type_number": {
+          "ko": "허가 유형 번호",
+          "en": "License type number",
+          "ar": "رقم نوع رخصة",
+          "by": "name-rule"
+        },
+        "count": {
+          "ko": "건수",
+          "en": "Count",
+          "ar": "عدد",
+          "by": "name-rule"
+        },
+        "created_at": {
+          "ko": "생성 일시",
+          "en": "Created at",
+          "ar": "في إنشاء",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    }
+  ]
+}

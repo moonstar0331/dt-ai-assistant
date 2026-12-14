@@ -1,0 +1,603 @@
+{
+  "version": 1,
+  "domain": "inspection",
+  "aliases": [
+    "점검",
+    "검사",
+    "위반",
+    "규제",
+    "inspection",
+    "inspections",
+    "violation",
+    "violations",
+    "التفتيش",
+    "المخالفات"
+  ],
+  "datasets": [
+    {
+      "id": "ksa-inspection-building-main-occupancy-code",
+      "table": "ncdt.ksa_inspection_building_main_occupancy_code",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "점검 건물 주 점유 코드",
+        "en": "Inspection main building occupancy codes",
+        "ar": "رموز الإشغال الرئيسي للمباني في التفتيش"
+      },
+      "fields": {
+        "id": {
+          "ko": "ID",
+          "en": "ID",
+          "ar": "معرّف",
+          "by": "name-rule"
+        },
+        "code": {
+          "ko": "코드",
+          "en": "Code",
+          "ar": "رمز",
+          "by": "name-rule"
+        },
+        "code_name_ar": {
+          "ko": "코드 명칭 아랍어",
+          "en": "Code name Arabic",
+          "ar": "اسم رمز بالعربية",
+          "by": "name-rule"
+        },
+        "code_name_en": {
+          "ko": "코드 명칭 영어",
+          "en": "Code name English",
+          "ar": "اسم رمز بالإنجليزية",
+          "by": "name-rule"
+        },
+        "code_name_kr": {
+          "ko": "코드 명칭 한국어",
+          "en": "Code name Korean",
+          "ar": "اسم رمز بالكورية",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "ksa-inspection-construction-license-type-map",
+      "table": "ncdt.ksa_inspection_construction_license_type_map",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "점검 건축 허가 유형 매핑",
+        "en": "Inspection construction license type mapping",
+        "ar": "ربط أنواع رخص البناء في التفتيش"
+      },
+      "fields": {
+        "id": {
+          "ko": "ID",
+          "en": "ID",
+          "ar": "معرّف",
+          "by": "name-rule"
+        },
+        "type_id": {
+          "ko": "유형 ID",
+          "en": "Type ID",
+          "ar": "معرّف نوع",
+          "by": "name-rule"
+        },
+        "type_name": {
+          "ko": "유형 명칭",
+          "en": "Type name",
+          "ar": "اسم نوع",
+          "by": "name-rule"
+        },
+        "type_name_en": {
+          "ko": "유형 명칭 영어",
+          "en": "Type name English",
+          "ar": "اسم نوع بالإنجليزية",
+          "by": "name-rule"
+        },
+        "type_name_kr": {
+          "ko": "유형 명칭 한국어",
+          "en": "Type name Korean",
+          "ar": "اسم نوع بالكورية",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "ksa-inspection-regulatory-code",
+      "table": "ncdt.ksa_inspection_regulatory_code",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "점검 규제 코드",
+        "en": "Inspection regulatory codes",
+        "ar": "الرموز التنظيمية للتفتيش"
+      },
+      "fields": {
+        "id": {
+          "ko": "ID",
+          "en": "ID",
+          "ar": "معرّف",
+          "by": "name-rule"
+        },
+        "linkid": {
+          "ko": "링크 ID",
+          "en": "Link ID",
+          "ar": "معرّف رابط",
+          "by": "name-rule"
+        },
+        "group_code": {
+          "ko": "그룹 코드",
+          "en": "Group code",
+          "ar": "رمز مجموعة",
+          "by": "name-rule"
+        },
+        "group_name_en": {
+          "ko": "그룹 명칭 영어",
+          "en": "Group name English",
+          "ar": "اسم مجموعة بالإنجليزية",
+          "by": "name-rule"
+        },
+        "description_ar": {
+          "ko": "설명 아랍어",
+          "en": "Description Arabic",
+          "ar": "وصف بالعربية",
+          "by": "name-rule"
+        },
+        "description_en": {
+          "ko": "설명 영어",
+          "en": "Description English",
+          "ar": "وصف بالإنجليزية",
+          "by": "name-rule"
+        },
+        "description_ko": {
+          "ko": "설명 한국어",
+          "en": "Description Korean",
+          "ar": "وصف بالكورية",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "ksa-inspection-translation",
+      "table": "ncdt.ksa_inspection_translation",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "점검 번역",
+        "en": "Inspection translations",
+        "ar": "ترجمات التفتيش"
+      },
+      "fields": {
+        "id": {
+          "ko": "ID",
+          "en": "ID",
+          "ar": "معرّف",
+          "by": "name-rule"
+        },
+        "group_code": {
+          "ko": "그룹 코드",
+          "en": "Group code",
+          "ar": "رمز مجموعة",
+          "by": "name-rule"
+        },
+        "code": {
+          "ko": "코드",
+          "en": "Code",
+          "ar": "رمز",
+          "by": "name-rule"
+        },
+        "amana_code": {
+          "ko": "아마나 코드",
+          "en": "Amana code",
+          "ar": "رمز أمانة",
+          "by": "name-rule"
+        },
+        "code_name_ar": {
+          "ko": "코드 명칭 아랍어",
+          "en": "Code name Arabic",
+          "ar": "اسم رمز بالعربية",
+          "by": "name-rule"
+        },
+        "code_name_en": {
+          "ko": "코드 명칭 영어",
+          "en": "Code name English",
+          "ar": "اسم رمز بالإنجليزية",
+          "by": "name-rule"
+        },
+        "code_name_kr": {
+          "ko": "코드 명칭 한국어",
+          "en": "Code name Korean",
+          "ar": "اسم رمز بالكورية",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "ksa-inspection-violation-description-map",
+      "table": "ncdt.ksa_inspection_violation_description_map",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "점검 위반 설명 매핑",
+        "en": "Inspection violation description mapping",
+        "ar": "ربط أوصاف المخالفات في التفتيش"
+      },
+      "fields": {
+        "priority": {
+          "ko": "우선",
+          "en": "Priority",
+          "ar": "أولوية",
+          "by": "name-rule"
+        },
+        "high_code": {
+          "ko": "고 코드",
+          "en": "High code",
+          "ar": "رمز عالٍ",
+          "by": "name-rule"
+        },
+        "sub_code": {
+          "ko": "세부 코드",
+          "en": "Sub code",
+          "ar": "رمز فرعي",
+          "by": "name-rule"
+        },
+        "keyword": {
+          "ko": "키워드",
+          "en": "Keyword",
+          "ar": "كلمة مفتاحية",
+          "by": "name-rule"
+        },
+        "rule_type": {
+          "ko": "규칙 유형",
+          "en": "Rule type",
+          "ar": "نوع قاعدة",
+          "by": "name-rule"
+        },
+        "is_active": {
+          "ko": "여부 활성",
+          "en": "Is active",
+          "ar": "نشط هل",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "ncbm-final-match",
+      "table": "ncdt.ncbm_final_match",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "NCBM 최종 매칭",
+        "en": "NCBM final matching",
+        "ar": "المطابقة النهائية لـ NCBM"
+      },
+      "fields": {
+        "license_id": {
+          "ko": "허가 ID",
+          "en": "License ID",
+          "ar": "معرّف رخصة",
+          "by": "name-rule"
+        },
+        "building_id": {
+          "ko": "건물 ID",
+          "en": "Building ID",
+          "ar": "معرّف مبنى",
+          "by": "name-rule"
+        },
+        "ammana_gis_code": {
+          "ko": "아마나 GIS 코드",
+          "en": "Amana GIS code",
+          "ar": "رمز نظم المعلومات الجغرافية أمانة",
+          "by": "name-rule"
+        },
+        "baladia_gis_code": {
+          "ko": "발라디야 GIS 코드",
+          "en": "Baladiya GIS code",
+          "ar": "رمز نظم المعلومات الجغرافية بلدية",
+          "by": "name-rule"
+        },
+        "baladia_name": {
+          "ko": "발라디야 명칭",
+          "en": "Baladiya name",
+          "ar": "اسم بلدية",
+          "by": "name-rule"
+        },
+        "purpose_name": {
+          "ko": "용도 명칭",
+          "en": "Purpose name",
+          "ar": "اسم غرض",
+          "by": "name-rule"
+        },
+        "purpose_code": {
+          "ko": "용도 코드",
+          "en": "Purpose code",
+          "ar": "رمز غرض",
+          "by": "name-rule"
+        },
+        "dist_m": {
+          "ko": "거리 m",
+          "en": "Distance m",
+          "ar": "مسافة م",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "regulatory-information",
+      "table": "ncdt.regulatory_information",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "규제 정보",
+        "en": "Regulatory information",
+        "ar": "المعلومات التنظيمية"
+      },
+      "fields": {
+        "area": {
+          "ko": "면적",
+          "en": "Area",
+          "ar": "مساحة",
+          "by": "name-rule"
+        },
+        "height": {
+          "ko": "높이",
+          "en": "Height",
+          "ar": "ارتفاع",
+          "by": "name-rule"
+        },
+        "floors": {
+          "ko": "층수",
+          "en": "Floors",
+          "ar": "طوابق",
+          "by": "name-rule"
+        },
+        "const_ratio": {
+          "ko": "건설 비율",
+          "en": "Construction ratio",
+          "ar": "نسبة إنشاء",
+          "by": "name-rule"
+        },
+        "road_front": {
+          "ko": "도로 전면",
+          "en": "Road front",
+          "ar": "أمام طريق",
+          "by": "name-rule"
+        },
+        "road_rear": {
+          "ko": "도로 후면",
+          "en": "Road rear",
+          "ar": "خلف طريق",
+          "by": "name-rule"
+        },
+        "road_side": {
+          "ko": "도로 측면",
+          "en": "Road side",
+          "ar": "جانب طريق",
+          "by": "name-rule"
+        },
+        "neigh_side": {
+          "ko": "이웃 측면",
+          "en": "Neighbor side",
+          "ar": "جانب جار",
+          "by": "name-rule"
+        },
+        "neigh_rear": {
+          "ko": "이웃 후면",
+          "en": "Neighbor rear",
+          "ar": "خلف جار",
+          "by": "name-rule"
+        },
+        "neigh_front": {
+          "ko": "이웃 전면",
+          "en": "Neighbor front",
+          "ar": "أمام جار",
+          "by": "name-rule"
+        },
+        "walk_side": {
+          "ko": "보행 측면",
+          "en": "Walk side",
+          "ar": "جانب مشي",
+          "by": "name-rule"
+        },
+        "walk_rear": {
+          "ko": "보행 후면",
+          "en": "Walk rear",
+          "ar": "خلف مشي",
+          "by": "name-rule"
+        },
+        "walk_front": {
+          "ko": "보행 전면",
+          "en": "Walk front",
+          "ar": "أمام مشي",
+          "by": "name-rule"
+        },
+        "plaza_front": {
+          "ko": "광장 전면",
+          "en": "Plaza front",
+          "ar": "أمام ساحة",
+          "by": "name-rule"
+        },
+        "plaza_side": {
+          "ko": "광장 측면",
+          "en": "Plaza side",
+          "ar": "جانب ساحة",
+          "by": "name-rule"
+        },
+        "plaza_rear": {
+          "ko": "광장 후면",
+          "en": "Plaza rear",
+          "ar": "خلف ساحة",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "violation-description-map",
+      "table": "ncdt.violation_description_map",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "위반 설명 매핑",
+        "en": "Violation description mapping",
+        "ar": "ربط أوصاف المخالفات"
+      },
+      "fields": {
+        "priority": {
+          "ko": "우선",
+          "en": "Priority",
+          "ar": "أولوية",
+          "by": "name-rule"
+        },
+        "high_code": {
+          "ko": "고 코드",
+          "en": "High code",
+          "ar": "رمز عالٍ",
+          "by": "name-rule"
+        },
+        "sub_code": {
+          "ko": "세부 코드",
+          "en": "Sub code",
+          "ar": "رمز فرعي",
+          "by": "name-rule"
+        },
+        "keyword": {
+          "ko": "키워드",
+          "en": "Keyword",
+          "ar": "كلمة مفتاحية",
+          "by": "name-rule"
+        },
+        "rule_type": {
+          "ko": "규칙 유형",
+          "en": "Rule type",
+          "ar": "نوع قاعدة",
+          "by": "name-rule"
+        },
+        "is_active": {
+          "ko": "여부 활성",
+          "en": "Is active",
+          "ar": "نشط هل",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    },
+    {
+      "id": "vw-inspection-visits-urbimv",
+      "table": "ncdt.vw_inspection_visits_urbimv",
+      "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+      "title": {
+        "ko": "점검 방문 뷰(URBIMV)",
+        "en": "Inspection visits view (URBIMV)",
+        "ar": "عرض زيارات التفتيش (URBIMV)"
+      },
+      "fields": {
+        "_number_of_visits_": {
+          "en": "Number of visits",
+          "ko": "방문 번호",
+          "ar": "رقم زيارات",
+          "by": "name-rule"
+        },
+        "_month_": {
+          "ko": "월",
+          "en": "Month",
+          "ar": "شهر",
+          "by": "name-rule"
+        },
+        "_amana_name_": {
+          "ko": "아마나 명칭",
+          "en": "Amana name",
+          "ar": "اسم أمانة",
+          "by": "name-rule"
+        },
+        "_inspection_type_": {
+          "ko": "점검 유형",
+          "en": "Inspection type",
+          "ar": "نوع تفتيش",
+          "by": "name-rule"
+        },
+        "_visit_status_": {
+          "ko": "방문 상태",
+          "en": "Visit status",
+          "ar": "حالة زيارة",
+          "by": "name-rule"
+        },
+        "_date_time_": {
+          "ko": "일자 시각",
+          "en": "Date time",
+          "ar": "وقت تاريخ",
+          "by": "name-rule"
+        },
+        "_municipalityid_": {
+          "ko": "지자체 ID",
+          "en": "Municipality ID",
+          "ar": "معرّف بلدية",
+          "by": "name-rule"
+        },
+        "_latitude_": {
+          "ko": "위도",
+          "en": "Latitude",
+          "ar": "خط العرض",
+          "by": "name-rule"
+        },
+        "_longitude_": {
+          "ko": "경도",
+          "en": "Longitude",
+          "ar": "خط الطول",
+          "by": "name-rule"
+        },
+        "_licensenumber_": {
+          "ko": "허가 번호",
+          "en": "License number",
+          "ar": "رقم رخصة",
+          "by": "name-rule"
+        },
+        "_isicactivitycode_": {
+          "ko": "ISIC 활동 코드",
+          "en": "ISIC activity code",
+          "ar": "رمز نشاط ISIC",
+          "by": "name-rule"
+        },
+        "_isicactivityname_": {
+          "ko": "ISIC 활동 명칭",
+          "en": "ISIC activity name",
+          "ar": "اسم نشاط ISIC",
+          "by": "name-rule"
+        }
+      },
+      "limits": {
+        "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",
+        "en": "This describes field meanings translated from the table column names and comments. It does not establish data coverage, row counts, individual records, or the source refresh date.",
+        "ar": "يشرح هذا الوصف معاني الحقول المترجمة من أسماء أعمدة الجدول وتعليقاتها. ولا يحدد نطاق البيانات الفعلي أو عدد الصفوف أو السجلات الفردية أو تاريخ تحديث المصدر."
+      }
+    }
+  ]
+}
