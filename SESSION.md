@@ -62,6 +62,13 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-14 · Claude · E-32.1 시맨틱 범위 허용 목록과 DDL 카탈로그
+- 한 일: 사용자 승인(A/B/C 분류, B의 ncbm 포함, E-32.3은 코멘트 기반 번역, 답변에 dev DDL 한계 문구 제외)을 계획서에 기록. DT 관련 테이블 89개(11개 도메인)의 허용 목록과 DDL 카탈로그 생성기를 만들었다.
+- 바꾼 파일: `knowledge/schema/scope.json`(신규), `tools/schema_scope.py`(신규), `tools/schema_catalog.py`(`collect_erd`에 테이블·컬럼 코멘트 수집), `tools/assistant_inspector.py`(ERD 응답에서 코멘트 제외), `docs/plans.md`
+- 검증(실행한 것만): `schema_scope.py` → 89개 테이블·FK 6개 / 거부 시험 3종(`ksa_member` 혼입, 도메인 중복, DDL에 없는 테이블) → 모두 거부 / `unittest discover` → 84개 통과 / `/inspect` 응답 290KB 유지.
+- 다음에 할 일: E-32.2 보강 층 스키마 일반화(도메인 JSON, 로더, drift 검증, 공원 이관). 범위 안 FK가 6개뿐이라 조인 선언 형식이 핵심.
+- 결정 필요: 도메인 11개 분류와 한·영·아랍어 도메인 이름(`scope.json`) 확인. `ksa_library_save`(사용자 저장 지오메트리)는 B로 포함했는데 사용자 생성 데이터라 설명만 하고 값은 다루지 않는다.
+
 ### 2026-12-14 · Claude · E-31 관리 화면: 새 탭, 전체 ERD, 시맨틱 레이어 추천 질문
 - 한 일: 관리 버튼이 채팅 모달 대신 새 탭(`?assistantManagement=1&locale=`)을 연다. `/inspect`가 DDL 전체 ERD(`erd`: 143개 테이블·FK 71개 + 통계 SQL 조인 2개를 `kind: query`로 구분)와 `suggestedQuestions`(시맨틱 정의의 지표·집계 기준·고유 키·데이터 항목 + 호출자 허용 도시, 한·영·아랍어)를 추가로 준다. 추천 질문은 서버가 기존 답변 경로(`schema.topic`, `requested_city`)로 라우팅을 확인한 것만 내보낸다. 프론트는 SVG ERD(PK/FK 표시, 확대·이동, 검색, 선택 시 연결 강조)를 직접 그린다. 새 의존성 없음.
 - 바꾼 파일: `tools/schema_catalog.py`(`collect_erd`·`read_erd`), `tools/assistant_inspector.py`, 프론트 `AssistantChat/{AssistantChat,AssistantManagement,AssistantErd}.tsx`, `assistantErdLayout.ts`, `assistantManagementTab.ts`, `assistantManagementMessages.ts`, `AssistantChat.css`, `src/main.tsx`, `src/assistant-management/*`(새 페이지)

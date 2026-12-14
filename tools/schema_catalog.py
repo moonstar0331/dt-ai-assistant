@@ -157,7 +157,7 @@ def column_list(tokens, offset):
 
 def collect_erd(sql):
     """Collect every table with its columns, primary keys and foreign keys from a schema snapshot."""
-    tables, relations = {}, []
+    tables, relations, column_comments = {}, [], {}
 
     def constraint(table, item):
         words = [token.group().upper() for token in item]
@@ -194,9 +194,20 @@ def collect_erd(sql):
             table, after = qualified_name(tokens, offset, "public")
             if table in tables and tokens[after].group().upper() == "ADD" and tokens[after + 1].group().upper() == "CONSTRAINT":
                 constraint(table, tokens[after + 1:])
+        elif words[:3] == ["COMMENT", "ON", "TABLE"]:
+            table, after = qualified_name(tokens, 3, "public")
+            if table in tables and words[after:after + 1] == ["IS"]:
+                tables[table]["comment"] = comment_value(tokens[after + 1])
+        elif words[:3] == ["COMMENT", "ON", "COLUMN"] and words[6:7] == ["."] and words[8:9] == ["IS"]:
+            # COMMENT ON COLUMN schema.table.column IS '...'
+            table, _ = qualified_name(tokens, 3, "public")
+            if table in tables and (column := identifier(tokens[7])):
+                column_comments[(table, column)] = comment_value(tokens[9])
     keys = {table: set(entry["primaryKey"]) for table, entry in tables.items()}
     for entry in tables.values():
-        entry["columns"] = [{**column, "pk": column["name"] in keys[entry["name"]]} for column in entry["columns"]]
+        entry["columns"] = [{**column, "pk": column["name"] in keys[entry["name"]],
+                             **({"comment": comment} if (comment := column_comments.get((entry["name"], column["name"]))) else {})}
+                            for column in entry["columns"]]
     known = [relation for relation in relations if relation["to"] in tables]
     return {"tables": list(tables.values()), "relations": known}
 

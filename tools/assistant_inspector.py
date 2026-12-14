@@ -93,6 +93,10 @@ class AssistantInspector:
             erd["relations"] += [{"name": None, "kind": "query", "from": join["left"], "fromColumns": [join["leftColumn"]],
                                   "to": join["right"], "toColumns": [join["rightColumn"]]}
                                  for join in JOINS if {join["left"], join["right"]} <= tables]
+            # The diagram does not use comments, so they stay out of the response.
+            erd["tables"] = [{"name": table["name"], "primaryKey": table["primaryKey"],
+                              "columns": [{key: column[key] for key in ("name", "type", "pk")} for column in table["columns"]]}
+                             for table in erd["tables"]]
             self.catalog["erd"] = {key: value for key, value in erd.items() if key != "ddl_sha256"}
         if schema.metadata_status == "verified" and self.mapper_sql:
             source = ddl_path if ddl_path is not None else ROOT.parent / dataset["source"]

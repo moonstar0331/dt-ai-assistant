@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "source": "KSA-MSA/ksa-platform-db/schema/dev/platform.sql",
+  "policy": "allowlist: tables not listed here are never described or listed by the assistant (members, menus, permissions, logs, deployment, partner, request-board and token tables stay out)",
+  "domains": [
+    {
+      "id": "admin-boundary",
+      "title": {
+        "ko": "행정구역",
+        "en": "Administrative boundaries",
+        "ar": "الحدود الإدارية"
+      },
+      "tables": [
+        "ncdt.RCMC_ProjectsBoundaryRetouchas",
+        "ncdt.aaGovernorateS",
+        "ncdt.aaRegionS",
+        "ncdt.bbMunicipalityS",
+        "ncdt.bbistrictS",
+        "ncdt.ksa_amana",
+        "ncdt.raDistrictS",
+        "ncdt.raMunicipalityS"
+      ]
+    },
+    {
+      "id": "land-use",
+      "title": {
+        "ko": "토지 이용 시설",
+        "en": "Land use facilities",
+        "ar": "مرافق استخدام الأراضي"
+      },
+      "tables": [
+        "ncdt.cpSubDivisionParcelS",
+        "ncdt.lmAgriculturalFaciltitiesP",
+        "ncdt.lmCommercialServicesP",
+        "ncdt.lmCulturalServicesP",
+        "ncdt.lmEducationalServicesP",
+        "ncdt.lmGovernmentalServicesP",
+        "ncdt.lmHealthServicesP",
+        "ncdt.lmManufacturingServicesP",
+        "ncdt.lmMunicipalityServicesP",
+        "ncdt.lmParksAndRecreationP",
+        "ncdt.lmPublicFaciltitiesP",
+        "ncdt.lmReligiousServicesP",
+        "ncdt.lmResidentialServicesP",
+        "ncdt.lmSocialServicesP",
+        "ncdt.lmSportServicesP",
+        "ncdt.lmTouristFaciltitiesP"
+      ]
+    },
+    {
+      "id": "road-highway",
+      "title": {
+        "ko": "도로·도로 시설",
+        "en": "Roads and highway assets",
+        "ar": "الطرق وأصول الطرق"
+      },
+      "tables": [
+        "ncdt.highway_access_monitoring",
+        "ncdt.highway_asphalt_surface",
+        "ncdt.highway_barrier",
+        "ncdt.highway_building",
+        "ncdt.highway_curb",
+        "ncdt.highway_green_area",
+        "ncdt.highway_lighting",
+        "ncdt.highway_parking",
+        "ncdt.highway_pavement",
+        "ncdt.highway_pedestrian_crossing",
+        "ncdt.highway_public_realm",
+        "ncdt.highway_road_centerline",
+        "ncdt.highway_road_marking",
+        "ncdt.highway_sand",
+        "ncdt.highway_street_furniture",
+        "ncdt.highway_tree",
+        "ncdt.highway_utility_assets",
+        "ncdt.highway_zebra_crossing",
+        "ncdt.roadgraph_en"
+      ]
+    },
+    {
+      "id": "building",
+      "title": {
+        "ko": "건물",
+        "en": "Buildings",
+        "ar": "المباني"
+      },
+      "tables": [
+        "ncdt.BuildingHight",
+        "ncdt.buBuildingFootPrintS",
+        "ncdt.building_info_jeddah",
+        "ncdt.building_info_madinah",
+        "ncdt.building_info_madinah_new",
+        "ncdt.building_info_makkah",
+        "ncdt.buildinginfo",
+        "ncdt.house_en",
+        "ncdt.ksa_building_lod_path"
+      ]
+    },
+    {
+      "id": "building-license",
+      "title": {
+        "ko": "건축 허가",
+        "en": "Building licenses",
+        "ar": "رخص البناء"
+      },
+      "tables": [
+        "ncdt.lcBaladyBuildinglicenseP",
+        "ncdt.lcBaladyBuildinglicenseP_260121",
+        "ncdt.lcBaladyKrokyLicenseS"
+      ]
+    },
+    {
+      "id": "population",
+      "title": {
+        "ko": "인구 격자",
+        "en": "Population grid",
+        "ar": "شبكة السكان"
+      },
+      "tables": [
+        "ncdt.population_grid"
+      ]
+    },
+    {
+      "id": "asset-park",
+      "title": {
+        "ko": "공원 자산 분석",
+        "en": "Park asset analysis",
+        "ar": "تحليل أصول الحدائق"
+      },
+      "tables": [
+        "ncdt.asset_park",
+        "ncdt.asset_park_buffer_car_noplan",
+        "ncdt.asset_park_buffer_car_plan",
+        "ncdt.asset_park_buffer_walk_noplan",
+        "ncdt.asset_park_buffer_walk_plan",
+        "ncdt.asset_park_car_noplan",
+        "ncdt.asset_park_car_plan",
+        "ncdt.asset_park_facility_info",
+        "ncdt.asset_park_walk_noplan",
+        "ncdt.asset_park_walk_plan"
+      ]
+    },
+    {
+      "id": "asset-facility",
+      "title": {
+        "ko": "시설 자산(병원·모스크·학교)",
+        "en": "Facility assets (hospitals, mosques, schools)",
+        "ar": "أصول المرافق (المستشفيات والمساجد والمدارس)"
+      },
+      "tables": [
+        "ncdt.asset_hospital",
+        "ncdt.asset_mosque",
+        "ncdt.asset_school"
+      ]
+    },
+    {
+      "id": "map-server",
+      "title": {
+        "ko": "맵서버·저장 라이브러리",
+        "en": "Map server and saved library",
+        "ar": "خادم الخرائط والمكتبة المحفوظة"
+      },
+      "tables": [
+        "ncdt.ksa_library_save",
+        "ncdt.ksa_mapserverfootprint",
+        "ncdt.ksa_mapserverkroki"
+      ]
+    },
+    {
+      "id": "inspection",
+      "title": {
+        "ko": "점검·규제",
+        "en": "Inspection and regulation",
+        "ar": "التفتيش واللوائح"
+      },
+      "tables": [
+        "ncdt.ksa_inspection_building_main_occupancy_code",
+        "ncdt.ksa_inspection_construction_license_type_map",
+        "ncdt.ksa_inspection_regulatory_code",
+        "ncdt.ksa_inspection_translation",
+        "ncdt.ksa_inspection_violation_description_map",
+        "ncdt.ncbm_final_match",
+        "ncdt.regulatory_information",
+        "ncdt.violation_description_map",
+        "ncdt.vw_inspection_visits_urbimv"
+      ]
+    },
+    {
+      "id": "ncbm-statistics",
+      "title": {
+        "ko": "NCBM 통계",
+        "en": "NCBM statistics",
+        "ar": "إحصاءات NCBM"
+      },
+      "tables": [
+        "ncdt.ksa_ncbm_batch_history",
+        "ncdt.ksa_ncbm_building_license_stats",
+        "ncdt.ksa_ncbm_building_license_type_stats",
+        "ncdt.ksa_ncbm_building_municipality_stats",
+        "ncdt.ksa_ncbm_city_municipality_type_stats",
+        "ncdt.ksa_ncbm_license_stats",
+        "ncdt.ksa_ncbm_municipality_code",
+        "ncdt.ksa_ncbm_zone_municipality_type_stats"
+      ]
+    }
+  ]
+}
