@@ -16,8 +16,11 @@ from peft import LoraConfig, PeftModel, get_peft_model
 from torch.nn import functional as F
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from analyze_map_assistant import has_target_boundary
-from map_assistant_data import (
+if not __package__:
+    import _bootstrap
+
+from tools.analyze_map_assistant import has_target_boundary
+from tools.map_assistant_data import (
     INTENTS, LAYER_INTENTS, NO_ACTION, POC_DIRECTORY, V1_DATA, evaluate, folded, jsonl, read_rows, report_json, target_key,
 )
 

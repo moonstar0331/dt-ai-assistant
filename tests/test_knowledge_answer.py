@@ -8,15 +8,15 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from build_knowledge_cards import CARDS, END, SECTIONS, START
-from knowledge_answer import (E5_FLOOR, CardBudgetError, KnowledgeAnswer, Source, create_knowledge_index,
+from tools.build_knowledge_cards import CARDS, END, SECTIONS, START
+from app.agent.knowledge_answer import (E5_FLOOR, CardBudgetError, KnowledgeAnswer, Source, create_knowledge_index,
                               messages_for, route, source_card, validate_completion)
-from evaluation.knowledge_answer_eval import DEV, FIXTURE, REGRESSION, ROUTES, body_for, loopback, post
-from map_planner import Planner
-from knowledge_retrieval import card_payloads
-from schema_catalog import PLATFORM_DDL, collect_table, read_table
-from schema_knowledge import SchemaKnowledge
-from serve_map_assistant import create_plan, main
+from tools.evaluation.knowledge_answer_eval import DEV, FIXTURE, REGRESSION, ROUTES, body_for, loopback, post
+from app.agent.map_planner import Planner
+from app.retrieval.knowledge_retrieval import card_payloads
+from app.infrastructure.schema_catalog import PLATFORM_DDL, collect_table, read_table
+from app.retrieval.schema_knowledge import SchemaKnowledge
+from tools.serve_map_assistant import create_plan, main
 
 
 class KnowledgeAnswerTest(unittest.TestCase):
@@ -392,9 +392,9 @@ class KnowledgeAnswerTest(unittest.TestCase):
 
     def test_cli_refuses_to_start_without_reviewed_cards(self):
         self.card.write_bytes(self.card.read_bytes().replace(b'"reviewed": true', b'"reviewed": false'))
-        with patch("knowledge_answer.create_knowledge_index", side_effect=lambda: create_knowledge_index(self.folder)), \
-                patch("measure_llama_server.LlamaServer") as llama, \
-                patch("serve_map_assistant.read_server_env", return_value={}), \
+        with patch("app.agent.knowledge_answer.create_knowledge_index", side_effect=lambda: create_knowledge_index(self.folder)), \
+                patch("app.llm.llama_server.LlamaServer") as llama, \
+                patch("app.main.read_server_env", return_value={}), \
                 patch("sys.argv", ["serve_map_assistant.py", "--auth-url",
                                    "http://127.0.0.1/api/get/user-context"]), redirect_stderr(io.StringIO()) as errors:
             with self.assertRaises(SystemExit) as failure:

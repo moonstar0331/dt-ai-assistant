@@ -9,8 +9,8 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request
 
-from build_knowledge_cards import unique_object
-from map_planner import CITY_ALIASES
+from app.retrieval.card_format import unique_object
+from app.agent.map_planner import CITY_ALIASES
 
 MAX_RESPONSE_BYTES = 512 * 1024
 TIMEOUT_SECONDS = 3

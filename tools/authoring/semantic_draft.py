@@ -18,10 +18,11 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from schema_catalog import ROOT  # noqa: E402
-from schema_scope import SCOPE_PATH, build_catalog, load_scope  # noqa: E402
-from semantic_layer import DOMAINS  # noqa: E402
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from app.infrastructure.schema_catalog import ROOT  # noqa: E402
+from app.infrastructure.schema_scope import SCOPE_PATH, build_catalog, load_scope  # noqa: E402
+from app.retrieval.semantic_layer import DOMAINS  # noqa: E402
 
 TRANSLATIONS = Path(__file__).resolve().with_name("translations")
 LANGS = ("ko", "en", "ar")

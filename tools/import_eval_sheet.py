@@ -7,7 +7,10 @@ import json
 from pathlib import Path
 import sys
 
-from score_map_assistant import (
+if not __package__:
+    import _bootstrap
+
+from tools.score_map_assistant import (
     DEFAULT_CATALOG, ID_PREFIXES, read_catalog, validate_gold, validate_target, validate_v2_row, write_output,
 )
 

@@ -131,7 +131,7 @@ test 문장을 쓰는 사람을 위한 안내다. 형식 정의는 [SCHEMA.md](S
 cd D:\dt-cloud\dt-ai-assistant
 $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 Remove-Item $env:TEMP\check-test.jsonl -ErrorAction Ignore
-& $py tools\import_eval_sheet.py --sheet data\v2\sheets\test-sheet.csv --split test --author-type human --author-id U01 --translator-label "MT:번역기이름" --output $env:TEMP\check-test.jsonl
+& $py tools\import_eval_sheet.py --sheet evaluation\legacy-intent\sheets\test-sheet.csv --split test --author-type human --author-id U01 --translator-label "MT:번역기이름" --output $env:TEMP\check-test.jsonl
 ```
 오류가 있으면 줄 번호와 언어(`[ko]` `[en]` `[ar]`)와 이유가 한꺼번에 나온다. 고친 뒤 같은 명령을 다시 실행한다. `행을 생성했습니다`가 나오면 구조는 통과다(문장의 질은 확인하지 않는다). 아직 영어·아랍어를 채우지 않은 줄이 있으면 그 줄은 오류로 나온다.
 

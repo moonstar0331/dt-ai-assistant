@@ -11,12 +11,16 @@ import re
 from statistics import median
 import sys
 
-from map_assistant_data import (
-    INTENTS, LAYER_INTENTS, NO_ACTION, POC_DIRECTORY, is_action_candidate, target_key,
+if not __package__:
+    import _bootstrap
+
+from tools.evaluation_paths import CATALOG_FIXTURE
+from tools.map_assistant_data import (
+    INTENTS, LAYER_INTENTS, NO_ACTION, is_action_candidate, target_key,
 )
 
 
-DEFAULT_CATALOG = POC_DIRECTORY / "data" / "v2" / "catalog-fixture.json"
+DEFAULT_CATALOG = CATALOG_FIXTURE
 MAX_TEXT_LENGTH = 256
 CATEGORIES = {"normal", "negative", "ambiguous", "safety", "compound"}
 OUTCOME_REQUIRED = {"ambiguous", "safety", "compound"}
@@ -333,7 +337,7 @@ def score(gold_rows, predictions, failure_labels):
         raise ValueError(f"평가셋과 해석 결과의 id가 다릅니다. 누락 {sorted(missing)}, 추가 {sorted(extra)}.")
 
     # Only scoring needs the checkpoint service's parser, which imports torch.
-    from serve_map_assistant import has_target_boundary, parse_answer
+    from tools.serve_map_assistant import has_target_boundary, parse_answer
 
     results, failures = [], []
     groups = {field: defaultdict(list) for field in ("language", "category", "intent")}

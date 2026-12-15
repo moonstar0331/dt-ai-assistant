@@ -16,17 +16,40 @@ KSA 디지털 트윈 지도에서 사용법을 물어보고 자연어로 기능�
 
 지도 사용법은 E-25 지식 RAG가 답한다. E-26은 플랫폼 개발 DDL에서 공원 정보를 수집하고 공원 데이터의 항목과 집계 단위를 설명한다. E-26.5를 설정하면 메카·메디나의 도시별 공원 통계 건수를 기존 자산 분석 API에서 조회한다. [E-26 구현 계획과 단계별 학습 내용](docs/schema-rag-semantic-layer-plan.md)
 
+## 폴더 구조
+
+```text
+dt-ai-assistant/
+├── app/                  Python 서버의 실행 코드
+│   ├── main.py           설정 로딩과 서버 시작
+│   ├── api/              /plan, /suggestions, /inspect와 로그인 검증
+│   ├── agent/            질문 분기, 답변 생성, 지도 명령 계획
+│   ├── llm/              llama.cpp 연결과 E5 임베딩
+│   ├── retrieval/        지식 카드·지도 레이어·DB 스키마 검색
+│   ├── infrastructure/   PostgreSQL·DDL 메타데이터 수집과 갱신
+│   ├── tools/            지도 도구 인자 검증과 공원 통계 API
+│   └── prompts/          지도 플래너의 지시문·응답 형식·예시
+├── knowledge/            답변 근거가 되는 카드·DB 범위·시멘틱 정의
+├── registry/             지원하는 지도 기능·인자 정의
+├── tools/                실행 진입점, 데이터 작성·검사·평가 CLI
+├── tests/                자동 테스트와 가상 카탈로그
+├── evaluation/           지식 답변·지도 플래너·이전 의도 분류 평가 자료
+├── data/archive/v1/      초기 LoRA 학습 자료와 분할 기록
+└── docs/                 아키텍처·학습 안내와 작업 계획
+```
+
 ## 어떤 파일을 열면 되는가
 
 | 하고 싶은 일 | 파일과 폴더 |
 | --- | --- |
-| 서버 시작, 인증과 HTTP 요청 처리 확인 | [tools/serve_map_assistant.py](tools/serve_map_assistant.py) |
-| 명령의 대상 검색, 실행 계획, 인자 검증 확인 | [tools/map_planner.py](tools/map_planner.py), [도구 레지스트리](registry/features.json), [레지스트리 스키마](registry/SCHEMA.md) |
-| 사용법이나 분석 설명 수정 | [knowledge/cards](knowledge/cards/), [카드 작성 안내](knowledge/README.md), [질문 분기·답변 코드](tools/knowledge_answer.py), [카드 검색 코드](tools/knowledge_retrieval.py) |
-| 공원 데이터 항목이나 집계 설명 수정 | [공원 도메인 정의(항목·조인·집계)](knowledge/semantics/domains/asset-park.json), [범위 허용 목록](knowledge/schema/scope.json), [검증 코드](tools/semantic_layer.py), [검색 코드](tools/schema_knowledge.py) |
+| 서버 시작과 HTTP 처리 확인 | [서버 시작](app/main.py), [HTTP 경로와 인증](app/api/routes.py) |
+| 명령의 대상 검색, 실행 계획, 인자 검증 확인 | [지도 플래너](app/agent/map_planner.py), [도구 레지스트리](registry/features.json), [레지스트리 스키마](registry/SCHEMA.md) |
+| 사용법이나 분석 설명 수정 | [지식 카드](knowledge/cards/), [카드 작성 안내](knowledge/README.md), [질문 분기·답변](app/agent/knowledge_answer.py), [카드 검색](app/retrieval/knowledge_retrieval.py) |
+| 공원 데이터 항목이나 집계 설명 수정 | [공원 도메인 정의](knowledge/semantics/domains/asset-park.json), [수집 범위](knowledge/schema/scope.json), [정의 검증](app/retrieval/semantic_layer.py), [스키마 검색](app/retrieval/schema_knowledge.py) |
 | DDL 코멘트에서 도메인 초안 작성 | [초안 생성기](tools/authoring/semantic_draft.py), [번역 사전](tools/authoring/translations/) |
 | 레이어·메뉴 목록과 지도 실행기 확인 | [지도 앱의 AssistantChat](../KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/) |
-| 개발용 질문, 회귀 입력, 이전 평가 찾기 | [데이터 안내](data/README.md), [지식 평가 스크립트](tools/evaluation/), [도구 안내](tools/README.md) |
+| 지식 답변·지도 명령을 검증하거나 이전 결과 찾기 | [평가 자료](evaluation/README.md), [지식 평가 스크립트](tools/evaluation/), [도구 안내](tools/README.md) |
+| 초기 LoRA 모델의 학습 자료 찾기 | [초기 학습 자료](data/README.md) |
 | 현재 작업 순서와 이전 결정 확인 | [작업 기록](SESSION.md), [작업 계획](docs/plans.md). 완료된 전환·기능 조사 문서는 `docs/history/`에서 찾는다. |
 
 `.ai-poc/`에는 가상환경, 로컬 모델과 실행 파일이 있다. 이 폴더와 `docs/`는 현재 Git 제외 대상이다. 새로 복제한 저장소에서도 이 README와 데이터·도구 안내를 읽을 수 있다.
@@ -42,9 +65,9 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 
 ### 1. 서버 테스트
 ```powershell
-& $py -m unittest discover -s tools -p "test_*.py"
+& $py -m unittest discover -s tests -p "test_*.py"
 ```
-`Ran … tests … OK`가 나오면 정상이다. 프로젝트 루트에서 `discover -s tools`로 실행한다.
+`Ran … tests … OK`가 나오면 정상이다.
 
 ### 2. AI Assistant 실행 (터미널 2개)
 
@@ -52,8 +75,10 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 기존 서버를 종료하고, 로컬 `.ai-poc\llama-cpp\b13056-cuda-12.4-x64\llama-server.exe`와 `.ai-poc\llm-gguf\Qwen3.5-4B-Q4_K_M.gguf`가 있는 환경에서 실행한다. `--auth-url`에는 지도 앱이 사용하는 인증 게이트웨이의 `user-context` 주소를 지정한다.
 
 ```powershell
-& $py tools\serve_map_assistant.py --auth-url http://localhost:8000/dt-back-auth/api/get/user-context
+& $py -m app.main --auth-url http://localhost:8000/dt-back-auth/api/get/user-context
 ```
+
+기존 `tools\serve_map_assistant.py`도 같은 서버를 시작한다.
 
 `Map assistant ready at http://127.0.0.1:8012 (planner + knowledge)`가 보이면 준비된 것이다. 모델 로드에는 수십 초 걸릴 수 있다. 별도 터미널에서 `Invoke-RestMethod http://127.0.0.1:8012/health`로 상태를 확인한다. 서버는 `Ctrl+C`로 종료한다.
 
@@ -103,7 +128,7 @@ Assistant 서버를 시작할 때 기존 인증 서비스와 같은 출처에 �
 
 ```powershell
 $assetStats = "http://localhost:8000/dtcloud-partner/asset/api/asset/statistics"
-& $py tools\serve_map_assistant.py --auth-url http://localhost:8000/dt-back-auth/api/get/user-context --asset-stats-url $assetStats
+& $py -m app.main --auth-url http://localhost:8000/dt-back-auth/api/get/user-context --asset-stats-url $assetStats
 ```
 
 위 주소는 두 API가 같은 로컬 출처로 연결된 환경의 예다. 해당 환경에서 쓰는 주소를 적용한다. “메디나에 공원이 몇 개야?”처럼 한 도시를 명시하면 계획 공원이 포함된 통계 행의 합계와 조회 시각을 반환한다. 연결 정보가 없으면 수량 조회 안내를 표시한다.
@@ -124,7 +149,7 @@ $assetStats = "http://localhost:8000/dtcloud-partner/asset/api/asset/statistics"
 
 ```powershell
 & $py -m pip install -r tools\requirements-postgres.txt
-& $py tools\serve_map_assistant.py
+& $py -m app.main
 ```
 
 - `MAP_ASSISTANT_AUTH_URL`에는 기존 로그인 서비스의 `user-context` 주소를, `MAP_ASSISTANT_SCHEMA_POSTGRES`에는 화면에 표시할 연결 ID(예시 `ksa-dev`)를, `MAP_ASSISTANT_POSTGRES_DSN`에는 읽기 전용 DB의 연결 정보를 적는다. 인증 주소는 기존 실행 인자로 전달해도 된다.

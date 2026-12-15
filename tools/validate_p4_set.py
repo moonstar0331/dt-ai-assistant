@@ -1,4 +1,4 @@
-"""Validate, lock and verify the P4 evaluation sets (data/v4). See data/v4/SCHEMA.md."""
+"""Validate, lock and verify the P4 datasets in evaluation/map-planner."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -8,30 +8,26 @@ from pathlib import Path
 import sys
 import unicodedata
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "registry"))
-from registry import Registry, valid_arguments  # noqa: E402
+if not __package__:
+    import _bootstrap
 
-V4 = ROOT / "data" / "v4"
-FIXTURE = ROOT / "data" / "v2" / "catalog-fixture.json"
+from app.prompts.planner import ARG_NAME, ASSET_SERVICE, ASSET_TOOLS, CITIES, LEGACY_INPUTS
+from tools.evaluation_paths import CATALOG_FIXTURE, MAP_PLANNER
+
+ROOT = Path(__file__).resolve().parents[1]
+from app.tools.registry import Registry, valid_arguments  # noqa: E402
+
 LANGUAGES = ("ko", "en", "ar")
 CATEGORIES = ("multi", "blocked", "single", "hold")
 COMPOSITION = {"multi": 8, "blocked": 6, "single": 6, "hold": 4}
-CITIES = ("002001", "003001")
 ASSET_TYPES = ("park", "school", "hospital", "mosque", "all")
 STATUSES = ("completed", "stopped", "askUser", "refused", "noAction")
 REASONS = ("cityNotPermitted", "cityLoadFailed", "serviceUnavailable", "sessionChanged", "cityAmbiguous", "mutatingRequest")
 ENV_DEFAULTS = {"catalogRef": "default", "assetServiceOpen": False, "selectedCity": None,
                 "userCityScope": None, "cityLoad": "ok", "sessionChangeAfterStep": None}
 BIDI = set("‎‏‪‫‬‭‮⁦⁧⁨⁩")
-# The frozen experiment imports these dictionaries for its original single-argument tools.
-LEGACY_INPUTS = {feature["id"]: feature["input"][0] for feature in Registry.load().features
-                 if len(feature["input"]) == 1 and (feature.get("intent") or feature["id"] == "asset.selectCity")}
-ARG_NAME = {tool: field["name"] for tool, field in LEGACY_INPUTS.items()}
 KEY_KIND = {tool: field["catalog"] for tool, field in LEGACY_INPUTS.items()
             if field["type"] == "catalogKey" and field["catalog"] != "city"}
-ASSET_SERVICE = "S1"
-ASSET_TOOLS = {"asset.selectCity", "asset.setFacilityType"}
 DUPLICATE_LIMIT = 0.60
 
 
@@ -50,7 +46,7 @@ def read_rows(path):
 
 
 def catalog_keys():
-    fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    fixture = json.loads(CATALOG_FIXTURE.read_text(encoding="utf-8"))
     states = set(fixture["states"])
     keys = {"city": set(CITIES)}
     for group, kind in (("layers", "layer"), ("basemaps", "basemap"), ("services", "service"), ("assets", "asset")):
@@ -301,7 +297,7 @@ def main():
     sub.add_parser("lock", help="두 파일을 검증하고 manifest.json에 sha256을 기록한다(test는 reviewedBy 필수)")
     sub.add_parser("verify", help="잠금 해시가 현재 파일과 같은지 확인한다")
     args = parser.parse_args()
-    files = {"dev": V4 / "validation-p4.jsonl", "test": V4 / "test-p4.jsonl"}
+    files = {"dev": MAP_PLANNER / "validation-p4.jsonl", "test": MAP_PLANNER / "test-p4.jsonl"}
 
     if args.command == "validate":
         path = args.file or files[args.split]
@@ -312,7 +308,7 @@ def main():
         print(f"검증 통과: {path.name} 그룹 {len(groups)}개 {dict(counts)}")
         return
 
-    manifest_path = V4 / "manifest.json"
+    manifest_path = MAP_PLANNER / "manifest.json"
     if args.command == "lock":
         if manifest_path.exists():
             parser.exit(2, "manifest.json이 이미 있습니다. 잠금을 다시 만들지 않습니다.\n")
@@ -325,7 +321,7 @@ def main():
             if problems:
                 print("\n".join(problems))
                 parser.exit(1, f"{path.name} 검증 실패, 잠그지 않습니다\n")
-            manifest["files"][f"data/v4/{path.name}"] = {
+            manifest["files"][path.relative_to(ROOT).as_posix()] = {
                 "rows": len(rows), "groups": len(groups), "categories": dict(counts),
                 "languages": dict(Counter(r["language"] for _, r in rows)),
                 "authorTypes": dict(Counter(r["author"]["type"] for _, r in rows)),

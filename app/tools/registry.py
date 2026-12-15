@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import unicodedata
 
-DEFAULT_PATH = Path(__file__).resolve().with_name("features.json")
+DEFAULT_PATH = Path(__file__).resolve().parents[2] / "registry" / "features.json"
 LANGUAGES = ("ko", "en", "ar")
 CATALOG_KINDS = {"layer", "basemap", "service", "city"}
 INPUT_NAME = re.compile(r"[a-z][a-zA-Z0-9]*")

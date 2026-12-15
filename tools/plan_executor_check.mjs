@@ -1,6 +1,6 @@
 // Runs the map app's plan runner and app adapter (read-only import) against a v4 evaluation file with a fake app
-// that follows environment fields of data/v4/SCHEMA.md. It checks the executor's control flow, not a model.
-// Usage: node tools/plan_executor_check.mjs --gold data/v4/validation-p4.jsonl
+// that follows environment fields of evaluation/map-planner/SCHEMA.md. It checks the executor's control flow, not a model.
+// Usage: node tools/plan_executor_check.mjs --gold evaluation/map-planner/validation-p4.jsonl
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -14,7 +14,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((pairs, value, inde
   value.startsWith('--') ? [...pairs, [value.slice(2), all[index + 1]]] : pairs, []));
 if (!args.gold) { console.error('missing --gold'); process.exit(2); }
 
-const fixture = JSON.parse(readFileSync(path.join(root, 'data/v2/catalog-fixture.json'), 'utf8'));
+const fixture = JSON.parse(readFileSync(path.join(root, 'evaluation/legacy-intent/catalog-fixture.json'), 'utf8'));
 const plural = { layer: 'layers', basemap: 'basemaps', service: 'services', asset: 'assets' };
 function buildCatalog(stateName) {
   const state = fixture.states[stateName];

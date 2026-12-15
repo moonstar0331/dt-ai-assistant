@@ -9,8 +9,8 @@ import threading
 import unicodedata
 from string import Template
 
-import planner_experiment as pe
-from registry import DATE, NUMBER, TIME, Registry, normalize, valid_arguments, valid_date
+from app.prompts import planner as prompts
+from app.tools.registry import DATE, NUMBER, TIME, Registry, normalize, valid_arguments, valid_date
 
 MAX_TEXT = 256
 MAX_LAYERS = 2000
@@ -294,7 +294,7 @@ def is_all_facilities_without_open(text, steps):
     if len(cities) != 1:
         return False
     city = next(iter(cities))
-    return city in pe.v4.CITIES and steps == [
+    return city in prompts.CITIES and steps == [
         {"tool": "asset.selectCity", "args": {"amana": city}},
         {"tool": "asset.setFacilityType", "args": {"assetType": "all"}},
     ]
@@ -404,13 +404,13 @@ def tools_text(features):
 
 def system_prompt(block, features=None, asset_key=None):
     if features is None:
-        return Template(pe.SYSTEM + pe.SYSTEM_RULES_V2 + RULE_10).substitute(tools=pe.tools_text(), catalog=block)
-    system = pe.SYSTEM.replace("each step has one argument", "a step has 0 to 3 string arguments")
+        return Template(prompts.SYSTEM + prompts.SYSTEM_RULES_V2 + RULE_10).substitute(tools=prompts.tools_text(), catalog=block)
+    system = prompts.SYSTEM.replace("each step has one argument", "a step has 0 to 3 string arguments")
     system = system.replace("service S1", "the catalog service named Asset Analysis")
     system = system.replace("with S1 first", "with the Asset Analysis service key first")
     asset = (f"The Asset Analysis key in this request is {json.dumps(asset_key, ensure_ascii=False)}."
              if asset_key else "No Asset Analysis key was provided. Never invent its key.")
-    rules = pe.SYSTEM_RULES_V2
+    rules = prompts.SYSTEM_RULES_V2
     navigation = ""
     if any(feature["id"] == "map.findPlace" for feature in features):
         rules = rules.replace(', or in "switch / change / go to <city>",', ',')
@@ -506,12 +506,12 @@ def reply_schema(features, *, layer_step=None, open_service_key=None, close_only
             "required": ["tool", "args"],
             "additionalProperties": False,
         })
-    properties = {**pe.SCHEMA["properties"], "steps": {"type": "array", "maxItems": 4, "items": {"anyOf": tools}}}
+    properties = {**prompts.SCHEMA["properties"], "steps": {"type": "array", "maxItems": 4, "items": {"anyOf": tools}}}
     if layer_step is not None or close_only:
         properties["decision"] = {"enum": ["plan"]}
         properties["steps"].update(minItems=1, maxItems=1)
         properties["candidates"] = {**properties["candidates"], "maxItems": 0}
-    return {**pe.SCHEMA, "properties": properties}
+    return {**prompts.SCHEMA, "properties": properties}
 
 
 def candidate_block(layers, basemaps, services):
@@ -586,7 +586,7 @@ def parse_body(body):
     fields = {"assetServiceOpen", "selectedCity", "today"}
     optional = {"activeTerrainMenu", "activeSunlight", "activeVisibilityMenu", "lastShownLayerKey", "openServiceKey"}
     if not isinstance(state, dict) or not fields <= state.keys() or state.keys() - fields - optional \
-            or not isinstance(state["assetServiceOpen"], bool) or state["selectedCity"] not in (None, *pe.v4.CITIES) \
+            or not isinstance(state["assetServiceOpen"], bool) or state["selectedCity"] not in (None, *prompts.CITIES) \
             or not valid_date(state["today"]):
         raise PlanError("invalid_input")
     terrain = state.get("activeTerrainMenu")
@@ -607,7 +607,7 @@ def parse_body(body):
 class Planner:
     def __init__(self, llama, examples=None, *, encoder=None, registry=None):
         self.llama = llama
-        self.examples = (pe.load_examples() if examples is None else examples)[:9]
+        self.examples = (prompts.load_examples() if examples is None else examples)[:9]
         registry = Registry.load() if registry is None else registry
         self.features = {feature["id"]: feature for feature in registry.features
                          if feature["surface"] in TOOL_SURFACES and feature["safety"] == "readOnly"
@@ -631,7 +631,7 @@ class Planner:
             if feature["surface"] == "visibility" and feature["safety"] == "readOnly"
             and feature["id"] in VISIBILITY_TOOLS and feature["status"] in {"discovered", "wired", "verified"}
         }
-        service_examples = (json.loads((pe.PROMPTS / "examples_service.json").read_text(encoding="utf-8"))
+        service_examples = (json.loads((prompts.PROMPTS / "examples_service.json").read_text(encoding="utf-8"))
                             if self.terrain_preview or self.sunlight_preview or self.visibility_preview else [])
         self.terrain_examples = [row for row in service_examples if row.get("service", "terrain") == "terrain"]
         self.sunlight_examples = [row for row in service_examples if row.get("service") == "sunlight"]
@@ -642,15 +642,16 @@ class Planner:
         self._lock = threading.Lock()
 
     def _index(self, layers):
-        import catalog_retrieval as cr
+        from app.llm.embeddings import E5Encoder
+        from app.retrieval.catalog import CatalogRetriever
         digest = hashlib.sha256(json.dumps([[l["key"], l["names"]] for l in layers], ensure_ascii=False).encode()).hexdigest()
         with self._lock:
             if digest not in self._indexes:
                 if self._encoder is None:
-                    self._encoder = cr.E5Encoder("cpu")
+                    self._encoder = E5Encoder("cpu")
                 if len(self._indexes) >= 4:
                     self._indexes.pop(next(iter(self._indexes)))
-                self._indexes[digest] = cr.CatalogRetriever({l["key"]: tuple(l["names"]) for l in layers}, method="hybrid",
+                self._indexes[digest] = CatalogRetriever({l["key"]: tuple(l["names"]) for l in layers}, method="hybrid",
                                                             encoder=self._encoder, lexical_weight=.25)
             return self._indexes[digest]
 
@@ -766,7 +767,7 @@ class Planner:
             if asset_key:
                 output = {**output, "steps": [
                     {**step, "args": {"service": asset_key}}
-                    if step["tool"] == "service.open" and step["args"].get("service") == pe.v4.ASSET_SERVICE else step
+                    if step["tool"] == "service.open" and step["args"].get("service") == prompts.ASSET_SERVICE else step
                     for step in output["steps"]
                 ]}
             messages.append({"role": "user", "content": user_message(example["text"], example["state"])})
@@ -786,9 +787,9 @@ class Planner:
         if not isinstance(reply, dict) or reply.keys() != {"decision", "steps", "candidates"}:
             raise PlanError("invalid_reply")
         decision, steps, cands = reply["decision"], reply["steps"], reply["candidates"]
-        if (decision not in pe.DECISIONS or not isinstance(steps, list) or len(steps) > 4
-                or not isinstance(cands, list) or len(cands) > len(pe.v4.CITIES)
-                or any(not isinstance(city, str) or city not in pe.v4.CITIES for city in cands)
+        if (decision not in prompts.DECISIONS or not isinstance(steps, list) or len(steps) > 4
+                or not isinstance(cands, list) or len(cands) > len(prompts.CITIES)
+                or any(not isinstance(city, str) or city not in prompts.CITIES for city in cands)
                 or len(set(cands)) != len(cands)):
             raise PlanError("invalid_reply")
         if decision == "plan" and (not steps or cands) or decision != "plan" and steps:
@@ -796,7 +797,7 @@ class Planner:
         if decision != "ask_user" and cands:
             raise PlanError("invalid_reply")
         allowed = {"layer": {l["key"] for l in layers}, "basemap": {b["key"] for b in catalog["basemaps"]},
-                   "service": service_keys, "city": set(pe.v4.CITIES)}
+                   "service": service_keys, "city": set(prompts.CITIES)}
         opened, selected_city = state["assetServiceOpen"], state["selectedCity"]
         if asset_requested and not opened and is_all_facilities_without_open(text, steps):
             return {"decision": "no_action", "steps": [], "candidates": []}
@@ -861,7 +862,7 @@ class Planner:
                     raise PlanError("invalid_reply")
             if tool in self.visibility_preview and tool not in VISIBILITY_MENU_TOOLS.get(active_visibility, ()):
                 raise PlanError("invalid_reply")
-            if tool in pe.v4.ASSET_TOOLS and not opened:
+            if tool in prompts.ASSET_TOOLS and not opened:
                 raise PlanError("invalid_reply")
             if tool == "asset.selectCity":
                 selected_city = args["amana"]

@@ -6,7 +6,10 @@ import json
 from pathlib import Path
 import re
 
-from map_assistant_data import (
+if not __package__:
+    import _bootstrap
+
+from tools.map_assistant_data import (
     INTENTS, LAYER_INTENTS, POC_DIRECTORY, TEST_LAYER_NAMES, V1_DATA, evaluate, folded,
     jsonl, read_rows, report_json, target_key,
 )

@@ -10,7 +10,7 @@ Fuzzy lexical and E5 scores were measured and left out: they cannot tell a table
 from collections import Counter
 import re
 
-from catalog_retrieval import folded, lexical_name
+from app.retrieval.catalog import folded, lexical_name
 
 MAX_TABLES = 2
 MAX_COLUMN_TABLES = 3

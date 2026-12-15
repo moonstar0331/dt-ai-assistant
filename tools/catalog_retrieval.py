@@ -3,31 +3,30 @@
 import argparse
 from collections import Counter
 from dataclasses import dataclass
-from difflib import SequenceMatcher
 import json
-import os
 from pathlib import Path
 import re
 from statistics import median, quantiles
 from time import perf_counter
-import unicodedata
 
-from score_map_assistant import rate, read_jsonl, string
+if not __package__:
+    import _bootstrap
+
+from app.llm.embeddings import E5Encoder
+from app.retrieval.catalog import METHODS, CatalogRetriever, combine, folded, ranked
+from tools.evaluation_paths import LEGACY_INTENT
+from tools.score_map_assistant import rate, read_jsonl, string
 
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data" / "v2"
-MODEL = ROOT / ".ai-poc" / "pretrained" / "multilingual-e5-small"
+DATA = LEGACY_INTENT
 GOLD = DATA / "dev-retrieval-gold.jsonl"
 REPORT = DATA / "dev-reports" / "e09-catalog-retrieval-v2.md"
 EXCLUDED = {f"L{i}" for i in range(111, 117)}
 GROUPS = {"layers": "layer", "basemaps": "basemap", "services": "service", "assets": "asset"}
 LANGUAGES = ("ko", "en", "ar")
 CUTOFFS = (1, 3, 5)
-METHODS = ("lexical", "embedding", "hybrid")
 WEIGHTS = (0.50, 0.75, 0.25)
 SPELLINGS = ("표준", "변형")
-WORD = re.compile(r"[^\W_]+")
 SYNTHETIC_NAMES = (
     ("Building footprints", "건물 윤곽", "مساقط المباني"),
     ("Transport links", "교통 연결로", "وصلات النقل"),
@@ -36,124 +35,6 @@ SYNTHETIC_NAMES = (
     ("Environmental study", "환경 분석", "دراسة البيئة"),
     ("Public facilities", "공공 시설", "المرافق العامة"),
 )
-
-
-def folded(text):
-    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
-
-
-def lexical_name(name):
-    name = folded(name)
-    left = r"(?<![a-z0-9])" if re.fullmatch(r"[a-z0-9]", name[0]) else ""
-    right = r"(?![a-z0-9])" if re.fullmatch(r"[a-z0-9]", name[-1]) else ""
-    words = WORD.findall(name)
-    return re.compile(left + re.escape(name) + right), "".join(words), len(words)
-
-
-def candidate_windows(words, size):
-    for width in range(max(1, size - 1), min(len(words), size + 1) + 1):
-        for start in range(len(words) - width + 1):
-            yield "".join(words[start:start + width])
-
-
-class E5Encoder:
-    def __init__(self, device):
-        os.environ["HF_HUB_OFFLINE"] = "1"
-        os.environ["TRANSFORMERS_OFFLINE"] = "1"
-        import torch
-        from transformers import AutoModel, AutoTokenizer
-
-        if device == "auto":
-            device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.torch = torch
-        self.device = device
-        if device == "cuda":
-            torch.cuda.reset_peak_memory_stats()
-        self.tokenizer = AutoTokenizer.from_pretrained(MODEL, local_files_only=True)
-        self.model = AutoModel.from_pretrained(MODEL, local_files_only=True).eval().to(device)
-
-    def encode(self, values, prefix):
-        torch = self.torch
-        chunks = []
-        with torch.inference_mode():
-            for start in range(0, len(values), 32):
-                batch = self.tokenizer(
-                    [prefix + value for value in values[start:start + 32]],
-                    padding=True, truncation=True, max_length=512, return_tensors="pt",
-                ).to(self.device)
-                vectors = self.model(**batch).last_hidden_state
-                mask = batch["attention_mask"].unsqueeze(-1)
-                means = (vectors * mask).sum(dim=1) / mask.sum(dim=1)
-                chunks.append(torch.nn.functional.normalize(means, dim=1))
-            return torch.cat(chunks)
-
-    def scores(self, text, passages):
-        with self.torch.inference_mode():
-            query = self.encode([text], "query: ")[0]
-            return (passages @ query).clamp(-1, 1).tolist()
-
-    def memory(self):
-        if self.device == "cuda":
-            return (self.torch.cuda.max_memory_allocated() / 2**20, self.torch.cuda.max_memory_reserved() / 2**20)
-        return (0.0, 0.0)
-
-
-def ranked(scores):
-    return sorted(scores.items(), key=lambda item: (-item[1], item[0]))
-
-
-def combine(lexical, embedding, weight):
-    # E5 cosine is mapped from [-1, 1] to the lexical score's [0, 1] scale.
-    return {key: weight * value + (1 - weight) * (embedding[key] + 1) / 2 for key, value in lexical.items()}
-
-
-class CatalogRetriever:
-    def __init__(self, entries, *, method="hybrid", encoder=None, lexical_weight=0.50):
-        if method not in METHODS:
-            raise ValueError(f"Unknown search method: {method}")
-        if not 0 <= lexical_weight <= 1:
-            raise ValueError("lexical_weight must be between 0 and 1")
-        if method != "lexical" and encoder is None:
-            raise ValueError("Embedding and hybrid search require an E5Encoder")
-        self.method = method
-        self.encoder = encoder
-        self.lexical_weight = lexical_weight
-        self.names = tuple(sorted({name for names in entries.values() for name in names}))
-        by_name = {name: index for index, name in enumerate(self.names)}
-        self.indices = {key: tuple(by_name[name] for name in names) for key, names in entries.items()}
-        self.patterns = [lexical_name(name) for name in self.names]
-        self.passages = encoder.encode(self.names, "passage: ") if encoder else None
-
-    def by_key(self, values):
-        return {key: max(values[index] for index in indices) for key, indices in self.indices.items()}
-
-    def lexical_scores(self, text):
-        query = folded(text)
-        words = WORD.findall(query)
-        windows = {}
-        values = []
-        for pattern, compact, size in self.patterns:
-            if pattern.search(query):
-                values.append(1.0)
-                continue
-            if size not in windows:
-                windows[size] = tuple(candidate_windows(words, size))
-            similarity = max((SequenceMatcher(None, compact, part, autojunk=False).ratio()
-                              for part in windows[size]), default=0.0)
-            values.append(similarity * 0.99)
-        return self.by_key(values)
-
-    def embedding_scores(self, text):
-        values = self.encoder.scores(text, self.passages)
-        return self.by_key([round(value, 6) for value in values])
-
-    def rank(self, text) -> list[tuple[str, float]]:
-        """Rank every catalog key using the full query and a key-sorted tie break."""
-        if self.method == "lexical":
-            return ranked(self.lexical_scores(text))
-        if self.method == "embedding":
-            return ranked(self.embedding_scores(text))
-        return ranked(combine(self.lexical_scores(text), self.embedding_scores(text), self.lexical_weight))
 
 
 def load_catalog(path):

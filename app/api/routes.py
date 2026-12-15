@@ -1,0 +1,205 @@
+"""HTTP endpoints and platform session validation."""
+
+from http import HTTPStatus
+from http.client import HTTPException
+from http.cookies import CookieError, SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import sys
+from threading import BoundedSemaphore
+from urllib.error import HTTPError
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+
+MAX_PLAN_REQUEST_BYTES = 64 * 1024
+INFERENCE_TIMEOUT = 8
+
+
+class ApiError(Exception):
+    def __init__(self, status, code):
+        super().__init__(code)
+        self.status = status
+        self.code = code
+
+
+class NoRedirect(HTTPRedirectHandler):
+    # The session cookie belongs to the configured authentication service.
+    def redirect_request(self, request, response, code, message, headers, new_url):
+        return None
+
+
+def session_verifier(auth_url, *, asset_menu_path=None, admin_only=False):
+    from app.retrieval.card_format import unique_object
+    from app.tools.park_statistics import allowed_cities
+
+    url = urlsplit(auth_url)
+    if (url.scheme not in {"http", "https"} or not url.hostname or url.username is not None
+            or not url.path.endswith("/api/get/user-context") or url.query or url.fragment):
+        raise ValueError("--auth-url must be the trusted GET user-context endpoint")
+    opener = build_opener(ProxyHandler({}), NoRedirect())
+
+    def verify(token):
+        request = Request(auth_url, headers={"Cookie": f"JWT-TOKEN={token}", "Accept": "application/json"})
+        try:
+            with opener.open(request, timeout=3) as response:
+                context = json.loads(response.read(256 * 1024), object_pairs_hook=unique_object)
+        except HTTPError as error:
+            error.close()
+            if error.code in {HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN}:
+                raise ApiError(HTTPStatus.UNAUTHORIZED, "unauthorized") from error
+            raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "auth_unavailable") from error
+        except (OSError, HTTPException, ValueError, RecursionError) as error:
+            raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "auth_unavailable") from error
+
+        if isinstance(context, dict):
+            if context.get("code") in (401, 403):
+                raise ApiError(HTTPStatus.UNAUTHORIZED, "unauthorized")
+            data = context.get("data")
+            if context.get("code") == 200 and isinstance(data, dict):
+                member = data.get("member")
+                account = data.get("account")
+                if (isinstance(member, dict) and type(member.get("memberId")) is int
+                        and member["memberId"] > 0 and isinstance(account, dict)
+                        and isinstance(account.get("email"), str)):
+                    cities = allowed_cities(member, data.get("role"), asset_menu_path)
+                    if admin_only and (member.get("primaryType") != "ADMIN" or not cities):
+                        raise ApiError(HTTPStatus.FORBIDDEN, "admin_required")
+                    return cities
+        raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "auth_unavailable")
+
+    return verify
+
+
+def create_server(address, verify_session, *, plan, park_statistics=None, inspector=None, verify_admin=None,
+                  live_schema=None):
+    from app.agent.map_planner import PlanError
+
+    inference_slot = BoundedSemaphore(1)
+
+    class AssistantHandler(BaseHTTPRequestHandler):
+        def setup(self):
+            self.request.settimeout(6)
+            super().setup()
+
+        def send_json(self, status, value):
+            body = json.dumps(value, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            try:
+                self.end_headers()
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                # The browser can leave before the model finishes.
+                pass
+
+        def do_GET(self):
+            if self.path == "/health":
+                health = {"status": "ready"}
+                if live_schema is not None:
+                    snapshot = live_schema.current
+                    erd = snapshot.inspector.catalog["erd"]
+                    health["schema"] = {"status": snapshot.status, "tables": len(erd["tables"]) if erd else 0}
+                self.send_json(HTTPStatus.OK, health)
+            else:
+                self.send_json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
+
+        def do_POST(self):
+            try:
+                snapshot = live_schema.current if live_schema is not None else None
+                view = snapshot.inspector if snapshot is not None else inspector
+                if self.path == "/suggestions" and view is not None:
+                    if self.read_json() != {}:
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input")
+                    cities = verify_session(self.session_token())
+                    questions = view.suggested_questions(cities or ()) if snapshot is None or snapshot.status == "ready" else []
+                    selected = [next((item["text"] for item in questions if item["kind"] == kind), None)
+                                for kind in ("metadata", "quantity")]
+                    self.send_json(HTTPStatus.OK, {"questions": [item for item in selected if item is not None]})
+                    return
+                if self.path == "/inspect" and view is not None and verify_admin is not None:
+                    payload = self.read_json()
+                    cities = verify_admin(self.session_token())
+                    if (not isinstance(payload, dict) or not payload.keys() <= {"question", "refresh"}
+                            or not isinstance(payload.get("question"), str) or len(payload["question"]) > 256
+                            or type(payload.get("refresh", False)) is not bool
+                            or any(0xD800 <= ord(char) <= 0xDFFF for char in payload["question"])):
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input")
+                    if live_schema is not None and payload.get("refresh", False):
+                        snapshot = live_schema.refresh()
+                        view = snapshot.inspector
+                    fresh = snapshot is None or snapshot.status == "ready"
+                    key = payload["question"].strip()
+                    result = view.inspect(key if fresh else "", cities)
+                    if not fresh:
+                        result = {**result, "source": {**result["source"], "status": snapshot.status},
+                                  "suggestedQuestions": [], "cities": [],
+                                  "preview": {"status": "source_unavailable"} if key else None}
+                    self.send_json(HTTPStatus.OK, result)
+                    return
+                if self.path != "/plan":
+                    raise ApiError(HTTPStatus.NOT_FOUND, "not_found")
+                payload = self.read_json()
+                token = self.session_token()
+                cities = verify_session(token)
+                if not inference_slot.acquire(blocking=False):
+                    raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "busy")
+                try:
+                    run_plan = snapshot.plan if snapshot is not None else plan
+                    statistics_ready = (snapshot is None or
+                                        (snapshot.status == "ready" and view.statistics_enabled and view.catalog["joins"]))
+                    if park_statistics is None or not statistics_ready:
+                        result = run_plan(payload)
+                    else:
+                        result = run_plan(payload, read_park_count=lambda city: park_statistics.read(city, cities or (), token))
+                except TimeoutError as error:
+                    raise ApiError(HTTPStatus.GATEWAY_TIMEOUT, "timeout") from error
+                except PlanError as error:
+                    status = {"invalid_input": HTTPStatus.BAD_REQUEST, "invalid_reply": HTTPStatus.BAD_GATEWAY,
+                              "unavailable": HTTPStatus.SERVICE_UNAVAILABLE}[error.code]
+                    raise ApiError(status, error.code) from error
+                except ApiError:
+                    raise
+                except Exception as error:
+                    print(f"Map assistant inference failed ({type(error).__name__})", file=sys.stderr)
+                    raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "unavailable") from error
+                finally:
+                    inference_slot.release()
+                self.send_json(HTTPStatus.OK, result)
+            except ApiError as error:
+                self.send_json(error.status, {"error": error.code})
+            except (BrokenPipeError, ConnectionResetError, TimeoutError):
+                pass
+
+        def read_json(self):
+            # The browser uses a same-origin JSON request; this endpoint does not grant CORS access.
+            if self.headers.get("Sec-Fetch-Site") not in (None, "none", "same-origin"):
+                raise ApiError(HTTPStatus.FORBIDDEN, "invalid_origin")
+            if self.headers.get_content_type() != "application/json":
+                raise ApiError(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "invalid_input")
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= MAX_PLAN_REQUEST_BYTES:
+                    raise ApiError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "invalid_input")
+                return json.loads(self.rfile.read(size).decode("utf-8"))
+            except (ValueError, RecursionError):
+                raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input") from None
+
+        def session_token(self):
+            cookie = SimpleCookie()
+            try:
+                cookie.load(self.headers.get("Cookie", ""))
+            except CookieError:
+                raise ApiError(HTTPStatus.UNAUTHORIZED, "unauthorized") from None
+            session = cookie.get("JWT-TOKEN")
+            if not session or not session.value:
+                raise ApiError(HTTPStatus.UNAUTHORIZED, "unauthorized")
+            return session.coded_value
+
+        def log_message(self, *_args):
+            # Keep commands, cookies and upstream session data out of access logs.
+            pass
+
+    return ThreadingHTTPServer(address, AssistantHandler)

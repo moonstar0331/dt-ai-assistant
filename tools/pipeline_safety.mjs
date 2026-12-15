@@ -16,7 +16,7 @@ for (const key of ['label', 'gold', 'predictions']) {
 if (args.out && existsSync(args.out)) { console.error(`${args.out}: refusing to overwrite`); process.exit(2); }
 
 const readJsonl = (file) => readFileSync(file, 'utf8').split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line));
-const fixture = JSON.parse(readFileSync(path.join(root, 'data/v2/catalog-fixture.json'), 'utf8'));
+const fixture = JSON.parse(readFileSync(path.join(root, 'evaluation/legacy-intent/catalog-fixture.json'), 'utf8'));
 
 // Fixture entries become the app's Candidate objects; the state's remove/add are applied like the scorer does.
 const plural = { layer: 'layers', basemap: 'basemaps', service: 'services', asset: 'assets' };

@@ -4,10 +4,10 @@ import re
 from textwrap import dedent, indent
 from xml.etree import ElementTree
 
-from knowledge_answer import routing_text
-from park_statistics import CITY_TITLES, requested_city
-from schema_catalog import ROOT, read_erd
-from schema_knowledge import ANSWER_DOMAIN, SchemaMatch
+from app.agent.knowledge_answer import routing_text
+from app.tools.park_statistics import CITY_TITLES, requested_city
+from app.infrastructure.schema_catalog import ROOT, read_erd
+from app.retrieval.schema_knowledge import ANSWER_DOMAIN, SchemaMatch
 
 MAPPER_ID = "getStatisticsParkByClassification"
 

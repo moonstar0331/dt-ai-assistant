@@ -13,7 +13,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((pairs, value, inde
 for (const key of ['gold', 'predictions', 'out']) if (!args[key]) { console.error(`missing --${key}`); process.exit(2); }
 if (existsSync(args.out)) { console.error(`${args.out}: refusing to overwrite`); process.exit(2); }
 
-const fixture = JSON.parse(readFileSync(path.join(root, 'data/v2/catalog-fixture.json'), 'utf8'));
+const fixture = JSON.parse(readFileSync(path.join(root, 'evaluation/legacy-intent/catalog-fixture.json'), 'utf8'));
 const plural = { layer: 'layers', basemap: 'basemaps', service: 'services', asset: 'assets' };
 const catalog = {};
 for (const [kind, group] of Object.entries(plural)) {

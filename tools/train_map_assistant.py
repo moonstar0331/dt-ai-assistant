@@ -13,7 +13,10 @@ from torch import nn
 from torch.nn import functional as F
 from transformers import AutoConfig, AutoModel, AutoTokenizer, __version__ as transformers_version
 
-from map_assistant_data import INTENTS, POC_DIRECTORY, V1_DATA, evaluate, jsonl, read_rows, report_json
+if not __package__:
+    import _bootstrap
+
+from tools.map_assistant_data import INTENTS, POC_DIRECTORY, V1_DATA, evaluate, jsonl, read_rows, report_json
 
 
 WORK_DIRECTORY = POC_DIRECTORY / ".ai-poc"

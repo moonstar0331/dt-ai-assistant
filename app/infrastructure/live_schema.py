@@ -4,9 +4,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from threading import Event, Lock, Thread
 
-from assistant_inspector import AssistantInspector
-from postgres_schema import PostgresUnavailable
-from schema_knowledge import SchemaKnowledge
+from app.api.assistant_inspector import AssistantInspector
+from app.infrastructure.postgres_schema import PostgresUnavailable
+from app.retrieval.schema_knowledge import SchemaKnowledge
 
 
 @dataclass(frozen=True)

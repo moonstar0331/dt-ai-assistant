@@ -14,15 +14,16 @@ import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-if __name__ == "__main__":
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from build_knowledge_cards import CARDS, ROOT
-from catalog_retrieval import E5Encoder, folded
-from knowledge_retrieval import KnowledgeIndex, card_payloads, parse_card
+from app.retrieval.card_format import CARDS, ROOT
+from tools.catalog_retrieval import E5Encoder, folded
+from tools.evaluation_paths import KNOWLEDGE_ANSWERS
+from app.retrieval.knowledge_retrieval import KnowledgeIndex, card_payloads, parse_card
 
-DEV = ROOT / "data/knowledge/dev-questions.jsonl"
-REPORT = ROOT / "data/knowledge/dev-reports/e25-2-retrieval.md"
+DEV = KNOWLEDGE_ANSWERS / "dev-questions.jsonl"
+REPORT = KNOWLEDGE_ANSWERS / "dev-reports" / "e25-2-retrieval.md"
 DEV_SHA256 = "39e16e55a7e5b8ef84a2c018cfbdd1141852df3b917ddc06239cf8e74324d9e4"
 VARIANTS = (("V1", True, 0.25), ("V2", False, 0.25), ("V3", True, 0.50))
 LANGUAGES = ("ko", "en", "ar")

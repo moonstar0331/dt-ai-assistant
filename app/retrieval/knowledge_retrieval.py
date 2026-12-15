@@ -7,8 +7,9 @@ from pathlib import Path
 import re
 from threading import Lock
 
-from build_knowledge_cards import CARD_ID, CARDS, END, SECTIONS, START, unique_object
-from catalog_retrieval import CatalogRetriever, E5Encoder, combine, ranked
+from app.retrieval.card_format import CARD_ID, CARDS, END, SECTIONS, START, unique_object
+from app.llm.embeddings import E5Encoder
+from app.retrieval.catalog import CatalogRetriever, combine, ranked
 
 INDEXED_SECTIONS = (1, 2, 7)
 HEADINGS = {f"### {names[index]}": (language, index)

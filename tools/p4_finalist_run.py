@@ -14,21 +14,27 @@ import sys
 import time
 from statistics import median
 
-import planner_catalog_experiment as pc
-import planner_experiment as pe
-from measure_llama_server import CONTEXT, OUTPUT_TOKENS, GPUSampler, LlamaServer
+if not __package__:
+    import _bootstrap
+
+from tools import planner_catalog_experiment as pc
+from tools import planner_experiment as pe
+from tools.evaluation_paths import CATALOG_FIXTURE, MAP_PLANNER
+from app.llm.llama_server import CONTEXT, OUTPUT_TOKENS, GPUSampler, LlamaServer
 
 ROOT = pe.ROOT
-TEST = ROOT / "data" / "v4" / "test-p4.jsonl"
-OUT = ROOT / "data" / "v4" / "reports"
+TEST = MAP_PLANNER / "test-p4.jsonl"
+OUT = MAP_PLANNER / "reports"
 LOG = OUT / "p4-run-log.json"
 K = pc.VARIANTS["K1"]
 FREEZE = [
-    "tools/planner_catalog_experiment.py", "tools/planner_experiment.py", "tools/planner_prompts/examples.json",
-    "tools/planner_prompts/examples_extra.json", "tools/catalog_retrieval.py", "tools/validate_p4_set.py",
-    "tools/p4_finalist_run.py", "registry/features.json", "data/v2/catalog-fixture.json",
+    "tools/planner_catalog_experiment.py", "tools/planner_experiment.py", "app/prompts/planner.py",
+    "app/prompts/map_planner/examples.json", "app/prompts/map_planner/examples_extra.json",
+    "tools/catalog_retrieval.py", "app/retrieval/catalog.py", "app/llm/embeddings.py", "tools/validate_p4_set.py",
+    "tools/p4_finalist_run.py", "tools/evaluation_paths.py", "registry/features.json",
+    CATALOG_FIXTURE.relative_to(ROOT).as_posix(),
     "tools/hybrid_map_assistant.py", "tools/rule_baseline_map_assistant.py", "tools/map_assistant_rules.py",
-    "tools/finalist_map_assistant.py", "tools/hybrid_plan_baseline.mjs", "tools/measure_llama_server.py",
+    "tools/finalist_map_assistant.py", "tools/hybrid_plan_baseline.mjs", "app/llm/llama_server.py",
 ]
 BINARIES = {
     ".ai-poc/llm-gguf/Qwen3.5-4B-Q4_K_M.gguf": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
@@ -42,7 +48,7 @@ def sha(path, normalize=True):
 
 
 def precheck():
-    manifest = json.loads((ROOT / "data" / "v4" / "manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads((MAP_PLANNER / "manifest.json").read_text(encoding="utf-8"))
     problems, hashes = [], {}
     for name, info in manifest["files"].items():
         ok = sha(name) == info["sha256"]

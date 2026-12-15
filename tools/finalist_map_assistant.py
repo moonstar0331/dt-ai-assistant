@@ -8,10 +8,13 @@ from string import Template
 import sys
 from time import perf_counter
 
-import catalog_retrieval as retrieval
-import hybrid_map_assistant as hybrid
-import rag_map_assistant as rag
-from measure_llama_server import CONTEXT, OUTPUT_TOKENS, LlamaServer
+if not __package__:
+    import _bootstrap
+
+from tools import catalog_retrieval as retrieval
+from tools import hybrid_map_assistant as hybrid
+from tools import rag_map_assistant as rag
+from app.llm.llama_server import CONTEXT, OUTPUT_TOKENS, LlamaServer
 
 
 CANDIDATES = ("A-k5-s3", "hybrid", "combo")

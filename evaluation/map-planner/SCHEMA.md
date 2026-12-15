@@ -1,6 +1,6 @@
 # P4 평가셋 스키마 (v4)
 
-복합 요청과 기능 선택을 평가하는 데이터의 형식이다. 정답은 **순서 있는 호출 목록**(`expectedPlan`)과 **최종 기대 상태**(`expectedOutcome`)다. 기존 단일 명령 평가(`data/v2`)는 그대로 두고 이 폴더에 새로 만든다. 검증기는 `tools/validate_p4_set.py`.
+복합 요청과 기능 선택을 평가하는 데이터의 형식이다. 정답은 **순서 있는 호출 목록**(`expectedPlan`)과 **최종 기대 상태**(`expectedOutcome`)다. 기존 단일 명령 평가(`evaluation/legacy-intent`)는 그대로 두고 이 폴더에 새로 만든다. 검증기는 `tools/validate_p4_set.py`.
 
 ## 파일
 | 파일 | 용도 | 비고 |

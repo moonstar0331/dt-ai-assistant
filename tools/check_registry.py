@@ -8,8 +8,10 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "registry"))
-from registry import CATALOG_KINDS, ID_PATTERN, INPUT_NAME, LANGUAGES, normalize  # noqa: E402
+if not __package__:
+    import _bootstrap
+
+from app.tools.registry import CATALOG_KINDS, ID_PATTERN, INPUT_NAME, LANGUAGES, normalize  # noqa: E402
 
 WORKSPACE = ROOT.parent
 STATUSES = {"discovered", "wired", "verified"}

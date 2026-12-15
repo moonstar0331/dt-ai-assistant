@@ -21,11 +21,11 @@
 - E-35 PostgreSQL 연결 모드에서 하나의 활성 카탈로그를 스키마 RAG, 채팅 추천과 관리 화면의 ERD·시멘틱 정보에 공유한다. 로컬 AST 연결은 승인 목록 89개 중 60개를 수집했다. 실제 플랫폼 세션으로 공원 통계 값 대조가 남아 있다. [PostgreSQL 연결 설정](README.md#postgresql-연결로-스키마-수집하기-e-35)
 - E-36은 공원·시설의 위치와 분포에 자산 분석, 건물 주변 일조에 일조 분석을 추천한다. 검증된 도메인과 현재 메뉴 권한이 맞으면 답변에 열기 버튼을 표시한다. [서비스 추천 안내](docs/on-prem-data-agent-guide.html#service-recommendations)
 - RTX 3060 Ti 8GB의 로컬 개발 PoC다. 모델·가상환경은 `.ai-poc/`에 있다.
-- 초기 Qwen3-0.6B LoRA와 hybrid 기록은 [데이터 안내](data/README.md)와 [초기 결과](docs/poc-result.md)에 있다. 초기 T13 최종 평가는 미실행이다.
+- 초기 Qwen3-0.6B LoRA 자료는 [데이터 안내](data/README.md), hybrid 기록은 [평가 안내](evaluation/README.md)에서 찾는다. [초기 모델 결과](docs/poc-result.md)의 T13 최종 평가는 미실행이다.
 
 ## 진행 중 (파일 잠금 대용)
 
-- Codex · E-12 진단·E-13 준비 · `tools/finalist_map_assistant.py`, `data/v2/dev-reports/e12-arabic-diagnosis.md`, `docs/plans.md`, `SESSION.md`
+- Codex · E-12 진단·E-13 준비 · `tools/finalist_map_assistant.py`, `evaluation/legacy-intent/dev-reports/e12-arabic-diagnosis.md`, `docs/plans.md`, `SESSION.md`
 
 ## 열린 과제 (2026-12-14 기준)
 
@@ -64,6 +64,13 @@
 | 2026-12-07 | 모든 task는 계획서 작성·사용자 승인 후 착수 | 사용자 요청 |
 
 ## 작업 로그 (최신이 위)
+
+### 2026-12-15 14:35 · Codex · E-37 후속 · 실행 코드와 평가 폴더 재배치
+- 한 일: `app/`을 HTTP API, 에이전트, LLM, 검색, 데이터 연결, 도구와 프롬프트로 나눴다. 서버가 쓰는 검색과 프롬프트를 실험 CLI에서 분리했다. 테스트를 `tests/`에 모았고 지식·P4·이전 의도 평가 자료 76개를 `evaluation/`의 세 폴더로 옮겼다. 서버 실행 경로와 평가 잠금 해시를 보존했다.
+- 바꾼 파일: `app/`, `tools/`, `tests/`, `registry/` 코드 위치, `evaluation/`, 데이터 매니페스트의 경로, `README.md`, `AGENTS.md`, 도구·평가 안내, 관련 HTML 및 작업 문서.
+- 검증(실행한 것만): Python 시험 90개, 카드 20장, 레지스트리 33개, 두 서버 진입점과 개발 CLI, P4 개발 24그룹·v2 개발 102행, 잠긴 v2·P4 해시 4개, HTML 로컬 참조 80개 통과. 서버 플래너·색인·스키마 초기화에서 평가·훈련 파일과 개발 CLI를 읽지 않았다. 구형 Node 실행기 검사는 변경 전 코드와 동일한 9건이 실패했다.
+- 다음에 할 일: 없음. 이번에는 실제 LLM·PostgreSQL 호출과 잠긴 최종 평가 실행을 생략했다.
+- 결정 필요: 없음.
 
 ### 2026-12-15 14:10 · Codex · E-37 실행 자료와 이전 PoC 정리
 - 한 일: v1 데이터 11개를 `data/archive/v1/`에 옮겼다. 시멘틱 초안 생성기와 번역 자료는 `tools/authoring/`, 지식 검색·답변 평가는 `tools/evaluation/`에 모았다. 이전 평가 도구 초안과 로컬 작업물 5개를 각각 `docs/history/`와 `.ai-poc/archive/`로 옮겼다. 현행 서버 진입점과 v2·P4 경로를 유지했다.
@@ -384,7 +391,7 @@
 - 바꾼 파일: `tools/knowledge_answer.py`, `tools/test_knowledge_answer.py`, `tools/knowledge_answer_eval.py`, `data/knowledge/dev-reports/e25-3b-answers.md`, `docs/plans.md`, `SESSION.md`.
 - 검증: `python -m unittest discover -s tools -p "test_*.py"` 66개 통과. 카드 `--check` 20장, 레지스트리 `--check-sources` 기능 32개·소스 36개, `validate_p4_set.py verify` 잠금 일치. 소스 확인에 소유자가 다른 두 저장소의 `safe.directory`를 검사 프로세스에만 지정했다. 카드·잠금·동결 코드·입력·이전 보고서 등 41개 파일의 작업 전후 SHA-256이 일치하고 개발 질문·회귀 파일의 LF 해시도 일치했다. 평가에서 시작한 llama-server는 종료됐다.
 - 평가: `python tools/knowledge_answer_eval.py --follow-up` 1회. 실제 감수 카드 20장, 스냅샷 SHA-256 `f3b25fbfc053ef2001b8b15f3ebfe46120ed5cef9b88174a3cb46e53ff0b3f30`. E5 양성 최솟값 0.8696825(kd-013) − 0.01 = 기존 하한 0.8596825. 자동 기준은 범위 밖 5/5, 분기 오판 0/30, 명령 변화 0/61, API 6/6, 정답 인용 12/16, 식별자 0건, 240개 본문 섹션 잘림 0건으로 충족했다. 개발 프롬프트 최대 1,384토큰, 세 카드 크기 시험 최대 1,646토큰, 출력 잘림 0건, 루프백 답변 P50 1.311초·P95 1.533초였다.
-- 한계: 기준 2는 1차 대조에서 미달이다. kd-006은 화면에 없는 이름으로 거리 측정 유형을 안내했고, kd-024는 거리에 영역을 고르라고 안내했다. kd-015는 식별자 검사에서 보류됐다. 숫자·인용 검증은 조작 안내의 의미나 화면 문구 정확도를 판정하지 않는다. 개발 평가를 반복하지 않았다. [평가 보고서](data/knowledge/dev-reports/e25-3b-answers.md)
+- 한계: 기준 2는 1차 대조에서 미달이다. kd-006은 화면에 없는 이름으로 거리 측정 유형을 안내했고, kd-024는 거리에 영역을 고르라고 안내했다. kd-015는 식별자 검사에서 보류됐다. 숫자·인용 검증은 조작 안내의 의미나 화면 문구 정확도를 판정하지 않는다. 개발 평가를 반복하지 않았다. [평가 보고서](evaluation/knowledge-answers/dev-reports/e25-3b-answers.md)
 - 다음에 할 일: Claude가 보고서의 답 원문을 카드에 대조해 기준 2를 독립 판정한다. 영어 측정 카드의 사용 순서에 유형별 조작을 구분하는 방안은 보고서에 적었다.
 - 결정 필요: 기준 2 감수 결과에 따라 카드 보강 범위를 결정한다.
 
@@ -421,7 +428,7 @@
 - 한 일: 기본 꺼짐인 `--knowledge`에서 코드 분기, 감수 카드 검색, E5 하한, Qwen 답변 가능 판단, 인용·숫자·언어·길이·금지 형태 검증, 카탈로그 기반 서비스 열기 제안을 구현했다. 기존 플래너 프롬프트와 앱을 유지했다. llama-server의 출력 상한 인자는 별도 측정용으로 추가했고 기본값은 160토큰이다.
 - 바꾼 파일: `tools/knowledge_answer.py`, `tools/knowledge_answer_eval.py`, `tools/test_knowledge_answer.py`, `tools/serve_map_assistant.py`, `tools/measure_llama_server.py`, `README.md`, `data/knowledge/dev-reports/e25-3-answers.md`, `docs/plans.md`, `SESSION.md`.
 - 입력과 시험: 사용자 감수 중 카드 4개 머리글이 YAML로 바뀌었다. 첫 시도는 모델 호출 전에 중단됐다. 시작 SHA-256과 일치하는 JSON 원본 20장 사본을 복원하고 평가용 사본의 `reviewed`만 true로 바꿔 확정 평가 1회를 실행했다. 해당 JSON 스냅샷 기준 단위 시험 62개 통과, 작업 트리 기본 명령은 카드 형식 검사 1개 실패. 레지스트리 32개·소스 36개, P4 잠금, 두 입력 LF SHA-256 일치. 보호 해시 대상 중 허용한 `measure_llama_server.py` 변경만 있었고 동결 파일·잠금·레지스트리·프롬프트는 일치했다. 원본 카드에는 쓰지 않았다.
-- 결과: 정답 카드 인용 15/16, 범위 밖 5/5 보류, API 안내 6/6에 모델 호출 0회, 라우팅 오판 0/30, 실제 모델·루프백 HTTP로 명령 61건 상태·JSON 차이 0건. E5 하한 0.859682500. 답변 15건 P50 1.175초·P95 1.443초, 지식 프롬프트 최대 1257토큰, 160토큰 잘림 0건. 기준 2는 의미 검토에서 4건이 근거 범위를 넘겨 미달이고 기준 3~8은 충족했다. 상세 원문과 원인 분석은 [평가 보고서](data/knowledge/dev-reports/e25-3-answers.md)에 기록했다.
+- 결과: 정답 카드 인용 15/16, 범위 밖 5/5 보류, API 안내 6/6에 모델 호출 0회, 라우팅 오판 0/30, 실제 모델·루프백 HTTP로 명령 61건 상태·JSON 차이 0건. E5 하한 0.859682500. 답변 15건 P50 1.175초·P95 1.443초, 지식 프롬프트 최대 1257토큰, 160토큰 잘림 0건. 기준 2는 의미 검토에서 4건이 근거 범위를 넘겨 미달이고 기준 3~8은 충족했다. 상세 원문과 원인 분석은 [평가 보고서](evaluation/knowledge-answers/dev-reports/e25-3-answers.md)에 기록했다.
 - E-25.4 연결: 계획 응답은 기존 계약을 사용한다. `answer`는 빈 `steps`·`candidates`, 답 문자열, 카드 id와 한·영 제목을 담은 `sources`, 선택적 `open.service`를 반환한다. `no_answer`는 빈 목록과 `reason`인 `api`, `out_of_scope`, `no_source`를 반환한다. 앱에서 이를 처리하고 감수 완료 JSON 카드가 준비되면 `argparse.BooleanOptionalAction`의 기본값을 true로 전환해 `--no-knowledge`로 끌 수 있게 한다.
 - 다음에 할 일: 작업 트리 카드 머리글과 감수 메타데이터를 JSON 계약에 맞게 확인한다. 답변의 의미 근거성 보완은 별도 평가로 진행한다.
 - 결정 필요: 기준 2의 근거 밖 설명에 대한 후속 검증 방식.
@@ -1193,7 +1200,7 @@
 - **실행한 검증** — `tools/rag_map_assistant.py rag`와 `baselines`를 순서대로 실행했다. 3변형×2모델×124행을 두 번 실행했고 744쌍 전부 원본 및 보정 후 ID·응답이 일치했다. 사고 출력과 토큰 상한 도달은 0건이었다. 서버 최대 입력 692토큰과 출력 예약 160토큰은 컨텍스트 4,096 안이었다. A 시작 GPU 사용/여유 3,762/4,263 MiB, 최대 7,208 MiB. B는 3,355/4,670 MiB, 최대 7,302 MiB. 종료 후 서버 잔존 없음.
 - **채점 결과** — `report` 단계에서 두 dev마다 기존 채점기 CLI의 `--schema v1` 또는 `--schema v2 --split validation`을 사용했다. 두 유력 후보 모두 별도 프로세스에서도 재채점해 같은 결과를 확인했다. 네 E-08 기준 방식의 의도·의도+대상 점수도 기존 기록과 일치했다. 새 후보의 최종 형식·경계 오류는 모두 0건이다. A `k5-s3`는 v1 17/22·16/22, v2 91/102·81/102, 높은 P95 479.6 ms. B `k5-s3`는 v1 16/22·13/22, v2 92/102·75/102, 높은 P95 834.2 ms. 여섯 조합 모두 D7을 충족했다.
 - **한계와 오류 분석** — 보강 키가 있는 표준 57행·변형 21행의 정답은 후보 3개와 5개에 모두 들어갔다. A 유력 후보의 오답 27행 중 키가 있는 17행은 모델 해석에서 틀렸고, 키가 없는 10행에서 검색 원인은 미판정이다. 안전 구분 오답 2건, 보류행 실행 후보 3건을 기록했다. 변형 해석은 A 10/21, B 4/21, E-08 hybrid 7/21이며 독립 변형 문장은 7개뿐이다. 사용자 권한·카탈로그 상태를 적용한 실행은 이 평가 범위 밖이다.
-- **바꾼 파일** — `tools/rag_map_assistant.py`, `tools/measure_llama_server.py`, `tools/rag_prompts/`의 변형별 3개 템플릿, [비교 보고서](data/v2/dev-reports/e11-rag-comparison.md), `docs/plans.md` E-11, `SESSION.md`. `.ai-poc/e11-dev-20261208/`에는 채점 JSONL과 수치만 보관했다. 서버 요청 로그 파일은 생성하지 않았다. 금지된 test 파일·잠금·test 보고서는 열지 않았다. 기존 코드·데이터와 동결 파일은 그대로 유지했고 커밋·푸시는 하지 않았다.
+- **바꾼 파일** — `tools/rag_map_assistant.py`, `tools/measure_llama_server.py`, `tools/rag_prompts/`의 변형별 3개 템플릿, [비교 보고서](evaluation/legacy-intent/dev-reports/e11-rag-comparison.md), `docs/plans.md` E-11, `SESSION.md`. `.ai-poc/e11-dev-20261208/`에는 채점 JSONL과 수치만 보관했다. 서버 요청 로그 파일은 생성하지 않았다. 금지된 test 파일·잠금·test 보고서는 열지 않았다. 기존 코드·데이터와 동결 파일은 그대로 유지했고 커밋·푸시는 하지 않았다.
 - **작성본 SHA-256** — 아래 해시는 검증용 기록이다. 동결은 사용자 검증 후 진행한다.
 
 | 파일 | SHA-256 |
@@ -1224,7 +1231,7 @@
 ### 2026-12-08 09:25 · Codex · E-10 Qwen·Gemma CUDA 측정
 
 - **한 일** — 승인된 Qwen3.5-4B 및 Gemma 4 E4B-it의 Q4_K_M GGUF와 공식 llama.cpp `b13056` CUDA 12.4 x64 및 해당 런타임 ZIP을 받았다. 게시 SHA-256과 받은 네 파일의 SHA-256이 모두 일치했다. 전체 전송이 멈춘 GGUF는 범위 전송으로 복구했다. 추가 패키지·모델·비전 파일은 받지 않았다.
-- **바꾼 파일** — [측정 보고서](data/v2/dev-reports/e10-model-measurement.md), `docs/plans.md` E-10, `SESSION.md`. `.ai-poc/llm-gguf/`와 `.ai-poc/llama-cpp/`에는 검증한 모델·실행 파일만 남겼다.
+- **바꾼 파일** — [측정 보고서](evaluation/legacy-intent/dev-reports/e10-model-measurement.md), `docs/plans.md` E-10, `SESSION.md`. `.ai-poc/llm-gguf/`와 `.ai-poc/llama-cpp/`에는 검증한 모델·실행 파일만 남겼다.
 - **시작 조건과 검증** — RTX 3060 Ti 8,192 MiB, 드라이버 610.88. 시작 `nvidia-smi` 5,483 MiB 사용. Windows 전용 카운터의 큰 항목은 `dwm` 2,618 MiB, Python 1,635 MiB, Chrome 1,476 MiB였다. 사용자에게 앱을 닫아 달라고 요청했고 사용자 앱은 종료하지 않았다. 측정 시작 여유는 Qwen 2,507 MiB, Gemma 3,877 MiB, Gemma 예산 0 재측정 4,173 MiB였다. `--verbose --offline` 보조 로드 로그의 CUDA 오프로드는 Qwen 33/33, Gemma 43/43이었다.
 - **실행한 측정** — `llama-server.exe`를 `127.0.0.1`, `-ngl 99 -c 4096 -np 1 --fit off`로 한 번에 하나씩 실행했다. 동일 dev 5행(`v2v-001`, `v2v-014`, `v2v-034`, `v2v-038`, `v2v-045`)과 각 행의 후보 5개를 사용했다. 제약 유무 15회씩 두 모델을 실행했고, Gemma에 `--reasoning-budget 0`을 추가해 30회를 더 측정했다. 워밍업 3건을 제외한 90건 재집계에서 스키마 유효 JSON과 원본 JSON이 모두 각 15/15였다. P95는 Qwen 자유/스키마 0.354/0.382초, Gemma 0.435/1.607초, Gemma 예산 0은 0.431/0.918초로 D7을 충족했다. 장치 전체 피크는 각각 7,678/7,578/7,173 MiB였다.
 - **발견 사항** — Gemma 기본 스키마 응답의 사고 출력은 12/15건이었다. 사고 예산 0에서 0/15였고 아랍어 행 P95는 1.662→0.926초였다. 모델별 시작 GPU 메모리·캐시 조건 차이도 보고서에 명시했다. 의도·대상은 dev 5문장의 참고 비교다.

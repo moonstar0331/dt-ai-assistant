@@ -11,7 +11,10 @@ import sys
 from time import perf_counter_ns
 import unicodedata
 
-from map_assistant_rules import (
+if not __package__:
+    import _bootstrap
+
+from tools.map_assistant_rules import (
     ACTIONS, CATALOG_ALIASES, CLAUSE_BREAKS, CONTEXT, DECLINE, EXPLANATION, INTENT_KINDS,
     KOREAN_PARTICLE, LAYER_TYPES, MATCH_TERMS, OPTIONAL_NAME_TERMS, PREVIOUS, REFERENCE,
 )

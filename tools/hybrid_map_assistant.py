@@ -8,11 +8,14 @@ from pathlib import Path
 import sys
 from time import perf_counter
 
-from analyze_map_assistant import has_target_boundary
-from rule_baseline_map_assistant import (
+if not __package__:
+    import _bootstrap
+
+from tools.analyze_map_assistant import has_target_boundary
+from tools.rule_baseline_map_assistant import (
     INTENT_KINDS, ascii_boundary, interpret, named_spans, normalize, original_span,
 )
-from score_map_assistant import MAX_TEXT_LENGTH, read_jsonl, string
+from tools.score_map_assistant import MAX_TEXT_LENGTH, read_jsonl, string
 
 
 MIN_SIMILARITY = 0.90
@@ -61,7 +64,7 @@ def closest_span(text, phrase, threshold):
 
 
 def repair_reply(text, raw, *, threshold=MIN_SIMILARITY):
-    from serve_map_assistant import parse_answer
+    from tools.serve_map_assistant import parse_answer
 
     result = parse_answer(raw)
     if result is None:
@@ -94,8 +97,8 @@ def trusted_rule(text, *, no_actions=RULE_NO_ACTIONS):
 def load_v3():
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
-    from serve_map_assistant import INFERENCE_TIMEOUT
-    from train_generative_map_assistant import generate_reply, load_inference_model, torch
+    from tools.serve_map_assistant import INFERENCE_TIMEOUT
+    from tools.train_generative_map_assistant import generate_reply, load_inference_model, torch
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model, tokenizer, prompt = load_inference_model(device, CHECKPOINT)

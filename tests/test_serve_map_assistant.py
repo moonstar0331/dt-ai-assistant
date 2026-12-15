@@ -14,10 +14,10 @@ from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import ProxyHandler, build_opener
 
-import serve_map_assistant
+from app import main as serve_map_assistant
 
-from serve_map_assistant import ApiError, create_server, session_verifier
-from park_statistics import ParkStatistics, allowed_cities
+from app.api.routes import ApiError, create_server, session_verifier
+from app.tools.park_statistics import ParkStatistics, allowed_cities
 
 
 VALID_REPLY = '{"intent":"SHOW_LAYER","target":{"kind":"named","text":"메디나 빌딩"}}'
@@ -33,8 +33,8 @@ class ServerEngineTest(unittest.TestCase):
                 patch.dict(serve_map_assistant.os.environ, server_vars), \
                 patch.object(serve_map_assistant, "read_server_env", return_value={}), \
                 patch.object(serve_map_assistant, "create_server") as server, \
-                patch("knowledge_answer.create_knowledge_index") as index, \
-                patch("measure_llama_server.LlamaServer") as llama:
+                patch("app.agent.knowledge_answer.create_knowledge_index") as index, \
+                patch("app.llm.llama_server.LlamaServer") as llama:
             index.return_value.search.return_value = []
             serve_map_assistant.main()
             server.assert_called_once()
@@ -108,7 +108,7 @@ class ServerEngineTest(unittest.TestCase):
 
 class OfflineEvaluatorCompatibilityTest(unittest.TestCase):
     def test_legacy_parser_and_boundary_imports(self):
-        from serve_map_assistant import has_target_boundary, parse_answer
+        from tools.serve_map_assistant import has_target_boundary, parse_answer
 
         self.assertEqual(parse_answer(VALID_REPLY), json.loads(VALID_REPLY))
         self.assertTrue(has_target_boundary(TEXT, "메디나 빌딩"))
@@ -116,14 +116,14 @@ class OfflineEvaluatorCompatibilityTest(unittest.TestCase):
         self.assertIsNone(parse_answer('{"intent":"HIDE_LAYER",' + VALID_REPLY[1:]))
 
     def test_trusted_rule_skips_the_model(self):
-        from hybrid_map_assistant import predict
+        from tools.hybrid_map_assistant import predict
 
         model = Mock()
         self.assertEqual(json.loads(predict(TEXT, "hybrid", model)), json.loads(VALID_REPLY))
         model.assert_not_called()
 
     def test_model_reply_is_repaired(self):
-        from hybrid_map_assistant import predict
+        from tools.hybrid_map_assistant import predict
 
         text = "Show Cedar Valley."
         model = Mock(return_value='{"intent":"SHOW_LAYER","target":{"kind":"named","text":"cedar valley"}}')
@@ -245,8 +245,8 @@ class ModelApiTest(unittest.TestCase):
         self.assertEqual(self.post(port, {"text": TEXT}, token="user"), (200, VALID_PLAN))
 
     def test_live_snapshot_is_shared_by_recommendations_and_inspection(self):
-        from live_schema import LiveSchema
-        from postgres_schema import PostgresUnavailable
+        from app.infrastructure.live_schema import LiveSchema
+        from app.infrastructure.postgres_schema import PostgresUnavailable
 
         scope = {"domains": [{"id": "permits", "title": {"ko": "인허가", "en": "Permits", "ar": "تراخيص"},
                               "tables": ["planning.permits"]}]}
@@ -435,8 +435,8 @@ class ModelApiTest(unittest.TestCase):
         self.assertEqual(self.post(port, {"text": TEXT})[0], 200)
 
     def setup_planner(self):
-        from map_planner import Planner
-        from registry import Registry
+        from app.agent.map_planner import Planner
+        from app.tools.registry import Registry
 
         features = list(Registry.load().features)
         for tool, fields in (
@@ -469,7 +469,7 @@ class ModelApiTest(unittest.TestCase):
         return reply
 
     def setup_real_catalog_planner(self, ranked_keys):
-        from map_planner import Planner
+        from app.agent.map_planner import Planner
 
         fixture = Path(__file__).with_name("fixtures") / "real_catalog_20261209.json"
         body = json.loads(fixture.read_text(encoding="utf-8"))
@@ -629,7 +629,7 @@ class ModelApiTest(unittest.TestCase):
         self.assertEqual(tool["properties"]["args"]["properties"]["service"]["enum"], [sunlight])
 
     def test_open_service_key_type_and_length_are_validated(self):
-        from map_planner import PlanError, parse_body
+        from app.agent.map_planner import PlanError, parse_body
 
         _, _, _, body = self.setup_planner()
         for key in ("service", None):
@@ -641,7 +641,7 @@ class ModelApiTest(unittest.TestCase):
                 parse_body({**body, "state": {**body["state"], "openServiceKey": key}})
 
     def test_service_close_commands_and_usage_questions_keep_their_knowledge_routes(self):
-        from knowledge_answer import route
+        from app.agent.knowledge_answer import route
 
         for text in ("일조 분석 꺼줘", "일조 분석 닫아줘", "일조 분석 종료해줘",
                      "Close the sunlight analysis", "أغلق تحليل ضوء الشمس"):
@@ -878,7 +878,7 @@ class ModelApiTest(unittest.TestCase):
         self.assertEqual([call.args[0] for call in encoder.scores.call_args_list], [canonical, canonical])
 
     def test_terrain_preview_uses_the_live_menu_key_and_active_panel(self):
-        from map_planner import Planner
+        from app.agent.map_planner import Planner
 
         llama = Mock()
         planner = Planner(llama, examples=[])
@@ -920,7 +920,7 @@ class ModelApiTest(unittest.TestCase):
         self.assertEqual(self.post(port, body, path="/plan"), (502, {"error": "invalid_reply"}))
 
     def test_sunlight_plan_uses_live_menu_and_valid_settings(self):
-        from map_planner import Planner
+        from app.agent.map_planner import Planner
 
         llama = Mock()
         planner = Planner(llama, examples=[])
@@ -966,7 +966,7 @@ class ModelApiTest(unittest.TestCase):
         self.assertEqual(self.post(port, body, path="/plan"), (400, {"error": "invalid_input"}))
 
     def test_visibility_plan_checks_each_menu_and_argument(self):
-        from map_planner import Planner
+        from app.agent.map_planner import Planner
 
         llama = Mock()
         planner = Planner(llama, examples=[])
@@ -1057,7 +1057,7 @@ class ModelApiTest(unittest.TestCase):
                 }))
 
     def test_analysis_value_labels_accept_korean_particles_without_unit_overlap(self):
-        from map_planner import requested_analysis_values
+        from app.agent.map_planner import requested_analysis_values
 
         grid = "sunlight.setGrid"
         terrain = "terrain.setBaseHeight"

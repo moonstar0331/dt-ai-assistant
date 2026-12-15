@@ -10,12 +10,14 @@ from statistics import median
 from string import Template
 from time import perf_counter
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import planner_experiment as pe  # noqa: E402
-from measure_llama_server import CONTEXT, OUTPUT_TOKENS, GPUSampler, LlamaServer  # noqa: E402
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools import planner_experiment as pe  # noqa: E402
+from tools.evaluation_paths import LEGACY_INTENT, MAP_PLANNER  # noqa: E402
+from app.llm.llama_server import CONTEXT, OUTPUT_TOKENS, GPUSampler, LlamaServer  # noqa: E402
 
 ROOT = pe.ROOT
-V2_DEV = ROOT / "data" / "v2" / "validation-v2.jsonl"
+V2_DEV = LEGACY_INTENT / "validation-v2.jsonl"
 EXAMPLES = pe.PROMPTS / "examples_phrase.json"
 HYBRID_V2 = ROOT / ".ai-poc" / "e11-dev-20261208" / "e08-hybrid-v2.jsonl"
 # registered before the run: (number of examples, extra rule text)
@@ -63,7 +65,7 @@ def build_messages(text, state, variant, examples):
 
 
 def check():
-    from validate_p4_set import trigrams
+    from tools.validate_p4_set import trigrams
     examples = json.loads(EXAMPLES.read_text(encoding="utf-8"))
     worst = {}
     for name, path in (("dev", pe.DEV), ("test", pe.TEST), ("v2dev", V2_DEV)):
@@ -295,7 +297,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("check", "run", "report", "keys-v2"))
     parser.add_argument("--output-dir", type=Path)
-    parser.add_argument("--report", type=Path, default=ROOT / "data" / "v4" / "dev-reports" / "e22a-phrase-planner.md")
+    parser.add_argument("--report", type=Path, default=MAP_PLANNER / "dev-reports" / "e22a-phrase-planner.md")
     args = parser.parse_args()
     if args.stage == "check":
         check()

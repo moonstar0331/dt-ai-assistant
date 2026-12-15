@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from knowledge_retrieval import CardParseError, KnowledgeIndex
+from app.retrieval.knowledge_retrieval import CardParseError, KnowledgeIndex
 
 
 class FakeEncoder:

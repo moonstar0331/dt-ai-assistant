@@ -15,22 +15,24 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 from time import perf_counter
 
-if __name__ == "__main__":
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from build_knowledge_cards import ROOT, SECTIONS
-from evaluation.knowledge_retrieval_eval import DEV, DEV_SHA256, questions_from, snapshot_hash
-from knowledge_answer import (CARD_CHARS, E5_FLOOR, SECTION_BUDGETS, create_knowledge_index,
+from app.retrieval.card_format import ROOT, SECTIONS
+from tools.evaluation.knowledge_retrieval_eval import DEV, DEV_SHA256, questions_from, snapshot_hash
+from tools.evaluation_paths import KNOWLEDGE_ANSWERS
+from app.agent.knowledge_answer import (CARD_CHARS, E5_FLOOR, SECTION_BUDGETS, create_knowledge_index,
                               internal_identifier, language, messages_for, sensitive, source_card)
-from knowledge_retrieval import CARDS, card_payloads, parse_card
-from map_planner import MAX_TEXT, Planner
-from measure_llama_server import LlamaServer, OUTPUT_TOKENS
-from serve_map_assistant import INFERENCE_TIMEOUT, create_plan, create_server
+from app.retrieval.knowledge_retrieval import CARDS, card_payloads, parse_card
+from app.agent.map_planner import MAX_TEXT, Planner
+from app.llm.llama_server import LlamaServer, OUTPUT_TOKENS
+from app.agent.workflow import create_plan
+from app.api.routes import INFERENCE_TIMEOUT, create_server
 
-REGRESSION = ROOT / "data/knowledge/plan-regression.jsonl"
+REGRESSION = KNOWLEDGE_ANSWERS / "plan-regression.jsonl"
 REGRESSION_SHA256 = "c6bd7daf33c4ccdadc0df8d6be4e0139b04ed30ceb8d1a926819319e665dc669"
-FIXTURE = ROOT / "tools/fixtures/real_catalog_20261209.json"
-REPORT = ROOT / "data/knowledge/dev-reports/e25-3-answers.md"
+FIXTURE = ROOT / "tests/fixtures/real_catalog_20261209.json"
+REPORT = KNOWLEDGE_ANSWERS / "dev-reports" / "e25-3-answers.md"
 FOLLOW_UP_REPORT = REPORT.with_name("e25-3b-answers.md")
 PROMPT_LIMIT = 2800
 PREVIOUS_SECTIONS = (180, 120, 180, 780, 170, 160)

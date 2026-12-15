@@ -24,14 +24,14 @@ SESSION.md "작업 로그"에 항목을 **맨 위에** 추가한다. 형식은 �
 - **기존 데이터·체크포인트를 덮어쓰지 않는다.** 새 파일이나 새 폴더에 저장한다.
 - 아래는 **결정 대기 사항**이라 먼저 선택지와 장단점을 SESSION.md에 적고 멈춘다: 새 서비스·배포 구조, 의존성 추가, 외부 API 계약 변경, 모델 교체, 데이터 모델 변경.
 - 요청 범위 밖 코드는 고치지 않는다. 눈에 띄는 문제는 SESSION.md "발견 사항"에 적기만 한다.
-- 단위 테스트 파일을 먼저 새로 만들지 않는다(승인 후). 기존 `tools/test_serve_map_assistant.py`는 실행해도 된다.
+- 단위 테스트 파일을 먼저 새로 만들지 않는다(승인 후). 기존 `tests/test_serve_map_assistant.py`는 실행해도 된다.
 - 프로젝트 루트 `CLAUDE.md`는 수정하지 않는다.
 
 ## 실행 환경
 - Python: `.ai-poc\llm-venv\Scripts\python.exe` (프로젝트 루트 기준. 모델·가상환경은 프로젝트 안 `.ai-poc`에 있고 `.gitignore`로 원격에서 제외된다. 커밋하지 않는다. 가상환경은 `python -m pip`로 쓴다)
 - 지도 서버 실행 모델은 `.ai-poc/llm-gguf/Qwen3.5-4B-Q4_K_M.gguf`이고 지도 앱은 `/plan`을 호출한다. 서버 실행과 필요한 llama.cpp 파일은 README를 따른다.
 - 초기 v3 평가 재현에는 `.ai-poc/pretrained/qwen3-0.6b`와 `.ai-poc/checkpoints/t05-llm-v3`를 사용한다. 체크포인트의 `adapter_config.json`에 옛 경로가 남아 있지만 평가 코드는 `--base`를 직접 지정한다. 체크포인트 파일은 수정하지 않는다.
-- 서버 테스트(프로젝트 루트에서): `& $py -m unittest discover -s tools -p "test_*.py"` (`$py = ".\.ai-poc\llm-venv\Scripts\python.exe"`). 전체 실행 명령은 [README.md](README.md#실행-명령-powershell)
+- 서버 테스트(프로젝트 루트에서): `& $py -m unittest discover -s tests -p "test_*.py"` (`$py = ".\.ai-poc\llm-venv\Scripts\python.exe"`). 전체 실행 명령은 [README.md](README.md#실행-명령-powershell)
 - 학습 CLI: `tools/train_generative_map_assistant.py` 의 `example` / `train` / `predict` / `compare` (`--help` 참고)
 - 프론트: `KSA-MFA/ksa-platform-front-map`에서 `VITE_USE_LOCAL_SDK=true pnpm dev`, 변경 후 `pnpm lint`, `pnpm build`
 

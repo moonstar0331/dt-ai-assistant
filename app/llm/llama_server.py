@@ -13,7 +13,7 @@ import threading
 from time import perf_counter, sleep
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SERVER = ROOT / ".ai-poc/llama-cpp/b13056-cuda-12.4-x64/llama-server.exe"
 MODELS = {
     "A": ROOT / ".ai-poc/llm-gguf/Qwen3.5-4B-Q4_K_M.gguf",

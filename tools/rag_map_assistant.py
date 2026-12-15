@@ -16,17 +16,21 @@ from time import perf_counter
 import unicodedata
 from unittest.mock import patch
 
-import catalog_retrieval as retrieval
-import hybrid_map_assistant as hybrid
-from map_assistant_data import INTENTS, V1_DATA, is_action_candidate, target_key
-from measure_llama_server import CONTEXT, OUTPUT_TOKENS, GPUSampler, LlamaServer, ROOT, gpu_memory
-import score_map_assistant as scorer
+if not __package__:
+    import _bootstrap
+
+from tools import catalog_retrieval as retrieval
+from tools import hybrid_map_assistant as hybrid
+from tools.evaluation_paths import LEGACY_INTENT
+from tools.map_assistant_data import INTENTS, V1_DATA, is_action_candidate, target_key
+from app.llm.llama_server import CONTEXT, OUTPUT_TOKENS, GPUSampler, LlamaServer, ROOT, gpu_memory
+from tools import score_map_assistant as scorer
 
 
-DEV = {"v1": V1_DATA / "validation.jsonl", "v2": ROOT / "data/v2/validation-v2.jsonl"}
+DEV = {"v1": V1_DATA / "validation.jsonl", "v2": LEGACY_INTENT / "validation-v2.jsonl"}
 TRAIN = V1_DATA / "train-t05-generative-v3.jsonl"
 PROMPTS = Path(__file__).resolve().with_name("rag_prompts")
-REPORT = ROOT / "data/v2/dev-reports/e11-rag-comparison.md"
+REPORT = LEGACY_INTENT / "dev-reports/e11-rag-comparison.md"
 VARIANTS = {
     "k3-s0": (3, 0, "후보 3개·예시 0개의 짧은 기준"),
     "k5-s0": (5, 0, "후보를 5개로 늘려 검색 누락과 잡음 영향을 분리"),
@@ -164,7 +168,7 @@ def elapsed(start):
 
 
 def evaluate_rag(directory, datasets, models):
-    from serve_map_assistant import has_target_boundary, parse_answer
+    from tools.serve_map_assistant import has_target_boundary, parse_answer
 
     messages = prepare(datasets, directory)
     for model in models:
@@ -336,7 +340,7 @@ def select(reports):
 
 
 def failure_analysis(label, reports, datasets, annotated, rankings, directory):
-    from serve_map_assistant import parse_answer
+    from tools.serve_map_assistant import parse_answer
 
     k = VARIANTS[label.partition("-")[2]][0]
     tally = Counter()

@@ -1,0 +1,11 @@
+# 지도 AI Assistant 평가 자료
+
+지도 AI Assistant의 답변과 실행 계획을 검증하는 입력, 기대 결과, 실행 기록을 모아 둔다. 서버가 답변을 만들 때 읽는 자료는 [knowledge/](../knowledge/README.md)에 있다.
+
+| 목적 | 현재 위치 | 이전 위치 |
+| --- | --- | --- |
+| 사용법 질문의 검색·답변과 지도 명령 회귀 확인 | [knowledge-answers/](knowledge-answers/)의 `dev-questions.jsonl`, `plan-regression.jsonl`, `dev-reports/` | `data/knowledge/` |
+| 단일·복합 지도 명령과 되묻기 검증 | [map-planner/](map-planner/)의 P4 개발·최종 평가셋과 실행 기록 | `data/v4/` |
+| 이전 의도 분류와 hybrid 기준선 재현 | [legacy-intent/](legacy-intent/)의 v2 평가셋, 가상 카탈로그와 과거 결과 | `data/v2/` |
+
+잠긴 평가셋의 해시와 이미 작성된 실행 기록은 이동 전 값으로 보존한다. 이전 실행 기록의 경로는 표에서 새 위치를 찾을 수 있다. 기능을 개발하는 동안에는 개발·회귀 입력을 사용한다. 검사 명령은 [도구 안내](../tools/README.md#개발-중-먼저-실행할-검사)에 있다.

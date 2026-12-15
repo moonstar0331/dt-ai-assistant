@@ -5,13 +5,13 @@ from pathlib import Path
 from typing import NamedTuple
 import re
 
-from build_knowledge_cards import CARD_ID
-from schema_catalog import read_table
-from schema_definitions import domain_definition, table_definition
-from schema_retrieval import SchemaIndex
-from semantic_layer import SemanticLayer, localized
+from app.retrieval.card_format import CARD_ID
+from app.infrastructure.schema_catalog import read_table
+from app.retrieval.schema_definitions import domain_definition, table_definition
+from app.retrieval.schema_retrieval import SchemaIndex
+from app.retrieval.semantic_layer import SemanticLayer, localized
 
-KNOWLEDGE = Path(__file__).resolve().parents[1] / "knowledge"
+KNOWLEDGE = Path(__file__).resolve().parents[2] / "knowledge"
 # The answer path still serves one domain; E-32.4 generalizes it.
 ANSWER_DOMAIN = "asset-park"
 METADATA = re.compile(

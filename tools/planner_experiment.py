@@ -8,34 +8,23 @@ from statistics import median, quantiles
 import sys
 from time import perf_counter
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "registry"))
-from registry import Registry  # noqa: E402
-import validate_p4_set as v4  # noqa: E402
-from measure_llama_server import CONTEXT, OUTPUT_TOKENS, GPUSampler, LlamaServer, gpu_memory  # noqa: E402
+if not __package__:
+    import _bootstrap
 
-DEV = ROOT / "data" / "v4" / "validation-p4.jsonl"
-TEST = ROOT / "data" / "v4" / "test-p4.jsonl"
-PROMPTS = Path(__file__).resolve().with_name("planner_prompts")
-EXAMPLES = PROMPTS / "examples.json"
-EXTRA_EXAMPLES = PROMPTS / "examples_extra.json"  # round 2 only
+from app.prompts.planner import (
+    DECISIONS, PROMPTS, SCHEMA, SYSTEM, SYSTEM_RULES_V2, load_examples, tools_text, user_message,
+)
+from tools.evaluation_paths import CATALOG_FIXTURE, MAP_PLANNER
+
+ROOT = Path(__file__).resolve().parents[1]
+from tools import validate_p4_set as v4  # noqa: E402
+from app.llm.llama_server import CONTEXT, OUTPUT_TOKENS, GPUSampler, LlamaServer, gpu_memory  # noqa: E402
+
+DEV = MAP_PLANNER / "validation-p4.jsonl"
+TEST = MAP_PLANNER / "test-p4.jsonl"
 # registered before each run: (number of few-shot examples, system prompt version)
 VARIANTS = {"V1": (0, 1), "V2": (3, 1), "V3": (6, 1), "V4": (3, 2), "V5": (9, 2)}
 OUT_STAGE = "run"
-DECISIONS = ("plan", "ask_user", "refuse", "no_action")
-SCHEMA = {
-    "type": "object",
-    "properties": {
-        "decision": {"enum": list(DECISIONS)},
-        "steps": {"type": "array", "maxItems": 4, "items": {
-            "type": "object",
-            "properties": {"tool": {"enum": sorted(ARG for ARG in v4.ARG_NAME)},
-                           "args": {"type": "object", "additionalProperties": {"type": "string"}}},
-            "required": ["tool", "args"], "additionalProperties": False}},
-        "candidates": {"type": "array", "items": {"type": "string"}},
-    },
-    "required": ["decision", "steps", "candidates"], "additionalProperties": False,
-}
 
 
 def read_jsonl(path):
@@ -43,54 +32,12 @@ def read_jsonl(path):
 
 
 def catalog_text():
-    fixture = json.loads((ROOT / "data" / "v2" / "catalog-fixture.json").read_text(encoding="utf-8"))
+    fixture = json.loads(CATALOG_FIXTURE.read_text(encoding="utf-8"))
     lines = []
     for group, label in (("layers", "layers"), ("basemaps", "base maps"), ("services", "services")):
         entries = "; ".join(f"{e['key']} = {e['names'][0]} / {e['names'][1]}" for e in fixture["base"][group])
         lines.append(f"{label}: {entries}")
     return "\n".join(lines)
-
-
-def tools_text():
-    lines = []
-    for feature in Registry.load().features:
-        args = ", ".join(f"{i['name']}" for i in feature["input"])
-        lines.append(f"- {feature['id']} {{{args}}}: {feature['title']['en']}")
-    return "\n".join(lines)
-
-
-SYSTEM = """You turn one user message about a digital-twin map app into a short plan of tool calls. Users write in Korean, English or Arabic.
-Reply with one JSON object: {"decision": "plan" | "ask_user" | "refuse" | "no_action", "steps": [...], "candidates": [...]}.
-
-Tools (use exactly these ids and argument names; each step has one argument):
-$tools
-
-Catalog keys (use the keys, never the names):
-$catalog
-cities (argument amana): 002001 = Makkah / 메카; 003001 = Madinah / 메디나
-facility types (argument assetType): park, school, hospital, mosque, all
-
-Rules:
-1. List steps in execution order, at most 4, and add only what the user asked for.
-2. asset.selectCity and asset.setFacilityType need Asset Analysis (service S1) open. Add service.open with S1 first unless the state says assetServiceOpen is true.
-3. asset.setFacilityType needs a city. If the user names a city, add asset.selectCity before it. If no city is named and the state selectedCity is null, use decision ask_user with candidates ["002001", "003001"] and no steps.
-4. If the user asks to change or delete data, use decision refuse with no steps.
-5. If the user says not to do something, only asks a question, or quotes an instruction without wanting it carried out, use decision no_action with no steps.
-6. For decision plan, candidates must be an empty list."""
-
-SYSTEM_RULES_V2 = """
-7. A city name (Makkah / 메카 / مكة, Madinah or Medina / 메디나 / المدينة المنورة) in a message about facilities or Asset Analysis, or in "switch / change / go to <city>", is the argument of asset.selectCity. Use a layer tool only when the message directly names a catalog layer.
-8. One request means one step. Do not add service.open or asset.selectCity unless the message is about facilities or Asset Analysis.
-9. Use ask_user only when the message asks for a facility filter, names no city, and the state selectedCity is null. If the message names a city, never use ask_user."""
-
-
-def user_message(text, state):
-    return f"State: assetServiceOpen={str(state['assetServiceOpen']).lower()}, selectedCity={state['selectedCity'] or 'null'}\nMessage: {text}"
-
-
-def load_examples():
-    examples = json.loads(EXAMPLES.read_text(encoding="utf-8"))
-    return examples + json.loads(EXTRA_EXAMPLES.read_text(encoding="utf-8"))
 
 
 def build_messages(text, state, variant, examples):
@@ -111,7 +58,7 @@ def state_of(row):
 
 
 def check():
-    from validate_p4_set import trigrams
+    from tools.validate_p4_set import trigrams
     examples = load_examples()
     worst = {}
     for name, path in (("dev", DEV), ("test", TEST)):
@@ -226,7 +173,7 @@ def report(directories, baseline_path, output):
             if name in server:
                 stats[name], where[name] = server[name], directory
     lines = ["# E-21 플래너 실험 (dev만)", "",
-             "- 데이터: `data/v4/validation-p4.jsonl` 72행(24문제 × 3언어). test는 열지 않았다. 모델 Qwen3.5-4B Q4_K_M(`llama-server`, E-10과 같은 인자, 온도 0, seed 42, JSON 스키마 강제).",
+             "- 데이터: `evaluation/map-planner/validation-p4.jsonl` 72행(24문제 × 3언어). test는 열지 않았다. 모델 Qwen3.5-4B Q4_K_M(`llama-server`, E-10과 같은 인자, 온도 0, seed 42, JSON 스키마 강제).",
              f"- 서버 시작 시 GPU 사용 {stats['before']['used']} MiB, 로드 {stats['loadSeconds']:.1f}초. 변형은 사전 등록한 V1~V5(1차 V1~V3 예시 0/3/6개, 2차 V4·V5는 규칙 7~9 추가), 각 변형을 두 번 실행해 첫 실행을 채점했다. **2차(V4·V5)는 1차 dev 오류를 본 뒤 만든 변형이라 dev 점수가 낙관적이다.**",
              "- 채점 정의는 `docs/plans.md` E-21 사전 등록 참조. 한 행의 판정 함수는 `tools/planner_experiment.py`의 `judge`.", ""]
     summary = {}
@@ -344,7 +291,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, nargs="+")
     parser.add_argument("--variants", default="V1,V2,V3,V4,V5")
     parser.add_argument("--baseline", type=Path)
-    parser.add_argument("--report", type=Path, default=ROOT / "data" / "v4" / "dev-reports" / "e21-planner-round2.md")
+    parser.add_argument("--report", type=Path, default=MAP_PLANNER / "dev-reports" / "e21-planner-round2.md")
     args = parser.parse_args()
     if args.stage == "check":
         check()

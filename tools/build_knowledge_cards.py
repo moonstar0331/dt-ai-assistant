@@ -8,25 +8,18 @@ import re
 import sys
 from tempfile import NamedTemporaryFile
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "registry"))
-from registry import Registry, valid_date  # noqa: E402
+if not __package__:
+    import _bootstrap
 
-CARDS = ROOT / "knowledge/cards"
+from app.retrieval.card_format import CARD_ID, CARDS, END, ROOT, SECTIONS, START, unique_object
+from app.tools.registry import Registry, valid_date  # noqa: E402
+
 REVIEW = ROOT / "knowledge/REVIEW.md"
 REGISTRY = ROOT / "registry/features.json"
 WORKSPACE = ROOT.parent
 FIELDS = {"id", "kind", "title", "service", "related_tools", "reviewed", "reviewed_by", "reviewed_at", "sources"}
-CARD_ID = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
 SECTION = re.compile(r"#{1,6} ")
 TODO = "TODO(감수):"
-START = "<!-- generated:start facts -->"
-END = "<!-- generated:end facts -->"
-SECTIONS = {
-    "ko": ("한국어", "무엇을 알려 주나", "언제 쓰나", "사용 순서", "입력과 제한", "결과 읽기", "한계", "이렇게 물어볼 수 있다"),
-    "en": ("English", "What it shows", "When to use it", "How to use it", "Inputs and limits",
-           "Reading the result", "Limitations", "Questions you can ask"),
-}
 # 사람이 쓴 본문 상한(자). 임시값 600/800을 실제 프롬프트 토큰 여유(카드 3장 최대 1,257토큰, 목표 2,800 이하)에 맞춰 올렸다.
 LIMITS = {"ko": 700, "en": 1200}
 CONDITIONS = {
@@ -74,13 +67,6 @@ class Card:
     questions: tuple[str, ...]
     original: bytes
     rendered: bytes
-
-
-def unique_object(pairs):
-    result = dict(pairs)
-    if len(result) != len(pairs):
-        raise ValueError("머리글에 중복된 키가 있습니다.")
-    return result
 
 
 def single_line(value):

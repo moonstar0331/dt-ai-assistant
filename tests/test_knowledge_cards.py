@@ -6,7 +6,7 @@ import re
 from tempfile import TemporaryDirectory
 import unittest
 
-import build_knowledge_cards as cards
+from tools import build_knowledge_cards as cards
 
 
 class KnowledgeCardsTest(unittest.TestCase):

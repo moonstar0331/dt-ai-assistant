@@ -10,12 +10,16 @@ from statistics import median
 from string import Template
 from time import perf_counter
 
-import catalog_retrieval as cr
-import planner_experiment as pe
-from measure_llama_server import CONTEXT, OUTPUT_TOKENS, GPUSampler, LlamaServer
+if not __package__:
+    import _bootstrap
+
+from tools import catalog_retrieval as cr
+from tools import planner_experiment as pe
+from tools.evaluation_paths import CATALOG_FIXTURE, LEGACY_INTENT, MAP_PLANNER
+from app.llm.llama_server import CONTEXT, OUTPUT_TOKENS, GPUSampler, LlamaServer
 
 ROOT = pe.ROOT
-V2_DEV = ROOT / "data" / "v2" / "validation-v2.jsonl"
+V2_DEV = LEGACY_INTENT / "validation-v2.jsonl"
 GOLD_V2 = ROOT / ".ai-poc" / "e22a-dev-20261209" / "resolved" / "gold-v2.jsonl"  # expected keys from the E-22a resolver run
 VARIANTS = {"K1": 8, "K2": 5}  # registered before the run: layer candidates per request
 SHOTS = 9
@@ -29,7 +33,7 @@ def sanitize(name):
 
 
 def fixture():
-    return json.loads((ROOT / "data" / "v2" / "catalog-fixture.json").read_text(encoding="utf-8"))
+    return json.loads(CATALOG_FIXTURE.read_text(encoding="utf-8"))
 
 
 def pools():
@@ -262,7 +266,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("run", "report"))
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--report", type=Path, default=ROOT / "data" / "v4" / "dev-reports" / "e22a-catalog-planner.md")
+    parser.add_argument("--report", type=Path, default=MAP_PLANNER / "dev-reports" / "e22a-catalog-planner.md")
     args = parser.parse_args()
     if args.stage == "run":
         run(args.output_dir)
