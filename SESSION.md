@@ -65,6 +65,13 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-15 14:41 · Codex · E-37 후속 · Cortex 순서로 README 재구성
+- 한 일: Cortex README의 주요 절 순서를 적용하고, 현재 지도 Assistant의 Windows 실행 방법, 아키텍처, 동작 원리, API, DB, 환경 설정과 운영 정보를 한국어로 정리했다.
+- 바꾼 파일: `README.md`, `docs/plans.md`, `SESSION.md`.
+- 검증(실행한 것만): 로컬 링크 35개와 기존 유입 앵커 6개를 확인했다. 소스에서 API 4개와 환경 변수 13개를 대조했다. `python -m app.main --help`와 `git diff --check`가 통과했다.
+- 다음에 할 일: 없음.
+- 결정 필요: 없음.
+
 ### 2026-12-15 14:35 · Codex · E-37 후속 · 실행 코드와 평가 폴더 재배치
 - 한 일: `app/`을 HTTP API, 에이전트, LLM, 검색, 데이터 연결, 도구와 프롬프트로 나눴다. 서버가 쓰는 검색과 프롬프트를 실험 CLI에서 분리했다. 테스트를 `tests/`에 모았고 지식·P4·이전 의도 평가 자료 76개를 `evaluation/`의 세 폴더로 옮겼다. 서버 실행 경로와 평가 잠금 해시를 보존했다.
 - 바꾼 파일: `app/`, `tools/`, `tests/`, `registry/` 코드 위치, `evaluation/`, 데이터 매니페스트의 경로, `README.md`, `AGENTS.md`, 도구·평가 안내, 관련 HTML 및 작업 문서.
