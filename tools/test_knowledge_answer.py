@@ -11,7 +11,7 @@ from unittest.mock import Mock, patch
 from build_knowledge_cards import CARDS, END, SECTIONS, START
 from knowledge_answer import (E5_FLOOR, CardBudgetError, KnowledgeAnswer, Source, create_knowledge_index,
                               messages_for, route, source_card, validate_completion)
-from knowledge_answer_eval import DEV, FIXTURE, REGRESSION, ROUTES, body_for, loopback, post
+from evaluation.knowledge_answer_eval import DEV, FIXTURE, REGRESSION, ROUTES, body_for, loopback, post
 from map_planner import Planner
 from knowledge_retrieval import card_payloads
 from schema_catalog import PLATFORM_DDL, collect_table, read_table

@@ -24,8 +24,9 @@ KSA 디지털 트윈 지도에서 사용법을 물어보고 자연어로 기능�
 | 명령의 대상 검색, 실행 계획, 인자 검증 확인 | [tools/map_planner.py](tools/map_planner.py), [도구 레지스트리](registry/features.json), [레지스트리 스키마](registry/SCHEMA.md) |
 | 사용법이나 분석 설명 수정 | [knowledge/cards](knowledge/cards/), [카드 작성 안내](knowledge/README.md), [질문 분기·답변 코드](tools/knowledge_answer.py), [카드 검색 코드](tools/knowledge_retrieval.py) |
 | 공원 데이터 항목이나 집계 설명 수정 | [공원 도메인 정의(항목·조인·집계)](knowledge/semantics/domains/asset-park.json), [범위 허용 목록](knowledge/schema/scope.json), [검증 코드](tools/semantic_layer.py), [검색 코드](tools/schema_knowledge.py) |
+| DDL 코멘트에서 도메인 초안 작성 | [초안 생성기](tools/authoring/semantic_draft.py), [번역 사전](tools/authoring/translations/) |
 | 레이어·메뉴 목록과 지도 실행기 확인 | [지도 앱의 AssistantChat](../KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/) |
-| 개발용 질문, 회귀 입력, 이전 평가 찾기 | [데이터 안내](data/README.md), [도구 안내](tools/README.md) |
+| 개발용 질문, 회귀 입력, 이전 평가 찾기 | [데이터 안내](data/README.md), [지식 평가 스크립트](tools/evaluation/), [도구 안내](tools/README.md) |
 | 현재 작업 순서와 이전 결정 확인 | [작업 기록](SESSION.md), [작업 계획](docs/plans.md). 완료된 전환·기능 조사 문서는 `docs/history/`에서 찾는다. |
 
 `.ai-poc/`에는 가상환경, 로컬 모델과 실행 파일이 있다. 이 폴더와 `docs/`는 현재 Git 제외 대상이다. 새로 복제한 저장소에서도 이 README와 데이터·도구 안내를 읽을 수 있다.
@@ -111,7 +112,7 @@ $assetStats = "http://localhost:8000/dtcloud-partner/asset/api/asset/statistics"
 
 #### AI Assistant 추천 질문과 관리 화면
 
-- 공원·시설의 지도 위치나 분포를 확인하려는 질문에는 자산 분석, 건물 주변 일조를 확인하려는 질문에는 일조 분석을 추천한다. 활성 스키마에서 도메인이 확인되고 현재 권한 목록에서 후보가 하나일 때 답변에 **열기** 버튼을 표시한다. 사용자가 누르면 앱이 메뉴 권한을 다시 확인하고 서비스 화면을 연다.
+- 공원·시설의 지도 위치나 분포를 확인하려는 질문에는 자산 분석, 건물 주변 일조를 확인하려는 질문에는 일조 분석을 추천한다. 활성 스키마에서 도메인이 확인되고 현재 권한 목록에서 후보가 하나일 때 답변에 **열기** 버튼을 표시한다. 빈 입력창에 초점이 있으면 새 버튼으로 이동한다. Enter 또는 Space로 열고 Esc로 입력창에 돌아갈 수 있다. 앱은 열기 직전에 메뉴 권한을 다시 확인한다.
 
 - 첫 대화 화면에서 거리 측정과 지도 이미지 저장 질문을 선택할 수 있다. 현재 로그인으로 자산 분석 메뉴를 사용할 수 있으면 공원 필터 질문도 표시한다. 질문을 누르면 입력창에 채워지며, 수정하거나 전송할 수 있다.
 - 승인된 관리자 계정으로 로컬 지도 앱을 열고 **AI Assistant → 관리**로 이동한다. 추천 문구, 개발 DDL과 대조한 공원 ERD, 집계 정의, 기존 자산 통계 매퍼 SQL을 확인할 수 있다. 관리 정보는 로컬 Python 서버의 `/inspect`에서 관리자 세션을 확인한 후 제공한다.

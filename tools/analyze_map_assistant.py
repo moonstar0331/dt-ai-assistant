@@ -7,12 +7,11 @@ from pathlib import Path
 import re
 
 from map_assistant_data import (
-    INTENTS, LAYER_INTENTS, POC_DIRECTORY, TEST_LAYER_NAMES, evaluate, folded,
+    INTENTS, LAYER_INTENTS, POC_DIRECTORY, TEST_LAYER_NAMES, V1_DATA, evaluate, folded,
     jsonl, read_rows, report_json, target_key,
 )
 
 
-DATA_DIRECTORY = POC_DIRECTORY / "data"
 THRESHOLDS = (0.0, 0.50, 0.65, 0.75, 0.80, 0.85, 0.90, 0.92, 0.95, 0.97, 0.98, 0.99, 1.0)
 
 
@@ -143,16 +142,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     prepare = commands.add_parser("prepare", help="merge only the original train and additional examples")
-    prepare.add_argument("--train", type=Path, default=DATA_DIRECTORY / "train.jsonl")
-    prepare.add_argument("--augmentation", type=Path, default=DATA_DIRECTORY / "t05-augmentation.jsonl")
-    prepare.add_argument("--output", type=Path, default=DATA_DIRECTORY / "train-t05.jsonl")
+    prepare.add_argument("--train", type=Path, default=V1_DATA / "train.jsonl")
+    prepare.add_argument("--augmentation", type=Path, default=V1_DATA / "t05-augmentation.jsonl")
+    prepare.add_argument("--output", type=Path, default=POC_DIRECTORY / ".ai-poc" / "train-t05.jsonl")
     review = commands.add_parser("compare", help="score two runs on the fixed validation set")
     review.add_argument("--before", type=Path, required=True)
     review.add_argument("--after", type=Path, required=True)
     review.add_argument("--output", type=Path)
     args = parser.parse_args()
     try:
-        validation = read_rows(DATA_DIRECTORY / "validation.jsonl")
+        validation = read_rows(V1_DATA / "validation.jsonl")
         if args.command == "prepare":
             if args.output.resolve() in {args.train.resolve(), args.augmentation.resolve()}:
                 raise ValueError("Choose an output path different from the inputs")

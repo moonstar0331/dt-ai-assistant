@@ -17,10 +17,12 @@ from torch.nn import functional as F
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from analyze_map_assistant import has_target_boundary
-from map_assistant_data import INTENTS, LAYER_INTENTS, NO_ACTION, POC_DIRECTORY, evaluate, folded, jsonl, read_rows, report_json, target_key
+from map_assistant_data import (
+    INTENTS, LAYER_INTENTS, NO_ACTION, POC_DIRECTORY, V1_DATA, evaluate, folded, jsonl, read_rows, report_json, target_key,
+)
 
 
-DATA = POC_DIRECTORY / "data"
+DATA = V1_DATA
 WORK = POC_DIRECTORY / ".ai-poc"
 BASE = WORK / "pretrained" / "qwen3-0.6b"
 MODEL_ID = "Qwen/Qwen3-0.6B"

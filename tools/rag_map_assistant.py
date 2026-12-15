@@ -18,13 +18,13 @@ from unittest.mock import patch
 
 import catalog_retrieval as retrieval
 import hybrid_map_assistant as hybrid
-from map_assistant_data import INTENTS, is_action_candidate, target_key
+from map_assistant_data import INTENTS, V1_DATA, is_action_candidate, target_key
 from measure_llama_server import CONTEXT, OUTPUT_TOKENS, GPUSampler, LlamaServer, ROOT, gpu_memory
 import score_map_assistant as scorer
 
 
-DEV = {"v1": ROOT / "data/validation.jsonl", "v2": ROOT / "data/v2/validation-v2.jsonl"}
-TRAIN = ROOT / "data/train-t05-generative-v3.jsonl"
+DEV = {"v1": V1_DATA / "validation.jsonl", "v2": ROOT / "data/v2/validation-v2.jsonl"}
+TRAIN = V1_DATA / "train-t05-generative-v3.jsonl"
 PROMPTS = Path(__file__).resolve().with_name("rag_prompts")
 REPORT = ROOT / "data/v2/dev-reports/e11-rag-comparison.md"
 VARIANTS = {

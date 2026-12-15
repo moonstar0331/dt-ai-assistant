@@ -13,7 +13,7 @@ from torch import nn
 from torch.nn import functional as F
 from transformers import AutoConfig, AutoModel, AutoTokenizer, __version__ as transformers_version
 
-from map_assistant_data import INTENTS, POC_DIRECTORY, evaluate, jsonl, read_rows, report_json
+from map_assistant_data import INTENTS, POC_DIRECTORY, V1_DATA, evaluate, jsonl, read_rows, report_json
 
 
 WORK_DIRECTORY = POC_DIRECTORY / ".ai-poc"
@@ -221,11 +221,11 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("download", help="download the pinned public encoder and tokenizer")
     inspect_parser = commands.add_parser("inspect", help="show target labels after tokenization")
-    inspect_parser.add_argument("--data", type=Path, default=POC_DIRECTORY / "data" / "train.jsonl")
+    inspect_parser.add_argument("--data", type=Path, default=V1_DATA / "train.jsonl")
     inspect_parser.add_argument("--id", default="t02-001")
     fit = commands.add_parser("train", help="train and save both heads and the adapted encoder")
-    fit.add_argument("--train", type=Path, default=POC_DIRECTORY / "data" / "train.jsonl")
-    fit.add_argument("--validation", type=Path, default=POC_DIRECTORY / "data" / "validation.jsonl")
+    fit.add_argument("--train", type=Path, default=V1_DATA / "train.jsonl")
+    fit.add_argument("--validation", type=Path, default=V1_DATA / "validation.jsonl")
     fit.add_argument("--output", type=Path, default=CHECKPOINT)
     fit.add_argument("--epochs", type=int, default=18)
     fit.add_argument("--batch-size", type=int, default=8)

@@ -14,6 +14,9 @@ import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from build_knowledge_cards import CARDS, ROOT
 from catalog_retrieval import E5Encoder, folded
 from knowledge_retrieval import KnowledgeIndex, card_payloads, parse_card

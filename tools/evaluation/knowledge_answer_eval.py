@@ -10,20 +10,23 @@ from math import ceil
 from pathlib import Path
 import re
 from statistics import median
+import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
 from time import perf_counter
 
-from build_knowledge_cards import SECTIONS
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from build_knowledge_cards import ROOT, SECTIONS
+from evaluation.knowledge_retrieval_eval import DEV, DEV_SHA256, questions_from, snapshot_hash
 from knowledge_answer import (CARD_CHARS, E5_FLOOR, SECTION_BUDGETS, create_knowledge_index,
                               internal_identifier, language, messages_for, sensitive, source_card)
 from knowledge_retrieval import CARDS, card_payloads, parse_card
-from knowledge_retrieval_eval import DEV, DEV_SHA256, questions_from, snapshot_hash
 from map_planner import MAX_TEXT, Planner
 from measure_llama_server import LlamaServer, OUTPUT_TOKENS
 from serve_map_assistant import INFERENCE_TIMEOUT, create_plan, create_server
 
-ROOT = Path(__file__).resolve().parents[1]
 REGRESSION = ROOT / "data/knowledge/plan-regression.jsonl"
 REGRESSION_SHA256 = "c6bd7daf33c4ccdadc0df8d6be4e0139b04ed30ceb8d1a926819319e665dc669"
 FIXTURE = ROOT / "tools/fixtures/real_catalog_20261209.json"

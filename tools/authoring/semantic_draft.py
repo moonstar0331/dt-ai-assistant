@@ -1,6 +1,6 @@
 """Draft the semantic domain files for the in-scope tables from DDL comments and name rules (E-32.3).
 
-Inputs (knowledge/semantics/translations/):
+Inputs (tools/authoring/translations/):
   comments.tsv  DDL comment -> en, ar (and an optional ko replacement); comments are Korean, so they are the ko source.
   words.tsv     word -> ko, en, ar (optional 5th column `tail`: stays at the end of an Arabic phrase)
   names.tsv     column name -> space-separated words, for names that cannot be split automatically
@@ -18,11 +18,12 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-from schema_catalog import ROOT
-from schema_scope import SCOPE_PATH, build_catalog, load_scope
-from semantic_layer import DOMAINS
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from schema_catalog import ROOT  # noqa: E402
+from schema_scope import SCOPE_PATH, build_catalog, load_scope  # noqa: E402
+from semantic_layer import DOMAINS  # noqa: E402
 
-TRANSLATIONS = ROOT / "knowledge/semantics/translations"
+TRANSLATIONS = Path(__file__).resolve().with_name("translations")
 LANGS = ("ko", "en", "ar")
 LIMITS = {
     "ko": "테이블 정의의 컬럼 이름과 코멘트를 번역해 항목 의미를 설명합니다. 실제 데이터 범위, 행 수, 개별 기록과 원본 갱신일은 이 설명으로 확인할 수 없습니다.",

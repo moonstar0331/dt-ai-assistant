@@ -9,6 +9,7 @@ import re
 
 
 POC_DIRECTORY = Path(__file__).resolve().parents[1]
+V1_DATA = POC_DIRECTORY / "data" / "archive" / "v1"
 NO_ACTION = {"MULTIPLE_ACTIONS", "UNSUPPORTED"}
 LAYER_INTENTS = {"SHOW_LAYER", "HIDE_LAYER", "FLY_TO_LAYER"}
 INTENTS = LAYER_INTENTS | {"SELECT_BASEMAP", "OPEN_SERVICE", "SET_ASSET_TYPE"} | NO_ACTION
@@ -228,11 +229,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     split = commands.add_parser("split", help="write train, validation, and test JSONL files")
-    split.add_argument("--source", type=Path, default=POC_DIRECTORY / "map-assistant-training-examples.jsonl")
-    split.add_argument("--output-dir", type=Path, default=POC_DIRECTORY / "data")
+    split.add_argument("--source", type=Path, default=V1_DATA / "map-assistant-training-examples.jsonl")
+    split.add_argument("--output-dir", type=Path, default=POC_DIRECTORY / ".ai-poc" / "v1-split")
     baseline = commands.add_parser("baseline", help="score the keyword baseline on validation data")
-    baseline.add_argument("--train", type=Path, default=POC_DIRECTORY / "data" / "train.jsonl")
-    baseline.add_argument("--gold", type=Path, default=POC_DIRECTORY / "data" / "validation.jsonl")
+    baseline.add_argument("--train", type=Path, default=V1_DATA / "train.jsonl")
+    baseline.add_argument("--gold", type=Path, default=V1_DATA / "validation.jsonl")
     score = commands.add_parser("evaluate", help="score predictions against a gold JSONL file")
     score.add_argument("--gold", type=Path, required=True)
     score.add_argument("--predictions", type=Path, required=True)

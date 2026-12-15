@@ -1,6 +1,6 @@
 # PoC v1 데이터 매니페스트
 
-E-02에서 `data/` 바로 아래의 기존 파일 10개와 분할 원본을 확인했다. SHA-256은 작업 시작 시 읽은 파일의 원시 바이트에서 계산했다. JSONL의 행 수는 레코드 수다. `split-manifest.json`은 물리 줄 수와 JSON 객체 수를 함께 적었다.
+E-02에서 확인한 아래 입력 10개와 분할 원본은 [v1 보관 폴더](archive/v1/)에 있다. SHA-256은 작업 시작 시 읽은 파일의 원시 바이트에서 계산했다. JSONL의 행 수는 레코드 수다. `split-manifest.json`은 물리 줄 수와 JSON 객체 수를 함께 적었다.
 
 ## 파일별 출처와 용도
 
@@ -17,12 +17,12 @@ E-02에서 `data/` 바로 아래의 기존 파일 10개와 분할 원본을 확�
 | `t05-generative-followup.jsonl` | 16 | `0c1294a28b58a430cc2345ea6c5dedd873511ca2609b618addae2eab5ec378ff` | 첫 생성형 보강 이후 추가한 예문 | 표시·이동·시설 유형 요청과 대상이 빠진 표현을 구분하는 예문 보강 [3]. 개별 작성 도구·명령 미확인 | 학습 | 생성형 T05 두 번째 보강 입력 |
 | `train-t05-generative-v3.jsonl` | 184 | `fc4287c5602bd0931434bf3f5a56622c80018ace0236a275920ec35a6be8ac24` | `train-t05-generative.jsonl` + `t05-generative-followup.jsonl` | 두 파일을 순서대로 이어 붙인 바이트와 일치 [3]. 당시 생성 명령 미확인 | 학습 | 현행 서빙 기본 어댑터 `t05-llm-v3`의 학습 입력 |
 
-**분할 원본** [map-assistant-training-examples.jsonl](../map-assistant-training-examples.jsonl)은 한국어·영어 명령 예문에 의도와 대상 구절을 붙인 JSONL 128행이다. T03 분할의 입력이다. SHA-256은 `128d9f8a49d55f779af90a5cc8fb4560c2524e0f862185807cd2ca2d894c3a8e`이고, 분할 기록의 `source_sha256`과 일치한다. [T02 예문 작성 기록](../docs/archive.md#t02-한국어영어-명령-학습-예문)
+**분할 원본** [map-assistant-training-examples.jsonl](archive/v1/map-assistant-training-examples.jsonl)은 한국어·영어 명령 예문에 의도와 대상 구절을 붙인 JSONL 128행이다. T03 분할의 입력이다. SHA-256은 `128d9f8a49d55f779af90a5cc8fb4560c2524e0f862185807cd2ca2d894c3a8e`이고, 분할 기록의 `source_sha256`과 일치한다. [T02 예문 작성 기록](../docs/archive.md#t02-한국어영어-명령-학습-예문)
 
 **필드 구성** JSONL의 공통 라벨 형식은 `id`, `groupId`, `text`, `language`, `intent`, `target`이다. 이름 또는 이전 레이어 참조가 있으면 `target`에 `kind`, `text`, `start`, `end`를 기록하고, 대상 없음은 `kind`로 표시한다. 분할 기록은 `source_sha256`, `held_out_layer_examples`, `splits`로 구성된다. [라벨 형식](../docs/archive.md#파일-읽는-법)
 
-1. **T03 분할과 학습 기본값.** `split`의 기본 원본은 루트의 `map-assistant-training-examples.jsonl`이고, 결과는 `data/`에 저장된다. 원본의 그룹 배정 규칙으로 다시 고른 학습·검증 레코드의 순서가 현재 파일과 일치했다. 인코더·생성형 학습 CLI의 기본 입력은 `data/train.jsonl`이다. [T03 분할 기록](../docs/archive.md#t03-데이터-분할과-모델-평가-도구) · [분할 CLI](../tools/map_assistant_data.py#L227) · [인코더 학습 CLI](../tools/train_map_assistant.py#L226) · [생성형 학습 CLI](../tools/train_generative_map_assistant.py#L256)
-2. **인코더 T05 보강.** 아카이브의 재현 명령은 `tools/analyze_map_assistant.py prepare`다. 기본 입력은 `train.jsonl`과 `t05-augmentation.jsonl`이고, 기본 출력은 `train-t05.jsonl`이다. [T05 인코더 기록](../docs/archive.md#t05-모델-오류-분석과-명령-확인-기준) · [결합 코드](../tools/analyze_map_assistant.py#L19) · [CLI 기본값](../tools/analyze_map_assistant.py#L145)
+1. **T03 분할과 학습 기본값.** `split`은 v1 보관 폴더의 원본을 읽고, 재생성한 파일은 기본적으로 `.ai-poc/v1-split/`에 저장한다. 원본의 그룹 배정 규칙으로 다시 고른 학습·검증 레코드의 순서가 현재 파일과 일치했다. 인코더·생성형 학습 CLI의 기본 입력은 `data/archive/v1/train.jsonl`이다. [T03 분할 기록](../docs/archive.md#t03-데이터-분할과-모델-평가-도구) · [분할 CLI](../tools/map_assistant_data.py#L228) · [인코더 학습 CLI](../tools/train_map_assistant.py#L226) · [생성형 학습 CLI](../tools/train_generative_map_assistant.py#L258)
+2. **인코더 T05 보강.** 아카이브의 재현 명령은 `tools/analyze_map_assistant.py prepare`다. 기본 입력은 `train.jsonl`과 `t05-augmentation.jsonl`이고, 기본 출력은 `.ai-poc/train-t05.jsonl`이다. [T05 인코더 기록](../docs/archive.md#t05-모델-오류-분석과-명령-확인-기준) · [결합 코드](../tools/analyze_map_assistant.py#L18) · [CLI 기본값](../tools/analyze_map_assistant.py#L144)
 3. **생성형 T05 보강.** 아카이브에 기존 인코더용 보강 66개를 재사용하고 보강 24개와 16개를 차례로 더했다고 기록돼 있다. 현재 파일의 바이트 연결 결과와 로컬 체크포인트의 `training-run.json`에 기록된 `train_sha256`으로 168행·184행의 학습 입력을 확인했다. 생성형 학습 CLI는 완성된 파일을 `--train`으로 받아 학습한다. [T05 생성형 기록](../docs/archive.md#t05-첫-모델의-오류를-보고-예문-보강하기) · [학습 CLI](../tools/train_generative_map_assistant.py#L256)
 
 ## 파생 그래프
@@ -69,32 +69,32 @@ train.jsonl (78) + t05-augmentation.jsonl (66)
 
 | 평가 파일 | 비교 파일 | 원문 | 정규화 | `groupId` | 근접 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `test-v2.jsonl` | `data/train.jsonl` | 0 | 0 | 0 | 2 |
-| `test-v2.jsonl` | `data/train-t05.jsonl` | 0 | 0 | 0 | 2 |
-| `test-v2.jsonl` | `data/train-t05-generative.jsonl` | 0 | 0 | 0 | 2 |
-| `test-v2.jsonl` | `data/train-t05-generative-v3.jsonl` | 0 | 0 | 0 | 2 |
-| `test-v2.jsonl` | `data/t05-augmentation.jsonl` | 0 | 0 | 0 | 0 |
-| `test-v2.jsonl` | `data/t05-generative-augmentation.jsonl` | 0 | 0 | 0 | 0 |
-| `test-v2.jsonl` | `data/t05-generative-followup.jsonl` | 0 | 0 | 0 | 0 |
-| `test-v2.jsonl` | `data/validation.jsonl` | 0 | 0 | 0 | 0 |
-| `test-v2.jsonl` | `data/test.jsonl` | 0 | 0 | 0 | 0 |
+| `test-v2.jsonl` | `data/archive/v1/train.jsonl` | 0 | 0 | 0 | 2 |
+| `test-v2.jsonl` | `data/archive/v1/train-t05.jsonl` | 0 | 0 | 0 | 2 |
+| `test-v2.jsonl` | `data/archive/v1/train-t05-generative.jsonl` | 0 | 0 | 0 | 2 |
+| `test-v2.jsonl` | `data/archive/v1/train-t05-generative-v3.jsonl` | 0 | 0 | 0 | 2 |
+| `test-v2.jsonl` | `data/archive/v1/t05-augmentation.jsonl` | 0 | 0 | 0 | 0 |
+| `test-v2.jsonl` | `data/archive/v1/t05-generative-augmentation.jsonl` | 0 | 0 | 0 | 0 |
+| `test-v2.jsonl` | `data/archive/v1/t05-generative-followup.jsonl` | 0 | 0 | 0 | 0 |
+| `test-v2.jsonl` | `data/archive/v1/validation.jsonl` | 0 | 0 | 0 | 0 |
+| `test-v2.jsonl` | `data/archive/v1/test.jsonl` | 0 | 0 | 0 | 0 |
 | `test-v2.jsonl` | `map-assistant-training-examples.jsonl` | 0 | 0 | 0 | 2 |
 | `test-v2.jsonl` | `data/v2/validation-v2.jsonl` | 0 | 0 | 0 | 0 |
-| `test-ai-v2.jsonl` | `data/train.jsonl` | 0 | 0 | 0 | 2 |
-| `test-ai-v2.jsonl` | `data/train-t05.jsonl` | 0 | 0 | 0 | 2 |
-| `test-ai-v2.jsonl` | `data/train-t05-generative.jsonl` | 0 | 0 | 0 | 2 |
-| `test-ai-v2.jsonl` | `data/train-t05-generative-v3.jsonl` | 0 | 0 | 0 | 2 |
-| `test-ai-v2.jsonl` | `data/t05-augmentation.jsonl` | 0 | 0 | 0 | 0 |
-| `test-ai-v2.jsonl` | `data/t05-generative-augmentation.jsonl` | 0 | 0 | 0 | 0 |
-| `test-ai-v2.jsonl` | `data/t05-generative-followup.jsonl` | 0 | 0 | 0 | 0 |
-| `test-ai-v2.jsonl` | `data/validation.jsonl` | 0 | 0 | 0 | 0 |
-| `test-ai-v2.jsonl` | `data/test.jsonl` | 0 | 0 | 0 | 0 |
+| `test-ai-v2.jsonl` | `data/archive/v1/train.jsonl` | 0 | 0 | 0 | 2 |
+| `test-ai-v2.jsonl` | `data/archive/v1/train-t05.jsonl` | 0 | 0 | 0 | 2 |
+| `test-ai-v2.jsonl` | `data/archive/v1/train-t05-generative.jsonl` | 0 | 0 | 0 | 2 |
+| `test-ai-v2.jsonl` | `data/archive/v1/train-t05-generative-v3.jsonl` | 0 | 0 | 0 | 2 |
+| `test-ai-v2.jsonl` | `data/archive/v1/t05-augmentation.jsonl` | 0 | 0 | 0 | 0 |
+| `test-ai-v2.jsonl` | `data/archive/v1/t05-generative-augmentation.jsonl` | 0 | 0 | 0 | 0 |
+| `test-ai-v2.jsonl` | `data/archive/v1/t05-generative-followup.jsonl` | 0 | 0 | 0 | 0 |
+| `test-ai-v2.jsonl` | `data/archive/v1/validation.jsonl` | 0 | 0 | 0 | 0 |
+| `test-ai-v2.jsonl` | `data/archive/v1/test.jsonl` | 0 | 0 | 0 | 0 |
 | `test-ai-v2.jsonl` | `map-assistant-training-examples.jsonl` | 0 | 0 | 0 | 2 |
 | `test-ai-v2.jsonl` | `data/v2/validation-v2.jsonl` | 0 | 0 | 0 | 0 |
 
 ### 근접 중복 행
 
-아래 각 행 쌍은 `data/train.jsonl`, `data/train-t05.jsonl`, `data/train-t05-generative.jsonl`, `data/train-t05-generative-v3.jsonl`, `map-assistant-training-examples.jsonl`에서 동일하게 확인됐다.
+아래 각 행 쌍은 `data/archive/v1/train.jsonl`, `data/archive/v1/train-t05.jsonl`, `data/archive/v1/train-t05-generative.jsonl`, `data/archive/v1/train-t05-generative-v3.jsonl`, `map-assistant-training-examples.jsonl`에서 동일하게 확인됐다.
 
 | 평가 파일 | 평가 행 ID | 비교 행 ID | 유사도 |
 | --- | --- | --- | ---: |
