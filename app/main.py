@@ -8,6 +8,7 @@ import re
 import sys
 from urllib.request import ProxyHandler, build_opener
 
+from app.agent.runner import AgentRunner
 from app.agent.workflow import create_plan
 from app.api.routes import INFERENCE_TIMEOUT, NoRedirect, create_server, session_verifier
 
@@ -140,7 +141,8 @@ def main():
                     address, verify, plan=None if live else make_plan(schema), park_statistics=statistics,
                     inspector=None if live else AssistantInspector(schema, ddl_path=args.schema_ddl,
                                                                     statistics_enabled=statistics is not None),
-                    verify_admin=verify_admin, live_schema=live) as server:
+                    verify_admin=verify_admin, live_schema=live,
+                    agent_runner=AgentRunner()) as server:
                 print(f"Map assistant ready at http://{args.host}:{server.server_port} (planner + knowledge)", flush=True)
                 server.serve_forever()
     except KeyboardInterrupt:

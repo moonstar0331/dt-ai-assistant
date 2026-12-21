@@ -71,8 +71,13 @@ def session_verifier(auth_url, *, asset_menu_path=None, admin_only=False):
     return verify
 
 
+AGENT_ERROR_STATUS = {"invalid_input": HTTPStatus.BAD_REQUEST, "invalid_reply": HTTPStatus.BAD_GATEWAY,
+                      "unavailable": HTTPStatus.SERVICE_UNAVAILABLE, "timeout": HTTPStatus.GATEWAY_TIMEOUT,
+                      "limit_exceeded": HTTPStatus.SERVICE_UNAVAILABLE}
+
+
 def create_server(address, verify_session, *, plan, park_statistics=None, inspector=None, verify_admin=None,
-                  live_schema=None):
+                  live_schema=None, agent_runner=None):
     from app.agent.map_planner import PlanError
 
     inference_slot = BoundedSemaphore(1)
@@ -139,7 +144,7 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                                   "preview": {"status": "source_unavailable"} if key else None}
                     self.send_json(HTTPStatus.OK, result)
                     return
-                if self.path != "/plan":
+                if self.path != "/plan" and not (self.path == "/agent/run" and agent_runner is not None):
                     raise ApiError(HTTPStatus.NOT_FOUND, "not_found")
                 payload = self.read_json()
                 token = self.session_token()
@@ -150,6 +155,24 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                     run_plan = snapshot.plan if snapshot is not None else plan
                     statistics_ready = (snapshot is None or
                                         (snapshot.status == "ready" and view.statistics_enabled and view.catalog["joins"]))
+                    if self.path == "/agent/run":
+                        # First pass-through: the existing /plan flow runs as one counted step.
+                        from app.agent.runner import InvalidRequest, strip_agent_fields
+
+                        try:
+                            body = strip_agent_fields(payload)
+                        except InvalidRequest:
+                            raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input") from None
+
+                        def legacy_plan():
+                            if park_statistics is None or not statistics_ready:
+                                return run_plan(body)
+                            return run_plan(body, read_park_count=lambda city: park_statistics.read(city, cities or (), token))
+
+                        envelope = agent_runner.run("legacy-plan", lambda ctx: ctx.step("plan", legacy_plan))
+                        status = AGENT_ERROR_STATUS[envelope["error"]] if "error" in envelope else HTTPStatus.OK
+                        self.send_json(status, envelope)
+                        return
                     if park_statistics is None or not statistics_ready:
                         result = run_plan(payload)
                     else:

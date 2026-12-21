@@ -65,6 +65,20 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-22 · Claude · E-38 P1 · Agent Core 최소 구현
+- 한 일: `AgentRunner`(RunState, 단계 6·도구 4·30초 한도, 협조적 취소, 문장 없는 trace)와 `ModelGateway` 프로토콜을 추가하고, `POST /agent/run`이 기존 `/plan` 흐름을 한 단계로 호출하는 pass-through로 동작하게 했다. 본문은 `/plan` 본문 + 선택 `conversationId`이고 `mapContext`는 P4 전까지 거부한다. `/plan` 코드 경로는 그대로다.
+- 바꾼 파일: `app/agent/runner.py`(신규), `app/llm/gateway.py`(신규), `app/api/routes.py`(`/agent/run`·오류 상태 매핑 추가), `app/main.py`(`AgentRunner` 주입), `docs/plans.md`, `docs/dt-ai-agent-implementation-plan.md`, `SESSION.md`.
+- 검증(실행한 것만): `.ai-poc\llm-venv` 인터프리터로 `unittest` 90개 통과. 스크래치 스크립트로 가짜 plan을 붙인 서버에서 정상(200)·`invalid_input`(400)·`invalid_reply`(502)·`unavailable`(503)·`timeout`(504)·예기치 않은 예외(503)·잘못된 `conversationId`(400)·`/plan` 불변 응답, 취소(`CANCELED`, 이후 단계 미실행)·단계 한도·도구 호출 한도·deadline 초과를 확인했다. 실제 모델(llama-server)과 실제 인증·자산 API, 평가셋 라우팅 재측정, 프론트는 실행하지 않았다. 새 단위 테스트 파일은 만들지 않았다(승인 후 작성 규칙).
+- 알려진 한계: 총 시간 제한은 단계 사이에서만 검사한다(단일 단계는 기존 8초 모델 타임아웃). 입력 검증 실패도 `executed: true`로 표시된다(단계 안에서 검증하기 때문).
+- 다음에 할 일: P2(Skill/Tool Registry) 승인 후 착수. 필요하면 P1 단위 테스트 작성 승인.
+- 결정 필요: P2 착수 승인, P1 단위 테스트 작성 여부.
+### 2026-12-21 · Claude · E-38 P0 · DT AI Agent 확장 결정·확인·기준선
+- 한 일: 설계·계획서를 작성하고 결정 D-1~D-7(메모리 TTL 결과 저장, Redis/Valkey는 후속 P8)을 기록했다. 자산 API(`/statistics`, `/list`, `/buffer`) 스키마와 채팅 UI 구조를 읽어 확인했고, 개발 입력으로 현재 동작 기준선을 측정했다. 계획서에 P0 결과(`/list` 필드 투영, 표 렌더링 신규, 후속 질문은 기존 단계 재사용)를 반영했다.
+- 바꾼 파일: `docs/dt-ai-agent-implementation-plan.md`(신규), `docs/e38-p0-baseline.md`(신규), `docs/e38-p0-baseline-rows.json`(신규), `docs/plans.md`(E-38 항목), `SESSION.md`. 코드·설정·프론트는 수정하지 않았다.
+- 검증(실행한 것만): `unittest` 90개 통과, 카드 20장 검사·레지스트리 33개 검사·P4 잠금 해시 일치. 로컬 Qwen3.5-4B로 개발 질문 30건·계획 회귀 61건 측정(분기 오판 0/30, 정답 인용 13/16, 지식 답변 P50 1.5초·P95 2.2초, 계획 P95 2.0초, 회귀 중 502 세 건은 직전 보고서와 동일). 실제 자산 API·PostgreSQL 호출, 잠긴 최종 평가셋 사용, 프론트 빌드는 실행하지 않았다.
+- 다음에 할 일: P1(Agent Core 최소 구현) 승인 후 착수. 착수 전 `services/mapAssistant.ts`와 `assistantPlanDeps.ts`를 확인한다.
+- 결정 필요: P1 착수 승인. P5의 Text-to-SQL 의존성은 P4 이후 질의.
+
 ### 2026-12-15 14:41 · Codex · E-37 후속 · Cortex 순서로 README 재구성
 - 한 일: Cortex README의 주요 절 순서를 적용하고, 현재 지도 Assistant의 Windows 실행 방법, 아키텍처, 동작 원리, API, DB, 환경 설정과 운영 정보를 한국어로 정리했다.
 - 바꾼 파일: `README.md`, `docs/plans.md`, `SESSION.md`.
