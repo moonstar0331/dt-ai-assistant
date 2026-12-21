@@ -13,7 +13,7 @@ NAME = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
 MANIFEST_KEYS = {"name", "version", "routes", "allowedTools", "allowedKinds", "limits"}
 LIMIT_KEYS = {"maxSteps", "maxToolCalls", "timeoutSeconds"}
-ROUTES = frozenset({"plan", "knowledge", "schema", "api_notice"})
+ROUTES = frozenset({"plan", "knowledge", "schema", "api_notice", "asset"})
 LIMIT_MAX = {"maxSteps": 6, "maxToolCalls": 4, "timeoutSeconds": 30}
 
 
@@ -48,7 +48,7 @@ class SkillRegistry:
                 skills.append(_load_skill(folder, tools))
         registry = cls(skills)
         if registry._by_route.keys() != ROUTES:
-            raise ValueError("기존 답변 경로 4개를 모두 하나의 Skill 이 소유해야 합니다.")
+            raise ValueError("모든 답변 경로를 하나의 Skill 이 소유해야 합니다.")
         return registry
 
     def list(self):

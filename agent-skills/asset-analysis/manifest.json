@@ -1,0 +1,16 @@
+{
+  "name": "asset-analysis",
+  "version": "0.1.0",
+  "routes": [
+    "asset"
+  ],
+  "allowedTools": [
+    "aggregate_assets"
+  ],
+  "allowedKinds": [],
+  "limits": {
+    "maxSteps": 4,
+    "maxToolCalls": 2,
+    "timeoutSeconds": 8
+  }
+}

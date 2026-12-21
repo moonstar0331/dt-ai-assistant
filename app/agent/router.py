@@ -6,9 +6,13 @@ turns it into a Skill, so the response names the real owner even when a guidance
 first guess. Choosing a Skill before running (needed for the new asset Skill) arrives with P3.
 """
 
+import re
 from threading import local
 
-from app.agent.runner import ToolNotAllowed
+from app.agent.knowledge_answer import language, route_normalized, routing_text
+from app.agent.map_planner import detect_cities
+from app.agent.runner import ToolNotAllowed, strip_agent_fields
+from app.agent.workflows import asset_aggregate
 
 
 class RouteRecorder:
@@ -34,3 +38,42 @@ def run_legacy(ctx, skills, recorder, call):
     ctx.set_skill(skill)
     skills.check_steps(skill, result)
     return result
+
+
+# A facility/asset noun is required: a bare "by type" also appears in layer, menu and table questions.
+BREAKDOWN = re.compile(
+    r"(?:시설|자산)\s*(?:유형|종류)\s*별|\b(?:facilit|asset)\w*[^.?!]{0,20}\bby (?:type|category)\b|"
+    r"\bby (?:facility|asset) (?:type|category)\b|\bper (?:facility|asset) type\b|"
+    r"(?:المنشآت|المرافق|الأصول) حسب")
+AGGREGATE = re.compile(r"집계|통계|현황|건수|개수|몇\s*(?:개|건|곳)|count|total|summar|breakdown|statistic|إحصاء|إحصائيات|عدد")
+
+
+def asset_request(payload):
+    """Recognize "facility counts by type" requests. Returns ``{"lang", "cities"}`` or ``None``.
+
+    Needs a facility/asset noun plus an aggregate word, and the existing router must send the text to the map
+    planner (not knowledge or API notices). Questions that match a database topic could still reach this path
+    when they also name facilities by type; the phrase list is kept narrow for that reason.
+    """
+    text = payload.get("text") if isinstance(payload, dict) else None
+    if not isinstance(text, str) or not 0 < len(text.strip()) <= 256:
+        return None
+    normalized = routing_text(text)
+    if route_normalized(normalized) != "plan" or not BREAKDOWN.search(normalized) or not AGGREGATE.search(normalized):
+        return None
+    return {"lang": language(text) or "ko", "cities": detect_cities(text)}
+
+
+def run_asset(ctx, skills, tools, store, payload, intent, cities, member_id, session_cookie):
+    """Facility counts by type: validate like /plan, choose one city, then aggregate and store the table."""
+    from app.agent.map_planner import parse_body
+    from app.tools.park_statistics import CITY_TITLES
+
+    state = ctx.step("validate", lambda: parse_body(strip_agent_fields(payload))[1])
+    lang, named = intent["lang"], intent["cities"]
+    city = named[0] if len(named) == 1 else (state["selectedCity"] if not named else None)
+    if city not in CITY_TITLES:
+        ctx.set_skill(skills.for_route("asset"))
+        return asset_aggregate.city_required(lang)
+    return asset_aggregate.run(ctx, skills.for_route("asset"), tools, store, lang=lang, city=city,
+                               cities=cities, member_id=member_id, session_cookie=session_cookie)

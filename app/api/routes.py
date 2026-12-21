@@ -23,6 +23,15 @@ class ApiError(Exception):
         self.code = code
 
 
+class Cities(frozenset):
+    """The permitted city codes of a verified session, plus its member id (used to bind stored results)."""
+
+    def __new__(cls, cities, member_id):
+        instance = super().__new__(cls, cities)
+        instance.member_id = member_id
+        return instance
+
+
 class NoRedirect(HTTPRedirectHandler):
     # The session cookie belongs to the configured authentication service.
     def redirect_request(self, request, response, code, message, headers, new_url):
@@ -65,7 +74,7 @@ def session_verifier(auth_url, *, asset_menu_path=None, admin_only=False):
                     cities = allowed_cities(member, data.get("role"), asset_menu_path)
                     if admin_only and (member.get("primaryType") != "ADMIN" or not cities):
                         raise ApiError(HTTPStatus.FORBIDDEN, "admin_required")
-                    return cities
+                    return Cities(cities, member["memberId"])
         raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "auth_unavailable")
 
     return verify
@@ -77,7 +86,7 @@ AGENT_ERROR_STATUS = {"invalid_input": HTTPStatus.BAD_REQUEST, "invalid_reply": 
 
 
 def create_server(address, verify_session, *, plan, park_statistics=None, inspector=None, verify_admin=None,
-                  live_schema=None, agent_runner=None, skills=None, route_recorder=None):
+                  live_schema=None, agent_runner=None, skills=None, route_recorder=None, asset_tools=None, result_store=None):
     from app.agent.map_planner import PlanError
 
     inference_slot = BoundedSemaphore(1)
@@ -158,7 +167,7 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                                         (snapshot.status == "ready" and view.statistics_enabled and view.catalog["joins"]))
                     if self.path == "/agent/run":
                         # First pass-through: the existing /plan flow runs as one counted step.
-                        from app.agent.router import run_legacy
+                        from app.agent.router import asset_request, run_asset, run_legacy
                         from app.agent.runner import InvalidRequest, strip_agent_fields
 
                         try:
@@ -171,7 +180,14 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                                 return run_plan(body)
                             return run_plan(body, read_park_count=lambda city: park_statistics.read(city, cities or (), token))
 
-                        envelope = agent_runner.run("legacy-plan", lambda ctx: run_legacy(ctx, skills, route_recorder, legacy_plan))
+                        handler = lambda ctx: run_legacy(ctx, skills, route_recorder, legacy_plan)
+                        intent = asset_request(payload)
+                        member_id = getattr(cities, "member_id", None)
+                        if (intent and asset_tools is not None and result_store is not None and member_id is not None
+                                and park_statistics is not None and statistics_ready):
+                            handler = lambda ctx: run_asset(ctx, skills, asset_tools, result_store, payload, intent,
+                                                            cities, member_id, token)
+                        envelope = agent_runner.run("legacy-plan", handler)
                         status = AGENT_ERROR_STATUS[envelope["error"]] if "error" in envelope else HTTPStatus.OK
                         self.send_json(status, envelope)
                         return

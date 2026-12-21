@@ -65,6 +65,14 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-22 · Claude · E-38 P3 · 자산 데이터 Skill(시설 유형별 집계)
+- 한 일: "도시 하나의 시설 유형별 집계" 요청을 `/agent/run`이 처리한다. `aggregate_assets`가 사용자 JWT로 기존 `/api/asset/statistics`를 호출해 유형별 `cnt`를 합산하고, 표·차트용 데이터와 `resultId`(메모리 TTL 저장소, 사용자·도시 바인딩)를 반환한다. 모델은 쓰지 않아 숫자는 API 응답에서만 나온다. 프론트 채팅에 표(비례 막대) 렌더와 `forbidden` 문구를 추가했다.
+- 바꾼 파일(dt-ai-assistant): `app/tools/asset.py`·`app/agent/results.py`·`app/agent/workflows/asset_aggregate.py`·`agent-skills/asset-analysis/*`(신규), `app/agent/router.py`·`runner.py`·`skills.py`, `app/api/routes.py`(`Cities`가 memberId 보관, asset 분기), `app/main.py`, `app/tools/contracts.py`. 프론트(`KSA-MFA/ksa-platform-front-map/map-sdk/src`): `assistantRun.ts`·`AssistantAssetTable.tsx`(신규), `AssistantChat.tsx`·`.css`, `services/mapAssistant.ts`, `i18n/messages.ts`. 문서: `docs/plans.md`, 계획서, `SESSION.md`.
+- 검증(실행한 것만): `unittest` 90개 통과(한 번 1건 오류가 났으나 재현되지 않았고 원인은 확인하지 못함), `check_registry` 통과. 가짜 자산 통계 서버로 정상(학교 15=10+5, 병원 3, 공원 7, 모스크 20, 알 수 없는 유형 제외 경고)·영어·아랍어·도시 없음/둘·selectedCity 사용·권한 밖 도시 403·API 500(503, 복구 가능)·잘못된 cnt(503)·빈 결과·공원 개수 질문은 data-info·지도 명령은 map-control·긴 입력 400, `ResultStore`의 사용자·도시 바인딩·TTL·개수·크기 상한을 확인했다. 요청 인식은 dev 30 + 회귀 61건 모두 asset로 가지 않고(0건), 리뷰가 지적한 가로채기 문장 9개(레이어·메뉴·테이블 '유형별' 등)도 모두 제외된다. 프론트는 변경 파일 eslint 통과, `tsc --noEmit`에서 변경 파일 오류 없음(기존 Cesium 타입 오류 3건은 이번 변경과 무관), `parseAssetRun` 경계값을 Node로 확인했다.
+- 실행하지 않은 것: 실제 자산 API·게이트웨이 경유 호출, 실제 모델 재측정(asset 경로는 모델을 쓰지 않으며 인식 정규식이 기존 91개 입력에 닿지 않음을 확인), 프론트 `vite build`와 브라우저 동작, 새 단위 테스트 파일.
+- 알려진 한계: `search_assets`·`/api/asset/list` 미구현(필드 투영 확인 필요). 질문형 문장("…건수 알려줘")은 기존 knowledge 경로. 게이트웨이에 `agent/run` 경로가 있는지 미확인(없으면 프론트가 `/plan`으로 대체). asset 경로도 추론 슬롯을 공유한다. 계획 공원 포함 여부 등 `/statistics` 집계 기준은 기존 안내 문구를 그대로 썼다.
+- 다음에 할 일: P4(mapContext·후속 질문 "그중 학교만 표시"·`/agent/ack`) 승인 후 착수.
+- 결정 필요: P4 착수 승인, P1~P3 단위 테스트 작성 여부, 게이트웨이 `agent/run` 경로 확인 방법.
 ### 2026-12-22 · Claude · E-38 P2 · Skill / Tool Registry
 - 한 일: 기존 4개 답변 경로를 Skill 3종(map-control·platform-guide·data-info)으로 선언하고 `SkillRegistry`(엄격한 manifest 검증), Tool 계약(`features.json` ui 33개 + 서버 도구 3개), route→Skill 매핑(`observe`로 실제 탄 route 수신)을 추가했다. `/agent/run` 응답이 실제 Skill 이름을 싣고, Skill 밖 도구는 `forbidden`(403)으로 막는다(`ctx.call_tool`, 응답 steps 검사).
 - 바꾼 파일: `agent-skills/*`(신규 6개), `app/agent/skills.py`·`router.py`·`app/tools/contracts.py`(신규), `app/agent/runner.py`(`set_skill`/`call_tool`/`forbidden`), `app/api/routes.py`·`app/main.py`(주입), `docs/plans.md`, `docs/dt-ai-agent-implementation-plan.md`, `SESSION.md`.

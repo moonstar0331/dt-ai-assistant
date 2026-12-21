@@ -35,6 +35,10 @@ class ToolNotAllowed(Exception):
     code = "forbidden"
 
 
+class RunOutput(dict):
+    """A handler result whose keys become top-level response fields (instead of nesting under ``result``)."""
+
+
 class InvalidRequest(Exception):
     code = "invalid_input"
 
@@ -119,7 +123,10 @@ class AgentRunner:
             if state.cancel.is_set():
                 raise RunCanceled
             state.status = SUCCEEDED
-            envelope.update(result=result, actions=[], warnings=[])
+            if isinstance(result, RunOutput):
+                envelope.update({"actions": [], "warnings": [], **result})
+            else:
+                envelope.update(result=result, actions=[], warnings=[])
         except RunCanceled:
             state.status = CANCELED
         except Exception as error:
