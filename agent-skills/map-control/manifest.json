@@ -1,0 +1,16 @@
+{
+  "name": "map-control",
+  "version": "0.1.0",
+  "routes": [
+    "plan"
+  ],
+  "allowedTools": [],
+  "allowedKinds": [
+    "ui"
+  ],
+  "limits": {
+    "maxSteps": 3,
+    "maxToolCalls": 2,
+    "timeoutSeconds": 8
+  }
+}

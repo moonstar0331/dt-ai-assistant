@@ -1,0 +1,17 @@
+{
+  "name": "platform-guide",
+  "version": "0.1.0",
+  "routes": [
+    "knowledge",
+    "api_notice"
+  ],
+  "allowedTools": [
+    "search_document"
+  ],
+  "allowedKinds": [],
+  "limits": {
+    "maxSteps": 3,
+    "maxToolCalls": 2,
+    "timeoutSeconds": 8
+  }
+}

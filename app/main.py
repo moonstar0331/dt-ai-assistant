@@ -8,7 +8,9 @@ import re
 import sys
 from urllib.request import ProxyHandler, build_opener
 
+from app.agent.router import RouteRecorder
 from app.agent.runner import AgentRunner
+from app.agent.skills import SkillRegistry
 from app.agent.workflow import create_plan
 from app.api.routes import INFERENCE_TIMEOUT, NoRedirect, create_server, session_verifier
 
@@ -127,9 +129,13 @@ def main():
         except ValueError as error:
             detail = str(error).removeprefix("--knowledge를 시작하려면 ")
             raise ValueError(f"지식 색인 초기화 실패: {detail}") from error
+        from app.tools.contracts import builtin_tools
+
+        skills = SkillRegistry.load(builtin_tools())
+        recorder = RouteRecorder()
         with LlamaServer("A", request_timeout=INFERENCE_TIMEOUT) as llama:
             def make_plan(knowledge):
-                return create_plan(llama, index, schema_knowledge=knowledge)
+                return create_plan(llama, index, schema_knowledge=knowledge, observe=recorder.observe)
 
             live = None
             if connector is not None:
@@ -142,7 +148,7 @@ def main():
                     inspector=None if live else AssistantInspector(schema, ddl_path=args.schema_ddl,
                                                                     statistics_enabled=statistics is not None),
                     verify_admin=verify_admin, live_schema=live,
-                    agent_runner=AgentRunner()) as server:
+                    agent_runner=AgentRunner(), skills=skills, route_recorder=recorder) as server:
                 print(f"Map assistant ready at http://{args.host}:{server.server_port} (planner + knowledge)", flush=True)
                 server.serve_forever()
     except KeyboardInterrupt:

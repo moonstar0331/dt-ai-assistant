@@ -1,0 +1,17 @@
+{
+  "name": "data-info",
+  "version": "0.1.0",
+  "routes": [
+    "schema"
+  ],
+  "allowedTools": [
+    "search_semantic_definition",
+    "park_statistics"
+  ],
+  "allowedKinds": [],
+  "limits": {
+    "maxSteps": 3,
+    "maxToolCalls": 2,
+    "timeoutSeconds": 8
+  }
+}

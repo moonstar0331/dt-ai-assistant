@@ -20,7 +20,7 @@ RUN_TIMEOUT = 30.0
 # Failures a user can retry as is. Validation and limit failures need a different request.
 RECOVERABLE = {"timeout", "unavailable", "busy"}
 MAX_CONVERSATION_ID = 64
-KNOWN_ERRORS = {"invalid_input", "invalid_reply", "unavailable", "timeout", "limit_exceeded"}
+KNOWN_ERRORS = {"invalid_input", "invalid_reply", "unavailable", "timeout", "limit_exceeded", "forbidden"}
 
 
 class RunCanceled(Exception):
@@ -29,6 +29,10 @@ class RunCanceled(Exception):
 
 class RunLimitError(Exception):
     code = "limit_exceeded"
+
+
+class ToolNotAllowed(Exception):
+    code = "forbidden"
 
 
 class InvalidRequest(Exception):
@@ -51,6 +55,17 @@ class RunContext:
         self._max_steps = max_steps
         self._max_tool_calls = max_tool_calls
         self._deadline = deadline
+        self._allowed = None
+
+    def set_skill(self, skill):
+        """Bind the run to a Skill; later tool calls are limited to what it declares."""
+        self._state.skill = skill.name
+        self._allowed = skill.allowed_tools
+
+    def call_tool(self, name, fn):
+        if self._allowed is None or name not in self._allowed:
+            raise ToolNotAllowed
+        return self.step(name, fn, tool=True)
 
     def step(self, name, fn, *, tool=False):
         state = self._state
@@ -98,7 +113,7 @@ class AgentRunner:
             self._active[state.run_id] = state
         state.status = RUNNING
         ctx = RunContext(state, deadline=monotonic() + self._timeout, **self._limits)
-        envelope = {"runId": state.run_id, "skill": skill}
+        envelope = {"runId": state.run_id}
         try:
             result = handler(ctx)
             if state.cancel.is_set():
@@ -112,12 +127,13 @@ class AgentRunner:
             kind = _error_type(error)
             if kind == "unavailable" and not isinstance(getattr(error, "code", None), str):
                 print(f"Agent run failed ({type(error).__name__})", file=sys.stderr)
-            envelope.update(error=kind, failedStep=state.trace[-1]["step"] if state.trace else None,
+            step = "skill-check" if isinstance(error, ToolNotAllowed) else (state.trace[-1]["step"] if state.trace else None)
+            envelope.update(error=kind, failedStep=step,
                             recoverable=kind in RECOVERABLE, executed=bool(state.trace))
         finally:
             with self._lock:
                 self._active.pop(state.run_id, None)
-        envelope.update(status=state.status, trace=state.trace)
+        envelope.update(status=state.status, skill=state.skill, trace=state.trace)
         return envelope
 
     def cancel(self, run_id):

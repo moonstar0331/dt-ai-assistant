@@ -65,6 +65,13 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-22 · Claude · E-38 P2 · Skill / Tool Registry
+- 한 일: 기존 4개 답변 경로를 Skill 3종(map-control·platform-guide·data-info)으로 선언하고 `SkillRegistry`(엄격한 manifest 검증), Tool 계약(`features.json` ui 33개 + 서버 도구 3개), route→Skill 매핑(`observe`로 실제 탄 route 수신)을 추가했다. `/agent/run` 응답이 실제 Skill 이름을 싣고, Skill 밖 도구는 `forbidden`(403)으로 막는다(`ctx.call_tool`, 응답 steps 검사).
+- 바꾼 파일: `agent-skills/*`(신규 6개), `app/agent/skills.py`·`router.py`·`app/tools/contracts.py`(신규), `app/agent/runner.py`(`set_skill`/`call_tool`/`forbidden`), `app/api/routes.py`·`app/main.py`(주입), `docs/plans.md`, `docs/dt-ai-agent-implementation-plan.md`, `SESSION.md`.
+- 검증(실행한 것만): `unittest` 90개 통과, `check_registry` 통과. 로컬 Qwen3.5-4B로 `/agent/run` 경유 dev 30·회귀 61건을 재측정해 P0 기준선과 status·decision·route·인용·steps가 전부 동일(차이 0건; 회귀 61건 중 58건 map-control, 502 세 건은 기준선과 같고 Skill 미결정). 스크래치로 manifest 거부(미등록 Tool·중복 route·추가 키·한도 초과·잘못된 종류·이름 불일치), Skill 밖 step(403), `call_tool` 차단을 확인했다. dev 30건의 Skill 이름은 응답에서 기록하지 않았다(route 분포만 확인). 실제 인증·자산 API, 프론트는 실행하지 않았다. 새 단위 테스트 파일은 만들지 않았다.
+- 알려진 한계: Skill 사전 선택·`ask_user` 모호성은 P3. Skill `limits`는 아직 Runner에 적용하지 않는다. P1 스크래치 스크립트는 `/agent/run`이 이제 `skills`·`route_recorder` 없이는 404라 더 이상 그대로 돌지 않는다.
+- 다음에 할 일: P3(자산 데이터 Skill) 승인 후 착수. 착수 전 `services/mapAssistant.ts`·`assistantPlanDeps.ts`를 읽는다.
+- 결정 필요: P3 착수 승인, P1·P2 단위 테스트 작성 여부.
 ### 2026-12-22 · Claude · E-38 P1 · Agent Core 최소 구현
 - 한 일: `AgentRunner`(RunState, 단계 6·도구 4·30초 한도, 협조적 취소, 문장 없는 trace)와 `ModelGateway` 프로토콜을 추가하고, `POST /agent/run`이 기존 `/plan` 흐름을 한 단계로 호출하는 pass-through로 동작하게 했다. 본문은 `/plan` 본문 + 선택 `conversationId`이고 `mapContext`는 P4 전까지 거부한다. `/plan` 코드 경로는 그대로다.
 - 바꾼 파일: `app/agent/runner.py`(신규), `app/llm/gateway.py`(신규), `app/api/routes.py`(`/agent/run`·오류 상태 매핑 추가), `app/main.py`(`AgentRunner` 주입), `docs/plans.md`, `docs/dt-ai-agent-implementation-plan.md`, `SESSION.md`.
