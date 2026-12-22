@@ -201,8 +201,9 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
 
                         handler = lambda ctx: run_legacy(ctx, skills, route_recorder, legacy_plan)
                         member_id = getattr(cities, "member_id", None)
-                        asset_ready = (asset_tools is not None and result_store is not None and member_id is not None
-                                       and park_statistics is not None and statistics_ready)
+                        # Facility counts only need the statistics URL. The park-count checks in ``statistics_ready``
+                        # (verified mapper SQL, joins) are about the meaning of one park figure, not these totals.
+                        asset_ready = asset_tools is not None and result_store is not None and member_id is not None
                         follow = followup_request(payload) if asset_ready and action_ledger is not None else None
                         query = None if follow or not asset_ready else query_request(payload)
                         intent = None if follow or query else (asset_request(payload) if asset_ready else None)

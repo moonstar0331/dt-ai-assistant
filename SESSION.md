@@ -65,6 +65,10 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-22 · Claude · E-38 P5 후속 · 집계 경로가 켜지지 않던 문제 수정
+- 증상(사용자 브라우저 확인): "메디나 시설 유형별로 집계해 줘"에 "어느 도시를 선택할까요?"가 반복된다(`/agent/run` 호출은 됨).
+- 원인 후보와 수정: 집계·후속·지자체별 경로의 활성 조건이 공원 통계 전용 조건(`statistics_ready`: 매퍼 SQL 검증·조인 카탈로그)에 묶여 있어, 그 검증이 꺼진 환경에서는 조용히 기존 planner로 빠졌다. 활성 조건을 통계 URL 설정(`asset_tools`)·결과 저장소·memberId로만 바꿨다(`app/api/routes.py`). 공원 개수 질문의 기존 조건은 그대로다.
+- 검증(실행한 것만): live schema 상태에서 `statistics_enabled=False`·조인 없음인 서버를 재현해 집계(학교 15·병원 3·공원 7·모스크 20)·지자체별·후속이 동작하고 공원 개수 질문은 기존대로 `data-info`로 가는 것을 확인했다. `unittest` 90개 통과. **이 조건이 사용자 환경의 실제 원인이었는지는 확인하지 못했다**(서버 설정 파일은 읽지 않음). 어시스턴트 서버를 재시작해야 반영된다.
 ### 2026-12-22 · Claude · E-38 P5 · 제한 조회 확장(승인된 템플릿) + Text-to-SQL 결정안
 - 한 일: 승인된 파라미터 템플릿 `by_municipality`(도시·시설 유형 하나·상위 N≤20)를 `query_assets`로 추가했다. 기존 `/api/asset/statistics` 응답만 쓰므로 새 의존성·DB 직접 접근이 없고, 템플릿 밖 이름·파라미터·범위는 `invalid_input`으로 거부한다. "메디나 학교를 지자체별로 집계해 줘"가 표(상위 10)를 돌려주고 결과(`resultId`, 전 유형 합계 포함)는 후속 질문("그중 병원만 표시")에 그대로 쓰인다. 자유 형식 Text-to-SQL은 구현하지 않고 선택지·장단점·권장안·결정 항목을 계획서 P5에 적었다(의존성 추가 없음).
 - 바꾼 파일(dt-ai-assistant): `app/tools/asset.py`(`query_assets`, 행 조회 분리 — `aggregate_assets` 동작 불변), `app/agent/workflows/asset_query.py`(신규), `app/agent/router.py`(`query_request`, `run_query`, 집계어 단어 경계), `app/api/routes.py`, `app/tools/contracts.py`, `agent-skills/asset-analysis/*`. 프론트: `assistantRun.ts`(행 상한 20), `AssistantAssetTable.tsx`(행 key). 문서: 계획서, `docs/plans.md`, `SESSION.md`.
