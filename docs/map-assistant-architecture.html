@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="처음 보는 사람을 위한 dt-ai-assistant 소개와 로컬 지도 에이전트의 현재 아키텍처.">
+<title>프로젝트와 아키텍처 | dt-ai-assistant</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper:#f7f6f0;
+    --sheet:#fffef9;
+    --ink:#162322;
+    --muted:#485d57;
+    --line:#d6dfd7;
+    --deep:#122923;
+    --accent:#245f4a;
+    --wash:#e8f0e7;
+    --highlight:#c9efb3;
+    font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+    font-size:16px;
+    line-height:1.7;
+  }
+  *, *::before, *::after { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--paper); color:var(--ink); word-break:keep-all; overflow-wrap:anywhere; }
+  a { color:var(--accent); text-underline-offset:.23em; }
+  a:hover { text-decoration-thickness:2px; }
+  a:focus-visible, summary:focus-visible { outline:3px solid #af5716; outline-offset:4px; border-radius:4px; }
+  code { background:#edf2e8; border-radius:4px; padding:.06em .38em; font-family:Consolas,monospace; font-size:.89em; }
+  p, ul, ol { margin:0 0 .85rem; }
+  p:last-child, ul:last-child, ol:last-child { margin-bottom:0; }
+  ul, ol { padding-inline-start:1.32rem; }
+  li + li { margin-top:.35rem; }
+  h1,h2,h3 { margin:0; line-height:1.26; letter-spacing:-.033em; }
+  h1 { font-size:clamp(2.1rem,5.55vw,4.5rem); }
+  h2 { font-size:clamp(1.55rem,3.1vw,2.55rem); margin-bottom:.6rem; }
+  h3 { font-size:1.12rem; margin-bottom:.48rem; }
+  h1 span { display:block; color:var(--highlight); }
+  .wrap { width:min(1100px,calc(100% - 2.5rem)); margin-inline:auto; }
+  .skip { position:absolute; top:.5rem; left:.5rem; z-index:5; transform:translateY(-200%); padding:.65rem; background:var(--sheet); }
+  .skip:focus { transform:none; }
+  .top { background:var(--deep); color:#fff; }
+  .top .wrap { min-height:62px; display:flex; gap:1rem; justify-content:space-between; align-items:center; }
+  .brand { font-family:Consolas,monospace; font-weight:700; letter-spacing:-.025em; }
+  .top nav { display:flex; gap:.45rem 1rem; flex-wrap:wrap; }
+  .top a { color:#d6eadf; text-decoration:none; font-size:.9rem; }
+  .top a[aria-current="page"] { color:var(--highlight); text-decoration:underline; }
+  .hero { background:var(--deep); color:#fff; padding:clamp(2.5rem,6vw,5rem) 0 clamp(2rem,5vw,4rem); }
+  .hero-layout { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:clamp(1.25rem,5vw,4rem); align-items:end; }
+  .label { font-size:.83rem; font-weight:700; letter-spacing:.04em; color:var(--accent); margin-bottom:.7rem; }
+  .hero .label { color:var(--highlight); }
+  .summary { color:#e0eae4; max-width:56ch; margin:1.25rem 0 0; font-size:clamp(1rem,1.6vw,1.15rem); }
+  .hero-aside { border:1px solid #638174; border-radius:15px; background:#1b3b30; padding:1.15rem 1.3rem; }
+  .hero-aside p { color:#e3eee6; font-size:.93rem; }
+  .hero-aside strong { color:var(--highlight); }
+  .hero-aside a { color:var(--highlight); }
+  .toc { background:var(--wash); border-bottom:1px solid var(--line); }
+  .toc ul { min-height:55px; padding:.65rem 0; list-style:none; display:flex; align-items:center; flex-wrap:wrap; gap:.4rem 1.25rem; }
+  .toc li { margin:0; }
+  .toc a { color:var(--deep); font-size:.92rem; font-weight:650; }
+  main { padding:2rem 0 3.4rem; }
+  main > section { padding:clamp(1.8rem,4.2vw,3.3rem) 0; border-bottom:1px solid var(--line); scroll-margin-top:1.5rem; }
+  main > section:first-child { padding-top:.6rem; }
+  .intro { max-width:80ch; color:var(--muted); margin-bottom:1.35rem; }
+  .grid { display:grid; gap:1rem; }
+  .two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .card { min-width:0; background:var(--sheet); border:1px solid var(--line); border-radius:13px; padding:1.16rem 1.25rem; }
+  .card p { color:var(--muted); }
+  .flow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.25rem; list-style:none; margin:0; padding:0; }
+  .flow li { margin:0; position:relative; }
+  .flow li:not(:last-child)::after { content:"→"; position:absolute; right:-1.1rem; top:1.1rem; color:var(--accent); font-weight:700; }
+  .flow strong { display:block; margin-bottom:.4rem; }
+  .flow p { font-size:.92rem; }
+  .system-map { margin:0 0 1.75rem; padding:clamp(.8rem,2.6vw,1.8rem); background:var(--sheet); border:1px solid var(--line); border-radius:18px; scroll-margin-top:1rem; }
+  .system-map figcaption { margin-bottom:1rem; font-size:1rem; font-weight:750; }
+  .map-client,.map-node { min-width:0; padding:.72rem .82rem; border:1px solid var(--line); border-radius:10px; }
+  .map-client { position:relative; max-width:34rem; margin-inline:auto; background:var(--deep); color:#fff; text-align:center; }
+  .map-client::after { content:""; position:absolute; left:50%; bottom:-.65rem; height:.65rem; border-left:1px solid #8aab9b; }
+  .map-client p,.map-node p { font-size:.87rem; line-height:1.55; }
+  .map-client p { color:#ddeae1; }
+  .map-node p { color:var(--muted); }
+  .map-client strong,.map-node strong { display:block; margin-bottom:.22rem; }
+  .map-branches { position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; align-items:start; padding-top:.35rem; margin-top:.65rem; }
+  .map-branches::before { content:""; position:absolute; top:0; left:calc(25% - .25rem); right:calc(25% - .25rem); height:.4rem; border:1px solid #8aab9b; border-bottom:0; border-radius:3px 3px 0 0; }
+  .map-lane { min-width:0; padding:.8rem; background:#edf4eb; border:1px solid #c8d9c8; border-radius:14px; }
+  .map-lane.platform { background:#eef3f8; border-color:#cfdae5; }
+  .map-lane h3 { margin:.15rem 0 .6rem; font-size:1rem; }
+  .map-edge { display:flex; align-items:center; justify-content:center; gap:.3rem; min-height:2.05rem; color:#36564a; font-size:.78rem; font-weight:700; text-align:center; }
+  .map-edge span[aria-hidden] { font-size:1.04rem; }
+  .map-node { background:var(--sheet); }
+  .map-node.local-model { border-color:#7ba88b; }
+  .map-node.datastore { border-color:#93acc3; }
+  .map-inputs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
+  .map-services { margin:0; padding-inline-start:1.15rem; color:var(--muted); font-size:.85rem; line-height:1.55; }
+  .map-note-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; margin-top:.85rem; }
+  .map-note { padding:.72rem .85rem; background:var(--paper); border:1px dashed #8aab9b; border-radius:9px; font-size:.86rem; }
+  .map-note strong { color:var(--accent); }
+  .map-legend { margin-top:.8rem; color:var(--muted); font-size:.83rem; }
+  .meta { color:var(--muted); font-size:.88rem; }
+  .callout { margin-top:1rem; padding:1rem 1.18rem; border-inline-start:4px solid var(--accent); background:var(--wash); border-radius:0 9px 9px 0; }
+  .routes { display:grid; gap:.65rem; }
+  details { background:var(--sheet); border:1px solid var(--line); border-radius:12px; }
+  details[open] { border-color:#8aa395; }
+  summary { cursor:pointer; padding:.8rem 1rem; font-weight:750; }
+  summary::marker { color:var(--accent); }
+  .inside { padding:0 1rem .9rem; }
+  .inside p { color:var(--muted); }
+  dl { display:grid; grid-template-columns:minmax(9rem,1fr) 3fr; gap:.55rem 1rem; margin:0; }
+  dt { font-weight:750; }
+  dd { margin:0; color:var(--muted); }
+  .path, .references { padding:0; list-style:none; }
+  .path { display:grid; gap:.9rem; }
+  .path > li { margin:0; border-left:4px solid var(--accent); }
+  .stage { display:inline-block; margin-bottom:.35rem; color:var(--accent); font-weight:800; font-size:.82rem; }
+  .study dl { margin-top:.72rem; font-size:.94rem; }
+  .refs { display:block; margin-top:.6rem; font-size:.86rem; }
+  footer { background:var(--wash); padding:1.2rem 0 1.6rem; }
+  footer .wrap { display:flex; justify-content:space-between; align-items:baseline; gap:.45rem 1rem; flex-wrap:wrap; }
+  @media (max-width:850px) {
+    .hero-layout { grid-template-columns:minmax(0,1fr); }
+    .hero-aside { max-width:44rem; }
+    .three { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .flow { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; }
+    .flow li:not(:last-child)::after { display:none; }
+  }
+  @media (max-width:560px) {
+    .wrap { width:calc(100% - 1.5rem); }
+    .top .wrap { align-items:flex-start; flex-direction:column; gap:.25rem; padding:.6rem 0; }
+    .two,.three,.flow,dl { grid-template-columns:minmax(0,1fr); }
+    .card { padding:1rem; }
+    dd { margin-bottom:.25rem; }
+    .map-branches,.map-note-grid { grid-template-columns:minmax(0,1fr); gap:.65rem; }
+    .map-branches { padding-top:0; margin-top:.4rem; }
+    .map-client::after,.map-branches::before { display:none; }
+    .map-lane h3 { margin-top:0; }
+  }
+  @media (max-width:380px) { .map-inputs { grid-template-columns:minmax(0,1fr); } }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  @media print {
+    :root { color-scheme:light; --paper:#fff; }
+    .wrap { width:100%; }
+    .top,.toc,.skip { display:none; }
+    .hero,.hero-aside { background:white; color:var(--ink); border-color:var(--line); }
+    .hero { padding:0 0 .7rem; }
+    .hero-layout { display:block; }
+    .hero-aside { margin-top:.6rem; }
+    .hero .label,.hero h1 span,.hero-aside strong,.hero-aside a,.hero-aside p,.summary { color:var(--ink); }
+    h1 { font-size:26pt; }
+    main { padding:.5rem 0; }
+    main > section { padding:1rem 0; }
+    .card, details { break-inside:avoid; }
+    .map-lane,.map-note { break-inside:avoid; }
+    details::details-content { content-visibility:visible; }
+    a { color:var(--ink); }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">본문으로 이동</a>
+<header class="top" id="top"><div class="wrap">
+  <a class="brand" href="../README.md">dt-ai-assistant</a>
+  <nav aria-label="문서">
+    <a href="map-assistant-architecture.html" aria-current="page">프로젝트와 아키텍처</a>
+    <a href="llm-agent-concepts.html">개발자 학습 가이드</a>
+    <a href="on-prem-data-agent-guide.html">DB 연결형 구축 가이드</a>
+  </nav>
+</div></header>
+<div class="hero"><div class="wrap hero-layout">
+  <div>
+    <p class="label">디지털 트윈 지도 · 로컬 PoC</p>
+    <h1>문장으로 쓰는 지도<span>dt-ai-assistant</span></h1>
+    <p class="summary">“메디나 빌딩을 보여줘”라고 입력하면 지도에 건물 레이어가 표시되고, “일조 분석은 뭐야?”라고 물으면 사용법과 근거가 나옵니다. 지도 메뉴를 처음 접하는 사람도 원하는 일을 자기 말로 시작할 수 있게 만든 도우미입니다.</p>
+  </div>
+  <aside class="hero-aside" aria-label="프로젝트 핵심 정보">
+    <h2 style="font-size:1.15rem">어디서 실행되나요?</h2>
+    <p><strong>내 PC에서 모델을 실행합니다.</strong> 지금은 Windows 개발 PC에서 동작하는 PoC입니다. 지도와 로그인은 기존 플랫폼을 사용합니다.</p>
+    <p><a href="#system-map">LLM·DB 전체 구성도 보기 ↓</a></p>
+  </aside>
+</div></div>
+<nav class="toc" aria-label="이 페이지의 목차"><div class="wrap"><ul>
+  <li><a href="#overview">무엇을 만들었나</a></li>
+  <li><a href="#system-map">전체 구성도</a></li>
+  <li><a href="#paths">질문별 처리</a></li>
+  <li><a href="#management">관리 화면과 추천</a></li>
+  <li><a href="#design">설계 선택</a></li>
+  <li><a href="#status">현재 구현 범위</a></li>
+</ul></div></nav>
+
+<main class="wrap" id="content" tabindex="-1">
+<section id="overview" aria-labelledby="overview-title">
+  <h2 id="overview-title">어떤 온프레미스 에이전트인가요?</h2>
+  <p class="intro">디지털 트윈 지도는 건물·지형·시설 같은 현실 정보를 레이어로 보여 주고, 일조나 가시권 같은 분석을 할 수 있는 화면입니다. 이 프로젝트는 그 화면에 붙는 <strong>도구 호출형 지도 에이전트</strong>입니다. 문장을 처리하는 모델, 필요한 자료를 찾는 검색, 실제 지도 기능을 실행하는 코드가 함께 동작합니다.</p>
+  <div class="grid three">
+    <article class="card"><h3>온프레미스</h3><p>조직이 관리하는 장비에서 모델을 실행하는 방식입니다. 지금 구성은 개발 PC에서 추론하며, 운영 서버 배포는 후속 범위입니다.</p></article>
+    <article class="card"><h3>LLM</h3><p>사람의 문장을 해석하고 답이나 실행 계획을 만드는 언어 모델입니다. 현재는 Qwen3.5-4B를 사용합니다.</p></article>
+    <article class="card"><h3>에이전트</h3><p>모델에 현재 지도 상태와 사용할 수 있는 기능을 전달하고, 검증한 결과를 지도 앱이나 답변 화면에 연결합니다.</p></article>
+  </div>
+</section>
+
+<section id="architecture" aria-labelledby="architecture-title">
+  <h2 id="architecture-title">LLM은 지도 플랫폼과 DB에 어떻게 연결되나요?</h2>
+  <p class="intro">지도 앱은 Assistant 요청을 로컬 Python으로 보내고, 로그인과 지도 데이터에는 기존 플랫폼 API를 사용합니다. Python의 PostgreSQL 수집기가 별도로 스키마를 읽어 로컬 검색과 관리 화면에 공급합니다.</p>
+  <figure class="system-map" id="system-map" aria-labelledby="system-map-title">
+    <figcaption id="system-map-title">전체 구성도 · 지도 앱, 로컬 LLM, 플랫폼 데이터</figcaption>
+    <div class="map-client">
+      <strong>사용자 브라우저 · 지도 앱과 Map SDK</strong>
+      <p>채팅, 추천 질문, 지도 화면, 관리자용 ERD</p>
+    </div>
+    <div class="map-branches">
+      <div>
+        <div class="map-edge"><span aria-hidden="true">↕</span> Vite 개발 프록시 · Assistant 요청과 응답</div>
+        <section class="map-lane" aria-labelledby="local-lane-title">
+          <h3 id="local-lane-title">개발 PC · dt-ai-assistant</h3>
+          <div class="map-node"><strong>로컬 Python 서버</strong><p><code>/plan</code>은 답변과 실행 계획, <code>/suggestions</code>는 추천 질문, <code>/inspect</code>는 승인 관리자의 조회와 재수집을 처리합니다.</p></div>
+          <div class="map-edge"><span aria-hidden="true">↕</span> 로컬 근거 검색과 모델 호출</div>
+          <div class="map-inputs">
+            <div class="map-node"><strong>로컬 검색과 자료</strong><p>도구 목록과 감수 카드, 활성 스키마 카탈로그와 시멘틱 정의에서 요청별 근거를 고릅니다.</p></div>
+            <div class="map-node local-model"><strong><code>llama.cpp</code> · Qwen3.5-4B</strong><p>선택된 메뉴 후보나 근거를 바탕으로 계획 또는 답을 생성합니다.</p></div>
+          </div>
+        </section>
+      </div>
+      <div>
+        <div class="map-edge"><span aria-hidden="true">↕</span> 기존 API 요청과 지도에 쓰는 데이터</div>
+        <section class="map-lane platform" aria-labelledby="platform-lane-title">
+          <h3 id="platform-lane-title">DT 플랫폼 · 기존 서비스</h3>
+          <div class="map-node">
+            <strong>API 게이트웨이와 서비스별 호출 경로</strong>
+            <ul class="map-services">
+              <li>인증 서비스 · 로그인 세션 확인</li>
+              <li>지도 레이어 서비스 · 레이어·배경지도 목록</li>
+              <li>자산 분석 서비스 · 시설 목록과 통계</li>
+            </ul>
+          </div>
+          <div class="map-edge"><span aria-hidden="true">↕</span> 기존 서비스가 필요한 데이터를 조회</div>
+          <div class="map-node datastore"><strong>플랫폼 PostgreSQL</strong><p>플랫폼 서비스가 데이터에 접근합니다. 개발 스키마의 DDL 파일은 <code>ksa-platform-db</code> 저장소에서 관리합니다.</p></div>
+        </section>
+      </div>
+    </div>
+    <div class="map-edge"><span aria-hidden="true">↓</span> E-35 스키마 메타데이터 경로</div>
+    <ol class="flow" aria-label="PostgreSQL에서 스키마 검색과 관리 화면까지">
+      <li class="card"><strong>활성 PostgreSQL 연결</strong><p>현재 로컬 소스 ID는 <code>ksa-ast</code>입니다.</p></li>
+      <li class="card"><strong>Python 수집기</strong><p>승인된 테이블·뷰의 컬럼, 코멘트와 키를 읽기 전용으로 수집합니다.</p></li>
+      <li class="card"><strong>활성 카탈로그</strong><p>수집 시각과 버전을 기록하고 시멘틱 정의를 대조합니다.</p></li>
+      <li class="card"><strong>검색·추천·ERD</strong><p>스키마 질문과 채팅 추천, 관리 화면이 같은 수집본을 참조합니다.</p></li>
+    </ol>
+    <div class="map-note-grid">
+      <div class="map-note"><strong>두 경로가 만나는 곳</strong><br>Python 서버는 기존 인증 서비스에 세션 확인을 요청합니다. 지도 앱이 읽어 둔 레이어·메뉴 목록은 Assistant 요청에 함께 전달됩니다.</div>
+      <div class="map-note"><strong>스키마 수집과 공원 통계 조회</strong><br>개발 DDL 모드와 PostgreSQL 연결 모드를 선택할 수 있습니다. 공원 수량 질문은 활성 연결에 통계 API가 매핑돼 있고 권한 검증을 통과했을 때 기존 자산 분석 API에서 조회합니다.</div>
+    </div>
+    <p class="map-legend">메타데이터는 Python이 수집합니다. Qwen은 검색으로 골라 낸 근거를 받으며, 지도 타일과 영상은 앱이 연결된 제공처에서 불러옵니다.</p>
+  </figure>
+  <p class="refs"><a href="../../KSA-MFA/ksa-platform-front-map/vite.config.ts">지도 앱 프록시</a> · <a href="../app/api/routes.py">Assistant 서버와 세션 확인</a> · <a href="../app/infrastructure/postgres_schema.py">PostgreSQL 수집기</a> · <a href="../app/infrastructure/live_schema.py">활성 카탈로그 갱신</a> · <a href="../../KSA-MSA/ksa-platform-db/schema/dev/platform.sql#L239">공원 테이블 개발 DDL</a></p>
+  <h3>Assistant 요청 한 건이 지나는 순서</h3>
+  <p class="intro">지도 화면에서 받은 문장과 사용자에게 보이는 레이어·메뉴 목록이 출발점입니다. 앱에서 시작해 Python 서버를 거쳐 다시 같은 지도 화면으로 돌아옵니다.</p>
+  <ol class="flow" aria-label="지도 화면에서 서버와 모델을 거쳐 결과가 돌아오는 흐름">
+    <li class="card"><strong>지도 앱에서 입력</strong><p>Map SDK가 문장, 현재 메뉴와 레이어 목록, 화면 상태를 담아 보냅니다.</p></li>
+    <li class="card"><strong>Python <code>/plan</code></strong><p>세션과 요청을 확인하고 지도 명령, 사용법, 스키마 설명 또는 수량 조회 중 해당 경로로 보냅니다.</p></li>
+    <li class="card"><strong>검색과 로컬 추론</strong><p>필요한 후보나 근거를 고릅니다. 모델 호출이 필요한 경우 <code>llama.cpp</code>가 PC의 Qwen을 실행합니다.</p></li>
+    <li class="card"><strong>검증하고 돌려주기</strong><p>서버가 계획이나 답의 형식을 검증합니다. 앱이 출처를 표시하거나 현재 상태를 다시 확인하고 지도 도구를 실행합니다.</p></li>
+  </ol>
+  <div class="callout"><strong>로컬에서 설정하는 범위</strong> · Python 서버는 저장소 루트의 <code>.env.local</code>에서 인증·DB 설정을 읽습니다. 스키마 수집은 승인 목록과 DB 계정 권한을 따릅니다. 연결을 바꿀 때는 서버의 설정을 바꾼 뒤 재시작합니다. <a href="../README.md#postgresql-연결로-스키마-수집하기-e-35">PostgreSQL 연결 안내</a></div>
+  <p class="refs">코드와 실행 설정은 <a href="../app/main.py">Python 진입점</a>, <a href="../app/llm/llama_server.py">llama.cpp 실행부</a>, <a href="../README.md#실행-명령-powershell">README 실행 안내</a>에서 확인할 수 있습니다.</p>
+</section>
+
+<section id="paths" aria-labelledby="paths-title">
+  <h2 id="paths-title">같은 채팅창, 다른 네 가지 요청</h2>
+  <p class="intro">예시를 펼치면 서버가 어떤 자료를 찾고 지도 화면에 무엇을 돌려주는지 볼 수 있습니다.</p>
+  <div class="routes">
+    <details open><summary>“메디나 빌딩 보여줘” · 지도 명령</summary><div class="inside">
+      <p>현재 지도 목록에서 해당 레이어 후보를 찾습니다. 플래너가 표시 동작과 레이어 키를 정하고, 서버가 허용 도구와 인자를 검증합니다. 앱이 실행 직전에 현재 목록을 확인하고 레이어를 표시합니다. 여러 단계는 미리보기에서 확인할 수 있습니다.</p>
+      <p class="refs"><a href="../app/agent/map_planner.py">지도 플래너</a> · <a href="../registry/features.json">기능 레지스트리</a></p>
+    </div></details>
+    <details><summary>“일조 분석은 뭐야?” · 사용법 질문</summary><div class="inside">
+      <p>감수된 지식 카드에서 관련 설명을 찾아 모델에 건넵니다. 답과 함께 카드 제목을 보여 주고, 현재 메뉴 목록에 해당 분석이 있으면 사용자가 누를 수 있는 열기 버튼을 표시합니다.</p>
+      <p class="refs"><a href="knowledge-rag-plan.md">E-25 지식 RAG</a> · <a href="../knowledge/cards/sunlight-analysis.md">일조 분석 카드</a></p>
+    </div></details>
+    <details><summary>“공원 데이터에는 어떤 항목이 있어?” · 데이터 설명</summary><div class="inside">
+      <p>활성 카탈로그에서 공원 도메인과 테이블·컬럼 설명을 찾습니다. 현재 스키마 검색은 테이블 제목·별칭과 구분에 도움이 되는 컬럼 라벨을 대조합니다. 행 수와 고유 공원 수를 설명할 때는 키와 검증된 업무 정의를 근거로 씁니다.</p>
+      <p class="refs"><a href="on-prem-data-agent-guide.html">DB 연결형 구축·학습 순서</a> · <a href="schema-rag-semantic-layer-plan.md">E-26의 데이터 설명</a> · <a href="../knowledge/semantics/domains/asset-park.json">공원 메타데이터와 집계 정의</a></p>
+    </div></details>
+    <details><summary>“메디나에 공원이 몇 개야?” · 실제 수량 질문</summary><div class="inside">
+      <p>활성 연결에 공원 통계 API가 매핑되어 있고 사용자에게 해당 도시 조회 권한이 있으면, Python이 통계 건수와 조회 시각을 표시합니다. 집계는 계획 공원을 포함한 자산 분석 통계 행의 합계를 사용합니다. 관리 화면의 SQL 미리보기는 이 매퍼와 바인딩 값을 설명합니다.</p>
+      <p class="refs"><a href="schema-rag-semantic-layer-plan.md">E-26.5 읽기 조회 범위</a></p>
+    </div></details>
+  </div>
+</section>
+
+<section id="management" aria-labelledby="management-title">
+  <h2 id="management-title">관리 화면과 추천</h2>
+  <div class="grid two">
+    <article class="card"><h3>활성 DB와 관리 화면</h3><p>승인된 관리자는 소스 ID, 수집 시각, 스키마 버전, ERD, 도메인별 시멘틱 정의와 추천 질문을 확인합니다. PostgreSQL 모드에서 <strong>스키마 다시 수집</strong>을 누르면 같은 연결을 바로 읽습니다. 연결 오류가 생기면 마지막 검증본을 표시하고 새 스키마 답변과 데이터 추천을 잠시 중지합니다.</p><span class="refs"><a href="on-prem-data-agent-guide.html#operations">실행과 수집 상태 확인</a></span></article>
+    <article class="card"><h3>추천 질문과 서비스 열기</h3><p>채팅 첫 화면은 지도 사용 예시와 현재 데이터 소스의 질문을 보여 줍니다. 사용법 답변은 지식 카드를, 공원·시설 분포와 건물 주변 일조 질문은 검증된 도메인과 질문 목적을 기준으로 서비스 후보를 정합니다. 현재 메뉴에서 후보가 하나일 때 열기 버튼을 붙이고, 사용자가 누르면 앱이 다시 권한을 확인합니다.</p><span class="refs"><a href="on-prem-data-agent-guide.html#service-recommendations">시멘틱 질문의 서비스 추천</a></span></article>
+  </div>
+</section>
+
+<section id="design" aria-labelledby="design-title">
+  <h2 id="design-title">왜 이런 설계를 썼나요?</h2>
+  <div class="grid two">
+    <article class="card"><h3>도구와 인자는 코드로 검증</h3><p>기능 레지스트리는 사용할 도구, 인자, 실행에 필요한 조건을 담습니다. 서버는 모델의 JSON을 형식과 현재 후보 목록에 맞춰 검사합니다. 앱은 현재 지도 상태까지 확인한 도구 호출을 실행합니다.</p><span class="refs"><a href="../registry/SCHEMA.md">도구 정의 형식</a></span></article>
+    <article class="card"><h3>답변의 근거를 로컬에서 검색</h3><p>RAG는 질문과 관련된 자료를 찾아 모델에 전달합니다. 사용법에는 감수 카드를, 데이터 설명에는 활성 스키마와 시멘틱 정의를 사용합니다. PostgreSQL 모드는 기본 60초마다 수집해 검색 근거를 갱신합니다.</p><span class="refs"><a href="https://papers.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html">RAG 원 논문 초록</a> · <a href="../app/agent/knowledge_answer.py">답변 검증 코드</a></span></article>
+    <article class="card"><h3>검색 모델과 답변 모델의 역할</h3><p>다국어 E5는 레이어 후보와 지식 카드의 문장 유사도를 계산합니다. 스키마 검색은 테이블 제목·별칭과 컬럼 라벨을 대조합니다. Qwen은 선택된 입력을 받아 계획이나 설명을 만듭니다.</p><span class="refs"><a href="https://huggingface.co/intfloat/multilingual-e5-small">E5 모델 카드</a> · <a href="https://huggingface.co/Qwen/Qwen3.5-4B">Qwen 모델 카드</a> · <a href="../app/retrieval/schema_retrieval.py">스키마 검색 코드</a></span></article>
+    <article class="card"><h3>모호할 때는 사용자 확인</h3><p>도시나 장소가 여러 후보로 좁혀지면 선택을 요청할 수 있습니다. 분석 영역과 관측점처럼 화면에서 정해야 하는 값은 사용자가 입력합니다. 자료가 부족한 사용법 질문은 답을 보류할 수 있습니다.</p><span class="refs"><a href="../README.md">지원 기능과 입력 예시</a></span></article>
+  </div>
+</section>
+
+<section id="status" aria-labelledby="status-title">
+  <h2 id="status-title">어디까지 구현했나요?</h2>
+  <dl>
+    <dt>현재 로컬 PoC</dt><dd>지도 명령, 감수 카드 20장의 사용법 답변, DB 스키마 RAG, 소스별 추천 질문과 관리자용 ERD·시멘틱 정보를 제공합니다.</dd>
+    <dt>현재 실행 구성</dt><dd>Python 서버, <code>llama.cpp</code>, Qwen3.5-4B의 양자화 모델 <code>Q4_K_M</code> GGUF, 로컬 E5, 기존 Map SDK로 구성됩니다. 현재 추론 서버는 요청을 한 번에 한 건 처리합니다.</dd>
+    <dt>AST 연결 검증</dt><dd>현재 승인 목록 89개 중 60개 테이블을 수집했습니다. 관리 API 검증에서 11개 도메인과 추천 질문 22개를 확인했습니다. 조회되지 않은 29개는 관리 화면의 미수집 목록에서 확인할 수 있습니다.</dd>
+    <dt>최근 검증과 남은 범위</dt><dd>E-35 변경 후 Python 시험 88개를 통과했습니다. AST 스키마 수집과 공원 통계 건수 대조는 별개의 검증입니다. 실제 플랫폼 계정으로 자산 화면과 통계 값을 대조하는 작업이 남아 있습니다.</dd>
+  </dl>
+  <p class="refs"><a href="../SESSION.md">검증과 결정 기록</a> · <a href="llm-agent-concepts.html">이 구조를 개발하는 데 필요한 학습 순서</a></p>
+</section>
+</main>
+<footer><div class="wrap"><p class="meta">dt-ai-assistant · 프로젝트와 아키텍처 · 2026-12-14 기준</p><a href="#top">맨 위로</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="dt-ai-assistant 구현에 맞춘 로컬 LLM 추론, HTTP, 도구 호출, RAG, 시맨틱 레이어, 검증 학습 순서.">
+<title>온프레미스 LLM 에이전트 개발자 학습 가이드 | dt-ai-assistant</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper:#f7f6f0;
+    --sheet:#fffef9;
+    --ink:#162322;
+    --muted:#485d57;
+    --line:#d6dfd7;
+    --deep:#122923;
+    --accent:#3f5e34;
+    --wash:#e8f0e7;
+    --highlight:#c9efb3;
+    font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+    font-size:16px;
+    line-height:1.7;
+  }
+  *, *::before, *::after { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--paper); color:var(--ink); word-break:keep-all; overflow-wrap:anywhere; }
+  a { color:var(--accent); text-underline-offset:.23em; }
+  a:hover { text-decoration-thickness:2px; }
+  a:focus-visible, summary:focus-visible { outline:3px solid #af5716; outline-offset:4px; border-radius:4px; }
+  code { background:#edf2e8; border-radius:4px; padding:.06em .38em; font-family:Consolas,monospace; font-size:.89em; }
+  p, ul, ol { margin:0 0 .85rem; }
+  p:last-child, ul:last-child, ol:last-child { margin-bottom:0; }
+  ul, ol { padding-inline-start:1.32rem; }
+  li + li { margin-top:.35rem; }
+  h1,h2,h3 { margin:0; line-height:1.26; letter-spacing:-.033em; }
+  h1 { font-size:clamp(2.1rem,5.55vw,4.5rem); }
+  h2 { font-size:clamp(1.55rem,3.1vw,2.55rem); margin-bottom:.6rem; }
+  h3 { font-size:1.12rem; margin-bottom:.48rem; }
+  h1 span { display:block; color:var(--highlight); }
+  .wrap { width:min(1100px,calc(100% - 2.5rem)); margin-inline:auto; }
+  .skip { position:absolute; top:.5rem; left:.5rem; z-index:5; transform:translateY(-200%); padding:.65rem; background:var(--sheet); }
+  .skip:focus { transform:none; }
+  .top { background:var(--deep); color:#fff; }
+  .top .wrap { min-height:62px; display:flex; gap:1rem; justify-content:space-between; align-items:center; }
+  .brand { font-family:Consolas,monospace; font-weight:700; letter-spacing:-.025em; }
+  .top nav { display:flex; gap:.45rem 1rem; flex-wrap:wrap; }
+  .top a { color:#d6eadf; text-decoration:none; font-size:.9rem; }
+  .top a[aria-current="page"] { color:var(--highlight); text-decoration:underline; }
+  .hero { background:var(--deep); color:#fff; padding:clamp(2.5rem,6vw,5rem) 0 clamp(2rem,5vw,4rem); }
+  .hero-layout { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:clamp(1.25rem,5vw,4rem); align-items:end; }
+  .label { font-size:.83rem; font-weight:700; letter-spacing:.04em; color:var(--accent); margin-bottom:.7rem; }
+  .hero .label { color:var(--highlight); }
+  .summary { color:#e0eae4; max-width:56ch; margin:1.25rem 0 0; font-size:clamp(1rem,1.6vw,1.15rem); }
+  .hero-aside { border:1px solid #638174; border-radius:15px; background:#1b3b30; padding:1.15rem 1.3rem; }
+  .hero-aside p { color:#e3eee6; font-size:.93rem; }
+  .hero-aside strong { color:var(--highlight); }
+  .hero-aside a { color:var(--highlight); }
+  .toc { background:var(--wash); border-bottom:1px solid var(--line); }
+  .toc ul { min-height:55px; padding:.65rem 0; list-style:none; display:flex; align-items:center; flex-wrap:wrap; gap:.4rem 1.25rem; }
+  .toc li { margin:0; }
+  .toc a { color:var(--deep); font-size:.92rem; font-weight:650; }
+  main { padding:2rem 0 3.4rem; }
+  main > section { padding:clamp(1.8rem,4.2vw,3.3rem) 0; border-bottom:1px solid var(--line); scroll-margin-top:1.5rem; }
+  main > section:first-child { padding-top:.6rem; }
+  .intro { max-width:80ch; color:var(--muted); margin-bottom:1.35rem; }
+  .grid { display:grid; gap:1rem; }
+  .two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .card { min-width:0; background:var(--sheet); border:1px solid var(--line); border-radius:13px; padding:1.16rem 1.25rem; }
+  .card p { color:var(--muted); }
+  .flow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.25rem; list-style:none; margin:0; padding:0; }
+  .flow li { margin:0; position:relative; }
+  .flow li:not(:last-child)::after { content:"→"; position:absolute; right:-1.1rem; top:1.1rem; color:var(--accent); font-weight:700; }
+  .flow strong { display:block; margin-bottom:.4rem; }
+  .flow p { font-size:.92rem; }
+  .meta { color:var(--muted); font-size:.88rem; }
+  .callout { margin-top:1rem; padding:1rem 1.18rem; border-inline-start:4px solid var(--accent); background:var(--wash); border-radius:0 9px 9px 0; }
+  .routes { display:grid; gap:.65rem; }
+  details { background:var(--sheet); border:1px solid var(--line); border-radius:12px; }
+  details[open] { border-color:#8aa395; }
+  summary { cursor:pointer; padding:.8rem 1rem; font-weight:750; }
+  summary::marker { color:var(--accent); }
+  .inside { padding:0 1rem .9rem; }
+  .inside p { color:var(--muted); }
+  dl { display:grid; grid-template-columns:minmax(9rem,1fr) 3fr; gap:.55rem 1rem; margin:0; }
+  dt { font-weight:750; }
+  dd { margin:0; color:var(--muted); }
+  .path, .references { padding:0; list-style:none; }
+  .path { display:grid; gap:.9rem; }
+  .path > li { margin:0; border-left:4px solid var(--accent); }
+  .stage { display:inline-block; margin-bottom:.35rem; color:var(--accent); font-weight:800; font-size:.82rem; }
+  .study dl { margin-top:.72rem; font-size:.94rem; }
+  .refs { display:block; margin-top:.6rem; font-size:.86rem; }
+  footer { background:var(--wash); padding:1.2rem 0 1.6rem; }
+  footer .wrap { display:flex; justify-content:space-between; align-items:baseline; gap:.45rem 1rem; flex-wrap:wrap; }
+  @media (max-width:850px) {
+    .hero-layout { grid-template-columns:minmax(0,1fr); }
+    .hero-aside { max-width:44rem; }
+    .three { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .flow { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; }
+    .flow li:not(:last-child)::after { display:none; }
+  }
+  @media (max-width:560px) {
+    .wrap { width:calc(100% - 1.5rem); }
+    .top .wrap { align-items:flex-start; flex-direction:column; gap:.25rem; padding:.6rem 0; }
+    .two,.three,.flow,dl { grid-template-columns:minmax(0,1fr); }
+    .card { padding:1rem; }
+    dd { margin-bottom:.25rem; }
+  }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  @media print {
+    :root { color-scheme:light; --paper:#fff; }
+    .wrap { width:100%; }
+    .top,.toc,.skip { display:none; }
+    .hero,.hero-aside { background:white; color:var(--ink); border-color:var(--line); }
+    .hero { padding:0 0 .7rem; }
+    .hero-layout { display:block; }
+    .hero-aside { margin-top:.6rem; }
+    .hero .label,.hero h1 span,.hero-aside strong,.hero-aside a,.hero-aside p,.summary { color:var(--ink); }
+    h1 { font-size:26pt; }
+    main { padding:.5rem 0; }
+    main > section { padding:1rem 0; }
+    .card, details { break-inside:avoid; }
+    details::details-content { content-visibility:visible; }
+    a { color:var(--ink); }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">본문으로 이동</a>
+<header class="top" id="top"><div class="wrap">
+  <a class="brand" href="../README.md">dt-ai-assistant</a>
+  <nav aria-label="문서">
+    <a href="map-assistant-architecture.html">프로젝트와 아키텍처</a>
+    <a href="llm-agent-concepts.html" aria-current="page">개발자 학습 가이드</a>
+    <a href="on-prem-data-agent-guide.html">DB 연결형 구축 가이드</a>
+  </nav>
+</div></header>
+<div class="hero"><div class="wrap hero-layout">
+  <div>
+    <p class="label">dt-ai-assistant 개발자 가이드</p>
+    <h1>온프레미스 LLM 에이전트<span>어디부터 공부할까</span></h1>
+    <p class="summary">모델을 띄우는 법부터 지도 도구 호출, 근거 검색, 데이터 의미, 검증까지. 각 개념이 프로젝트의 어느 파일과 어떤 결정에 연결되는지 순서대로 짚습니다.</p>
+  </div>
+  <aside class="hero-aside" aria-label="추천하는 학습 방법">
+    <h2 style="font-size:1.15rem">구현과 함께 읽기</h2>
+    <p>처음에는 <strong>로컬 추론 → 요청과 응답 → 검색과 실행</strong> 순서로 읽으세요. DB 연결을 이어갈 때는 스키마 수집부터 시멘틱 정의, 추천, 실제 조회까지 한 질문의 흐름을 따라갈 수 있습니다.</p>
+    <p><a href="#study">단계별 학습 순서 ↓</a></p>
+  </aside>
+</div></div>
+<nav class="toc" aria-label="이 페이지의 목차"><div class="wrap"><ul>
+  <li><a href="#start">학습 우선순위</a></li>
+  <li><a href="#try-it">지도에서 실행해 보기</a></li>
+  <li><a href="#study">단계별 가이드</a></li>
+  <li><a href="#schemas">스키마 구분</a></li>
+  <li><a href="#diagnose">문제 읽는 순서</a></li>
+</ul></div></nav>
+
+<main class="wrap" id="content" tabindex="-1">
+<section id="start" aria-labelledby="start-title">
+  <h2 id="start-title">작업에 따라 먼저 볼 것</h2>
+  <div class="grid three">
+    <article class="card"><h3>지금 구조를 이해할 때</h3><p>로컬 모델 실행, HTTP 요청과 JSON, 지도 도구 호출, RAG를 읽습니다. 화면에 보인 결과가 코드의 어느 단계에서 나왔는지 설명할 수 있으면 됩니다.</p></article>
+    <article class="card"><h3>DB와 추천을 이해할 때</h3><p>PostgreSQL에서 수집한 정보가 검색·추천·ERD에 쓰이는 흐름을 읽습니다. “공원 수”에서 무엇을 한 건으로 세는지, 어느 도시를 조회할 수 있는지 설명할 수 있으면 됩니다.</p></article>
+    <article class="card"><h3>범위가 늘어날 때</h3><p>여러 사용자의 요청을 받게 되면 지연과 동시성, 배포와 권한을 더 공부합니다. 프롬프트와 검증을 다듬은 뒤에도 모델 출력에 반복되는 오류가 있으면 개발 평가를 바탕으로 파인튜닝을 검토합니다.</p></article>
+  </div>
+</section>
+
+<section id="try-it" aria-labelledby="try-it-title">
+  <h2 id="try-it-title">지도에서 두 문장을 실행해 보기</h2>
+  <p class="intro"><a href="../README.md#실행-명령-powershell">실행 절차</a>대로 서버와 지도 앱을 시작하고 AI Assistant에서 두 문장을 입력합니다.</p>
+  <div class="grid two">
+    <article class="card"><h3>메디나 빌딩 보여줘</h3><p>서버는 현재 세션의 카탈로그에서 레이어 후보를 찾고 모델이 만든 <code>layer.show</code> 단계와 대상 키를 검증합니다. 지도 앱도 실행 직전에 대상이 현재 카탈로그에 있는지 확인합니다.</p><p class="refs"><a href="../app/agent/map_planner.py">플래너 코드</a></p></article>
+    <article class="card"><h3>일조 분석은 뭘 알려줘?</h3><p>서버는 감수된 카드의 설명을 바탕으로 답과 출처를 돌려줍니다. 해당 메뉴를 사용할 권한이 있으면 답변에서 일조 분석을 열 수 있습니다.</p><p class="refs"><a href="../app/agent/knowledge_answer.py">질문 처리 코드</a> · <a href="../knowledge/cards/sunlight-analysis.md">일조 분석 카드</a></p></article>
+  </div>
+</section>
+
+<section id="study" aria-labelledby="study-title">
+  <h2 id="study-title">단계별 가이드</h2>
+  <p class="intro">개념을 처음 만났다면 각 단계의 <strong>이 정도까지</strong>를 기준으로 읽으세요. 파일 링크는 현재 구현에서 그 개념을 확인할 수 있는 위치입니다.</p>
+  <ol class="path study">
+    <li class="card" id="local-model">
+      <span class="stage">1 · 로컬 모델과 실행 환경</span>
+      <h3>모델 파일과 모델을 실행하는 프로그램</h3>
+      <p><strong>가중치</strong>는 모델이 배운 정보를 담은 숫자이고, <strong>추론</strong>은 그 파일을 읽어 새 질문에 응답하는 과정입니다. GGUF는 로컬 실행에 쓰이는 모델 파일 형식입니다. 양자화는 가중치의 정밀도를 낮춰 저장 공간과 메모리 부담을 줄이는 방법입니다.</p>
+      <dl><dt>왜 배우나요?</dt><dd>모델 파일 경로, GPU 메모리, 문맥 길이, 답변 길이 중 무엇이 로딩 실패나 지연과 관련 있는지 구분할 수 있습니다.</dd>
+      <dt>이 정도까지</dt><dd>Qwen3.5-4B GGUF를 <code>llama.cpp</code>가 실행하고 Python이 호출하는 흐름을 이해합니다. <code>/health</code>에서 서버 시작 상태를 보고, PostgreSQL 모드에서는 수집 상태와 테이블 수도 확인할 수 있습니다.</dd></dl>
+      <div class="refs"><a href="../app/llm/llama_server.py">로컬 모델 실행 코드</a> · <a href="../README.md#실행-명령-powershell">프로젝트 실행 문서</a> · <a href="https://github.com/ggml-org/llama.cpp">llama.cpp 공식 저장소</a> · <a href="https://huggingface.co/Qwen/Qwen3.5-4B">Qwen 모델 카드</a></div>
+    </li>
+    <li class="card" id="http-json">
+      <span class="stage">2 · 웹 요청과 에이전트 분기</span>
+      <h3>HTTP, JSON, 지도 앱과 서버의 계약</h3>
+      <p>지도 앱은 HTTP로 문장과 화면 상태를 보내고 서버는 JSON을 돌려줍니다. JSON Schema는 각 필드의 타입과 허용 값을 기술합니다. 세션 확인, 요청 검사, 모델 호출, 결과 확인은 서버 코드에서 이어집니다.</p>
+      <dl><dt>왜 배우나요?</dt><dd>같은 “응답 없음”이라도 서버 연결, 로그인, 요청 형식, 자료 부족 중 어느 단계의 결과인지 구분할 수 있습니다.</dd>
+      <dt>이 정도까지</dt><dd><code>POST /plan</code>의 지도 목록이 도구 검증에 쓰이는 과정을 읽습니다. <code>/suggestions</code>는 인증된 채팅의 추천 질문을, <code>/inspect</code>는 승인된 관리자의 소스 정보·ERD·재수집을 처리합니다.</dd></dl>
+      <div class="refs"><a href="../app/api/routes.py">Python HTTP 진입점</a> · <a href="../app/agent/knowledge_answer.py">질문과 명령 분기</a> · <a href="https://docs.python.org/3/library/http.server.html">Python HTTP 서버 문서</a> · <a href="https://json-schema.org/understanding-json-schema/reference">JSON Schema 레퍼런스</a></div>
+    </li>
+    <li class="card" id="tools">
+      <span class="stage">3 · 도구 호출과 실행 검증</span>
+      <h3>모델의 계획을 실제 지도 기능에 연결하기</h3>
+      <p>플래너가 도구 이름과 인자를 담은 실행 단계를 제안합니다. 레지스트리는 사용할 도구, 인자 형식, 사전 조건을 담고, 카탈로그는 현재 세션이 볼 수 있는 대상 목록을 공급합니다.</p>
+      <dl><dt>왜 배우나요?</dt><dd>레이어 이름이 비슷한 경우 어떤 키를 골랐는지 추적하고, 상태가 바뀌거나 알 수 없는 키가 반환됐을 때 실행을 어떻게 막는지 파악할 수 있습니다.</dd>
+      <dt>이 정도까지</dt><dd>도구 정의와 화면 실행 코드를 각각 찾고, 복합 요청 미리보기와 실행 직전 확인이 어느 쪽의 책임인지 설명합니다.</dd></dl>
+      <div class="refs"><a href="../registry/SCHEMA.md">도구 정의 형식</a> · <a href="../app/agent/map_planner.py">플래너</a> · <a href="../../KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantPlan.ts">지도 앱 실행 계약</a></div>
+    </li>
+    <li class="card" id="retrieval">
+      <span class="stage">4 · RAG와 출처</span>
+      <h3>관련 자료를 찾고 답에 붙이기</h3>
+      <p>RAG는 질문에 관련된 자료를 찾아 모델 입력에 넣는 방식입니다. <strong>문자열 검색</strong>은 이름과 별칭을 대조하고, <strong>임베딩</strong>은 문장을 숫자 벡터로 바꾸어 의미가 가까운 문장을 찾는 데 씁니다. <strong>Top-k</strong>는 점수가 높은 후보 몇 개를 고르는 뜻입니다. 찾은 자료는 질문·지시와 함께 <strong>프롬프트</strong>에 들어가며, <strong>토큰</strong>은 모델이 이 입력을 읽고 답을 쓰는 단위입니다.</p>
+      <dl><dt>왜 배우나요?</dt><dd>정답 카드가 검색에 없었던 문제와, 카드를 찾고도 답이 달라진 문제는 손볼 위치가 다릅니다.</dd>
+      <dt>이 정도까지</dt><dd>감수 카드가 검색되어 답의 출처로 표시되는 경로를 따라갑니다. 사용법 검색은 문자열과 E5를 쓰며, 스키마 검색은 활성 카탈로그의 테이블 제목·별칭과 컬럼 라벨을 우선 대조합니다.</dd></dl>
+      <div class="refs"><a href="../knowledge/README.md">카드 작성과 감수</a> · <a href="../app/retrieval/knowledge_retrieval.py">지식 카드 검색</a> · <a href="../app/retrieval/schema_retrieval.py">스키마 검색</a> · <a href="https://huggingface.co/intfloat/multilingual-e5-small">E5 모델 카드</a> · <a href="https://papers.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html">RAG 원 논문 초록</a></div>
+    </li>
+    <li class="card" id="data">
+      <span class="stage">5 · 스키마 RAG와 시맨틱 레이어</span>
+      <h3>데이터에 무엇이 있고, 어떤 단위로 셀 것인가</h3>
+      <p><strong>DB 스키마</strong>는 테이블, 필드, 형식과 관계를 정합니다. 스키마 RAG는 사용자에게 보여 줄 항목 설명을 찾습니다. <strong>시맨틱 레이어</strong>는 업무 용어, 집계 단위, 분류 기준을 기록합니다. 행정구역과 연결한 결과에 같은 공원이 두 행으로 나타날 경우, 행 두 건과 고유 공원 한 곳은 각각 다른 값입니다.</p>
+      <dl><dt>왜 배우나요?</dt><dd>모델이 질문을 제대로 이해해도 집계 기준이 모호하면 숫자의 뜻이 달라집니다. 실제 수치를 제공하려면 값의 의미와 사용자별 조회 권한도 확정해야 합니다.</dd>
+      <dt>이 정도까지</dt><dd>PostgreSQL의 읽기 전용 카탈로그 수집, 테이블·컬럼 코멘트, 기본 키와 유일 키를 읽습니다. 조인 뒤 <code>COUNT(*)</code>와 고유 식별자 기준 집계를 구분하고, 어떤 조인이 업무 쿼리에 근거하는지 확인합니다.</dd></dl>
+      <div class="refs"><a href="on-prem-data-agent-guide.html#build-order">DB 연결형 구축·학습 순서</a> · <a href="../app/infrastructure/postgres_schema.py">PostgreSQL 메타데이터 수집</a> · <a href="../app/retrieval/semantic_layer.py">업무 정의 대조</a> · <a href="../knowledge/semantics/domains/asset-park.json">공원 집계 정의</a> · <a href="https://docs.getdbt.com/guides/sl-qs">시맨틱 레이어 개념</a></div>
+    </li>
+    <li class="card" id="recommendations">
+      <span class="stage">6 · 추천과 조회 권한</span>
+      <h3>답할 수 있는 질문과 열 수 있는 서비스</h3>
+      <p>스키마 설명 질문은 활성 카탈로그를 바탕으로 제안합니다. 수치 질문은 지표와 실행 경로가 있고 사용자가 해당 도시를 읽을 수 있을 때 추천합니다. 일부 지식 카드 답변과 검증된 공원·시설 분포, 건물 주변 일조 질문에는 권한 있는 분석 서비스 버튼이 붙습니다.</p>
+      <dl><dt>왜 배우나요?</dt><dd>데이터를 설명하는 권한, 수치를 조회하는 권한, 지도 서비스를 여는 권한이 각각 어느 단계에서 확인되는지 분리할 수 있습니다.</dd>
+      <dt>이 정도까지</dt><dd>추천 질문에서 실제 답변 경로를 추적합니다. 서비스 열기에서는 검증된 도메인, 질문의 목적, 고유한 메뉴 후보와 클릭 시 재검증을 각각 설명합니다.</dd></dl>
+      <div class="refs"><a href="../app/api/assistant_inspector.py">도메인별 질문 후보</a> · <a href="../app/tools/park_statistics.py">통계 API와 도시 확인</a> · <a href="on-prem-data-agent-guide.html#service-recommendations">시멘틱 질문의 서비스 추천</a></div>
+    </li>
+    <li class="card" id="evaluation">
+      <span class="stage">7 · 검증과 운영 판단</span>
+      <h3>검색·답변·실행을 따로 확인하기</h3>
+      <p>개발 질문은 개선에 쓰고, 잠긴 최종 평가 질문은 결과 확인을 위해 보존합니다. 모의 모델로 같은 입력의 계약을 반복 검증하고, 실제 로컬 모델로 근거 선택과 답의 의미를 확인합니다. 이 PoC의 지표에는 처리 경로, 모델 호출 수, 소요 시간 같은 정보가 들어갑니다.</p>
+      <dl><dt>왜 배우나요?</dt><dd>검색 적중률이 좋아도 답의 의미나 지도 조작이 틀릴 수 있습니다. 요청이 늘면 동시에 몇 건을 처리할 수 있는지도 품질에 영향을 줍니다.</dd>
+      <dt>이 정도까지</dt><dd>검색 적중, 출처와 사실 일치, 실제 서비스 동작을 각각 평가합니다. 카탈로그 수집 성공과 공원 통계 값의 대조도 따로 확인합니다. <code>P95</code>는 응답의 95%가 그 시간 안에 들어오는 경계입니다.</dd></dl>
+      <div class="refs"><a href="../data/README.md">개발 입력과 평가 기록</a> · <a href="../tools/README.md">검사와 실행 명령</a> · <a href="../SESSION.md">실제 검증 기록</a></div>
+    </li>
+  </ol>
+</section>
+
+<section id="schemas" aria-labelledby="schemas-title">
+  <h2 id="schemas-title">스키마라는 말이 나올 때</h2>
+  <dl>
+    <dt>응답 JSON Schema</dt><dd>모델이나 서버가 돌려줄 JSON에서 어떤 필드와 타입을 허용하는지 정의합니다.</dd>
+    <dt>DB 스키마</dt><dd>저장된 데이터의 테이블·컬럼·키를 정의합니다. 개발 DDL이나 연결한 PostgreSQL에서 읽어 카탈로그와 ERD를 구성합니다.</dd>
+    <dt>시맨틱 레이어</dt><dd>“공원 수” 같은 업무 지표가 어느 행과 식별자를 기준으로 계산되는지 설명합니다.</dd>
+  </dl>
+  <div class="callout"><strong>LoRA는 언제 볼까요?</strong> 초기 PoC는 예문으로 의도와 대상 표현을 학습하는 LoRA를 실험했습니다. DB나 코멘트가 바뀌면 현재 구현에서는 먼저 카탈로그와 검색 자료를 갱신합니다. 프롬프트와 검색을 보완한 뒤에도 모델의 반복 오류가 남으면 추가 학습을 검토할 수 있습니다. <a href="poc-result.md">초기 실험 기록</a> · <a href="https://huggingface.co/docs/peft/task_guides/lora_based_methods">LoRA 참고 문서</a></div>
+</section>
+
+<section id="diagnose" aria-labelledby="diagnose-title">
+  <h2 id="diagnose-title">막혔을 때 어디를 볼까요?</h2>
+  <div class="grid two">
+    <article class="card"><h3>서버나 모델이 뜨지 않는다</h3><p>접속 주소와 <code>/health</code>, 모델 파일 경로, 실행 로그, GPU 메모리 순서로 확인합니다.</p></article>
+    <article class="card"><h3>ERD와 데이터 추천이 비어 있다</h3><p>관리 화면의 소스 ID와 수집 시각을 확인하고 PostgreSQL 모드에서는 <strong>스키마 다시 수집</strong>을 누릅니다. <code>/health</code>의 <code>schema.status</code>와 테이블 수를 읽고, 미수집 목록과 연결 계정의 읽기 권한을 확인합니다.</p></article>
+    <article class="card"><h3>엉뚱한 설명이 나온다</h3><p>질문의 처리 경로, 검색한 자료와 인용한 출처, 그 출처가 답을 실제로 뒷받침하는지 순서로 봅니다.</p></article>
+    <article class="card"><h3>지도에서 잘못된 기능이 실행된다</h3><p>카탈로그의 대상 키, 계획에 들어간 도구와 인자, 앱의 재검증과 사전 조건을 차례대로 봅니다.</p></article>
+    <article class="card"><h3>집계 숫자가 다르다</h3><p>어느 단위로 셌는지, 포함·제외 조건이 같은지, 조인이 행을 늘렸는지, 동일한 권한 범위인지 확인합니다.</p></article>
+  </div>
+  <p class="refs"><a href="map-assistant-architecture.html">프로젝트 소개와 구성도</a> · <a href="on-prem-data-agent-guide.html#operations">DB 연결과 수집 상태 확인</a></p>
+</section>
+</main>
+<footer><div class="wrap"><p class="meta">dt-ai-assistant · 개발자 학습 가이드 · 2026-12-14 기준</p><a href="#top">맨 위로</a></div></footer>
+</body>
+</html>

@@ -16,7 +16,7 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 & $py tools\build_knowledge_cards.py --review
 ```
 
-`--review`가 만든 [감수 목록](REVIEW.md)에서 질문을 확인한다. 근거를 확인한 뒤 카드의 한·영 설명에 반영하고 해결한 TODO를 지운다. 감수가 끝나면 `reviewed_by`와 `reviewed_at`을 적고 `reviewed`를 `true`로 바꾼다. 날짜 형식은 `YYYY-MM-DD`다. 처리한 뒤 검사와 감수 목록 생성을 다시 실행한다.
+`--review`를 실행해 `knowledge/REVIEW.md`를 생성하고 감수 질문을 확인한다. 근거를 확인한 뒤 카드의 한·영 설명에 반영하고 해결한 TODO를 지운다. 감수가 끝나면 `reviewed_by`와 `reviewed_at`을 적고 `reviewed`를 `true`로 바꾼다. 날짜 형식은 `YYYY-MM-DD`다. 처리한 뒤 검사와 감수 목록 생성을 다시 실행한다.
 
 E-25.3의 모델 답변에는 `reviewed: true`인 카드만 사용한다. 감수 목록은 생성 파일이어서 Git에서 제외하고 카드와 이 안내서는 버전 관리한다.
 

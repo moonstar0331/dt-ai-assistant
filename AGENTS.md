@@ -4,7 +4,7 @@
 
 ## 시작할 때 (필수)
 1. [SESSION.md](SESSION.md)의 "현재 상태", "열린 과제", 마지막 로그 3개를 읽는다.
-2. 개념이 낯설면 [docs/guide-llm-beginners.md](docs/guide-llm-beginners.md)를 본다.
+2. 개념이 낯설면 [LLM 에이전트 입문](docs/llm-agent-concepts.html)을 본다.
 3. 작업 범위는 `dt-ai-assistant/`와 PoC가 쓰는 프론트 폴더(`KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/`)로 한정한다.
 
 ## 작업 전 계획서 (필수)
@@ -45,6 +45,6 @@ SESSION.md "작업 로그"에 항목을 **맨 위에** 추가한다. 형식은 �
 같은 파일을 동시에 고치지 않도록 **작업 시작 시 SESSION.md "진행 중"에 파일 경로를 적고**, 끝나면 지운다.
 
 ## 파일 안내
-- 현재 실행·구조: `README.md`, `docs/map-assistant-architecture.html` / 개념: `docs/guide-llm-beginners.md` / 초기 모델 결과: `docs/poc-result.md`
+- 현재 실행·구조: `README.md`, `docs/map-assistant-architecture.html` / 개념: `docs/llm-agent-concepts.html` / 초기 모델 결과: `docs/poc-result.md`
 - 데이터: `data/README.md` / 코드와 검사: `tools/README.md` / 카드 작성: `knowledge/README.md` / 기능 정의: `registry/SCHEMA.md`
-- 계획서: `docs/plans.md` / 완료된 기능 조사와 전환 계획: `docs/history/` / 초기 기록: `docs/archive.md`(수정 금지)
+- 계획서와 완료된 작업 기록: `docs/plans.md` / 초기 기록: `docs/archive.md`(수정 금지)

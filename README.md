@@ -2,7 +2,7 @@
 
 KSA 디지털 트윈 지도에서 자연어로 지도를 조작하고, 사용법과 데이터에 대해 질문할 수 있는 **로컬 AI Assistant PoC**입니다. Python 서버가 질문의 의도를 파악하고 실행 계획이나 답변을 반환합니다. 시설 집계와 공원 주변 영역처럼 데이터가 필요한 요청은 정해진 Skill과 도구가 처리하고, 지도 조작은 로그인한 사용자의 권한과 현재 화면 상태를 확인한 지도 앱이 수행합니다.
 
-처음이라면 [실행 명령](#실행-명령-powershell)에서 시작하세요. 로컬 작업 폴더에는 [아키텍처 안내](docs/map-assistant-architecture.html), [LLM 에이전트 입문](docs/llm-agent-concepts.html), [DB 연결과 학습 가이드](docs/on-prem-data-agent-guide.html)가 있습니다.
+처음이라면 [실행 명령](#실행-명령-powershell)에서 시작하세요. `docs/`에는 [아키텍처 안내](docs/map-assistant-architecture.html), [LLM 에이전트 입문](docs/llm-agent-concepts.html), [DB 연결과 학습 가이드](docs/on-prem-data-agent-guide.html)가 있습니다.
 
 ## 주요 기능
 
@@ -80,11 +80,11 @@ dt-ai-assistant/
 │   ├── map-planner/                 # 지도 실행 계획 평가
 │   └── legacy-intent/               # 초기 의도 분류 평가
 ├── data/archive/v1/                  # 초기 LoRA 자료와 분할 기록
-├── docs/                            # 로컬 아키텍처·학습·작업 문서
+├── docs/                            # 아키텍처·학습·작업 문서
 └── .ai-poc/                         # 로컬 실행기·모델·가상환경
 ```
 
-구체적인 작성 절차는 [지식 카드 안내](knowledge/README.md)와 [도구 정의 형식](registry/SCHEMA.md)을 참고하세요. [평가 자료](evaluation/README.md), [초기 학습 자료](data/README.md), [개발 도구](tools/README.md)는 각각의 안내에서 찾을 수 있습니다. `docs/`와 `.ai-poc/`는 Git 제외 대상입니다.
+구체적인 작성 절차는 [지식 카드 안내](knowledge/README.md)와 [도구 정의 형식](registry/SCHEMA.md)을 참고하세요. [평가 자료](evaluation/README.md), [초기 학습 자료](data/README.md), [개발 도구](tools/README.md)는 각각의 안내에서 찾을 수 있습니다. `docs/`는 버전 관리 대상입니다. 모델과 가상환경을 담은 `.ai-poc/`는 Git에서 제외합니다.
 
 ## 사전 준비
 
@@ -126,7 +126,7 @@ $env:VITE_USE_LOCAL_SDK = "true"
 pnpm dev
 ```
 
-`http://localhost:5000`에서 로그인한 뒤 **Time Control → AI Assistant**를 엽니다. “메디나 빌딩 보여줘”로 지도 실행을, “일조 분석은 뭘 보여줘?”로 출처가 있는 답변을 확인할 수 있습니다. 채팅은 `/ksa-msa/map-assistant/agent/run`을 먼저 호출하고, 서버가 이 경로를 모르면(404) `/plan`으로 대신 보냅니다. Vite는 허용 목록(`plan`, `inspect`, `suggestions`, `agent/run`, `agent/ack`)의 경로만 Python으로 전달하며, 이 설정을 바꾼 뒤에는 Vite를 다시 시작합니다. Assistant 서버 주소를 바꿨다면 Vite의 `MAP_ASSISTANT_URL`도 맞춥니다. 플랫폼 게이트웨이에는 아직 `map-assistant` 경로가 없어 개발 프록시로만 접근합니다.
+`http://localhost:5000`에서 로그인한 뒤 **Time Control → AI Assistant**를 엽니다. “메디나 빌딩 보여줘”로 지도 실행을, “일조 분석은 뭘 알려줘?”로 출처가 있는 답변을 확인할 수 있습니다. 채팅은 `/ksa-msa/map-assistant/agent/run`을 먼저 호출하고, 서버가 이 경로를 모르면(404) `/plan`으로 대신 보냅니다. Vite는 허용 목록(`plan`, `inspect`, `suggestions`, `agent/run`, `agent/ack`)의 경로만 Python으로 전달하며, 이 설정을 바꾼 뒤에는 Vite를 다시 시작합니다. Assistant 서버 주소를 바꿨다면 Vite의 `MAP_ASSISTANT_URL`도 맞춥니다. 플랫폼 게이트웨이에는 아직 `map-assistant` 경로가 없어 개발 프록시로만 접근합니다.
 
 ## 동작 원리
 
