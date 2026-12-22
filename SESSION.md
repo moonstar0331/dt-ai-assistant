@@ -65,6 +65,10 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-22 · Claude · 브라우저 확인 가이드 문서 작성
+- `docs/browser-check-guide.md` 신규(docs는 Git 제외 대상): 준비·확인 방법(Network의 `skill`·`trace`·`/agent/ack`)과 시나리오 표 R(회귀 6)·S(집계 8)·M(지자체별 3)·F(후속 7)·G(공원 주변 영역 11)·X(오인식 방지 4)·E(설정·오류 3), 알려진 한계, 서버 검증과 브라우저 전용 확인의 구분.
+- 기대 문구는 코드의 실제 문자열 기준. 미검증으로 표시: X-3(사용법 질문 오인식 여부), 지형 위 폴리곤 밀착, 오류 시 채팅 문구.
+
 ### 2026-12-22 · Claude · README.md 갱신 (P1~P6 구조 반영)
 - 반영: 주요 기능 표(시설 집계·지자체별·후속 질문·공원 주변 영역), 아키텍처·구성요소·폴더 구조(agent/runner·skills·router·results·workflows, agent-skills, tools/asset·contracts), 새 절 "Agent 실행과 Skill"·"시설 집계와 공원 주변 영역", API 표(`/agent/run`·`/agent/ack`), 자산 통계 연결 절(loopback 포트 예외, 미설정 시 동작), 환경 변수 설명, 문제 해결 5행, 설계 결정 3항.
 - 코드와 대조한 값: 한도(단계 6·도구 4·30초), 결과 저장소(30분·200·사용자당 20·64KB), ACK 기록(10분), Skill별 허용 도구(manifest), 프록시 허용 경로. 기존 서술(모델·GPU·DB 수집·평가)은 바꾸지 않았다.
