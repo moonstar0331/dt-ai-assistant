@@ -2,9 +2,10 @@
 
 **규칙:** 모든 task는 **계획서 작성 → 사용자 승인 → 착수 → 완료 시 SESSION.md 로그** 순서로 진행한다. 계획서에 없는 일은 하지 않고, 범위가 바뀌면 계획서를 먼저 고친다. 계획서 번호는 PoC의 T01~T13과 구분하려고 `E-nn`(Enhancement)을 쓰며, **번호가 곧 진행 순서**다. 초기 고도화 결정은 [PoC 설계 기록](design.md), 현재 Agent 확장은 [구현 계획](dt-ai-agent-implementation-plan.md)에 있다.
 
-## E-38 DT AI Agent 확장 (P0~P5 템플릿 완료, 브라우저 확인 대기)
+## E-38 DT AI Agent 확장 (P0~P5 완료, P6 일부 구현, MVP 검증 계획 승인 대기)
 
 - 설계·계획: [dt-ai-agent-implementation-plan.md](dt-ai-agent-implementation-plan.md). 목표 구조 원문은 [dt-ai-agent-development-plan.md](dt-ai-agent-development-plan.md). 모델은 Qwen3.5-4B 유지(교체 없음).
+- P6까지의 구현을 기준으로 남은 작업은 [MVP 보완·검증 계획](e38-mvp-plan.md)에 정리했다. 기준선 확인, 프로젝트 권한, 지도 ACK, AST 스키마와 브라우저 인수 조건을 다룬다. 단계 1은 사용자 승인 후 시작한다.
 - 승인된 결정(2026-12-21): D-1 메모리 TTL `ResultStore`(Redis/Valkey는 후속 P8), D-2 로컬 PoC 범위 유지, D-3 `/plan` 불변·신규 `/agent/*` 추가, D-4 단계별 테스트는 해당 단계 승인 후 작성, D-5 실제 자산 API 경로 기준, D-6 MVP는 시설 유형별 집계 → 학교만 지도 표시, D-7 모델 유지.
 - 단계: P0 결정·확인·기준선 → P1 Agent Core → P2 Skill/Tool Registry → P3 자산 데이터 Skill → P4 Map Context·후속 질문·Action → P5 제한 조회(Text-to-SQL 의존성은 P4 이후 결정) → P6 공간·분석 → P7 평가·Local-only → P8 결과 저장소 Redis/Valkey(범위 변경 승인 필요).
 - 범위 밖: 운영 배포, 게이트웨이·Helm, 임의 SQL 실행, 외부 AI 연동, 최종 평가셋 사용.

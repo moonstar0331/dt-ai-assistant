@@ -65,6 +65,13 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-22 15:33 · Codex · E-38 MVP 보완·검증 계획서 작성
+- 한 일: 기존 구현과 목표 구조의 차이, 재사용 API, 단계별 변경 범위, 프로젝트 권한·지도 ACK·AST 스키마 확인 및 인수 기준을 계획서로 작성했다. E-38 인덱스와 기존 구현 계획에서 연결했다.
+- 바꾼 파일: `docs/e38-mvp-plan.md`, `docs/plans.md`, `docs/dt-ai-agent-implementation-plan.md`, `SESSION.md`.
+- 검증: 새 문서의 로컬 링크 39개와 계획서에서 들어오는 링크 2개, `git diff --check`를 확인했다. 서버 테스트와 실제 계정·DB·브라우저 검증은 실행하지 않았다.
+- 다음에 할 일: 승인 후 단계 1의 기존 테스트와 개발 평가 기준선을 확인한다.
+- 결정 필요: 단계 1 착수 승인.
+
 ### 2026-12-22 15:14 · Codex · E-37 문서 Git 제외 해제와 중복 정리
 - 한 일: `docs/`의 Git 제외를 해제했다. 입문 실습을 HTML 가이드에, E-32 조사 근거를 계획서에 통합했다. 중복 문서 두 개와 재생성 가능한 지식 카드 감수 목록을 삭제했다.
 - 바꾼 파일: `.gitignore`, `README.md`, `AGENTS.md`, `SESSION.md`, `knowledge/README.md`, `docs/{plans.md,design.md,poc-result.md,knowledge-rag-plan.md,llm-agent-concepts.html}`. 삭제한 파일은 `docs/{guide-llm-beginners.md,semantic-layer-status.md}`, `knowledge/REVIEW.md`다.

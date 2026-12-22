@@ -3,12 +3,12 @@
 - 대상: `dt-ai-assistant`
 - 기준 문서: [dt-ai-agent-development-plan.md](dt-ai-agent-development-plan.md) (목표 아키텍처: Single Agent + Multiple Skills)
 - 작성일: 2026-12-21
-- 상태: **결정 D-1~D-7 승인됨. P0 완료(2026-12-21, 결과는 [e38-p0-baseline.md](e38-p0-baseline.md)). P1~P4 완료(2026-12-22). P5 착수 승인 대기.**
+- 상태: **결정 D-1~D-7 승인됨. P0~P5 구현 완료, P6 공원 주변 영역 일부 구현.** [P0 개발 평가 기준선](e38-p0-baseline.md) · [MVP 보완·검증 계획과 단계 1 승인 항목](e38-mvp-plan.md)
 - 모델 정책: Local-only. 생성 모델은 현재 사용 중인 **Qwen3.5-4B Q4_K_M(llama.cpp)을 그대로 사용**한다. Qwen3-0.6B는 필수가 아니다.
 
 ---
 
-## 0. 요약
+## 0. 착수 전 설계 요약
 
 - 현재 코드는 Agent가 아니라 **정규식 라우터 + 결정론적 검증이 두꺼운 단발 응답기**다. 이 검증 자산(지도 계획 검증, 카드 근거 검증, 스키마 시멘틱)은 그대로 보존하고, 그 위에 **얇은 Agent Harness(Runner/Skill/Tool/Result)를 감싸는 방식**으로 확장한다.
 - 기존 `/plan` 계약은 변경하지 않는다. 신규 엔드포인트(`/agent/run`, `/agent/ack`)를 추가한다.
