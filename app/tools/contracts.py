@@ -25,6 +25,13 @@ SERVER_TOOLS = (
     ToolContract("park_statistics", "data", "read"),
     ToolContract("aggregate_assets", "data", "read"),
     ToolContract("query_assets", "data", "read"),
+    ToolContract("search_parks", "data", "read"),
+    ToolContract("park_buffer", "data", "read"),
+)
+# Browser steps the server builds itself. They are not user-selectable features, so they stay out of
+# ``registry/features.json`` (the planner chooses from that list and cannot supply their arguments).
+SERVER_BUILT_UI_TOOLS = (
+    ToolContract("map.showGeoJson", "ui", "screen"),
 )
 
 
@@ -32,6 +39,7 @@ def builtin_tools(registry=None):
     registry = Registry.load() if registry is None else registry
     tools = [ToolContract(feature["id"], "ui", "screen") for feature in registry.features]
     tools.extend(SERVER_TOOLS)
+    tools.extend(SERVER_BUILT_UI_TOOLS)
     by_name = {tool.name: tool for tool in tools}
     if len(by_name) != len(tools):
         raise ValueError("Tool 이름이 중복되었습니다.")

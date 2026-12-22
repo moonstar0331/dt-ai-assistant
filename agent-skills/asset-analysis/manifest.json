@@ -9,7 +9,10 @@
     "query_assets",
     "service.open",
     "asset.selectCity",
-    "asset.setFacilityType"
+    "asset.setFacilityType",
+    "search_parks",
+    "park_buffer",
+    "map.showGeoJson"
   ],
   "allowedKinds": [],
   "limits": {

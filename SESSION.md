@@ -65,6 +65,23 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-22 · Claude · E-38 P6 단계 2(B안) · 공원 이름(아랍어)으로 주변 영역 표시
+- 결정(사용자): 공원 지정은 B(아랍어 이름 검색). 요청 예: "메디나 حديقة إدمان 주변 영역 보여줘".
+- dt-ai-assistant: `app/tools/asset.py`에 `search_parks`(`POST /api/asset/list`, 도시별 `unqId`·이름·분류만 30분 메모리 캐시, 아랍어 접힘 매칭)·`park_buffer`(`GET /api/asset/buffer`, 다각형 검증) 추가, `app/agent/workflows/asset_park_area.py` 신규, `router.py`에 `park_area_request`/`run_park_area`, `routes.py` 분기, `contracts.py`에 데이터 도구 2개와 서버가 만드는 UI 단계 `map.showGeoJson`(features.json 밖 — planner가 인자를 못 채움), `asset-analysis` manifest·SKILL.md 갱신.
+- front-map: `assistantMapTools.ts`에 `map.showGeoJson`(geoJsonManager 호출, 한 번에 한 결과로 교체) + ko/en/ar 문구.
+- 응답: 한 곳 일치 → `actions[{kind:"plan", steps:[map.showGeoJson]}]`(문구는 "준비했습니다", 완료는 ACK). 이름 없음·도시 없음·0건·여러 건·버퍼 없음은 사실대로 안내. 반경은 자산 서비스가 분류별 고정(800m, 분류 4는 300m)이며 바꿀 수 없다고 명시.
+- **정정**: 앞서 "이름 없는 공원 9건"은 공백 이름을 값으로 센 오류. 실데이터(메디나 2,459곳): 이름 있는 공원 176곳(7%), 고유 이름 136곳, 영어 이름 39곳. 이름으로 찾을 수 있는 범위가 매우 좁다.
+- 검증(실행한 것): 가짜 자산 서비스로 정확·악센트 변형·"حديقة" 생략·영어 문장·선택 도시·권한 밖(403)·이름 없음·도시 없음/둘·0건·모호(중복)·버퍼 `{}`·잘못된 지오메트리(503)·분류 4 반경 300m·캐시(목록 1회)·쿠키 전달·회귀(레이어·집계·후속·공원 개수·학교 주변·공원 레이어) 확인, 실제 9090 백엔드로 `search_parks`·`park_buffer` 호출 확인(첫 호출 0.49초, 이후 캐시). `unittest` 90개 통과. 프론트 `tsc`·`eslint` 새 코드 오류 없음(기존 `BasemapProvider.ts(24)` 오류 유지).
+- 미확인: 브라우저 실제 표시·카메라 이동, `map.showGeoJson` 실행기 단독 실행(Node 로더가 모듈 체인을 못 읽음), 코드 리뷰 서브에이전트, 통계 URL 설정 후 실서버 end-to-end(주소는 `.env.local` 사용자 설정).
+
+### 2026-12-22 · Claude · E-38 P6 단계 1 · map-sdk 공통 GeoJSON 표시 도구(`geoJsonManager`)
+- 결정(사용자): P6를 "map-sdk에 지도 GeoJSON 그리기 공통 도구 + 어시스턴트 연결" 2단계로 진행. 이번은 단계 1(SDK만). 어시스턴트 연결(단계 2)·공원 `unqId` 확보 방법은 미착수.
+- 변경(`KSA-MFA/ksa-platform-front-map/map-sdk/src`): `managers/GeoJsonManager.ts` 신규(`show/remove/clear/dispose`), `index.ts` export 추가(추가형), `BottomControl.tsx`의 맵 세션 초기화에 `geoJsonManager.clear()` 추가.
+- 설계: Polygon/MultiPolygon(Feature·FeatureCollection 포함)만 허용, 스타일 고정(`properties` 무시), 폴리곤 500·좌표 50,000 상한, 좌표 범위 검증, 전부 검증 후 추가(부분 표시 없음), 지면 밀착(채움 + 지면 폴리라인 외곽선). `EntityManager`가 폴리곤을 의도적으로 제외한 주석 때문에 별도 매니저로 둠.
+- 검증: 가짜 뷰어로 5개 시나리오 통과(채움·외곽선, 구멍·MultiPolygon·Feature, 같은 id 교체·owner 정리, 잘못된/초과 입력 15종 거부 후 기존 결과 유지, 뷰어 없음). 임시 테스트는 삭제. `tsc`·`eslint`에서 새 파일 오류 없음. 기존 오류 2건(`BasemapProvider.ts(24)` 타입, `BottomControl.tsx:30` any)은 변경 이전에도 존재(stash로 확인)해 손대지 않음 → `pnpm build`는 기존 오류로 통과하지 못함.
+- 단계 2 사전 확인(실호출): `/api/asset/list`·`/api/asset/buffer` 응답 형식 확인, 상세는 계획서 P6 블록. 핵심: 공원 이름이 아랍어 위주라 이름으로 공원을 지정하기 어렵고 `unqId` 확보 경로(지도 선택 등)가 설계 쟁점.
+- 미확인: 실제 Cesium 화면에서의 렌더(지형·3D Tiles 위 밀착, 카메라 이동), 코드 리뷰 서브에이전트 미실행.
+
 ### 2026-12-22 · Claude · 로컬 통계 주소 출처 검사 완화 (loopback 한정)
 - 증상: 로컬에서 인증(`localhost:8000`)과 자산 백엔드(`localhost:9090`) 포트가 달라 `--asset-stats-url` 시작 검사가 실패.
 - 변경: `app/tools/park_statistics.py` — 인증·통계 주소가 둘 다 `localhost`/`127.0.0.1`/`::1`이고 스킴이 같으면 포트 차이 허용. 원격·운영은 기존대로 같은 출처만. 쿼리·사용자 정보·`/api/asset/statistics` 경로 검사는 그대로.
