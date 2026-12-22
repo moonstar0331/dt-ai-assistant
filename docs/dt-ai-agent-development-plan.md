@@ -1,8 +1,7 @@
 # DT AI Assistant → Digital Twin AI Agent 발전 계획
 
 - 대상 프로젝트: `dt-ai-assistant`
-- 목표 서비스: On-premises DT AI Agent (Digital Twin Domain-Specific AI Agent)
-- 모델 정책: **Local-only. GPT, Claude 등 외부 상용 AI API 및 외부 호스팅 AI 추론 서비스를 사용하지 않는다.**
+- 목표 서비스: DT AI Agent (Digital Twin Domain-Specific AI Agent)
 - 문서 목적: Codex 개발 지시 및 단계별 설계·구현·검증 기준
 - 작성일: 2026-12-21
 - 상태: 제안 설계 (저장소 현황 분석 후 확정)
@@ -23,9 +22,7 @@
 6. 텍스트, 표, 차트, 지도 시각화 등 적절한 결과 형태로 반환한다.
 7. 사용자 후속 질문에서 이전 분석 결과와 지도 상태를 안전하게 재사용한다.
 
-**목표는 기존 DT Cloud 기능을 대체하는 것이 아니라, 내부 인프라에 설치된 로컬 LLM 기반 Agent를 통해 기존 기능을 자연어로 활용할 수 있도록 확장하는 것이다.**
-
-로컬 LLM은 사용자 PC가 아니라 DT Cloud의 관리되는 내부 서버 또는 프라이빗 Kubernetes 환경에 설치할 수 있다. 모든 프롬프트, 모델 추론, 임베딩, RAG, Tool Calling 및 결과 검증은 승인된 내부 실행 환경에서 처리한다. 기존 OCI 프라이빗 인프라를 사용하는 경우에도 외부 AI API와 연결하지 않는 동일한 정책을 적용한다.
+**목표는 기존 DT Cloud 기능을 대체하는 것이 아니라, Agent를 통해 기존 기능을 자연어로 활용할 수 있도록 확장하는 것이다.**
 
 ### 대표 사용자 시나리오
 
@@ -50,10 +47,8 @@
 - Single Agent + Multiple Skills를 기본으로 한다.
 - Agent Harness, 모델, 지식, 도구, 업무 Skill의 책임을 분리한다.
 - 기존 DT Cloud MSA, 인증·인가, 데이터 모델, Map SDK, 비즈니스 로직을 우선 재사용한다.
-- 기존 Qwen3-0.6B 실험 및 로컬 LLM 활용 경험을 바탕으로 **Local-only** 모델 전략을 적용한다. 실제 사용 모델과 성능은 저장소, 모델 라이선스, 내부 CPU/GPU 자원 및 평가 결과로 결정한다.
-- Model Gateway는 내부 설치 모델과 내부 추론 엔진을 추상화한다. GPT/Claude 등 외부 AI API Provider, 외부 AI 클라우드 SDK 연동, 외부 AI 모델 호출 및 Cloud Fallback은 개발 범위에 포함하지 않는다.
-- 생성 모델뿐 아니라 임베딩, Reranker 및 필요한 OCR/분류 모델도 내부 실행을 원칙으로 한다. 내부 모델 연결 장애 시 오류 및 복구 방법을 안내하며 외부 AI로 전환하지 않는다.
-- 모델 가중치와 추론 컨테이너는 라이선스 및 보안 검토를 거쳐 내부 저장소로 반입 및 버전 관리한다. 모델 다운로드/업데이트는 승인된 반입 절차로 분리한다.
+- 기존의 Qwen3-0.6B 실험 및 로컬 LLM 활용 경험을 바탕으로 Local-first 모델 연동을 고려하되, 실제 사용 모델과 성능은 저장소 및 평가 결과로 결정한다.
+- 모델별 기능 차이는 Model Gateway에서 추상화한다. 선택적인 외부 LLM은 명시적 정책과 승인 범위 안에서만 사용한다.
 - 지식 검색과 도구 실행을 구분한다. LLM이 임의 SQL·코드·명령어를 무제한 실행하지 않도록 한다.
 - 기존 API가 제공하는 기능은 해당 API를 우선 활용한다. 모든 기능을 MCP 서버로 변환하지 않는다.
 - 공간 연산, 통계 집계, 권한 검사는 검증된 코드 또는 API에서 수행한다.
@@ -63,7 +58,6 @@
 ### 2.2 1차 개발 범위
 
 - 기존 챗봇 기능 유지 및 Agent Core 도입
-- 내부 추론 엔드포인트 기반 모델 연결 및 외부 AI 연동 제거/비활성화·송신 차단 검증
 - 업무 의도 분류, Skill 로딩 및 선택, Tool Registry
 - 기존 Semantic Layer, DB Schema RAG, Text-to-SQL의 재사용 또는 필요한 보완
 - Document RAG 및 추천 질문 연동
@@ -76,7 +70,7 @@
 
 - 복합 공간 분석, 가시권·지형 분석, 보고서 자동 생성
 - 장시간 분석 Job 및 고급 데이터 시각화
-- 내부망에서 접근 가능한 승인된 MCP 서버 연동 및 다른 내부 서비스 확장
+- 필요한 MCP 서버 연동 및 다른 서비스 확장
 - 업무별 모델 라우팅 및 성능 튜닝
 - 검증된 업무에서만 제한적으로 데이터 변경 기능 도입
 - 실제 필요성이 확인된 경우 Multi-Agent 및 공통 Agent Core 분리
@@ -109,13 +103,12 @@ flowchart TD
     K --> SL[Semantic Layer]
     K --> SR[DB Schema RAG]
     K --> DR[Document RAG]
-    M --> L[내부 LLM 추론 서버 / Local-only]
-    L --> MW[내부 모델 가중치 저장소]
-    K --> EM[내부 Embedding / Reranker]
+    M --> L[Local LLM]
+    M -.허가된 경우.-> CL[Cloud LLM]
     T --> BT[Native Backend Tools / API Adapters]
     T --> DBT[Read-only SQL / Spatial Tool]
     T --> FT[Frontend Map Action Dispatcher]
-    T -.필요 시.-> MCP[MCP Client / 승인된 내부 MCP Servers]
+    T -.필요 시.-> MCP[MCP Client / 승인된 MCP Servers]
     BT --> MSA[DT Backend MSA]
     MSA --> PG[PostgreSQL / PostGIS]
     MSA --> GS[GeoServer / Object Storage]
@@ -132,8 +125,8 @@ flowchart TD
 | Frontend | 기존 DT Front Map, AI Assistant UI | 자연어 입력, 지도 상태 전달, 진행 상태, 표·차트·지도 결과 표시 |
 | Entry / API | Gateway, Agent API | 인증된 사용자·프로젝트 Context 전달, API 요청·응답, 이벤트 스트리밍 |
 | Harness | Runner, Router, Planner, Policy, Validator | 실행 흐름, Skill·Tool 선택, 검증, 제한, 오류 복구 |
-| Model | Model Gateway, 내부 LLM Providers | 내부 추론 엔드포인트만 호출, 구조화 응답, 스트리밍, 모델별 기능 및 한도 관리 |
-| Knowledge | Semantic Layer, DB Schema RAG, Document RAG, 내부 Embedding/Reranker | 업무 정의, DB 구조, 관련 문서 및 근거 검색 (외부 AI 서비스 미사용) |
+| Model | Model Gateway, Providers | LLM 호출, 구조화 응답, 스트리밍, 모델별 기능 및 한도 관리 |
+| Knowledge | Semantic Layer, DB Schema RAG, Document RAG | 업무 정의, DB 구조, 관련 문서 및 근거 검색 |
 | Skills | Registry, Loader, SKILL.md | 업무별 절차, 입력·출력 규격, 성공 기준 |
 | Tools | Native Tools, API Adapters, MCP Client | 실제 데이터·분석·지도 기능 호출 |
 | Platform | 기존 DT Cloud MSA, GeoServer, DB, Map SDK | 기존 서비스 기능 및 데이터의 원천 |
@@ -401,7 +394,7 @@ Text-to-SQL은 기존 API로 해결할 수 없는 조회를 위한 보완 수단
 - 사용자 및 프로젝트 권한
 - 읽기/일시 화면 변경/영속 변경 여부
 - 입력 범위, 시간·크기 제한, 재시도 가능 여부
-- 데이터 민감도, 내부 접근 범위 및 외부 AI 전송 금지 정책
+- 데이터 민감도 및 외부 전송 정책
 - 오류 코드, provenance, 결과 참조 ID
 - idempotency 여부 및 승인 조건
 
@@ -411,7 +404,7 @@ Text-to-SQL은 기존 API로 해결할 수 없는 조회를 위한 보완 수단
 
 기존 DT Cloud API를 직접 호출하는 Tool Adapter를 우선 구현한다.
 
-MCP는 내부 지식원, 공통 분석 도구 또는 다른 Agent에서도 재사용할 필요가 있는 기능에 도입한다. 승인된 내부망 MCP 서버만 연결하고 Tool 목록이 바뀌어도 자동으로 새 권한을 부여하지 않는다. MCP Server가 GPT, Claude 등 외부 AI를 간접 호출하는 형태 역시 허용하지 않는다. 기존 DT Cloud의 업무상 필요한 비AI 외부 API가 있는 경우에는 기존 승인 정책과 범위 내 별도 검토하되, Agent가 외부 AI 서비스로 데이터를 보내는 경로는 구성하지 않는다.
+MCP는 외부 지식원, 공통 분석 도구 또는 다른 Agent에서도 재사용할 필요가 있는 기능에 도입한다. 승인된 MCP 서버만 연결하고, Tool 목록이 바뀌어도 자동으로 새 권한을 부여하지 않는다.
 
 모든 기존 API를 MCP로 재구현하거나 처음부터 자체 MCP 서버를 개발하는 것은 1차 개발 필수 조건으로 삼지 않는다.
 
@@ -515,7 +508,7 @@ flowchart TD
 - 내부 서비스 호출에도 검증된 사용자 신원과 권한을 위임하며 임의 헤더에 의존하지 않는다.
 - GEO 데이터 및 DB 접근을 위해 필요한 네트워크 설정 변경은 승인 후 적용한다.
 - 기존 AST, OCI DEV, OCI STAGE, OCI PROD 환경별 설정은 분리한다.
-- 환경마다 내부 모델 엔드포인트, 검색 인덱스, DB/서비스 연결 및 내부 MCP 연동을 분리한다. 각 환경에서 외부 AI API로 송신할 수 없도록 네트워크 egress, 엔드포인트 allowlist 및 애플리케이션 설정을 함께 검증한다.
+- 환경마다 모델 엔드포인트, 검색 인덱스, DB/서비스 연결, 허용 외부 연동을 분리한다.
 - DEV에서 먼저 검증하고 실제 배포 승격은 기존 Jenkins/ArgoCD/Helm 운영 절차를 유지한다. Agent 구현 자체가 배포 또는 운영 변경을 자동 수행하지 않는다.
 - 비밀키는 기존 Secret 관리 체계를 활용하며 코드·로그·모델 컨텍스트에 포함하지 않는다.
 
@@ -523,11 +516,10 @@ flowchart TD
 
 ### 10.1 모델 게이트웨이
 
-- 내부 LLM 모델 및 추론 엔진의 Provider 인터페이스 분리 (예: Ollama, llama.cpp 또는 vLLM 등은 내부 자원과 요구사항을 평가한 뒤 선정)
+- 로컬 모델과 외부 LLM의 Provider 인터페이스 분리
 - 모델별 Tool Calling, 구조화 응답, Context 길이, 스트리밍 등의 실제 지원 기능 확인
 - 타임아웃, 호출 취소, 자원 제한 및 오류 정규화
-- 모든 LLM 및 Embedding/Reranker 요청은 내부 허용 엔드포인트로만 전송한다. 외부 AI API 키, 외부 AI Provider 설정, 외부 자동 전환 기능을 구현하거나 요구하지 않는다.
-- 내부 모델에 장애가 발생하면 승인된 내부 대체 모델이 있을 경우에만 정책에 따라 전환한다. 내부 대안이 없을 때는 복구 가능한 실패로 처리한다.
+- 외부 모델에 전송할 정보는 정책으로 제한하고 자동 Cloud Fallback은 금지
 - 모델 변경은 평가를 근거로 결정하고 모델명에 업무 로직을 직접 의존시키지 않는다.
 
 ### 10.2 소형 로컬 모델 대응
@@ -541,35 +533,7 @@ Qwen3-0.6B 등 소형 모델의 복잡한 계획·SQL 생성·도구 연속 호�
 - 모델이 실패하면 제한적으로 재시도하고 정형화된 대안 또는 미지원 안내 제공
 - 실제 하드웨어 및 모델 지원 여부를 확인한 뒤 모델 크기와 배포 방식을 결정
 
-### 10.3 내부 설치형 모델 배포 구조
-
-```mermaid
-flowchart TD
-  UI[DT Cloud UI] --> GW[Spring Cloud Gateway]
-  subgraph INTERNAL[승인된 내부망 / Private Kubernetes]
-    GW --> A[dt-ai-assistant / Agent Harness]
-    A --> MG[Model Gateway / 내부 Allowlist]
-    MG --> INF[LLM Inference Service]
-    INF --> W[내부 모델 가중치 / 모델 Registry]
-    A --> KB[내부 Semantic Layer / RAG]
-    KB --> EMB[내부 Embedding / 선택 Reranker 서비스]
-    KB --> IDX[내부 검색 / Vector Index]
-    A --> TOOLS[내부 Tools / MCP]
-    TOOLS --> MSA[기존 DT Cloud MSA 및 DB]
-    A --> LOG[내부 실행 로그 / 평가]
-  end
-```
-
-- Agent 애플리케이션과 모델 추론 서비스를 논리적으로 분리하되, 초기 PoC의 동일 호스트 배치도 허용한다.
-- 운영에서는 모델 부하에 맞춰 내부 GPU/CPU 노드, 자원 요청/제한, 모델 메모리, 동시 요청 수, 큐와 추론 타임아웃을 설계한다.
-- 기존 AST, OCI DEV, OCI STAGE, OCI PROD 각 환경에서 내부 승인된 추론 서비스와 모델 버전을 사용한다. 환경 간 데이터 교차 접근을 금지한다.
-- 추론 서버의 외부 공개 엔드포인트를 만들지 않고 인증된 Agent 요청만 받도록 구성한다.
-- 모델, 컨테이너, 라이브러리 공급망 검증 및 내부 반입 후 실행 시점에는 외부 인터넷 접속이나 외부 AI 인증 키를 요구하지 않아야 한다.
-- 내부 저장소 기반 모델 버전·해시 관리, 롤백 및 장애 대응 절차를 포함한다.
-- 외부 AI에 데이터가 전송되지 않도록 Agent뿐 아니라 RAG, Embedding/Reranker, MCP, 추론 엔진의 연결 설정 및 텔레메트리까지 검사한다.
-- 모델 종류, 추론 엔진, 하드웨어 및 모델 서버 인스턴스 수는 기존 구현 및 부하 평가를 통해 확정한다.
-
-### 10.4 배포 및 관측 가능성
+### 10.3 배포 및 관측 가능성
 
 - 기존 K8S 운영 체계를 유지하고 Agent, 모델 추론, 검색/분석 기능의 실제 부하가 다른 경우 배포 단위를 분리할 수 있게 한다.
 - 동시 실행, 모델 대기열, 과도한 DB 조회, 장시간 공간 분석에 대한 제한을 설정한다.
@@ -680,8 +644,7 @@ dt-ai-assistant/
 | 공간 분석 | CRS, 미터 단위, Geometry 유효성, 경계 조건 및 결과 일치 |
 | 지도 제어 | 실제 Map SDK 호출, 액션 중복 방지, 실행 결과 ACK 확인 |
 | Knowledge | 검색 권한, 스키마 버전, 근거/업무 정의, 문서 내 악성 지시 무시 |
-| 모델 | 구조화 응답 정확도, 실패 시 제한적 재시도, 내부 추론 엔드포인트만 사용 |
-| Local-only | 외부 AI API 키 없이 실행, 외부 AI 호출/전송/간접 MCP 연결 차단, 내부 모델 장애 시 외부 전환 없음, 인터넷 접속 없이 핵심 AI 기능 검증 |
+| 모델 | 구조화 응답 정확도, 실패 시 제한적 재시도, 외부 전송 정책 |
 | Agent Loop | 단계·호출 한도, 취소, 미지원 요청, 부분 실패, 복구 가능성 |
 | 운영 | 환경별 설정·로그 보호·동시 요청 및 리소스 한도 검증 |
 
@@ -758,14 +721,8 @@ Tool Registry / Executor, Policy / Validator, Run State를 책임별로 분리�
 - 모델이 임의 JavaScript, SQL, Shell을 무제한 실행하도록 하지 않는다.
 - 지도 제어는 허용된 JSON Action을 Frontend Map SDK로 실행하고
   성공 ACK를 확인한 뒤 완료를 보고한다.
-- Local-only 온프레미스 모델 전략을 적용한다. GPT/Claude 등 어떠한 외부 AI
-  API도 연동하지 않고 외부 AI Provider와 Cloud Fallback을 구현하지 않는다.
-- LLM 추론, Embedding, Reranker 등 AI 처리는 승인된 내부 서버/프라이빗 K8S에서만 수행한다.
-- MCP도 승인된 내부 서버만 연결하고 외부 AI를 간접 호출하는 Tool을 허용하지 않는다.
-- 내부 모델 장애 시 내부 대체 모델 또는 실패 안내로 처리하며 외부 AI로 전환하지 않는다.
-- 기존 코드에 외부 AI 연동이 있으면 모든 런타임 접근 경로를 분석하고 제거 또는
-  확실하게 비활성화하는 변경 계획을 제시하라. 사용자 승인 후 구현하라.
-- 모델 추론에 외부 AI 구독, API Key, 외부 인터넷이 필수인 의존성을 추가하지 않는다.
+- Local-first 모델 전략을 유지하고 사용자·조직 정책의 승인 없이
+  외부 모델이나 외부 MCP로 데이터 전송 및 자동 fallback 하지 않는다.
 - Skill 및 문서가 Tool 권한을 스스로 확대할 수 없도록 한다.
 - 제품 런타임 Skill과 Codex 개발용 Skill을 분리한다.
 - 변경·삭제·실제 운영 데이터 쓰기·외부 전송·배포·commit/push 등은
@@ -798,12 +755,12 @@ Tool Registry / Executor, Policy / Validator, Run State를 책임별로 분리�
 | 서비스 분류 | Digital Twin Domain-Specific AI Agent |
 | 구성 | Single Agent + Multiple Skills |
 | 핵심 실행 구조 | Agent Harness + 제한된 Agent Loop / Workflow |
-| 모델 | Local-only / 내부 설치형 LLM·Embedding·Reranker, 외부 AI 미사용 |
+| 모델 | Local-first, 선택적 허가된 Cloud LLM |
 | 지식 | Semantic Layer + DB Schema RAG + Document RAG |
 | 데이터 | 검증된 기존 MSA API, 안전한 Text-to-SQL 보완 |
 | 공간 분석 | 검증된 기존 분석 API 및 PostGIS 활용 후보 |
 | 지도 | Cesium Map SDK 기반 구조화된 Tool Calling |
-| 시스템 연동 | Native Tools 우선, 승인된 내부 MCP 선택 적용 |
+| 외부 확장 | Native Tools 우선, MCP 선택 적용 |
 | 운영 | 기존 Gateway/인증·인가/K8S 환경과 배포 절차 유지 |
 | 장기 목표 | 검증 후 공통 Agent Core 및 필요 시 Multi-Agent |
 
