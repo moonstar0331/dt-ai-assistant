@@ -64,6 +64,12 @@ def asset_request(payload):
     return {"lang": language(text) or "ko", "cities": detect_cities(text)}
 
 
+def run_unavailable(ctx, skills, intent):
+    """A facility-count request arrived but this server cannot serve it: say so instead of guessing a map plan."""
+    ctx.set_skill(skills.for_route("asset"))
+    return asset_aggregate.not_configured(intent["lang"])
+
+
 def run_asset(ctx, skills, tools, store, payload, intent, cities, member_id, session_cookie, revision=0):
     """Facility counts by type: validate like /plan, choose one city, then aggregate and store the table."""
     from app.agent.map_planner import parse_body

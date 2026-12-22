@@ -185,7 +185,8 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                     if self.path == "/agent/run":
                         # First pass-through: the existing /plan flow runs as one counted step.
                         from app.agent.router import (
-                            asset_request, followup_request, query_request, run_asset, run_followup, run_legacy, run_query)
+                            asset_request, followup_request, query_request, run_asset, run_followup, run_legacy, run_query,
+                            run_unavailable)
                         from app.agent.runner import InvalidRequest, map_context, strip_agent_fields
 
                         try:
@@ -204,10 +205,13 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                         # Facility counts only need the statistics URL. The park-count checks in ``statistics_ready``
                         # (verified mapper SQL, joins) are about the meaning of one park figure, not these totals.
                         asset_ready = asset_tools is not None and result_store is not None and member_id is not None
-                        follow = followup_request(payload) if asset_ready and action_ledger is not None else None
-                        query = None if follow or not asset_ready else query_request(payload)
-                        intent = None if follow or query else (asset_request(payload) if asset_ready else None)
-                        if follow:
+                        follow = followup_request(payload) if action_ledger is not None else None
+                        query = None if follow else query_request(payload)
+                        intent = None if follow or query else asset_request(payload)
+                        if (follow or query or intent) and not asset_ready:
+                            recognized = follow or query or intent
+                            handler = lambda ctx: run_unavailable(ctx, skills, recognized)
+                        elif follow:
                             handler = lambda ctx: run_followup(ctx, skills, asset_tools, result_store, action_ledger, payload,
                                                                follow, context, cities, member_id, token)
                         elif query:

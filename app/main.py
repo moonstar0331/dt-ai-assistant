@@ -153,6 +153,8 @@ def main():
                     agent_runner=AgentRunner(), skills=skills, route_recorder=recorder,
                     asset_tools=AssetTools(statistics) if statistics else None,
                     result_store=MemoryResultStore(), action_ledger=ActionLedger()) as server:
+                print("Facility statistics (집계·지자체별·후속 질문): "
+                      + ("on" if statistics else "OFF - set --asset-stats-url or MAP_ASSISTANT_ASSET_STATS_URL"), flush=True)
                 print(f"Map assistant ready at http://{args.host}:{server.server_port} (planner + knowledge)", flush=True)
                 server.serve_forever()
     except KeyboardInterrupt:
