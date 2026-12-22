@@ -86,7 +86,7 @@ AGENT_ERROR_STATUS = {"invalid_input": HTTPStatus.BAD_REQUEST, "invalid_reply": 
 
 
 def create_server(address, verify_session, *, plan, park_statistics=None, inspector=None, verify_admin=None,
-                  live_schema=None, agent_runner=None, skills=None, route_recorder=None, asset_tools=None, result_store=None):
+                  live_schema=None, agent_runner=None, skills=None, route_recorder=None, asset_tools=None, result_store=None, action_ledger=None):
     from app.agent.map_planner import PlanError
 
     inference_slot = BoundedSemaphore(1)
@@ -153,6 +153,23 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                                   "preview": {"status": "source_unavailable"} if key else None}
                     self.send_json(HTTPStatus.OK, result)
                     return
+                if self.path == "/agent/ack" and agent_runner is not None and action_ledger is not None:
+                    payload = self.read_json()
+                    ack_cities = verify_session(self.session_token())
+                    member_id = getattr(ack_cities, "member_id", None)
+                    if (not isinstance(payload, dict) or not {"runId", "actionId", "status"} <= payload.keys()
+                            or not payload.keys() <= {"runId", "actionId", "status", "reason"}
+                            or any(not isinstance(payload[key], str) or not 0 < len(payload[key]) <= 64
+                                   for key in payload) or member_id is None
+                            or payload["status"] not in ("ok", "failed", "cancelled")):
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input")
+                    outcome = action_ledger.ack(member_id, payload["runId"], payload["actionId"], payload["status"])
+                    if outcome == "unknown":
+                        raise ApiError(HTTPStatus.NOT_FOUND, "not_found")
+                    if outcome == "duplicate":
+                        raise ApiError(HTTPStatus.CONFLICT, "already_acked")
+                    self.send_json(HTTPStatus.OK, {"ok": True})
+                    return
                 if self.path != "/plan" and not (self.path == "/agent/run" and agent_runner is not None
                                            and skills is not None and route_recorder is not None):
                     raise ApiError(HTTPStatus.NOT_FOUND, "not_found")
@@ -167,11 +184,12 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                                         (snapshot.status == "ready" and view.statistics_enabled and view.catalog["joins"]))
                     if self.path == "/agent/run":
                         # First pass-through: the existing /plan flow runs as one counted step.
-                        from app.agent.router import asset_request, run_asset, run_legacy
-                        from app.agent.runner import InvalidRequest, strip_agent_fields
+                        from app.agent.router import asset_request, followup_request, run_asset, run_followup, run_legacy
+                        from app.agent.runner import InvalidRequest, map_context, strip_agent_fields
 
                         try:
                             body = strip_agent_fields(payload)
+                            context = map_context(payload)
                         except InvalidRequest:
                             raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input") from None
 
@@ -181,12 +199,17 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                             return run_plan(body, read_park_count=lambda city: park_statistics.read(city, cities or (), token))
 
                         handler = lambda ctx: run_legacy(ctx, skills, route_recorder, legacy_plan)
-                        intent = asset_request(payload)
                         member_id = getattr(cities, "member_id", None)
-                        if (intent and asset_tools is not None and result_store is not None and member_id is not None
-                                and park_statistics is not None and statistics_ready):
+                        asset_ready = (asset_tools is not None and result_store is not None and member_id is not None
+                                       and park_statistics is not None and statistics_ready)
+                        follow = followup_request(payload) if asset_ready and action_ledger is not None else None
+                        intent = None if follow else (asset_request(payload) if asset_ready else None)
+                        if follow:
+                            handler = lambda ctx: run_followup(ctx, skills, asset_tools, result_store, action_ledger, payload,
+                                                               follow, context, cities, member_id, token)
+                        elif intent:
                             handler = lambda ctx: run_asset(ctx, skills, asset_tools, result_store, payload, intent,
-                                                            cities, member_id, token)
+                                                            cities, member_id, token, context["revision"])
                         envelope = agent_runner.run("legacy-plan", handler)
                         status = AGENT_ERROR_STATUS[envelope["error"]] if "error" in envelope else HTTPStatus.OK
                         self.send_json(status, envelope)

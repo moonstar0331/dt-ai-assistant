@@ -106,7 +106,7 @@ def main():
     from app.api.assistant_inspector import AssistantInspector
     from app.agent.knowledge_answer import create_knowledge_index
     from app.llm.llama_server import LlamaServer
-    from app.agent.results import MemoryResultStore
+    from app.agent.results import ActionLedger, MemoryResultStore
     from app.tools.asset import AssetTools
     from app.tools.park_statistics import ParkStatistics
     from app.retrieval.schema_knowledge import SchemaKnowledge
@@ -152,7 +152,7 @@ def main():
                     verify_admin=verify_admin, live_schema=live,
                     agent_runner=AgentRunner(), skills=skills, route_recorder=recorder,
                     asset_tools=AssetTools(statistics) if statistics else None,
-                    result_store=MemoryResultStore()) as server:
+                    result_store=MemoryResultStore(), action_ledger=ActionLedger()) as server:
                 print(f"Map assistant ready at http://{args.host}:{server.server_port} (planner + knowledge)", flush=True)
                 server.serve_forever()
     except KeyboardInterrupt:

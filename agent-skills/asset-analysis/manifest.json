@@ -5,7 +5,10 @@
     "asset"
   ],
   "allowedTools": [
-    "aggregate_assets"
+    "aggregate_assets",
+    "service.open",
+    "asset.selectCity",
+    "asset.setFacilityType"
   ],
   "allowedKinds": [],
   "limits": {

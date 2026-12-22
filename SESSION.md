@@ -65,6 +65,14 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-22 · Claude · E-38 P4 · Map Context·후속 질문·지도 Action·ACK
+- 한 일: 표 다음 "그중 학교만 표시해 줘"를 처리한다. `/agent/run`이 `mapContext{revision, previousResultId}`를 검증하고, 저장 결과의 도시로 `service.open → asset.selectCity → asset.setFacilityType` 단계를 `actions`로 돌려준다(이미 열려 있으면 생략, revision이 다르면 통계 재조회, 이전 결과 없음·만료·0건·자산 서비스 없음은 안내). 브라우저가 단계를 실행하고 `POST /agent/ack`로 ok/failed/cancelled를 보낸다. 서버 문구는 "준비했습니다"까지만이다. 게이트웨이 route 확인을 위해 사용자 승인에 따라 `dt-back-gateway.yaml`을 `assistant` 검색으로만 열람했고(내용 출력 없음) map-assistant 경로가 없음을 확인했다.
+- 바꾼 파일(dt-ai-assistant): `app/agent/workflows/asset_followup.py`(신규), `runner.py`(`map_context`, `run_id`), `results.py`(`ActionLedger`), `router.py`(`followup_request`, `run_followup`), `app/api/routes.py`(`/agent/ack`, 후속 분기), `app/main.py`, `agent-skills/asset-analysis/*`(허용 도구에 map 단계 3개 추가). 프론트(front-map): `vite.config.ts`(dev 프록시 허용 목록에 `agent/run|agent/ack`), `services/mapAssistant.ts`(mapContext, `/plan` 대체 시 제거, ACK), `AssistantChat.tsx`·`assistantRun.ts`(후속 단계 실행·ACK). 문서: `docs/plans.md`, 계획서, `SESSION.md`.
+- 검증(실행한 것만): `unittest` 90개 통과. 가짜 통계 서버로 집계(revision 저장), 후속(3단계, API 호출 0회, 열려 있으면 1단계), 영어 후속, revision 불일치 재조회(새 resultId), 0건, 이전 결과 없음·없는 id·타 사용자 id·자산 서비스 없음 안내, 지칭 없는 문장은 map-control, mapContext 오류 400, `/plan`은 mapContext 거부 유지, ACK(성공·중복 409·타 사용자·잘못된 action·run 404, 잘못된 status·추가 키 400), `ActionLedger` TTL·사용자당 상한을 확인했다. 요청 인식(집계·후속)은 dev 30+회귀 61건 모두 0건 적중. 프론트는 eslint 통과, `tsc --noEmit` 변경 파일 오류 없음, `parseAssetRun`(actions 포함) 경계값을 Node로 확인했다.
+- 실행하지 않은 것: 브라우저에서 실제 지도 단계 실행과 ACK(프론트 `vite build`·화면 확인 포함), 실제 자산 API·모델 재측정, 새 단위 테스트 파일.
+- 알려진 한계: `revision`은 어시스턴트가 적용한 변경만 센다. ACK는 기록만 한다. 채팅 패널을 닫을 때 미리보기 ACK는 보내지만 컴포넌트가 언마운트되는 경우는 처리하지 않았다. 후속 단계에는 planner 상세 검증을 적용하지 않았고 manifest `limits`는 선언일 뿐이다. 운영에는 어시스턴트 게이트웨이 경로가 없다(로컬 vite 프록시 전용).
+- 다음에 할 일: P5(제한 조회 확장; Text-to-SQL 의존성은 이 시점에 결정) 승인 후 착수. 브라우저 확인은 사용자 환경에서 필요.
+- 결정 필요: P5 착수 승인과 범위, P1~P4 단위 테스트 작성 여부, 브라우저 동작 확인.
 ### 2026-12-22 · Claude · E-38 P3 · 자산 데이터 Skill(시설 유형별 집계)
 - 한 일: "도시 하나의 시설 유형별 집계" 요청을 `/agent/run`이 처리한다. `aggregate_assets`가 사용자 JWT로 기존 `/api/asset/statistics`를 호출해 유형별 `cnt`를 합산하고, 표·차트용 데이터와 `resultId`(메모리 TTL 저장소, 사용자·도시 바인딩)를 반환한다. 모델은 쓰지 않아 숫자는 API 응답에서만 나온다. 프론트 채팅에 표(비례 막대) 렌더와 `forbidden` 문구를 추가했다.
 - 바꾼 파일(dt-ai-assistant): `app/tools/asset.py`·`app/agent/results.py`·`app/agent/workflows/asset_aggregate.py`·`agent-skills/asset-analysis/*`(신규), `app/agent/router.py`·`runner.py`·`skills.py`, `app/api/routes.py`(`Cities`가 memberId 보관, asset 분기), `app/main.py`, `app/tools/contracts.py`. 프론트(`KSA-MFA/ksa-platform-front-map/map-sdk/src`): `assistantRun.ts`·`AssistantAssetTable.tsx`(신규), `AssistantChat.tsx`·`.css`, `services/mapAssistant.ts`, `i18n/messages.ts`. 문서: `docs/plans.md`, 계획서, `SESSION.md`.

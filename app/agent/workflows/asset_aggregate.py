@@ -29,7 +29,7 @@ def city_required(lang):
     return RunOutput(answer=CITY_REQUIRED[lang], sources=[], warnings=["city_required"])
 
 
-def run(ctx, skill, tools, store, *, lang, city, cities, member_id, session_cookie):
+def run(ctx, skill, tools, store, *, lang, city, cities, member_id, session_cookie, revision=0):
     ctx.set_skill(skill)
     data = ctx.call_tool("aggregate_assets", lambda: tools.aggregate_assets(city, cities, session_cookie))
     name = CITY_TITLES[city][lang]
@@ -39,7 +39,7 @@ def run(ctx, skill, tools, store, *, lang, city, cities, member_id, session_cook
     type_title, count_title = COLUMNS[lang]
     rows = [{"assetType": key, "label": labels[lang], "count": data["totals"][key]} for key, labels in ASSET_TYPES.values()]
     table = {"columns": [{"key": "label", "title": type_title}, {"key": "count", "title": count_title}], "rows": rows}
-    stored = {"city": city, "checkedAt": data["checkedAt"], "totals": data["totals"]}
+    stored = {"city": city, "checkedAt": data["checkedAt"], "totals": data["totals"], "revision": revision}
     result_id = ctx.step("store_result", lambda: store.put(member_id, city, stored))
     return RunOutput(
         answer=ANSWER[lang].format(city=name, total=sum(data["totals"].values()), at=data["checkedAt"]),

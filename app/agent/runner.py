@@ -61,6 +61,10 @@ class RunContext:
         self._deadline = deadline
         self._allowed = None
 
+    @property
+    def run_id(self):
+        return self._state.run_id
+
     def set_skill(self, skill):
         """Bind the run to a Skill; later tool calls are limited to what it declares."""
         self._state.skill = skill.name
@@ -92,15 +96,35 @@ class RunContext:
             entry["ms"] = round((monotonic() - started) * 1000, 1)
 
 
+def _valid_id(value):
+    return (isinstance(value, str) and 0 < len(value) <= MAX_CONVERSATION_ID
+            and not any(0xD800 <= ord(char) <= 0xDFFF for char in value))
+
+
+def map_context(payload):
+    """Validate the optional ``mapContext`` and return ``{"revision": int, "previousResultId": str | None}``.
+
+    ``revision`` counts the map changes the client has applied; ``previousResultId`` is the result a follow-up
+    question refers to. Anything else (extent, selection) is not accepted yet.
+    """
+    context = payload.get("mapContext") if isinstance(payload, dict) else None
+    if context is None:
+        return {"revision": 0, "previousResultId": None}
+    if (not isinstance(context, dict) or context.keys() != {"revision", "previousResultId"}
+            or type(context["revision"]) is not int or not 0 <= context["revision"] <= 10**9
+            or (context["previousResultId"] is not None and not _valid_id(context["previousResultId"]))):
+        raise InvalidRequest
+    return {"revision": context["revision"], "previousResultId": context["previousResultId"]}
+
+
 def strip_agent_fields(payload):
     """Remove agent-only fields so the remainder is a valid ``/plan`` body."""
-    if not isinstance(payload, dict) or "conversationId" not in payload:
+    if not isinstance(payload, dict) or not payload.keys() & {"conversationId", "mapContext"}:
         return payload
-    conversation_id = payload["conversationId"]
-    if (not isinstance(conversation_id, str) or not 0 < len(conversation_id) <= MAX_CONVERSATION_ID
-            or any(0xD800 <= ord(char) <= 0xDFFF for char in conversation_id)):
+    if "conversationId" in payload and not _valid_id(payload["conversationId"]):
         raise InvalidRequest
-    return {key: value for key, value in payload.items() if key != "conversationId"}
+    map_context(payload)
+    return {key: value for key, value in payload.items() if key not in ("conversationId", "mapContext")}
 
 
 class AgentRunner:

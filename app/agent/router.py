@@ -12,7 +12,7 @@ from threading import local
 from app.agent.knowledge_answer import language, route_normalized, routing_text
 from app.agent.map_planner import detect_cities
 from app.agent.runner import ToolNotAllowed, strip_agent_fields
-from app.agent.workflows import asset_aggregate
+from app.agent.workflows import asset_aggregate, asset_followup
 
 
 class RouteRecorder:
@@ -64,7 +64,7 @@ def asset_request(payload):
     return {"lang": language(text) or "ko", "cities": detect_cities(text)}
 
 
-def run_asset(ctx, skills, tools, store, payload, intent, cities, member_id, session_cookie):
+def run_asset(ctx, skills, tools, store, payload, intent, cities, member_id, session_cookie, revision=0):
     """Facility counts by type: validate like /plan, choose one city, then aggregate and store the table."""
     from app.agent.map_planner import parse_body
     from app.tools.park_statistics import CITY_TITLES
@@ -76,4 +76,35 @@ def run_asset(ctx, skills, tools, store, payload, intent, cities, member_id, ses
         ctx.set_skill(skills.for_route("asset"))
         return asset_aggregate.city_required(lang)
     return asset_aggregate.run(ctx, skills.for_route("asset"), tools, store, lang=lang, city=city,
-                               cities=cities, member_id=member_id, session_cookie=session_cookie)
+                               cities=cities, member_id=member_id, session_cookie=session_cookie, revision=revision)
+
+
+TYPE_WORDS = {
+    "school": re.compile(r"학교|school|مدرس|مدارس"), "hospital": re.compile(r"병원|hospital|مستشف"),
+    "park": re.compile(r"공원|\bparks?\b|حديق|حدائق"), "mosque": re.compile(r"모스크|mosque|مسجد|مساجد"),
+}
+REFERENCE = re.compile(r"그\s*중|이\s*중|위\s*(?:표|결과|집계)?\s*중|\bamong (?:them|these|those)\b|\bof (?:them|these|those)\b|من بينها|من بين هذه")
+ONLY = re.compile(r"만\b|만\s|\bonly\b|فقط")
+DISPLAY = re.compile(r"표시|보여|보기|\bshow\b|\bdisplay\b|عرض|أظهر")
+
+
+def followup_request(payload):
+    """Recognize "only <facility type> among them" for a facility-count table. Returns ``{"lang", "type"}`` or ``None``."""
+    text = payload.get("text") if isinstance(payload, dict) else None
+    if not isinstance(text, str) or not 0 < len(text.strip()) <= 256:
+        return None
+    normalized = routing_text(text)
+    kinds = [kind for kind, pattern in TYPE_WORDS.items() if pattern.search(normalized)]
+    if (route_normalized(normalized) != "plan" or len(kinds) != 1 or not REFERENCE.search(normalized)
+            or not ONLY.search(normalized) or not DISPLAY.search(normalized)):
+        return None
+    return {"lang": language(text) or "ko", "type": kinds[0]}
+
+
+def run_followup(ctx, skills, tools, store, ledger, payload, intent, context, cities, member_id, session_cookie):
+    from app.agent.map_planner import parse_body
+
+    _, state, catalog = ctx.step("validate", lambda: parse_body(strip_agent_fields(payload)))
+    return asset_followup.run(ctx, skills.for_route("asset"), skills, tools, store, ledger, parsed=(state, catalog),
+                              intent=intent, context=context, cities=cities, member_id=member_id,
+                              session_cookie=session_cookie)
