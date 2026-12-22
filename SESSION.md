@@ -65,6 +65,11 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-22 · Claude · README.md 갱신 (P1~P6 구조 반영)
+- 반영: 주요 기능 표(시설 집계·지자체별·후속 질문·공원 주변 영역), 아키텍처·구성요소·폴더 구조(agent/runner·skills·router·results·workflows, agent-skills, tools/asset·contracts), 새 절 "Agent 실행과 Skill"·"시설 집계와 공원 주변 영역", API 표(`/agent/run`·`/agent/ack`), 자산 통계 연결 절(loopback 포트 예외, 미설정 시 동작), 환경 변수 설명, 문제 해결 5행, 설계 결정 3항.
+- 코드와 대조한 값: 한도(단계 6·도구 4·30초), 결과 저장소(30분·200·사용자당 20·64KB), ACK 기록(10분), Skill별 허용 도구(manifest), 프록시 허용 경로. 기존 서술(모델·GPU·DB 수집·평가)은 바꾸지 않았다.
+- 미확인: 집계·주변 영역 실패 시 채팅 화면에 보이는 문구(상태 코드로만 서술), README의 링크 대상 존재 여부 전수 점검은 하지 않음(새 링크는 기존 파일만 사용).
+
 ### 2026-12-22 · Claude · E-38 P6 단계 2(B안) · 공원 이름(아랍어)으로 주변 영역 표시
 - 결정(사용자): 공원 지정은 B(아랍어 이름 검색). 요청 예: "메디나 حديقة إدمان 주변 영역 보여줘".
 - dt-ai-assistant: `app/tools/asset.py`에 `search_parks`(`POST /api/asset/list`, 도시별 `unqId`·이름·분류만 30분 메모리 캐시, 아랍어 접힘 매칭)·`park_buffer`(`GET /api/asset/buffer`, 다각형 검증) 추가, `app/agent/workflows/asset_park_area.py` 신규, `router.py`에 `park_area_request`/`run_park_area`, `routes.py` 분기, `contracts.py`에 데이터 도구 2개와 서버가 만드는 UI 단계 `map.showGeoJson`(features.json 밖 — planner가 인자를 못 채움), `asset-analysis` manifest·SKILL.md 갱신.
