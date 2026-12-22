@@ -13,6 +13,7 @@ from app.retrieval.card_format import unique_object
 from app.agent.map_planner import CITY_ALIASES
 
 MAX_RESPONSE_BYTES = 512 * 1024
+LOOPBACK_HOSTS = frozenset(("localhost", "127.0.0.1", "::1"))
 TIMEOUT_SECONDS = 3
 COUNT_PATTERNS = (
     re.compile(r"(?P<city>메카|메디나)(?:시)?(?:에는|에서|에|의|는)?\s*(?:전체\s*)?공원(?:이|은)?\s*"
@@ -69,10 +70,15 @@ class ParkStatistics:
         def origin(parts):
             return parts.scheme, parts.hostname, parts.port or (443 if parts.scheme == "https" else 80)
 
+        # A local setup serves the auth gateway and the asset backend on different ports of this machine. The session
+        # cookie then still never leaves the host, so loopback-to-loopback may differ in port (not in scheme).
+        both_loopback = parsed.hostname in LOOPBACK_HOSTS and auth.hostname in LOOPBACK_HOSTS
+        same_origin = origin(parsed) == origin(auth) or (both_loopback and parsed.scheme == auth.scheme)
         if (parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username is not None
                 or parsed.query or parsed.fragment or "\\" in parsed.path
-                or not parsed.path.endswith("/api/asset/statistics") or origin(parsed) != origin(auth)):
-            raise ValueError("--asset-stats-url은 인증 서버와 출처가 같은 자산 statistics 주소여야 합니다.")
+                or not parsed.path.endswith("/api/asset/statistics") or not same_origin):
+            raise ValueError("--asset-stats-url은 인증 서버와 출처가 같은 자산 statistics 주소여야 합니다"
+                             "(로컬에서는 둘 다 localhost·127.0.0.1이면 포트가 달라도 됩니다).")
         self.url = url
         self.opener = opener
 

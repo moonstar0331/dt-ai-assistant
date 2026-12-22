@@ -389,8 +389,11 @@ class ModelApiTest(unittest.TestCase):
 
     def test_park_statistics_cannot_use_a_different_origin(self):
         with self.assertRaisesRegex(ValueError, "--asset-stats-url"):
-            ParkStatistics("http://127.0.0.1:8001/api/asset/statistics",
-                           "http://127.0.0.1:8000/api/get/user-context", opener=Mock())
+            ParkStatistics("http://assets.example:8001/api/asset/statistics",
+                           "http://auth.example:8000/api/get/user-context", opener=Mock())
+        # Local development: both on loopback may use different ports.
+        ParkStatistics("http://127.0.0.1:8001/api/asset/statistics",
+                       "http://localhost:8000/api/get/user-context", opener=Mock())
 
     def test_park_access_does_not_treat_missing_city_or_menu_as_global_read(self):
         member = {"primaryType": "USER", "approvalState": 1, "effectiveCity": "003001"}

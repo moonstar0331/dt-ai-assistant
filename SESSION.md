@@ -65,6 +65,12 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-22 · Claude · 로컬 통계 주소 출처 검사 완화 (loopback 한정)
+- 증상: 로컬에서 인증(`localhost:8000`)과 자산 백엔드(`localhost:9090`) 포트가 달라 `--asset-stats-url` 시작 검사가 실패.
+- 변경: `app/tools/park_statistics.py` — 인증·통계 주소가 둘 다 `localhost`/`127.0.0.1`/`::1`이고 스킴이 같으면 포트 차이 허용. 원격·운영은 기존대로 같은 출처만. 쿼리·사용자 정보·`/api/asset/statistics` 경로 검사는 그대로.
+- 테스트: 이전 동작(loopback 포트 차이 거부)을 고정하던 `test_park_statistics_cannot_use_a_different_origin`을 비 loopback 거부 + loopback 허용으로 수정(의도적 변경).
+- 검증: 허용 2·거부 7(스킴 다름, 외부 호스트, 쿼리, 경로, 사용자 정보, 인증 주소 외부·스킴 다름) 스크립트 확인, 원격 동일 출처 유지.
+
 ### 2026-12-22 · Claude · E-38 P6 사전 조사 · `/api/asset/buffer` 가 반경 분석 API 가 아님
 - 계획서 P6의 전제(반경 분석 연동)를 소스로 확인: `buffer`는 공원 1건의 고정 반경(800m/300m) 버퍼 GeoJSON만 반환한다. 반경 입력·시설 수 집계 없음. 상세는 `docs/dt-ai-agent-implementation-plan.md` P6 블록.
 - 코드 변경 없음. 범위(A 지도 표시만 / B 신규 API 요청 / C 미지원 안내만) 결정 대기.
