@@ -65,6 +65,14 @@
 
 ## 작업 로그 (최신이 위)
 
+### 2026-12-22 · Claude · E-38 P5 · 제한 조회 확장(승인된 템플릿) + Text-to-SQL 결정안
+- 한 일: 승인된 파라미터 템플릿 `by_municipality`(도시·시설 유형 하나·상위 N≤20)를 `query_assets`로 추가했다. 기존 `/api/asset/statistics` 응답만 쓰므로 새 의존성·DB 직접 접근이 없고, 템플릿 밖 이름·파라미터·범위는 `invalid_input`으로 거부한다. "메디나 학교를 지자체별로 집계해 줘"가 표(상위 10)를 돌려주고 결과(`resultId`, 전 유형 합계 포함)는 후속 질문("그중 병원만 표시")에 그대로 쓰인다. 자유 형식 Text-to-SQL은 구현하지 않고 선택지·장단점·권장안·결정 항목을 계획서 P5에 적었다(의존성 추가 없음).
+- 바꾼 파일(dt-ai-assistant): `app/tools/asset.py`(`query_assets`, 행 조회 분리 — `aggregate_assets` 동작 불변), `app/agent/workflows/asset_query.py`(신규), `app/agent/router.py`(`query_request`, `run_query`, 집계어 단어 경계), `app/api/routes.py`, `app/tools/contracts.py`, `agent-skills/asset-analysis/*`. 프론트: `assistantRun.ts`(행 상한 20), `AssistantAssetTable.tsx`(행 key). 문서: 계획서, `docs/plans.md`, `SESSION.md`.
+- 검증(실행한 것만): `unittest` 90개 통과, `check_registry` 통과. 가짜 통계 서버로 정상(정렬·미지정 지자체·상위 10 절단 경고)·영어·권한 밖 도시 403·도시 없음·API 500(503)·지자체 이름 쌍 기준 합산(서로 다른 지자체가 합쳐지지 않음)·64자 라벨 절단, 템플릿 검증 6종(미지원 템플릿·limit 없음/21/bool·인젝션 문자열·추가 키) 거부, 후속 질문 연동을 확인했다. 요청 인식 3종(집계·후속·지자체별)은 dev 30+회귀 61건에서 0건 적중, "지자체별 학교 보여줘" 같은 표시 동사만 있는 문장은 기존 planner로 간다. 프론트 변경 파일 eslint 통과. 코드 리뷰 지적(라벨 길이 불일치·이름 병합·`row.get`·표시 동사 탈취·단어 경계)을 반영했다.
+- 실행하지 않은 것: 실제 자산 API 호출(`municipality1/2`가 어떤 이름인지 미확인), 브라우저 동작(사용자가 P5 완료 후 확인 예정), 프론트 `vite build`, 새 단위 테스트 파일.
+- 알려진 한계: 같은 이름의 서로 다른 지자체 쌍은 표에서 같은 라벨의 별도 행으로 나온다. 아랍어 질문은 집계어("إحصاء")가 있어야 인식한다.
+- 다음에 할 일: 사용자 브라우저 확인 → Text-to-SQL 결정(①실행 여부 ②sqlglot 의존성 ③읽기 전용 DB 계정·뷰 ④평가셋) → P6(공간·분석)/P7(평가·Local-only 점검).
+- 결정 필요: Text-to-SQL 선택지(계획서 P5), P1~P5 단위 테스트 작성 여부.
 ### 2026-12-22 · Claude · E-38 P4 · Map Context·후속 질문·지도 Action·ACK
 - 한 일: 표 다음 "그중 학교만 표시해 줘"를 처리한다. `/agent/run`이 `mapContext{revision, previousResultId}`를 검증하고, 저장 결과의 도시로 `service.open → asset.selectCity → asset.setFacilityType` 단계를 `actions`로 돌려준다(이미 열려 있으면 생략, revision이 다르면 통계 재조회, 이전 결과 없음·만료·0건·자산 서비스 없음은 안내). 브라우저가 단계를 실행하고 `POST /agent/ack`로 ok/failed/cancelled를 보낸다. 서버 문구는 "준비했습니다"까지만이다. 게이트웨이 route 확인을 위해 사용자 승인에 따라 `dt-back-gateway.yaml`을 `assistant` 검색으로만 열람했고(내용 출력 없음) map-assistant 경로가 없음을 확인했다.
 - 바꾼 파일(dt-ai-assistant): `app/agent/workflows/asset_followup.py`(신규), `runner.py`(`map_context`, `run_id`), `results.py`(`ActionLedger`), `router.py`(`followup_request`, `run_followup`), `app/api/routes.py`(`/agent/ack`, 후속 분기), `app/main.py`, `agent-skills/asset-analysis/*`(허용 도구에 map 단계 3개 추가). 프론트(front-map): `vite.config.ts`(dev 프록시 허용 목록에 `agent/run|agent/ack`), `services/mapAssistant.ts`(mapContext, `/plan` 대체 시 제거, ACK), `AssistantChat.tsx`·`assistantRun.ts`(후속 단계 실행·ACK). 문서: `docs/plans.md`, 계획서, `SESSION.md`.

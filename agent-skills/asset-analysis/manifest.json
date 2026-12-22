@@ -6,6 +6,7 @@
   ],
   "allowedTools": [
     "aggregate_assets",
+    "query_assets",
     "service.open",
     "asset.selectCity",
     "asset.setFacilityType"

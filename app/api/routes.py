@@ -184,7 +184,8 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                                         (snapshot.status == "ready" and view.statistics_enabled and view.catalog["joins"]))
                     if self.path == "/agent/run":
                         # First pass-through: the existing /plan flow runs as one counted step.
-                        from app.agent.router import asset_request, followup_request, run_asset, run_followup, run_legacy
+                        from app.agent.router import (
+                            asset_request, followup_request, query_request, run_asset, run_followup, run_legacy, run_query)
                         from app.agent.runner import InvalidRequest, map_context, strip_agent_fields
 
                         try:
@@ -203,10 +204,14 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                         asset_ready = (asset_tools is not None and result_store is not None and member_id is not None
                                        and park_statistics is not None and statistics_ready)
                         follow = followup_request(payload) if asset_ready and action_ledger is not None else None
-                        intent = None if follow else (asset_request(payload) if asset_ready else None)
+                        query = None if follow or not asset_ready else query_request(payload)
+                        intent = None if follow or query else (asset_request(payload) if asset_ready else None)
                         if follow:
                             handler = lambda ctx: run_followup(ctx, skills, asset_tools, result_store, action_ledger, payload,
                                                                follow, context, cities, member_id, token)
+                        elif query:
+                            handler = lambda ctx: run_query(ctx, skills, asset_tools, result_store, payload, query,
+                                                            cities, member_id, token, context["revision"])
                         elif intent:
                             handler = lambda ctx: run_asset(ctx, skills, asset_tools, result_store, payload, intent,
                                                             cities, member_id, token, context["revision"])

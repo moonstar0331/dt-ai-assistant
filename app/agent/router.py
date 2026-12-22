@@ -12,7 +12,7 @@ from threading import local
 from app.agent.knowledge_answer import language, route_normalized, routing_text
 from app.agent.map_planner import detect_cities
 from app.agent.runner import ToolNotAllowed, strip_agent_fields
-from app.agent.workflows import asset_aggregate, asset_followup
+from app.agent.workflows import asset_aggregate, asset_followup, asset_query
 
 
 class RouteRecorder:
@@ -45,7 +45,7 @@ BREAKDOWN = re.compile(
     r"(?:시설|자산)\s*(?:유형|종류)\s*별|\b(?:facilit|asset)\w*[^.?!]{0,20}\bby (?:type|category)\b|"
     r"\bby (?:facility|asset) (?:type|category)\b|\bper (?:facility|asset) type\b|"
     r"(?:المنشآت|المرافق|الأصول) حسب")
-AGGREGATE = re.compile(r"집계|통계|현황|건수|개수|몇\s*(?:개|건|곳)|count|total|summar|breakdown|statistic|إحصاء|إحصائيات|عدد")
+AGGREGATE = re.compile(r"집계|통계|현황|건수|개수|몇\s*(?:개|건|곳)|\bcounts?\b|\btotals?\b|\bsummar\w*|\bbreakdown\b|\bstatistics?\b|إحصاء|إحصائيات|عدد")
 
 
 def asset_request(payload):
@@ -108,3 +108,34 @@ def run_followup(ctx, skills, tools, store, ledger, payload, intent, context, ci
     return asset_followup.run(ctx, skills.for_route("asset"), skills, tools, store, ledger, parsed=(state, catalog),
                               intent=intent, context=context, cities=cities, member_id=member_id,
                               session_cookie=session_cookie)
+
+
+MUNICIPALITY = re.compile(r"지자체\s*별|\bby municipalit(?:y|ies)\b|\bper municipalit(?:y|ies)\b|حسب البلدية")
+
+
+def query_request(payload):
+    """Recognize "<facility type> counts per municipality". Returns ``{"lang", "type", "cities"}`` or ``None``."""
+    text = payload.get("text") if isinstance(payload, dict) else None
+    if not isinstance(text, str) or not 0 < len(text.strip()) <= 256:
+        return None
+    normalized = routing_text(text)
+    kinds = [kind for kind, pattern in TYPE_WORDS.items() if pattern.search(normalized)]
+    if (route_normalized(normalized) != "plan" or len(kinds) != 1 or not MUNICIPALITY.search(normalized)
+            or not AGGREGATE.search(normalized)):
+        return None
+    return {"lang": language(text) or "ko", "type": kinds[0], "cities": detect_cities(text)}
+
+
+def run_query(ctx, skills, tools, store, payload, intent, cities, member_id, session_cookie, revision=0):
+    """Per-municipality counts: validate like /plan, choose one city, then run the approved template."""
+    from app.agent.map_planner import parse_body
+    from app.tools.park_statistics import CITY_TITLES
+
+    state = ctx.step("validate", lambda: parse_body(strip_agent_fields(payload))[1])
+    lang, named = intent["lang"], intent["cities"]
+    city = named[0] if len(named) == 1 else (state["selectedCity"] if not named else None)
+    if city not in CITY_TITLES:
+        ctx.set_skill(skills.for_route("asset"))
+        return asset_aggregate.city_required(lang)
+    return asset_query.run(ctx, skills.for_route("asset"), tools, store, lang=lang, city=city, kind=intent["type"],
+                           cities=cities, member_id=member_id, session_cookie=session_cookie, revision=revision)

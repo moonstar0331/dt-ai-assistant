@@ -24,6 +24,7 @@ SERVER_TOOLS = (
     ToolContract("search_semantic_definition", "internal", "read"),
     ToolContract("park_statistics", "data", "read"),
     ToolContract("aggregate_assets", "data", "read"),
+    ToolContract("query_assets", "data", "read"),
 )
 
 
