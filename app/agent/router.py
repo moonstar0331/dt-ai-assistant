@@ -1,13 +1,11 @@
-"""Map the existing answer routes to Skills.
+"""Choose a Skill for each request.
 
-Routing itself stays in ``KnowledgeAnswer.handle`` (regex and semantic match, unchanged). The handler
-reports the route it actually took through ``observe``; this module records it per request thread and
-turns it into a Skill, so the response names the real owner even when a guidance rule overrides the
-first guess. Choosing a Skill before running (needed for the new asset Skill) arrives with P3.
+Facility questions are recognized here. Every other question keeps its routing in ``KnowledgeAnswer.handle``
+(regex and semantic match, unchanged), which reports the route it takes before doing any work; that route binds
+the run to the Skill that owns it.
 """
 
 import re
-from threading import local
 
 from app.agent.knowledge_answer import language, route_normalized, routing_text
 from app.agent.map_planner import CITY_ALIASES, detect_cities
@@ -16,28 +14,32 @@ from app.agent.workflows import asset_aggregate, asset_followup, asset_park_area
 from app.tools.asset import park_tokens
 
 
-class RouteRecorder:
-    def __init__(self):
-        self._local = local()
+def run_legacy(ctx, skills, plan, read_statistics=None):
+    """Run the existing /plan flow as one step, bound to the Skill that owns its route before the answer is made.
 
-    def observe(self, trace):
-        self._local.route = trace.get("route")
+    ``read_statistics(city, timeout)`` reads one park count; a city outside the session keeps the polite /plan answer.
+    """
+    from app.tools.park_statistics import ParkResult
 
-    def take(self):
-        route = getattr(self._local, "route", None)
-        self._local.route = None
-        return route
+    bound = []
 
+    def bind(route):
+        skill = skills.for_route(route)
+        if skill is None:
+            raise ToolNotAllowed
+        ctx.set_skill(skill)
+        bound.append(skill)
 
-def run_legacy(ctx, skills, recorder, call):
-    """Run the existing /plan flow as one step, then bind the run to the Skill that owns its route."""
-    recorder.take()
-    result = ctx.step("plan", call)
-    skill = skills.for_route(recorder.take())
-    if skill is None:
+    def read_park_count(city):
+        if city not in ctx.cities:
+            return ParkResult("forbidden")
+        return ctx.call_tool("park_statistics", lambda timeout: read_statistics(city, timeout), city=city)
+
+    options = {} if read_statistics is None else {"read_park_count": read_park_count}
+    result = ctx.step("plan", lambda: plan(on_route=bind, **options))
+    if not bound:
         raise ToolNotAllowed
-    ctx.set_skill(skill)
-    skills.check_steps(skill, result)
+    skills.check_steps(bound[-1], result)
     return result
 
 

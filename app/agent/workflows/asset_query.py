@@ -20,8 +20,9 @@ EMPTY = {"ko": "{city}에서 {type} 통계 자료가 없습니다.", "en": "Asse
 
 def run(ctx, skill, tools, store, *, lang, city, kind, cities, member_id, session_cookie, revision=0):
     ctx.set_skill(skill)
-    data = ctx.call_tool("query_assets", lambda: tools.query_assets(
-        "by_municipality", {"city": city, "assetType": kind, "limit": LIMIT}, cities, session_cookie))
+    data = ctx.call_tool("query_assets", lambda timeout: tools.query_assets(
+        "by_municipality", {"city": city, "assetType": kind, "limit": LIMIT}, cities, session_cookie, timeout=timeout),
+        city=city)
     name, type_name = CITY_TITLES[city][lang], TYPE_LABELS[kind][lang]
     warnings = ["unknown_asset_type_ignored"] if data["ignoredTypes"] else []
     if not data["groups"]:

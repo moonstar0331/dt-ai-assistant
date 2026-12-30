@@ -37,7 +37,7 @@
 | --- | --- | --- |
 | 1 | [routes.py](../app/api/routes.py) `session_verifier`, `do_POST` | 권한은 인증 서비스의 응답에서만 나온다 |
 | 2 | [router.py](../app/agent/router.py) `asset_request`, `followup_request` | 문장을 규칙으로 판별한다. 맞지 않으면 기존 경로로 보낸다 |
-| 3 | [runner.py](../app/agent/runner.py) `RunContext.call_tool` | Skill이 선언하지 않은 도구는 `forbidden` |
+| 3 | [runner.py](../app/agent/runner.py) `RunContext.call_tool` | Skill이 선언하지 않은 도구나 볼 수 없는 도시는 `forbidden` |
 | 4 | [asset.py](../app/tools/asset.py) `aggregate_assets` | 응답 크기와 형식을 검사한 뒤 합산한다 |
 | 5 | [results.py](../app/agent/results.py) | 사용자·도시가 다르면 "없음"으로 답한다 |
 | 6 | [AssistantChat.tsx](../../KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/AssistantChat.tsx) `acknowledge` | 실행이 끝난 뒤 결과를 서버에 알린다 |
@@ -57,6 +57,7 @@
 | **서버는 "준비했다"까지만 말한다** | 서버는 화면을 볼 수 없다. 실제 결과는 ACK로만 안다 | 지금은 ACK를 기록만 하고, 화면도 ACK 수락을 기다리지 않는다 |
 | **자유 형식 SQL을 실행하지 않는다** | 승인된 템플릿(`by_municipality`)만 허용한다. 4B 모델의 SQL 정확도를 잴 평가셋도 없다 | 템플릿에 없는 질문은 개발이 필요하다. [다시 검토할 조건](roadmap.md#자유-형식-sql을-다시-검토할-때) |
 | **`/plan` 계약은 바꾸지 않는다** | 새 기능은 `/agent/*`에만 더해 기존 동작의 회귀를 막는다 | 경로 두 개를 함께 유지한다 |
+| **외부 응답은 별도 스레드에서 읽고 정해진 시간만 기다린다** | 소켓의 제한 시간은 읽을 때마다 새로 시작한다. 응답이 조금씩 오면 0.5초 제한이 4초까지 늘어나는 것을 확인했다. 추론 자리가 하나라 한 요청이 멈추면 모두가 기다린다 | 포기한 스레드가 연결이 끊길 때까지 잠시 남는다 |
 | **모델은 Qwen3.5-4B 유지** | 8GB GPU에 들어가고 비교한 Gemma 4 E4B보다 개발셋 점수와 지연이 나았다 | 아랍어 구어체에 약하다. 아랍어 평가는 원어민 검수가 없어 참고용이다 |
 
 ## 하네스 적용 상태
@@ -65,10 +66,10 @@
 
 | 제품 하네스 항목 | 상태 | 근거와 빈 곳 |
 | --- | --- | --- |
-| 단계·도구 횟수 한도 | 적용 | `RunContext.step`이 단계 6개, 도구 4회를 넘으면 멈춘다 |
-| 허용 도구 제한 | 일부 | `call_tool`이 Skill에 없는 도구를 막는다. 지도 명령·사용법·DB 설명은 기존 코드를 한 단계로 감싸므로, 답을 만든 **뒤에** Skill을 확인한다 |
-| 시간 한도 | 일부 | 30초를 단계에 들어갈 때만 검사한다. 실행 중인 단계는 끊지 못한다 |
-| Skill별 한도 | 미적용 | `manifest.json`의 `limits`는 형식만 검사한다 |
+| 단계·도구 횟수 한도 | 적용 | 서버 한도(단계 6개, 도구 4회)와 Skill `manifest.json`의 `limits` 중 작은 값을 쓴다 |
+| 도구 관문 | 적용 | 서버 도구는 `RunContext.call_tool` 한곳을 지난다. Skill이 선언하지 않은 도구, 세션이 볼 수 없는 도시의 데이터 도구는 실행 전에 `forbidden`으로 끝난다. 입력값의 범위는 각 도구가 요청을 보내기 전에 검사한다 |
+| Skill 확정 시점 | 적용 | 지도 명령·사용법·DB 설명도 경로가 정해지면 `on_route`로 Skill을 확정한 뒤 답을 만든다 |
+| 시간 한도 | 적용 | 남은 시간을 도구에 넘긴다. [`fetch_data`](../app/tools/platform_api.py)는 응답이 조금씩 와도 전체 시간이 지나면 멈춘다. 모델 호출은 자체 한도 8초를 쓴다 |
 | 권한과 결과 격리 | 일부 | 사용자와 도시로 격리한다. 프로젝트 단위 권한은 없다 |
 | 실패 응답과 trace | 적용 | 실패한 단계, 재시도 가능 여부를 돌려주고 문장은 남기지 않는다 |
 | 취소 | 일부 | `AgentRunner.cancel`은 있지만 부를 수 있는 HTTP 경로가 없다 |
@@ -83,7 +84,7 @@
 | 검증 명령 | `AGENTS.md`에 있고 손으로 실행한다 |
 | 저장소 전용 hook·Skill·권한 설정, CI | 없다. 상위 `D:\dt-cloud\.claude`에 공용 서브에이전트와 권한 설정이 있을 뿐이다 |
 
-보강은 [로드맵](roadmap.md)의 단계 2(한도·권한), 4(ACK)와 다음 후보(개발용 하네스, Agent 평가셋)에서 한다.
+보강은 [로드맵](roadmap.md)의 단계 4(ACK)와 다음 후보(프로젝트 권한, 취소, 개발용 하네스, Agent 평가셋)에서 한다.
 
 ## 알려진 한계
 

@@ -86,7 +86,7 @@ AGENT_ERROR_STATUS = {"invalid_input": HTTPStatus.BAD_REQUEST, "invalid_reply": 
 
 
 def create_server(address, verify_session, *, plan, park_statistics=None, inspector=None, verify_admin=None,
-                  live_schema=None, agent_runner=None, skills=None, route_recorder=None, asset_tools=None, result_store=None, action_ledger=None):
+                  live_schema=None, agent_runner=None, skills=None, asset_tools=None, result_store=None, action_ledger=None):
     from app.agent.map_planner import PlanError
 
     inference_slot = BoundedSemaphore(1)
@@ -171,19 +171,19 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                     self.send_json(HTTPStatus.OK, {"ok": True})
                     return
                 if self.path != "/plan" and not (self.path == "/agent/run" and agent_runner is not None
-                                           and skills is not None and route_recorder is not None):
+                                           and skills is not None):
                     raise ApiError(HTTPStatus.NOT_FOUND, "not_found")
                 payload = self.read_json()
                 token = self.session_token()
                 cities = verify_session(token)
                 if not inference_slot.acquire(blocking=False):
                     raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "busy")
+                status = HTTPStatus.OK
                 try:
                     run_plan = snapshot.plan if snapshot is not None else plan
                     statistics_ready = (snapshot is None or
                                         (snapshot.status == "ready" and view.statistics_enabled and view.catalog["joins"]))
                     if self.path == "/agent/run":
-                        # First pass-through: the existing /plan flow runs as one counted step.
                         from app.agent.router import (
                             asset_request, followup_request, park_area_request, query_request, run_asset, run_followup,
                             run_legacy, run_park_area, run_query, run_unavailable)
@@ -195,12 +195,12 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                         except InvalidRequest:
                             raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_input") from None
 
-                        def legacy_plan():
-                            if park_statistics is None or not statistics_ready:
-                                return run_plan(body)
-                            return run_plan(body, read_park_count=lambda city: park_statistics.read(city, cities or (), token))
-
-                        handler = lambda ctx: run_legacy(ctx, skills, route_recorder, legacy_plan)
+                        read_statistics = None
+                        if park_statistics is not None and statistics_ready:
+                            read_statistics = lambda city, timeout: park_statistics.read(
+                                city, cities or (), token, timeout=timeout)
+                        handler = lambda ctx: run_legacy(
+                            ctx, skills, lambda **options: run_plan(body, **options), read_statistics)
                         member_id = getattr(cities, "member_id", None)
                         # Facility counts only need the statistics URL. The park-count checks in ``statistics_ready``
                         # (verified mapper SQL, joins) are about the meaning of one park figure, not these totals.
@@ -224,11 +224,9 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                         elif intent:
                             handler = lambda ctx: run_asset(ctx, skills, asset_tools, result_store, payload, intent,
                                                             cities, member_id, token, context["revision"])
-                        envelope = agent_runner.run("legacy-plan", handler)
-                        status = AGENT_ERROR_STATUS[envelope["error"]] if "error" in envelope else HTTPStatus.OK
-                        self.send_json(status, envelope)
-                        return
-                    if park_statistics is None or not statistics_ready:
+                        result = agent_runner.run("legacy-plan", handler, cities=cities)
+                        status = AGENT_ERROR_STATUS[result["error"]] if "error" in result else HTTPStatus.OK
+                    elif park_statistics is None or not statistics_ready:
                         result = run_plan(payload)
                     else:
                         result = run_plan(payload, read_park_count=lambda city: park_statistics.read(city, cities or (), token))
@@ -245,7 +243,8 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                     raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "unavailable") from error
                 finally:
                     inference_slot.release()
-                self.send_json(HTTPStatus.OK, result)
+                # Reply after the slot is free, so the next question of the same user is not refused as busy.
+                self.send_json(status, result)
             except ApiError as error:
                 self.send_json(error.status, {"error": error.code})
             except (BrokenPipeError, ConnectionResetError, TimeoutError):

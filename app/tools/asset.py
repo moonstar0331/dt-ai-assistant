@@ -15,19 +15,18 @@ inside that service. Neither tool takes a radius, a query or a geometry from the
 """
 
 from datetime import datetime, timezone
-from http.client import HTTPException
 import json
 import math
 import re
 from threading import Lock
 from time import monotonic
 import unicodedata
-from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request
 
 from app.retrieval.card_format import unique_object
 from app.tools.park_statistics import CITY_TITLES, MAX_RESPONSE_BYTES, TIMEOUT_SECONDS
+from app.tools.platform_api import ToolError, fetch_data
 
 # API row value -> (stable key, labels)
 ASSET_TYPES = {
@@ -78,12 +77,6 @@ def buffer_radius(classification):
     return BUFFER_RADIUS.get(classification, DEFAULT_BUFFER_RADIUS) if type(classification) is int else DEFAULT_BUFFER_RADIUS
 
 
-class AssetError(Exception):
-    def __init__(self, code):
-        super().__init__(code)
-        self.code = code
-
-
 class AssetTools:
     def __init__(self, statistics, *, clock=monotonic):
         # ``statistics`` is the configured ParkStatistics: it already validated the URL and owns the opener.
@@ -95,20 +88,20 @@ class AssetTools:
         self._parks = {}
         self._parks_lock = Lock()
 
-    def aggregate_assets(self, city, cities, session_cookie):
+    def aggregate_assets(self, city, cities, session_cookie, *, timeout=math.inf):
         """Return ``{"city", "checkedAt", "totals": {key: count}, "ignoredTypes": bool, "empty": bool}``."""
-        rows = self._rows(city, cities, session_cookie)
+        rows = self._rows(city, cities, session_cookie, timeout)
         return {"city": city, "checkedAt": _now(), **_totals(rows), "empty": not rows}
 
-    def query_assets(self, template, params, cities, session_cookie):
+    def query_assets(self, template, params, cities, session_cookie, *, timeout=math.inf):
         """Run an approved template. Returns the aggregate fields plus ``groups`` (``[(name, count)]``)."""
         if (template not in QUERY_TEMPLATES or not isinstance(params, dict) or params.keys() != QUERY_TEMPLATES[template].keys()):
-            raise AssetError("invalid_input")
+            raise ToolError("invalid_input")
         kind, limit = params["assetType"], params["limit"]
         if (not isinstance(params["city"], str) or kind not in {key for key, _ in ASSET_TYPES.values()}
                 or type(limit) is not int or not 1 <= limit <= MAX_GROUPS):
-            raise AssetError("invalid_input")
-        rows = self._rows(params["city"], cities, session_cookie)
+            raise ToolError("invalid_input")
+        rows = self._rows(params["city"], cities, session_cookie, timeout)
         grouped = {}
         for row in rows:
             known = ASSET_TYPES.get(row.get("assetType")) if isinstance(row.get("assetType"), str) else None
@@ -123,12 +116,12 @@ class AssetTools:
         return {"city": params["city"], "checkedAt": _now(), **_totals(rows), "empty": not rows,
                 "groups": ordered[:limit], "truncated": len(ordered) > limit}
 
-    def search_parks(self, city, tokens, cities, session_cookie):
+    def search_parks(self, city, tokens, cities, session_cookie, *, timeout=math.inf):
         """Parks of ``city`` whose folded name holds every token. Returns ``{"total", "matches": [(unqId, name, class)]}``."""
         if (not isinstance(tokens, list) or not 1 <= len(tokens) <= 8
                 or any(not isinstance(token, str) or not 2 <= len(token) <= MAX_NAME for token in tokens)):
-            raise AssetError("invalid_input")
-        parks = self._park_names(city, cities, session_cookie)
+            raise ToolError("invalid_input")
+        parks = self._park_names(city, cities, session_cookie, timeout)
         found = [park for park in parks if all(token in park[3] for token in tokens)]
         joined = " ".join(tokens)
         # A name equal to the query (with or without the word "park") wins over longer names that only contain it.
@@ -136,28 +129,28 @@ class AssetTools:
         chosen = sorted(exact or found, key=lambda park: (len(park[3]), park[0]))
         return {"total": len(chosen), "matches": [park[:3] for park in chosen[:MAX_PARK_MATCHES]]}
 
-    def park_buffer(self, city, unq_id, cities, session_cookie):
+    def park_buffer(self, city, unq_id, cities, session_cookie, *, timeout=math.inf):
         """The GeoJSON polygon (``{"type", "coordinates"}``) of one park's buffer, or ``None`` when there is none."""
         if city not in cities or city not in CITY_TITLES:
-            raise AssetError("forbidden")
+            raise ToolError("forbidden")
         if not isinstance(unq_id, str) or not 0 < len(unq_id) <= MAX_ID:
-            raise AssetError("invalid_input")
+            raise ToolError("invalid_input")
         query = urlencode({"type": "park", "amanaCode": city, "unqId": unq_id})
-        data = self._call(Request(f"{self._base}buffer?{query}", headers=self._headers(session_cookie)), BUFFER_MAX_BYTES,
-                          TIMEOUT_SECONDS)
+        data = fetch_data(self._opener, Request(f"{self._base}buffer?{query}", headers=self._headers(session_cookie)),
+                          max_bytes=BUFFER_MAX_BYTES, timeout=min(TIMEOUT_SECONDS, timeout))
         if not isinstance(data, dict):
-            raise AssetError("unavailable")
+            raise ToolError("unavailable")
         raw = data.get("assetBuffer")
         if raw is None:
             return None
         try:
             return _polygon_geometry(json.loads(raw, object_pairs_hook=unique_object) if isinstance(raw, str) else None)
         except (ValueError, RecursionError):
-            raise AssetError("unavailable") from None
+            raise ToolError("unavailable") from None
 
-    def _park_names(self, city, cities, session_cookie):
+    def _park_names(self, city, cities, session_cookie, timeout):
         if city not in cities or city not in CITY_TITLES:
-            raise AssetError("forbidden")
+            raise ToolError("forbidden")
         with self._parks_lock:
             cached = self._parks.get(city)
             if cached and cached[0] > self._clock():
@@ -165,10 +158,11 @@ class AssetTools:
         body = json.dumps({"amanaCode": city}).encode("utf-8")
         request = Request(f"{self._base}list", data=body, method="POST",
                           headers={**self._headers(session_cookie), "Content-Type": "application/json"})
-        data = self._call(request, PARK_LIST_MAX_BYTES, PARK_LIST_TIMEOUT_SECONDS)
+        data = fetch_data(self._opener, request, max_bytes=PARK_LIST_MAX_BYTES,
+                          timeout=min(PARK_LIST_TIMEOUT_SECONDS, timeout))
         rows = data.get("park") if isinstance(data, dict) else None
         if not isinstance(rows, list):
-            raise AssetError("unavailable")
+            raise ToolError("unavailable")
         parks = []
         for row in rows:
             if not isinstance(row, dict) or not isinstance(row.get("unqId"), str) or not 0 < len(row["unqId"]) <= MAX_ID:
@@ -184,52 +178,16 @@ class AssetTools:
     def _headers(self, session_cookie):
         return {"Cookie": f"JWT-TOKEN={session_cookie}", "Accept": "application/json"}
 
-    def _call(self, request, max_bytes, timeout):
-        """Send one request and return the ``data`` of the standard ``{code, data}`` reply."""
-        try:
-            with self._opener.open(request, timeout=timeout) as response:
-                raw = response.read(max_bytes + 1)
-            if len(raw) > max_bytes:
-                raise AssetError("unavailable")
-            result = json.loads(raw, object_pairs_hook=unique_object)
-        except HTTPError as error:
-            error.close()
-            raise AssetError("forbidden" if error.code in (401, 403) else "unavailable") from None
-        except (OSError, HTTPException, ValueError, RecursionError):
-            raise AssetError("unavailable") from None
-        if not isinstance(result, dict):
-            raise AssetError("unavailable")
-        if result.get("code") in (401, 403):
-            raise AssetError("forbidden")
-        if result.get("code") != 200:
-            raise AssetError("unavailable")
-        return result.get("data")
-
-    def _rows(self, city, cities, session_cookie):
+    def _rows(self, city, cities, session_cookie, timeout):
         if city not in cities or city not in CITY_TITLES:
-            raise AssetError("forbidden")
+            raise ToolError("forbidden")
         request = Request(f"{self._url}?{urlencode({'amanaCode': city})}",
                           headers={"Cookie": f"JWT-TOKEN={session_cookie}", "Accept": "application/json"})
-        try:
-            with self._opener.open(request, timeout=TIMEOUT_SECONDS) as response:
-                raw = response.read(MAX_RESPONSE_BYTES + 1)
-            if len(raw) > MAX_RESPONSE_BYTES:
-                raise AssetError("unavailable")
-            result = json.loads(raw, object_pairs_hook=unique_object)
-        except HTTPError as error:
-            error.close()
-            raise AssetError("forbidden" if error.code in (401, 403) else "unavailable") from None
-        except (OSError, HTTPException, ValueError, RecursionError):
-            raise AssetError("unavailable") from None
-        if not isinstance(result, dict):
-            raise AssetError("unavailable")
-        if result.get("code") in (401, 403):
-            raise AssetError("forbidden")
-        rows = result.get("data")
-        if result.get("code") != 200 or not isinstance(rows, list):
-            raise AssetError("unavailable")
+        rows = fetch_data(self._opener, request, max_bytes=MAX_RESPONSE_BYTES, timeout=min(TIMEOUT_SECONDS, timeout))
+        if not isinstance(rows, list):
+            raise ToolError("unavailable")
         if any(not isinstance(row, dict) or type(row.get("cnt")) is not int or row["cnt"] < 0 for row in rows):
-            raise AssetError("unavailable")
+            raise ToolError("unavailable")
         return rows
 
 
@@ -241,21 +199,21 @@ def _position(value):
 def _polygon_geometry(geometry):
     """A Polygon/MultiPolygon with sane coordinates, reduced to ``{"type", "coordinates"}``; anything else is an error."""
     if not isinstance(geometry, dict) or not isinstance(geometry.get("coordinates"), list):
-        raise AssetError("unavailable")
+        raise ToolError("unavailable")
     kind = geometry.get("type")
     polygons = [geometry["coordinates"]] if kind == "Polygon" else geometry["coordinates"] if kind == "MultiPolygon" else None
     if not polygons or len(polygons) > MAX_POLYGONS:
-        raise AssetError("unavailable")
+        raise ToolError("unavailable")
     positions = 0
     for polygon in polygons:
         if not isinstance(polygon, list) or not polygon:
-            raise AssetError("unavailable")
+            raise ToolError("unavailable")
         for ring in polygon:
             if not isinstance(ring, list) or len(ring) < 4 or not all(_position(p) for p in ring):
-                raise AssetError("unavailable")
+                raise ToolError("unavailable")
             positions += len(ring)
     if positions > MAX_POSITIONS:
-        raise AssetError("unavailable")
+        raise ToolError("unavailable")
     return {"type": kind, "coordinates": geometry["coordinates"]}
 
 

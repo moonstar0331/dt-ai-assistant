@@ -2,15 +2,13 @@
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from http.client import HTTPException
-import json
+from math import inf
 import re
-from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request
 
-from app.retrieval.card_format import unique_object
 from app.agent.map_planner import CITY_ALIASES
+from app.tools.platform_api import ToolError, fetch_data
 
 MAX_RESPONSE_BYTES = 512 * 1024
 LOOPBACK_HOSTS = frozenset(("localhost", "127.0.0.1", "::1"))
@@ -82,29 +80,19 @@ class ParkStatistics:
         self.url = url
         self.opener = opener
 
-    def read(self, city, cities, session_cookie):
+    def read(self, city, cities, session_cookie, *, timeout=inf):
         if city not in cities or city not in CITY_TITLES:
             return ParkResult("forbidden")
         query = urlencode({"amanaCode": city, "assetType": "park"})
         request = Request(f"{self.url}?{query}", headers={"Cookie": f"JWT-TOKEN={session_cookie}",
                                                         "Accept": "application/json"})
         try:
-            with self.opener.open(request, timeout=TIMEOUT_SECONDS) as response:
-                raw = response.read(MAX_RESPONSE_BYTES + 1)
-            if len(raw) > MAX_RESPONSE_BYTES:
-                return ParkResult("unavailable")
-            result = json.loads(raw, object_pairs_hook=unique_object)
-        except HTTPError as error:
-            error.close()
-            return ParkResult("forbidden" if error.code in (401, 403) else "unavailable")
-        except (OSError, HTTPException, ValueError, RecursionError):
+            rows = fetch_data(self.opener, request, max_bytes=MAX_RESPONSE_BYTES, timeout=min(TIMEOUT_SECONDS, timeout))
+        except ToolError as error:
+            return ParkResult(error.code)
+        except TimeoutError:
             return ParkResult("unavailable")
-        if not isinstance(result, dict):
-            return ParkResult("unavailable")
-        if result.get("code") in (401, 403):
-            return ParkResult("forbidden")
-        rows = result.get("data")
-        if result.get("code") != 200 or not isinstance(rows, list):
+        if not isinstance(rows, list):
             return ParkResult("unavailable")
         if not rows:
             return ParkResult("empty")

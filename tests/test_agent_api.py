@@ -4,21 +4,23 @@ import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from threading import Event, Thread
+from time import monotonic, sleep
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock
 from urllib.parse import parse_qs, urlsplit
-from urllib.request import ProxyHandler, build_opener
+from urllib.request import ProxyHandler, Request, build_opener
 
 from app.agent.results import ActionLedger, MemoryResultStore
-from app.agent.router import RouteRecorder
-from app.agent.runner import AgentRunner
+from app.agent.router import run_legacy
+from app.agent.runner import AgentRunner, ToolNotAllowed
 from app.agent.skills import SkillRegistry
 from app.agent.workflow import create_plan
 from app.api.routes import NoRedirect, create_server, session_verifier
 from app.tools.asset import AssetTools
-from app.tools.contracts import builtin_tools
+from app.tools.contracts import ToolContract, builtin_tools
 from app.tools.park_statistics import ParkStatistics
+from app.tools.platform_api import ToolError, fetch_data
 
 AUTH = "/api/get/user-context"
 ASSET = "/dtcloud-partner/asset/api/asset/"
@@ -86,16 +88,18 @@ class AgentApiTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         return server.server_port
 
-    def assistant(self, *, plan=None, assets=True):
-        recorder = RouteRecorder()
+    def assistant(self, *, plan=None, assets=True, prepare=None):
         statistics = ParkStatistics(self.base + ASSET + "statistics", self.base + AUTH,
                                     opener=build_opener(ProxyHandler({}), NoRedirect())) if assets else None
-        return self.start(create_server(
+        server = create_server(
             ("127.0.0.1", 0), session_verifier(self.base + AUTH, asset_menu_path=MENU),
-            plan=plan or create_plan(self.model, self.index, observe=recorder.observe), park_statistics=statistics,
-            agent_runner=AgentRunner(), skills=SkillRegistry.load(builtin_tools()), route_recorder=recorder,
+            plan=plan or create_plan(self.model, self.index), park_statistics=statistics,
+            agent_runner=AgentRunner(), skills=SkillRegistry.load(builtin_tools()),
             asset_tools=AssetTools(statistics) if statistics else None,
-            result_store=MemoryResultStore(), action_ledger=self.ledger))
+            result_store=MemoryResultStore(), action_ledger=self.ledger)
+        if prepare is not None:
+            prepare(server)
+        return self.start(server)
 
     def post(self, path, body, token="madinah", *, port=None):
         connection = http.client.HTTPConnection("127.0.0.1", port or self.port, timeout=5)
@@ -280,6 +284,30 @@ class AgentApiTest(unittest.TestCase):
         self.assertEqual((status, envelope["error"], envelope["failedStep"], envelope["recoverable"]),
                          (504, "timeout", "plan", True))
 
+    def test_park_count_is_a_counted_tool_and_keeps_the_plan_reply(self):
+        self.upstream["statistics"] = {"code": 200, "data": [{"cnt": 11}, {"cnt": 3}]}
+        for text, steps in (("메디나에 공원이 몇 개야?", ["plan", "park_statistics"]), ("메카에 공원이 몇 개야?", ["plan"])):
+            with self.subTest(text=text):
+                body = self.body(text)
+                _, plain = self.post("/plan", {key: body[key] for key in ("text", "surface", "state", "catalog")})
+                status, envelope = self.post("/agent/run", body)
+                self.assertEqual((status, envelope["skill"], envelope["result"]), (200, "data-info", plain))
+                self.assertEqual([entry["step"] for entry in envelope["trace"]], steps)
+        self.assertEqual({query["amanaCode"][0] for _, _, query in self.upstream_requests}, {MADINAH})
+
+    def test_the_slot_is_free_before_the_reply_is_sent(self):
+        def linger(server):
+            send = server.RequestHandlerClass.send_json
+
+            def slow_send(handler, status, value):
+                send(handler, status, value)
+                sleep(0.3)
+
+            server.RequestHandlerClass.send_json = slow_send
+
+        port = self.assistant(prepare=linger)
+        self.assertEqual([self.run_agent("시설 유형별로 집계해 줘", port=port)[0] for _ in range(2)], [200, 200])
+
     def test_plan_does_not_accept_agent_fields(self):
         self.assertEqual(self.post("/plan", self.body("메디나 빌딩 보여줘")), (400, {"error": "invalid_input"}))
         self.model.complete.assert_not_called()
@@ -325,14 +353,22 @@ class AgentApiTest(unittest.TestCase):
 
 
 class AgentRunnerTest(unittest.TestCase):
-    skill = SimpleNamespace(name="demo", allowed_tools=frozenset({"read"}))
+    @staticmethod
+    def skill(steps=6, tools=4, seconds=30):
+        return SimpleNamespace(
+            name="demo", limits={"maxSteps": steps, "maxToolCalls": tools, "timeoutSeconds": seconds},
+            allowed_tools={"read": ToolContract("read", "internal", "read"), "data": ToolContract("data", "data", "read")})
 
     def test_step_and_tool_limits_stop_the_run(self):
-        def tools(ctx):
-            ctx.set_skill(self.skill)
-            return [ctx.call_tool("read", lambda: None) for _ in range(5)]
+        def steps(skill, count):
+            return lambda ctx: (ctx.set_skill(skill), [ctx.step("s", lambda: None) for _ in range(count)])
 
-        for handler, steps in ((lambda ctx: [ctx.step("s", lambda: None) for _ in range(7)], 6), (tools, 4)):
+        def tools(skill, count):
+            return lambda ctx: (ctx.set_skill(skill), [ctx.call_tool("read", lambda _timeout: None) for _ in range(count)])
+
+        # The server limits, then the tighter limits of one Skill.
+        for handler, steps in ((steps(self.skill(), 7), 6), (tools(self.skill(), 5), 4),
+                               (steps(self.skill(steps=2), 3), 2), (tools(self.skill(tools=1), 2), 1)):
             envelope = AgentRunner().run("demo", handler)
             self.assertEqual((envelope["error"], envelope["status"], len(envelope["trace"])), ("limit_exceeded", "FAILED", steps))
 
@@ -340,12 +376,50 @@ class AgentRunnerTest(unittest.TestCase):
         called = Mock()
 
         def handler(ctx):
-            ctx.set_skill(self.skill)
+            ctx.set_skill(self.skill())
             ctx.call_tool("write", called)
 
         envelope = AgentRunner().run("demo", handler)
         self.assertEqual((envelope["error"], envelope["failedStep"], envelope["executed"]), ("forbidden", "skill-check", False))
         called.assert_not_called()
+
+    def test_data_tool_needs_a_city_of_the_session(self):
+        called = Mock()
+        for city, cities, allowed in ((MADINAH, {MADINAH}, True), (MAKKAH, {MADINAH}, False), (None, {MADINAH}, False),
+                                      (MADINAH, None, False)):
+            with self.subTest(city=city, cities=cities):
+                called.reset_mock()
+                envelope = AgentRunner().run(
+                    "demo", lambda ctx: (ctx.set_skill(self.skill()), ctx.call_tool("data", called, city=city)), cities=cities)
+                self.assertEqual((envelope["status"] == "SUCCEEDED", called.called), (allowed, allowed))
+
+    def test_a_tool_is_told_the_time_left_since_the_run_started(self):
+        seen = []
+
+        def handler(ctx):
+            ctx.step("wait", lambda: sleep(0.2))
+            ctx.set_skill(self.skill(seconds=5))
+            ctx.call_tool("read", seen.append)
+
+        AgentRunner().run("demo", handler)
+        self.assertTrue(0 < seen[0] <= 4.8, seen)
+
+    def test_legacy_route_is_bound_before_the_answer_is_made(self):
+        work, skills = Mock(return_value={"steps": []}), SkillRegistry.load(builtin_tools())
+        for route, error in (("plan", None), ("unknown", "forbidden")):
+            with self.subTest(route=route):
+                work.reset_mock()
+                envelope = AgentRunner().run("demo", lambda ctx: run_legacy(
+                    ctx, skills, lambda on_route: (on_route(route), work())[1]))
+                self.assertEqual((envelope.get("error"), work.called), (error, error is None))
+        envelope = AgentRunner().run("demo", lambda ctx: run_legacy(ctx, skills, lambda on_route: work()))
+        self.assertEqual(envelope["error"], "forbidden")
+
+    def test_only_the_owner_skill_may_draw_server_built_geometry(self):
+        skills, result = SkillRegistry.load(builtin_tools()), {"steps": [{"tool": "map.showGeoJson", "args": {}}]}
+        skills.check_steps(skills.get("asset-analysis"), result)
+        with self.assertRaises(ToolNotAllowed):
+            skills.check_steps(skills.get("map-control"), result)
 
     def test_deadline_and_cancel_stop_before_the_next_step(self):
         called = Mock()
@@ -354,6 +428,87 @@ class AgentRunnerTest(unittest.TestCase):
         envelope = runner.run("demo", lambda ctx: (runner.cancel(ctx.run_id), ctx.step("s", called)))
         self.assertEqual(envelope["status"], "CANCELED")
         called.assert_not_called()
+
+
+class PlatformApiTest(unittest.TestCase):
+    """``fetch_data`` against a server that answers in chunks, optionally slowly."""
+
+    def fetch(self, chunks, *, delay=0, header_delay=0, max_bytes=1000, timeout=2, read=fetch_data):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                try:
+                    self.wfile.write(b"HTTP/1.0 200 OK\r\n")
+                    for number in range(10 if header_delay else 0):
+                        self.wfile.write(f"X-Slow-{number}: 1\r\n".encode())
+                        sleep(header_delay)
+                    self.wfile.write(b"\r\n")
+                    for chunk in chunks:
+                        self.wfile.write(chunk)
+                        sleep(delay)
+                except OSError:
+                    pass
+
+            def log_message(self, *_args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        worker = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
+        worker.start()
+        try:
+            return read(build_opener(ProxyHandler({})), Request(f"http://127.0.0.1:{server.server_port}/"),
+                        max_bytes=max_bytes, timeout=timeout)
+        finally:
+            server.shutdown()
+            server.server_close()
+            worker.join(3)
+
+    def test_reply_in_several_chunks_is_joined(self):
+        self.assertEqual(self.fetch([b'{"code": 200, ', b'"data": [1]}'], delay=0.05), [1])
+
+    def test_trickling_reply_stops_at_the_total_time(self):
+        for slow in ({"chunks": [b" "] * 10, "delay": 0.2}, {"chunks": [b"{}"], "header_delay": 0.2}):
+            with self.subTest(slow=slow.keys()):
+                waited = []
+
+                def timed(*args, **options):
+                    started = monotonic()
+                    try:
+                        return fetch_data(*args, **options)
+                    finally:
+                        waited.append(monotonic() - started)
+
+                with self.assertRaises(TimeoutError):
+                    self.fetch(**slow, timeout=0.5, read=timed)
+                self.assertLess(waited[0], 0.9)
+
+    def test_real_tools_stop_when_no_time_is_left(self):
+        opener = Mock()
+        base = "http://127.0.0.1:1"
+        statistics = ParkStatistics(base + ASSET + "statistics", base + AUTH, opener=opener)
+        tools, cities = AssetTools(statistics), {MADINAH}
+        calls = (lambda left: tools.aggregate_assets(MADINAH, cities, "t", timeout=left),
+                 lambda left: tools.query_assets("by_municipality", {"city": MADINAH, "assetType": "school", "limit": 1},
+                                                 cities, "t", timeout=left),
+                 lambda left: tools.search_parks(MADINAH, ["name"], cities, "t", timeout=left),
+                 lambda left: tools.park_buffer(MADINAH, "p-1", cities, "t", timeout=left))
+        for call in calls:
+            with self.assertRaises(TimeoutError):
+                call(0)
+        self.assertEqual(statistics.read(MADINAH, cities, "t", timeout=0).status, "unavailable")
+        opener.open.assert_not_called()
+
+    def test_silent_server_and_spent_time_are_timeouts(self):
+        for timeout in (0.2, 0, -1):
+            with self.subTest(timeout=timeout), self.assertRaises(TimeoutError):
+                self.fetch([b"", b"{}"], delay=0.6, timeout=timeout)
+
+    def test_bad_replies_have_a_fixed_error(self):
+        for body, code in ((b'{"code": 200, "data": "' + b"x" * 1000 + b'"}', "unavailable"), (b"[]", "unavailable"),
+                           (b'{"code": 200,', "unavailable"), (b'{"code": 500, "data": []}', "unavailable"),
+                           (b'{"code": 401}', "forbidden")):
+            with self.subTest(body=body[:20]), self.assertRaises(ToolError) as caught:
+                self.fetch([body])
+            self.assertEqual(caught.exception.code, code)
 
 
 if __name__ == "__main__":

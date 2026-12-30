@@ -42,7 +42,8 @@ def city_required(lang):
 
 def run(ctx, skill, tools, store, *, lang, city, cities, member_id, session_cookie, revision=0):
     ctx.set_skill(skill)
-    data = ctx.call_tool("aggregate_assets", lambda: tools.aggregate_assets(city, cities, session_cookie))
+    data = ctx.call_tool("aggregate_assets", lambda timeout: tools.aggregate_assets(
+        city, cities, session_cookie, timeout=timeout), city=city)
     name = CITY_TITLES[city][lang]
     warnings = ["unknown_asset_type_ignored"] if data["ignoredTypes"] else []
     if data["empty"]:

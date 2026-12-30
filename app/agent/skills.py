@@ -23,7 +23,7 @@ class Skill:
         self.version = version
         self.description = description
         self.routes = routes
-        self.allowed_tools = allowed_tools
+        self.allowed_tools = allowed_tools  # name -> ToolContract
         self.limits = limits
 
     def allows(self, tool):
@@ -111,5 +111,5 @@ def _load_skill(folder, tools):
             or any(type(limits[key]) is not int or not 0 < limits[key] <= LIMIT_MAX[key] for key in LIMIT_KEYS)):
         raise ValueError(f"Skill '{where}': limits 가 올바르지 않습니다.")
     # Names must be registered tools. allowedKinds grants a whole kind, so it is a reviewed manifest decision.
-    allowed = frozenset(listed) | {name_ for name_, tool in tools.items() if tool.kind in kinds}
+    allowed = {name_: tool for name_, tool in tools.items() if name_ in listed or tool.kind in kinds}
     return Skill(name, version, head["description"], tuple(routes), allowed, limits)

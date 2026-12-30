@@ -1,7 +1,8 @@
 """Run one agent request with step limits, a deadline, cancellation and a sentence-free trace.
 
-The runner knows nothing about skills or tools yet. A handler receives a ``RunContext`` and performs
-its work through ``ctx.step`` so every unit of work is counted, timed and cancellable. The trace keeps
+A handler receives a ``RunContext`` and performs its work through ``ctx.step`` so every unit of work is counted,
+timed and cancellable. ``ctx.call_tool`` is the one gate for server tools: the Skill must declare the tool, a
+data tool needs a city the session may read, and the tool is told how much time is left. The trace keeps
 step names, durations and error types only: never user text, coordinates or model output (D6).
 """
 
@@ -54,26 +55,37 @@ class RunState:
 
 
 class RunContext:
-    def __init__(self, state, *, max_steps, max_tool_calls, deadline):
+    def __init__(self, state, *, max_steps, max_tool_calls, timeout, cities):
         self._state = state
         self._max_steps = max_steps
         self._max_tool_calls = max_tool_calls
-        self._deadline = deadline
-        self._allowed = None
+        self._started = monotonic()
+        self._timeout = timeout
+        self._tools = None
+        self.cities = cities
 
     @property
     def run_id(self):
         return self._state.run_id
 
     def set_skill(self, skill):
-        """Bind the run to a Skill; later tool calls are limited to what it declares."""
+        """Bind the run to a Skill: its declared tools, and its own limits where they are tighter than the server's."""
         self._state.skill = skill.name
-        self._allowed = skill.allowed_tools
+        self._tools = skill.allowed_tools
+        self._max_steps = min(self._max_steps, skill.limits["maxSteps"])
+        self._max_tool_calls = min(self._max_tool_calls, skill.limits["maxToolCalls"])
+        self._timeout = min(self._timeout, skill.limits["timeoutSeconds"])
 
-    def call_tool(self, name, fn):
-        if self._allowed is None or name not in self._allowed:
+    def remaining(self):
+        """Seconds left for this run, counted from its start."""
+        return self._started + self._timeout - monotonic()
+
+    def call_tool(self, name, fn, *, city=None):
+        """Run ``fn(timeout)`` if the Skill declares the tool and, for a data tool, the session may read ``city``."""
+        tool = (self._tools or {}).get(name)
+        if tool is None or (tool.kind == "data" and city not in self.cities):
             raise ToolNotAllowed
-        return self.step(name, fn, tool=True)
+        return self.step(name, lambda: fn(self.remaining()), tool=True)
 
     def step(self, name, fn, *, tool=False):
         state = self._state
@@ -81,7 +93,7 @@ class RunContext:
             raise RunCanceled
         if len(state.trace) >= self._max_steps or (tool and state.tool_calls >= self._max_tool_calls):
             raise RunLimitError
-        if monotonic() >= self._deadline:
+        if self.remaining() <= 0:
             raise TimeoutError
         if tool:
             state.tool_calls += 1
@@ -129,18 +141,20 @@ def strip_agent_fields(payload):
 
 class AgentRunner:
     def __init__(self, *, max_steps=MAX_STEPS, max_tool_calls=MAX_TOOL_CALLS, timeout=RUN_TIMEOUT):
-        self._limits = {"max_steps": max_steps, "max_tool_calls": max_tool_calls}
-        self._timeout = timeout
+        self._limits = {"max_steps": max_steps, "max_tool_calls": max_tool_calls, "timeout": timeout}
         self._active = {}
         self._lock = Lock()
 
-    def run(self, skill, handler):
-        """Execute ``handler(ctx)`` and return the response envelope. Never raises for handler failures."""
+    def run(self, skill, handler, *, cities=()):
+        """Execute ``handler(ctx)`` and return the response envelope. Never raises for handler failures.
+
+        ``cities`` are the city codes the verified session may read.
+        """
         state = RunState(run_id="r-" + token_hex(8), skill=skill)
         with self._lock:
             self._active[state.run_id] = state
         state.status = RUNNING
-        ctx = RunContext(state, deadline=monotonic() + self._timeout, **self._limits)
+        ctx = RunContext(state, cities=cities or (), **self._limits)
         envelope = {"runId": state.run_id}
         try:
             result = handler(ctx)

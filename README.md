@@ -158,7 +158,8 @@ pnpm dev
 | `data-info` | DB 항목 설명, 공원 수량 | `search_semantic_definition`, `park_statistics` |
 | `asset-analysis` | 시설 집계, 지자체별 집계, 후속 질문, 공원 주변 영역 | `aggregate_assets`, `query_assets`, `search_parks`, `park_buffer`, `service.open`, `asset.selectCity`, `asset.setFacilityType`, `map.showGeoJson` |
 
-- **한도와 실패**: 한 번의 실행은 단계 6개, 도구 호출 4개, 30초 안에서 끝납니다. 실패는 HTTP 상태와 `{error, failedStep, recoverable, executed, status:"FAILED", trace}`로 반환합니다(`invalid_input` 400, `forbidden` 403, `invalid_reply` 502, `unavailable`·`limit_exceeded` 503, `timeout` 504).
+- **한도와 실패**: 한 번의 실행은 단계 6개, 도구 호출 4개, 30초를 넘을 수 없고, Skill의 `manifest.json`에 더 작은 `limits`가 있으면 그 값을 씁니다(자산 분석 11초, 나머지 8초). 남은 시간은 도구에 전달됩니다. 실패는 HTTP 상태와 `{error, failedStep, recoverable, executed, status:"FAILED", trace}`로 반환합니다(`invalid_input` 400, `forbidden` 403, `invalid_reply` 502, `unavailable`·`limit_exceeded` 503, `timeout` 504).
+- **권한 확인**: 서버 도구는 실행기의 관문 한곳을 지납니다. Skill이 선언하지 않은 도구와 세션이 볼 수 없는 도시의 데이터는 요청을 보내기 전에 거부합니다.
 - **trace**: 단계 이름과 걸린 시간만 담습니다. 사용자 문장과 해석 결과는 담지 않습니다.
 - **결과 저장소**: 집계 표는 `resultId`로 서버 메모리에 30분간 보관합니다(전체 200개, 사용자당 20개, 64KB 이하). 사용자와 도시에 묶여 있어 다른 사용자는 읽을 수 없고, 서버를 다시 시작하면 사라집니다.
 - **지도 단계와 ACK**: 서버는 `actions`로 지도 단계를 돌려주며 "준비했습니다"라고만 말합니다. 브라우저가 실행한 뒤 `/agent/ack`로 `ok`·`failed`·`cancelled`를 알립니다. 기록은 10분간 유지되고 같은 단계의 중복 ACK는 409입니다.
@@ -265,6 +266,7 @@ Get-NetTCPConnection -LocalPort 8012 -State Listen -ErrorAction SilentlyContinue
 | `503 busy` | 서버는 추론 요청을 한 번에 하나 처리합니다. 잠시 후 다시 보냅니다. |
 | 집계 요청에 "어느 도시를 선택할까요?"가 반복됨 | 기존 planner로 넘어간 것입니다. `/agent/run` 응답의 `skill`이 `map-control`인지 확인합니다. |
 | `/agent/run`이 `503 unavailable`로 실패함(집계·공원 주변 영역) | 자산 백엔드가 떠 있는지, DB 연결이 정상인지(`/actuator/health`), 통계 주소와 메뉴 경로 설정을 확인합니다. |
+| `/agent/run`이 `504 timeout`으로 실패함 | 자산 백엔드가 제때 응답하지 않은 것입니다. 통계와 주변 영역은 3초, 공원 목록은 11초까지 기다립니다. |
 | 공원 주변 영역에서 "일치하는 공원이 없다"거나 "여러 곳"이라고 함 | 공원 이름은 아랍어만 검색하며 이름이 있는 공원은 일부입니다. 이름을 더 구체적으로 입력합니다. |
 | ERD 또는 추천 질문이 비어 있음 | 활성 데이터 소스, `/health`의 스키마 상태, DB 권한, 허용 목록과 재수집 결과를 확인합니다. |
 | CUDA 오류 또는 GPU 메모리 부족 | CUDA용 llama.cpp 실행 파일과 드라이버, 다른 프로세스의 GPU 메모리 사용량을 확인합니다. |

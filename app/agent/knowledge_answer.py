@@ -338,23 +338,29 @@ class KnowledgeAnswer:
         self.schema_knowledge = schema_knowledge
         self.observe = observe
 
-    def handle(self, body, *, read_park_count=None):
+    def handle(self, body, *, read_park_count=None, on_route=None):
+        """``on_route(route)`` is called once the answering route is known and before that route does any work."""
         text, _, catalog = parse_body(body)
         normalized = routing_text(text)
         match = self.schema_knowledge.match(normalized) if self.schema_knowledge is not None else None
         path = route_normalized(normalized, match.topic if match else None)
         trace = {"route": path, "model_calls": 0}
         try:
+            guidance = None
+            if path != "api_notice":
+                guidance = self.semantic_service_guidance(text, normalized, match, catalog["services"])
+                if guidance and path != "schema":
+                    trace["route"] = "knowledge"
+            if on_route is not None:
+                on_route(trace["route"])
             if path == "api_notice":
                 return self.no_answer("api")
-            guidance = self.semantic_service_guidance(text, normalized, match, catalog["services"])
             if path == "schema":
                 response = self.schema_answer(text, match, trace, read_park_count)
                 if guidance and response["decision"] == "answer":
                     response["open"] = guidance["open"]
                 return response
             if guidance:
-                trace["route"] = "knowledge"
                 return guidance
             if path == "plan":
                 return self.plan(body)

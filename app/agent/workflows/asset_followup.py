@@ -63,7 +63,8 @@ def run(ctx, skill, skills, tools, store, ledger, *, parsed, intent, context, ci
     city, totals, result_id, warnings = previous["city"], previous["totals"], previous_id, []
     if previous.get("revision") != context["revision"]:
         # The map changed since the table was made: read the statistics again instead of trusting the old table.
-        data = ctx.call_tool("aggregate_assets", lambda: tools.aggregate_assets(city, cities, session_cookie))
+        data = ctx.call_tool("aggregate_assets", lambda timeout: tools.aggregate_assets(
+            city, cities, session_cookie, timeout=timeout), city=city)
         totals = data["totals"]
         result_id = ctx.step("store_result", lambda: store.put(
             member_id, city, {"city": city, "checkedAt": data["checkedAt"], "totals": totals,

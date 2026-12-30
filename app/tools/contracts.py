@@ -1,14 +1,16 @@
 """Tool contracts: the only names a Skill may be allowed to use.
 
 ``ui`` tools are map-UI steps the browser executes (all ids in ``registry/features.json``).
-``internal`` and ``data`` tools run on this server. A Skill cannot grant itself a tool that is not here.
+``server_ui`` steps also run in the browser, but only the server can build them, so a Skill must list them by name.
+``internal`` and ``data`` tools run on this server; a ``data`` tool reads one city and needs that city in the session.
+A Skill cannot grant itself a tool that is not here.
 """
 
 from dataclasses import dataclass
 
 from app.tools.registry import Registry
 
-KINDS = ("ui", "internal", "data")
+KINDS = ("ui", "server_ui", "internal", "data")
 RISKS = ("read", "screen")
 
 
@@ -31,7 +33,7 @@ SERVER_TOOLS = (
 # Browser steps the server builds itself. They are not user-selectable features, so they stay out of
 # ``registry/features.json`` (the planner chooses from that list and cannot supply their arguments).
 SERVER_BUILT_UI_TOOLS = (
-    ToolContract("map.showGeoJson", "ui", "screen"),
+    ToolContract("map.showGeoJson", "server_ui", "screen"),
 )
 
 

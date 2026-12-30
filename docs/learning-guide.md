@@ -137,7 +137,15 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 
 출력의 `trace`에는 단계 이름과 시간만 있다. 사용자 문장을 남기지 않는 것도 설계다.
 
-**확인 질문.** 30초 한도는 단계에 들어갈 때만 검사한다. 한 단계가 40초 걸리면 어떻게 될까? (이 빈틈을 메우는 것이 [로드맵 단계 2](roadmap.md#단계-2-권한과-도구-실행)다.)
+**제한 시간은 왜 넘겨줘야 할까.** 전체가 11초인데 도구마다 "나는 15초까지 기다린다"고 정해 두면 전체 약속이 깨진다. 그래서 실행기가 **남은 시간**을 계산해 도구에 넘긴다. 이것을 제한 시간 전파(deadline propagation)라고 한다. 다음 명령은 앞 단계에서 1초를 쓰면 도구가 받는 시간이 줄어드는 것을 보여 준다.
+
+```powershell
+& $py -c "import time; from app.agent.runner import AgentRunner; from app.agent.skills import SkillRegistry; from app.tools.contracts import builtin_tools; s = SkillRegistry.load(builtin_tools()).get('asset-analysis'); print(AgentRunner().run('demo', lambda c: (c.set_skill(s), c.step('wait', lambda: time.sleep(1)), c.call_tool('aggregate_assets', lambda left: round(left, 1), city='003001'))[2], cities={'003001'}))"
+```
+
+`cities={'003001'}`을 `cities={'002001'}`로 바꿔 다시 실행하면 도구가 불리지 않고 `forbidden`으로 끝난다. 권한 확인을 도구마다 두지 않고 관문 한곳에 두면, 새 도구를 만들 때 확인을 빠뜨릴 수 없다.
+
+**확인 질문.** 소켓에 3초 제한을 걸었는데도 응답을 10초 넘게 기다릴 수 있는 이유는 무엇일까? (읽을 때마다 3초가 새로 시작하기 때문이다. [`fetch_data`](../app/tools/platform_api.py)가 어떻게 막는지 읽어 보자.)
 
 ### 7. 워크플로, 후속 질문, ACK
 

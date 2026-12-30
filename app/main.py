@@ -8,7 +8,6 @@ import re
 import sys
 from urllib.request import ProxyHandler, build_opener
 
-from app.agent.router import RouteRecorder
 from app.agent.runner import AgentRunner
 from app.agent.skills import SkillRegistry
 from app.agent.workflow import create_plan
@@ -134,10 +133,9 @@ def main():
         from app.tools.contracts import builtin_tools
 
         skills = SkillRegistry.load(builtin_tools())
-        recorder = RouteRecorder()
         with LlamaServer("A", request_timeout=INFERENCE_TIMEOUT) as llama:
             def make_plan(knowledge):
-                return create_plan(llama, index, schema_knowledge=knowledge, observe=recorder.observe)
+                return create_plan(llama, index, schema_knowledge=knowledge)
 
             live = None
             if connector is not None:
@@ -150,7 +148,7 @@ def main():
                     inspector=None if live else AssistantInspector(schema, ddl_path=args.schema_ddl,
                                                                     statistics_enabled=statistics is not None),
                     verify_admin=verify_admin, live_schema=live,
-                    agent_runner=AgentRunner(), skills=skills, route_recorder=recorder,
+                    agent_runner=AgentRunner(), skills=skills,
                     asset_tools=AssetTools(statistics) if statistics else None,
                     result_store=MemoryResultStore(), action_ledger=ActionLedger()) as server:
                 print("Facility statistics (집계·지자체별·후속 질문): "
