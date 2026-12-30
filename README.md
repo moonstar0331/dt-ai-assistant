@@ -2,7 +2,12 @@
 
 KSA 디지털 트윈 지도에서 자연어로 지도를 조작하고, 사용법과 데이터에 대해 질문할 수 있는 **로컬 AI Assistant PoC**입니다. Python 서버가 질문의 의도를 파악하고 실행 계획이나 답변을 반환합니다. 시설 집계와 공원 주변 영역처럼 데이터가 필요한 요청은 정해진 Skill과 도구가 처리하고, 지도 조작은 로그인한 사용자의 권한과 현재 화면 상태를 확인한 지도 앱이 수행합니다.
 
-처음이라면 [실행 명령](#실행-명령-powershell)에서 시작하세요. `docs/`에는 [아키텍처 안내](docs/map-assistant-architecture.html), [LLM 에이전트 입문](docs/llm-agent-concepts.html), [DB 연결과 학습 가이드](docs/on-prem-data-agent-guide.html)가 있습니다.
+공부와 사업을 함께 하는 프로젝트이며, 문서는 AI Platform·Backend Engineer를 처음 준비하는 사람도 따라올 수 있게 씁니다. 다음 순서로 읽으면 됩니다.
+
+1. [실행 명령](#실행-명령-powershell)으로 서버를 띄워 봅니다.
+2. [학습 가이드](docs/learning-guide.md)에서 개념을 코드와 함께 익힙니다.
+3. [구조와 설계 이유](docs/architecture.md)에서 요청 하나가 지나가는 길을 따라갑니다.
+4. [로드맵](docs/roadmap.md)에서 다음에 할 일을 봅니다. 현재 상태는 [SESSION.md](SESSION.md)에 있습니다.
 
 ## 주요 기능
 
@@ -10,7 +15,7 @@ KSA 디지털 트윈 지도에서 자연어로 지도를 조작하고, 사용법
 | --- | --- | --- |
 | 자연어 지도 조작 | 현재 레이어·배경지도·도구를 찾아 계획을 만들고, 여러 단계면 실행 전 미리보기를 표시합니다. | “타이프 정사영상을 켜고 도로망은 꺼 줘” |
 | 분석 도구 제어 | 권한이 있는 지형·일조·가시권 메뉴를 열고 입력값을 설정합니다. 분석 영역이나 관측점은 지도에서 먼저 지정합니다. | “토공량 분석 열고 기준고를 120으로 설정해 줘” |
-| 사용법 질문 | 감수된 카드에서 근거를 찾아 답하고, 답변 아래에 출처를 표시합니다. | “일조 분석은 뭘 보여줘?” |
+| 사용법 질문 | 감수된 카드에서 근거를 찾아 답하고, 답변 아래에 출처를 표시합니다. | “일조 분석은 뭘 알려줘?” |
 | DB 스키마 설명 | 허용된 테이블·컬럼·코멘트와 시멘틱 정의를 대조해 데이터 항목과 집계 기준을 설명합니다. | “공원 데이터에는 어떤 항목이 있어?” |
 | 공원 통계 조회 | 기존 자산 분석 API에서 조회한 도시별 공원 통계와 조회 시각을 표시합니다. | “메디나에 공원이 몇 개야?” |
 | 시설 유형별 집계 | 도시 한 곳의 학교·병원·공원·모스크 건수를 표와 막대 차트로 보여 줍니다. 숫자는 자산 분석 API 응답의 합계이며 모델이 쓰지 않습니다. | “메디나 시설 유형별로 집계해 줘” |
@@ -80,7 +85,7 @@ dt-ai-assistant/
 │   ├── map-planner/                 # 지도 실행 계획 평가
 │   └── legacy-intent/               # 초기 의도 분류 평가
 ├── data/archive/v1/                  # 초기 LoRA 자료와 분할 기록
-├── docs/                            # 아키텍처·학습·작업 문서
+├── docs/                            # 학습 가이드·구조·로드맵·기준선·브라우저 확인
 └── .ai-poc/                         # 로컬 실행기·모델·가상환경
 ```
 
@@ -194,7 +199,7 @@ pnpm dev
 | [시멘틱 정의](knowledge/semantics/domains/) | 업무 별칭, 정리한 필드 설명, 조인과 집계 기준 | 시멘틱 설명과 추천 질문 |
 | 기존 자산 분석 API | 사용자가 조회할 수 있는 도시의 시설 통계, 공원 목록, 공원 주변 영역 | 공원 수량, 시설 집계, 공원 주변 영역 |
 
-### PostgreSQL 연결로 스키마 수집하기 (E-35)
+### PostgreSQL 연결로 스키마 수집하기
 
 기본 모드는 [플랫폼 개발 DDL](../KSA-MSA/ksa-platform-db/schema/dev/platform.sql)을 읽습니다. 다른 DDL은 `--schema-ddl`로 지정하고, `& $py tools\schema_catalog.py`로 수집 결과를 확인할 수 있습니다.
 
@@ -208,6 +213,14 @@ PostgreSQL 모드는 저장소 루트의 `.env.local`에 인증 주소, 연결 I
 수집 계정에는 대상 스키마의 `USAGE`와 대상 테이블·뷰의 `SELECT` 권한이 필요합니다. Python 수집기는 읽기 전용 트랜잭션으로 시스템 카탈로그를 조회합니다. 다른 DB의 허용 목록은 `--schema-scope`로 지정합니다.
 
 기본 갱신 간격은 60초입니다. 관리 화면의 **스키마 다시 수집**을 누르면 즉시 갱신을 요청합니다. 수집에 실패하면 관리 화면은 상태와 마지막 검증본을 표시하고, 새로운 스키마 답변과 데이터 추천은 수집이 회복될 때까지 보류됩니다.
+
+### 자산 통계 연결하기
+
+공원 통계, 시설 집계, 후속 질문, 공원 주변 영역은 자산 분석 API 주소를 설정해야 동작합니다. 시작 로그의 `Facility statistics` 줄이 `on`이면 연결된 상태입니다.
+
+- `MAP_ASSISTANT_ASSET_STATS_URL`에 `/api/asset/statistics`로 끝나는 주소를 넣습니다. 로그인 쿠키를 전달하므로 인증 서버와 출처가 같아야 합니다. 두 주소가 모두 `localhost`나 `127.0.0.1`이면 포트는 달라도 됩니다.
+- PostgreSQL 모드에서는 `MAP_ASSISTANT_ASSET_STATS_SOURCE_ID`를 활성 연결 ID와 같게 설정합니다.
+- 관리자가 아닌 사용자는 `MAP_ASSISTANT_ASSET_MENU_PATH`와 `remotePath`가 일치하는 메뉴의 읽기 권한이 있어야 조회할 수 있습니다.
 
 ## 환경 변수
 
@@ -223,6 +236,9 @@ PostgreSQL 모드는 저장소 루트의 `.env.local`에 인증 주소, 연결 I
 | `MAP_ASSISTANT_POSTGRES_DSN` | PostgreSQL 읽기 전용 계정의 접속 정보 | PostgreSQL 모드에서 필요 |
 | `MAP_ASSISTANT_SCHEMA_SCOPE` | PostgreSQL 모드의 사용자 지정 허용 범위 | `knowledge/schema/scope.json` |
 | `MAP_ASSISTANT_SCHEMA_REFRESH_SECONDS` | PostgreSQL 스키마 갱신 간격 | `60` |
+| `MAP_ASSISTANT_ASSET_STATS_URL` | 자산 분석 통계 API 주소 | 설정 시 사용 |
+| `MAP_ASSISTANT_ASSET_STATS_SOURCE_ID` | 통계 API와 짝이 되는 PostgreSQL 연결 ID | PostgreSQL 모드에서 통계를 쓸 때 필요 |
+| `MAP_ASSISTANT_ASSET_MENU_PATH` | 일반 사용자의 자산 분석 메뉴 `remotePath` | 설정 시 사용 |
 | `MAP_ASSISTANT_URL` | 지도 Vite 프록시가 사용할 Assistant 주소 | `http://127.0.0.1:8012` |
 | `VITE_USE_LOCAL_SDK` | 지도 앱에서 작업 트리의 Map SDK 사용 | 로컬 SDK 개발 시 `true` 지정 |
 
@@ -254,6 +270,8 @@ Get-NetTCPConnection -LocalPort 8012 -State Listen -ErrorAction SilentlyContinue
 | CUDA 오류 또는 GPU 메모리 부족 | CUDA용 llama.cpp 실행 파일과 드라이버, 다른 프로세스의 GPU 메모리 사용량을 확인합니다. |
 
 ## 주요 설계 결정
+
+각 결정의 이유와 감수하는 점은 [구조와 설계 이유](docs/architecture.md#왜-이렇게-만들었나)에 있습니다.
 
 - **서버가 계획하고 지도 앱이 실행합니다.** 도구 인자와 후보 키, 로그인 상태, 현재 화면 상태를 확인한 뒤 플랫폼의 기존 동작을 호출합니다.
 - **답변의 근거와 업무 기준을 따로 관리합니다.** 사용법은 감수 카드, DB 구조는 수집된 메타데이터, 업무 용어와 집계 기준은 시멘틱 정의에 둡니다.

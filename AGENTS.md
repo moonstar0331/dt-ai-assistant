@@ -1,50 +1,66 @@
-# AGENTS.md — dt-ai-assistant (Codex·Claude 공용 작업 지침)
+# AGENTS.md — dt-ai-assistant 작업 지침
 
-`D:\dt-cloud\dt-ai-assistant`는 지도 AI Assistant의 PoC·고도화 작업 디렉터리다. 처음이면 [README.md](README.md)부터 본다. Codex와 Claude Code가 **같은 파일을 읽고 같은 규칙으로** 이어서 작업한다. 세션이 바뀌면 대화 내용은 사라지므로 **[SESSION.md](SESSION.md)가 유일한 공유 기억**이다.
+Codex와 Claude Code가 같은 규칙으로 이어서 작업하기 위한 문서다. 세션이 바뀌면 대화는 사라지므로 [SESSION.md](SESSION.md)가 공유 기억이다.
 
-## 시작할 때 (필수)
-1. [SESSION.md](SESSION.md)의 "현재 상태", "열린 과제", 마지막 로그 3개를 읽는다.
-2. 개념이 낯설면 [LLM 에이전트 입문](docs/llm-agent-concepts.html)을 본다.
-3. 작업 범위는 `dt-ai-assistant/`와 PoC가 쓰는 프론트 폴더(`KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/`)로 한정한다.
+## 이 프로젝트의 목적 (항상 기억할 것)
 
-## 작업 전 계획서 (필수)
-`docs/plans.md`에 해당 task의 계획서(`E-nn`)가 있고 **사용자가 승인했는지** 확인한다. 없으면 계획서부터 쓰고 승인을 기다린다. 계획서 범위 밖의 일은 하지 않으며, 범위가 바뀌면 계획서를 먼저 고친다. 인덱스와 템플릿은 [작업 계획서](docs/plans.md)에 있다.
+이 프로젝트는 **공부와 사업을 함께 하는 프로젝트**다. 사용자는 **AI Platform Engineer / AI Backend Engineer**로 커리어를 쌓고 있다. 동작하는 결과물만큼 사용자가 이해하고 설명할 수 있게 되는 것이 중요하다.
 
-## 끝낼 때 (필수)
-SESSION.md "작업 로그"에 항목을 **맨 위에** 추가한다. 형식은 그 파일 상단 템플릿을 따른다. 바꾼 파일, 실행한 검증과 결과, 다음에 할 일, 결정이 필요한 것을 적는다. 실행하지 않은 검증을 한 것처럼 쓰지 않는다.
-코드를 수정한 작업의 완료 보고에는 변경된 저장소별로 한국어 커밋 메시지를 제안한다.
+- **문서는 이 직무를 처음 준비하는 사람이 읽는다고 생각하고 쓴다.** 용어는 처음 나올 때 풀어 쓰고, 무엇인지·왜 필요한지·코드 어디에 있는지를 함께 적는다.
+- **작업을 제안할 때** 어떤 직무 역량과 이어지는지, 다른 방법은 무엇이고 왜 고르지 않았는지 설명한다.
+- **작업을 마칠 때** 새로 나온 개념을 [학습 가이드](docs/learning-guide.md)에 반영한다. 직접 해 볼 수 있는 명령이나 확인 질문을 하나 이상 남긴다.
+- **과장하지 않는다.** 해 본 것과 아직 안 해 본 것, 확인한 것과 추정한 것을 구분한다. 이 문서들은 이력서와 면접의 근거가 된다.
 
-## 절대 규칙 (프로젝트·사용자 규칙과 동일)
-- **git commit / push 금지.** 커밋 메시지를 한국어로 제안만 한다. 실행은 사용자 승인 후에만.
-- **비밀 정보 금지.** `.env*`, `application.yaml`, 토큰, 키, 쿠키 값은 읽지도 출력하지도 않는다. 환경변수 이름만 쓴다. 필요하면 멈추고 묻는다.
-- **대화와 문서는 한국어.** 코드 주석은 영어.
-- **최종 평가셋(`data/archive/v1/test.jsonl`)을 학습·보강·프롬프트 조정에 쓰지 않는다.** 오류 분석은 `validation.jsonl`에서만 한다. T13 실행은 사용자가 지시했을 때 1회.
-- **서버에 명령 문장·해석 결과를 저장하지 않는다(D6).** 로그에는 문장이 없는 지표만 남긴다.
-- **운영 배포는 범위 밖이다(로컬 PC 전용 PoC).** 서비스화, 게이트웨이 연결, Helm, 원격 서버 구성 작업은 하지 않는다.
-- **기존 데이터·체크포인트를 덮어쓰지 않는다.** 새 파일이나 새 폴더에 저장한다.
-- 아래는 **결정 대기 사항**이라 먼저 선택지와 장단점을 SESSION.md에 적고 멈춘다: 새 서비스·배포 구조, 의존성 추가, 외부 API 계약 변경, 모델 교체, 데이터 모델 변경.
-- 요청 범위 밖 코드는 고치지 않는다. 눈에 띄는 문제는 SESSION.md "발견 사항"에 적기만 한다.
-- 단위 테스트 파일을 먼저 새로 만들지 않는다(승인 후). 기존 `tests/test_serve_map_assistant.py`는 실행해도 된다.
-- 프로젝트 루트 `CLAUDE.md`는 수정하지 않는다.
+## 시작할 때
 
-## 실행 환경
-- Python: `.ai-poc\llm-venv\Scripts\python.exe` (프로젝트 루트 기준. 모델·가상환경은 프로젝트 안 `.ai-poc`에 있고 `.gitignore`로 원격에서 제외된다. 커밋하지 않는다. 가상환경은 `python -m pip`로 쓴다)
-- 지도 서버 실행 모델은 `.ai-poc/llm-gguf/Qwen3.5-4B-Q4_K_M.gguf`이고 지도 앱은 `/plan`을 호출한다. 서버 실행과 필요한 llama.cpp 파일은 README를 따른다.
-- 초기 v3 평가 재현에는 `.ai-poc/pretrained/qwen3-0.6b`와 `.ai-poc/checkpoints/t05-llm-v3`를 사용한다. 체크포인트의 `adapter_config.json`에 옛 경로가 남아 있지만 평가 코드는 `--base`를 직접 지정한다. 체크포인트 파일은 수정하지 않는다.
-- 서버 테스트(프로젝트 루트에서): `& $py -m unittest discover -s tests -p "test_*.py"` (`$py = ".\.ai-poc\llm-venv\Scripts\python.exe"`). 전체 실행 명령은 [README.md](README.md#실행-명령-powershell)
-- 학습 CLI: `tools/train_generative_map_assistant.py` 의 `example` / `train` / `predict` / `compare` (`--help` 참고)
-- 프론트: `KSA-MFA/ksa-platform-front-map`에서 `VITE_USE_LOCAL_SDK=true pnpm dev`, 변경 후 `pnpm lint`, `pnpm build`
+1. [SESSION.md](SESSION.md)의 현재 상태, 다음 할 일, 최근 로그를 읽는다.
+2. 할 일이 [로드맵](docs/roadmap.md)에 있고 **사용자가 승인했는지** 확인한다. 없으면 로드맵의 양식으로 계획을 먼저 쓰고 승인을 기다린다. 범위가 바뀌면 계획을 먼저 고친다.
+3. 작업 범위는 이 저장소와 지도 앱의 `KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/`다. 그 밖의 파일은 계획에 적고 승인받는다.
 
-## 역할 분담 (기본값, SESSION.md에서 바꿀 수 있음)
-| 담당 | 맡길 일 |
+## 끝낼 때
+
+1. SESSION.md의 현재 상태를 고치고 로그를 맨 위에 추가한다. 실행하지 않은 검증을 한 것처럼 쓰지 않는다.
+2. 끝난 계획은 로드맵에서 지운다. 남길 결정은 [구조와 설계 이유](docs/architecture.md)로 옮긴다. 완료 기록을 문서에 쌓지 않는다. 과거 내용은 Git 이력에 있다.
+3. 바뀐 저장소별로 한국어 커밋 메시지를 제안한다.
+
+## 절대 규칙
+
+- **git commit과 push는 사용자 승인 후에만** 한다.
+- **비밀 정보를 읽거나 출력하지 않는다.** `.env*`, `application.yaml`, 토큰, 키, 쿠키 값이 해당한다. 환경 변수는 이름만 쓴다. 꼭 필요하면 멈추고 묻는다.
+- **대화와 문서는 한국어, 코드 주석은 영어**로 쓴다.
+- **잠긴 평가셋을 학습·보강·프롬프트 조정에 쓰지 않는다.** `data/archive/v1/test.jsonl`, `evaluation/map-planner/test-p4.jsonl`, `evaluation/legacy-intent/test-*.jsonl`이 해당한다. 오류 분석은 개발용 입력으로만 한다. 평가 실행은 사용자가 지시할 때만 한다.
+- **서버에 사용자 문장과 해석 결과를 저장하지 않는다**(코드와 문서에서 D6로 부른다). 로그에는 단계 이름, 시간, 오류 종류만 남긴다. 집계 결과는 메모리에만 잠시 둔다.
+- **로컬 PC 전용 PoC다.** 운영 배포, 게이트웨이 연결, Helm, 원격 서버 구성은 하지 않는다. 외부 AI 서비스를 호출하지 않는다.
+- **기존 데이터와 체크포인트를 덮어쓰지 않는다.** 새 파일이나 새 폴더에 저장한다.
+- **먼저 묻고 멈출 일**: 새 서비스, 의존성 추가, API 계약 변경, 모델 교체, 데이터 모델 변경. 선택지와 장단점을 제시한다.
+- 요청 범위 밖의 코드는 고치지 않는다. 발견한 문제는 SESSION.md에 적는다.
+- 단위 테스트 파일은 승인 후 새로 만든다. 기존 테스트는 언제든 실행한다.
+- 워크스페이스 루트의 `CLAUDE.md`는 수정하지 않는다.
+
+## 검증 명령
+
+```powershell
+$py = ".\.ai-poc\llm-venv\Scripts\python.exe"
+& $py -m unittest discover -s tests -p "test_*.py"   # 서버 테스트
+& $py tools\check_registry.py                          # 지도 기능 정의
+& $py tools\build_knowledge_cards.py --check           # 지식 카드
+& $py tools\semantic_layer.py                          # 업무 정의와 DDL 대조
+& $py tools\validate_p4_set.py verify                  # 잠긴 평가셋 해시
+```
+
+프런트를 바꿨다면 `KSA-MFA/ksa-platform-front-map`에서 `pnpm lint`와 `pnpm build`를 실행한다. 모델과 가상환경은 `.ai-poc/`에 있고 Git에 올리지 않는다.
+
+## 문서 안내
+
+| 알고 싶은 것 | 문서 |
 | --- | --- |
-| Claude Code | 설계·검토, 문서, 프론트 연동, 결정 사항 정리 |
-| Codex | 학습·평가 스크립트 작업, 데이터 분석, 반복 실험, 서버 코드 |
-| 사람 | 결정, 승인, T13 실행 지시, 커밋 |
+| 실행 방법, 기능, API | [README.md](README.md) |
+| 개념과 학습 순서 | [docs/learning-guide.md](docs/learning-guide.md) |
+| 요청 흐름과 설계 이유 | [docs/architecture.md](docs/architecture.md) |
+| 앞으로 할 일과 계획 양식 | [docs/roadmap.md](docs/roadmap.md) |
+| 성능 비교 기준 | [docs/baseline.md](docs/baseline.md) |
+| 화면에서 직접 확인할 항목 | [docs/browser-check-guide.md](docs/browser-check-guide.md) |
+| 지식 카드·업무 정의 작성 | [knowledge/README.md](knowledge/README.md) |
+| 평가 자료, 도구, 초기 학습 자료 | [evaluation/](evaluation/README.md) · [tools/](tools/README.md) · [data/](data/README.md) |
 
-같은 파일을 동시에 고치지 않도록 **작업 시작 시 SESSION.md "진행 중"에 파일 경로를 적고**, 끝나면 지운다.
-
-## 파일 안내
-- 현재 실행·구조: `README.md`, `docs/map-assistant-architecture.html` / 개념: `docs/llm-agent-concepts.html` / 초기 모델 결과: `docs/poc-result.md`
-- 데이터: `data/README.md` / 코드와 검사: `tools/README.md` / 카드 작성: `knowledge/README.md` / 기능 정의: `registry/SCHEMA.md`
-- 계획서와 완료된 작업 기록: `docs/plans.md` / 초기 기록: `docs/archive.md`(수정 금지)
+두 에이전트가 동시에 작업할 때는 SESSION.md의 "진행 중"에 파일 경로를 적고, 끝나면 지운다.

@@ -1,0 +1,191 @@
+# 학습 가이드 — AI Platform · Backend Engineer 준비
+
+이 프로젝트의 코드를 교재로 삼아 직무에 필요한 개념을 순서대로 익히는 문서다. 처음 준비하는 사람을 기준으로 쓴다. 단계마다 **무엇인지 → 왜 필요한지 → 코드 위치 → 직접 해 보기 → 스스로 확인할 질문** 순서로 구성했다.
+
+- 서버를 띄우는 방법은 [README](../README.md#실행-명령-powershell), 요청 하나가 지나가는 길은 [구조와 설계 이유](architecture.md), 다음에 만들 것은 [로드맵](roadmap.md)에 있다.
+- "직접 해 보기" 중 `🖥 모델 불필요` 표시가 있는 것은 GPU와 로그인 없이 몇 초 안에 실행된다. PowerShell에서 먼저 아래 두 줄을 실행한다.
+
+```powershell
+Set-Location D:\dt-cloud\dt-ai-assistant
+$py = ".\.ai-poc\llm-venv\Scripts\python.exe"
+```
+
+## 두 직무가 하는 일
+
+- **AI Backend Engineer**는 모델을 제품 기능으로 만든다. 요청을 받아 모델·검색·도구를 엮고, 틀린 출력을 걸러 내고, 권한을 지킨다.
+- **AI Platform Engineer**는 그 기능이 안정적으로 돌아가는 바탕을 만든다. 모델 실행, 자원과 동시성, 평가, 관측, 배포를 맡는다.
+
+회사마다 경계는 다르고 둘은 많이 겹친다. 이 프로젝트에서 경험한 것과 비어 있는 것은 다음과 같다.
+
+| 역량 | 이 프로젝트에서 한 것 | 아직 비어 있는 것 |
+| --- | --- | --- |
+| 모델 서빙 | 양자화한 4B 모델을 8GB GPU에서 실행, 두 모델의 지연·메모리 비교 | 여러 요청 동시 처리, 서빙 엔진 비교, 장애 시 자동 복구 |
+| 백엔드 API | 인증, 입력 검증, 오류 코드, 제한 시간, 기존 API 연동 | 비동기 처리, 스트리밍, 다중 인스턴스 |
+| 도구 호출과 Agent | JSON Schema 강제 출력, Skill·도구 계약, 실행 한도, ACK | 남은 시간의 도구 전달, 프로젝트 단위 권한 |
+| 검색(RAG) | 문자열과 임베딩 결합 검색, 인용 검증, 스키마 검색 | 대량 문서, 벡터 DB, 재순위 모델 |
+| 평가 | 개발셋과 잠긴 평가셋 분리, 사전 등록, 회귀 비교 | Agent 평가셋, 변경마다 자동 실행 |
+| 관측과 운영 | 문장 없는 단계별 trace | 지표 수집, 대시보드, 알림, 배포 |
+
+면접이나 이력서에는 왼쪽 칸만 "했다"고 말할 수 있다. 오른쪽 칸은 [로드맵](roadmap.md)에서 채운다.
+
+## 먼저 알아 둘 용어
+
+| 용어 | 뜻 |
+| --- | --- |
+| LLM | 글을 읽고 다음에 올 글을 예측해 만드는 큰 언어 모델 |
+| 가중치 · 추론 | 가중치는 모델이 학습한 숫자 묶음이고, 추론은 그 숫자로 새 입력에 답하는 계산이다 |
+| 토큰 | 모델이 글을 읽고 쓰는 단위. 단어보다 작을 수 있다 |
+| 컨텍스트 | 모델이 한 번에 볼 수 있는 토큰 수. 여기서는 4,096 |
+| 양자화 | 가중치의 정밀도를 낮춰 메모리를 줄이는 방법. `Q4_K_M`은 약 4비트 방식의 하나다 |
+| 임베딩 | 문장을 숫자 배열로 바꾼 것. 뜻이 비슷한 문장끼리 값이 가깝다 |
+| RAG | 관련 자료를 먼저 찾아 모델 입력에 넣고 답하게 하는 방식 |
+| 도구 호출 | 모델이 "어떤 기능을 어떤 값으로 실행할지" 제안하고, 코드가 검증한 뒤 실행하는 방식 |
+| Agent | 모델·검색·도구를 여러 단계로 엮어 요청을 처리하는 프로그램 |
+| 하네스(harness) | Agent를 감싸 단계 수·시간·권한을 통제하는 실행 틀 |
+| P50 · P95 | 요청의 50%, 95%가 그 시간 안에 끝난다는 뜻. P95가 "느린 편인 사용자"의 체감에 가깝다 |
+| 회귀 | 전에 되던 것이 변경 뒤에 안 되는 것 |
+
+"스키마"는 세 가지 뜻으로 나온다. **JSON Schema**는 응답 JSON의 모양, **DB 스키마**는 테이블과 컬럼의 구조, **시맨틱 레이어**는 "공원 수를 무엇으로 세는가" 같은 업무 의미다.
+
+## 학습 순서
+
+### 1. 로컬 모델 실행
+
+**무엇인가.** 모델 파일(GGUF)을 `llama.cpp`라는 실행 프로그램이 GPU에 올리고, Python이 HTTP로 호출한다. 모델과 실행 프로그램은 별개다.
+
+**왜 필요한가.** 외부 AI API를 쓰지 않으므로 플랫폼 데이터가 PC 밖으로 나가지 않는다. 대신 GPU 메모리, 컨텍스트 길이, 동시 요청 수를 직접 책임져야 한다. 이것이 플랫폼 엔지니어의 핵심 업무다.
+
+**코드.** [모델 실행](../app/llm/llama_server.py)에서 실행 인자를 읽는다. `-ngl 99`는 계산을 GPU에 맡기는 층 수, `-c`는 컨텍스트, `-np 1`은 동시 처리 1건이다. `temperature 0`과 고정된 `seed`는 같은 입력에 같은 답이 나오게 하려는 설정이다.
+
+**직접 해 보기.** 서버를 띄운 뒤 `nvidia-smi`로 메모리 사용량을 보고, `Invoke-RestMethod http://127.0.0.1:8012/health`로 상태를 확인한다.
+
+**확인 질문.** 컨텍스트를 두 배로 늘리면 GPU 메모리는 왜 늘어날까? 모델 파일보다 실제 사용량이 큰 이유는 무엇일까?
+
+### 2. HTTP API와 인증
+
+**무엇인가.** 지도 앱이 질문과 화면 상태를 JSON으로 보내면 서버가 로그인 세션을 확인하고 답을 JSON으로 돌려준다.
+
+**왜 필요한가.** "답이 안 나온다"의 원인은 연결, 로그인, 요청 형식, 모델, 자료 부족으로 갈린다. 오류 코드를 나눠 두면 어디가 문제인지 바로 안다.
+
+**코드.** [HTTP 처리](../app/api/routes.py)의 `session_verifier`와 `do_POST`. 모델이나 요청 본문이 말하는 권한은 믿지 않고, 인증 서비스가 돌려준 값만 쓴다. `BoundedSemaphore(1)`이 추론을 한 번에 하나로 제한하고, 넘치면 기다리게 하지 않고 `503 busy`로 바로 거절한다.
+
+**직접 해 보기.** [서버 테스트](../tests/test_serve_map_assistant.py)의 `ModelApiTest`에서 401, 400, 503이 각각 어떤 상황인지 찾아본다.
+
+**확인 질문.** 요청이 몰릴 때 줄을 세우는 것과 바로 거절하는 것은 각각 언제 유리할까?
+
+### 3. 구조화 출력과 도구 호출
+
+**무엇인가.** 모델에게 자유로운 글 대신 정해진 모양의 JSON만 쓰게 하고, 그 안의 도구 이름과 값을 코드가 검사한다.
+
+**왜 필요한가.** JSON Schema는 **모양**만 보장한다. 존재하지 않는 레이어를 고르거나 요청하지 않은 도시를 덧붙이는 **내용** 오류는 막지 못한다. 그래서 서버가 한 번, 지도 앱이 실행 직전에 한 번 더 검사한다.
+
+**코드.** [플래너](../app/agent/map_planner.py)의 `reply_schema`(모양)와 `Planner.plan`(내용 검증), [기능 목록](../registry/features.json), 앱의 [단계 검증](../../KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/assistantPlan.ts).
+
+**직접 해 보기.** 지도 앱에서 "토공량 분석 열고 기준고를 120으로 설정해 줘"를 보내고, 개발자 도구 Network에서 응답의 `steps`와 화면의 미리보기를 비교한다.
+
+**확인 질문.** 모델이 낸 JSON이 스키마를 통과했는데도 실행하면 안 되는 예를 두 개 들 수 있는가?
+
+### 4. RAG — 근거를 찾아 답하기
+
+**무엇인가.** 사용법 질문이 오면 감수한 [지식 카드](../knowledge/cards/) 20장에서 가까운 3장을 찾아 모델에 주고, 답이 인용한 카드를 출처로 보여 준다.
+
+**왜 필요한가.** 모델은 이 플랫폼의 사용법을 배운 적이 없다. 근거를 주고 인용을 검증해야 지어낸 답을 줄일 수 있다. 근거가 없으면 답하지 않는 것도 기능이다.
+
+**코드.** [검색](../app/retrieval/knowledge_retrieval.py)은 문자열 점수 25%와 E5 임베딩 점수를 합친다. [답변](../app/agent/knowledge_answer.py)의 `route_normalized`(질문 분기), `E5_FLOOR`(이보다 멀면 답하지 않는 하한), `validate_completion`(인용·숫자 검사)을 차례로 읽는다.
+
+**직접 해 보기.** 🖥 모델 불필요
+
+```powershell
+& $py -c "from app.agent.knowledge_answer import routing_text, route_normalized as r; [print(q, '->', r(routing_text(q))) for q in ['메디나 빌딩 보여줘', '일조 분석은 뭘 알려줘?', '일조 분석은 뭘 보여줘?']]"
+```
+
+세 번째 문장은 사용법 질문인데도 "보여줘" 때문에 `plan`(지도 명령)으로 간다. 규칙 기반 분기의 한계를 보여 주는 실제 사례다.
+
+**확인 질문.** 답이 틀렸을 때 "검색이 카드를 못 찾은 것"과 "찾았는데 모델이 잘못 쓴 것"을 어떻게 구분할까?
+
+### 5. 스키마 RAG와 시맨틱 레이어
+
+**무엇인가.** DB의 테이블·컬럼 설명을 수집해 검색 자료로 쓰는 것이 스키마 RAG다. 그 위에 "한 행이 무엇을 뜻하고 무엇을 세는가"를 사람이 적어 둔 것이 시맨틱 레이어다.
+
+**왜 필요한가.** 공원 하나가 행정구역 두 곳에 걸치면 조인 결과는 두 행이 된다. 행 수와 공원 수는 다른 숫자다. SQL이 문법상 맞아도 의미가 틀릴 수 있고, 이 기준은 DB 구조에 적혀 있지 않다.
+
+**코드.** [DDL 수집](../app/infrastructure/schema_catalog.py) → [PostgreSQL 수집](../app/infrastructure/postgres_schema.py) → [업무 정의](../knowledge/semantics/domains/asset-park.json) → [정의와 DDL 대조](../app/retrieval/semantic_layer.py). 정의가 DDL과 어긋나면 `drift`로 표시하고 그 도메인의 답변을 막는다. [허용 목록](../knowledge/schema/scope.json)에 없는 테이블은 처음부터 다루지 않는다.
+
+**직접 해 보기.** 🖥 모델 불필요. 11개 도메인의 검증 상태를 본다.
+
+```powershell
+& $py tools\semantic_layer.py
+```
+
+**확인 질문.** DB에 컬럼이 추가되면 모델을 다시 학습시켜야 할까? (아니다. 무엇을 다시 해야 하는지 설명해 본다.)
+
+### 6. Agent 하네스와 Skill
+
+**무엇인가.** `AgentRunner`가 요청을 단계로 나누어 실행하면서 단계 6개, 도구 4회, 30초를 넘지 못하게 한다. Skill은 "이 종류의 일에는 이 도구만 쓴다"는 선언이다.
+
+**왜 필요한가.** 여러 단계를 도는 Agent는 끝없이 반복하거나 엉뚱한 도구를 부를 수 있다. 프롬프트로 부탁하는 것이 아니라 코드로 막아야 한다.
+
+**코드.** [실행기](../app/agent/runner.py)의 `RunContext.step`과 `call_tool`, [Skill 등록](../app/agent/skills.py), [도구 계약](../app/tools/contracts.py), [Skill 선언](../agent-skills/asset-analysis/manifest.json).
+
+**직접 해 보기.** 🖥 모델 불필요. 7단계를 시도하면 6단계 뒤에 멈춘다.
+
+```powershell
+& $py -c "from app.agent.runner import AgentRunner; print(AgentRunner().run('demo', lambda ctx: [ctx.step('s' + str(i), lambda: i) for i in range(7)]))"
+```
+
+출력의 `trace`에는 단계 이름과 시간만 있다. 사용자 문장을 남기지 않는 것도 설계다.
+
+**확인 질문.** 30초 한도는 단계에 들어갈 때만 검사한다. 한 단계가 40초 걸리면 어떻게 될까? (이 빈틈을 메우는 것이 [로드맵 단계 2](roadmap.md#단계-2-권한과-도구-실행)다.)
+
+### 7. 워크플로, 후속 질문, ACK
+
+**무엇인가.** 시설 집계처럼 정답이 정해진 일은 모델 없이 코드로 순서를 고정한다(결정론적 워크플로). 결과는 잠시 저장해 "그중 학교만 표시해 줘"에 쓰고, 지도에 실제로 표시됐는지는 브라우저가 알려 준다(ACK).
+
+**왜 필요한가.** 모델이 숫자를 쓰면 그럴듯하게 틀린다. 또 서버는 브라우저 화면을 볼 수 없으므로 "준비했다"까지만 말할 수 있다. 분산 시스템에서 "보냈다"와 "처리됐다"는 다르다.
+
+**코드.** [집계](../app/agent/workflows/asset_aggregate.py) → [후속 질문](../app/agent/workflows/asset_followup.py) → [결과 저장소와 ACK 기록](../app/agent/results.py).
+
+**직접 해 보기.** 🖥 모델 불필요. 첫 줄은 본인만 결과를 읽는지, 둘째 줄은 같은 ACK를 두 번 보내면 어떻게 되는지 보여 준다.
+
+```powershell
+& $py -c "from app.agent.results import MemoryResultStore; s = MemoryResultStore(); i = s.put(1, '003001', {'n': 3}); print(s.get(1, i, {'003001'}), s.get(2, i, {'003001'}), s.get(1, i, {'002001'}))"
+& $py -c "from app.agent.results import ActionLedger; a = ActionLedger(); a.register(1, 'r-1', ['act-1']); print(a.ack(1, 'r-1', 'act-1', 'ok'), a.ack(1, 'r-1', 'act-1', 'ok'), a.ack(2, 'r-1', 'act-1', 'ok'))"
+```
+
+**확인 질문.** 다른 사용자의 결과를 요청했을 때 "권한 없음" 대신 "없음"으로 답하는 이유는 무엇일까? 서버가 두 대가 되면 이 저장소는 왜 깨질까?
+
+### 8. 평가
+
+**무엇인가.** 바꾸기 전과 후를 같은 문제로 재는 일이다. 고치면서 보는 **개발셋**과 마지막에 한 번만 여는 **잠긴 평가셋**을 나눈다.
+
+**왜 필요한가.** 개발셋을 보며 고치면 점수는 오르지만 새 문장에도 통한다는 뜻은 아니다. 이 프로젝트의 플래너도 개발셋에서는 잘못된 실행이 0건이었지만 잠긴 평가셋에서는 3건이었다.
+
+**코드와 자료.** [평가 자료](../evaluation/README.md), [현재 기준선](baseline.md), 잠긴 평가 보고서 [플래너](../evaluation/map-planner/reports/p4-finalists.md).
+
+**직접 해 보기.** 🖥 모델 불필요. 평가셋이 바뀌지 않았는지 해시로 확인한다.
+
+```powershell
+& $py tools\validate_p4_set.py verify
+```
+
+**확인 질문.** 40문제 중 36개를 맞혔다. "정확도 90% 달성"이라고 말해도 될까? (표본이 작으면 실제 값의 범위가 넓다. 이 경우 95% 구간은 77~96%다.)
+
+### 9. 운영 (앞으로 배울 부분)
+
+동시 요청 한계 측정, 지표 수집, 저장소 분리(Redis/Valkey), 컨테이너와 배포가 여기에 든다. 지금은 로컬 PC에서만 돌므로 **경험했다고 말할 수 없는 영역**이다. [로드맵의 후속 과제](roadmap.md#mvp-이후)에서 하나씩 다룬다.
+
+## 실험에서 배운 것
+
+숫자는 이 프로젝트의 작은 평가셋에서 얻은 것이라 일반적인 모델 순위로 읽으면 안 된다.
+
+| 배운 것 | 근거 |
+| --- | --- |
+| **큰 모델이 항상 답은 아니다.** 단순한 단일 명령에서는 규칙과 작은 모델의 결합이 4B 모델과 구별되지 않았다 | 한국어 40문제 중 28 대 29. [보고서](../evaluation/legacy-intent/reports/p2-finalists.md) |
+| **구조가 문제에 맞아야 한다.** 한 문장에서 명령 하나만 뽑는 방식은 복합 요청을 하나도 처리하지 못했다. 계획을 만드는 플래너로 바꾼 이유다 | 복합 요청 24행 중 0 대 17. [보고서](../evaluation/map-planner/reports/p4-finalists.md) |
+| **개발셋 점수는 낙관적이다.** 합격 기준을 미리 정해 두지 않았다면 기준 미달을 놓쳤을 것이다 | 잘못된 실행이 개발셋 0건 → 잠긴 평가셋 3건 |
+| **모델이 못 막는 것은 코드가 막는다.** 위 결과 때문에 서버 검증, 미리보기, 앱의 재검증을 유지한다 | [구조와 설계 이유](architecture.md#왜-이렇게-만들었나) |
+| **학습보다 검색과 규칙이 먼저다.** 초기에는 0.6B 모델을 LoRA로 추가 학습했지만, 현재는 학습 없이 후보 목록을 주는 방식을 쓴다. 레이어가 바뀌어도 다시 학습할 필요가 없다 | [초기 모델 재현](../tools/README.md#과거-실험-재현) |
+
+## 더 읽을 자료
+
+[llama.cpp](https://github.com/ggml-org/llama.cpp) · [Qwen3.5-4B 모델 카드](https://huggingface.co/Qwen/Qwen3.5-4B) · [multilingual-e5-small 모델 카드](https://huggingface.co/intfloat/multilingual-e5-small) · [JSON Schema](https://json-schema.org/understanding-json-schema/reference) · [RAG 원 논문](https://papers.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html) · [dbt 시맨틱 레이어](https://docs.getdbt.com/guides/sl-qs) · [PostgreSQL 시스템 정보 함수](https://www.postgresql.org/docs/18/functions-info.html) · [LoRA](https://huggingface.co/docs/peft/task_guides/lora_based_methods)

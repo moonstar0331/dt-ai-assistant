@@ -41,7 +41,7 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 
 ## 과거 실험 재현
 
-- **초기 LoRA 모델.** 아래 명령은 초기 v3가 생성하던 의도와 대상 구절을 확인한다. [초기 PoC 결과](../docs/poc-result.md)
+- **초기 LoRA 모델.** 아래 명령은 초기 v3가 생성하던 의도와 대상 구절을 확인한다. 당시 결과는 `git show 6d11192:docs/poc-result.md`로 볼 수 있다.
 
   ```powershell
   & $py tools\train_generative_map_assistant.py predict --checkpoint .ai-poc\checkpoints\t05-llm-v3 --text "메디나 빌딩을 보여줘"

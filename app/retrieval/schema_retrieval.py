@@ -3,8 +3,8 @@
 Every dataset (table) is indexed by its titles and physical name. A question selects tables in this order:
 1. a table title that appears in the question verbatim (the longest one wins),
 2. a column label or name that appears in the question and belongs to at most MAX_COLUMN_TABLES tables of the domain.
-Fuzzy lexical and E5 scores were measured and left out: they cannot tell a table apart from its siblings reliably
-(see docs/plans.md, E-33). An empty result means the question names no table, so the caller falls back to the domain summary.
+Fuzzy lexical and E5 scores were measured and left out: they cannot tell a table apart from its siblings reliably.
+An empty result means the question names no table, so the caller falls back to the domain summary.
 """
 
 from collections import Counter
