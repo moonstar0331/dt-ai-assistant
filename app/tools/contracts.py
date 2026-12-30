@@ -29,6 +29,7 @@ SERVER_TOOLS = (
     ToolContract("query_assets", "data", "read"),
     ToolContract("search_parks", "data", "read"),
     ToolContract("park_buffer", "data", "read"),
+    ToolContract("building_license_status", "data", "read"),
 )
 # Browser steps the server builds itself. They are not user-selectable features, so they stay out of
 # ``registry/features.json`` (the planner chooses from that list and cannot supply their arguments).

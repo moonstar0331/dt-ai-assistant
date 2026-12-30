@@ -3,6 +3,7 @@
 import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from pathlib import Path
 from threading import Event, Thread
 from time import monotonic, sleep
 from types import SimpleNamespace
@@ -12,12 +13,13 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
 from app.agent.results import ActionLedger, MemoryResultStore
-from app.agent.router import run_legacy
+from app.agent.router import asset_request, license_request, run_legacy
 from app.agent.runner import AgentRunner, ToolNotAllowed
 from app.agent.skills import SkillRegistry
 from app.agent.workflow import create_plan
 from app.api.routes import NoRedirect, create_server, session_verifier
 from app.tools.asset import AssetTools
+from app.tools.bvd import BvdTools
 from app.tools.contracts import ToolContract, builtin_tools
 from app.tools.park_statistics import ParkStatistics
 from app.tools.platform_api import ToolError, fetch_data
@@ -25,6 +27,9 @@ from app.tools.platform_api import ToolError, fetch_data
 AUTH = "/api/get/user-context"
 ASSET = "/dtcloud-partner/asset/api/asset/"
 MENU = "/asset-analysis/preview"
+BVD = "/dtcloud-partner/bvd/api/building/ncbm/get"
+BVD_MENU = "/ncbm/preview"
+ROUTING = Path(__file__).resolve().parents[1] / "evaluation/agent-routing/bvd-license.jsonl"
 MADINAH, MAKKAH = "003001", "002001"
 SQUARE = {"type": "Polygon", "coordinates": [[[39.6, 24.4], [39.7, 24.4], [39.7, 24.5], [39.6, 24.4]]]}
 STATISTICS = [
@@ -42,11 +47,30 @@ PARKS = [
 MEMBERS = {"madinah": (1, MADINAH), "other": (2, MADINAH), "moved": (1, MAKKAH)}
 
 
+def building_row(city, total, linked, **extra):
+    """One NCBM row. The plain columns include informal settlements and are ten higher per figure."""
+    unlinked = total - linked
+    return {"amanaCode": city, "totalBuildingCount": total + 20, "spatialJoinedCount": linked + 10,
+            "notSpatialJoinedCount": unlinked + 10, "totalBuildingCountPisExcluded": total,
+            "spatialJoinedCountPisExcluded": linked, "notSpatialJoinedCountPisExcluded": unlinked, **extra}
+
+
+def ncbm():
+    return {"historyId": 9, "ncbmBuildingLicenseStats": [building_row(MAKKAH, 987654, 876543), building_row(MADINAH, 1000, 640)],
+            "ncbmBuildingLicenseTypeStats": [building_row(MAKKAH, 987654, 876543, type="Makkah only")] + [
+                building_row(MADINAH, 20 + number, 10, type=f"Use {number:02}") for number in range(12)],
+            "ncbmLicenseStats": [{"amanaCode": MAKKAH, "count": 1, "createdAt": "2026-12-31T09:09:09"},
+                                 {"amanaCode": MADINAH, "count": 1, "createdAt": "2026-12-29T01:00:05.123"},
+                                 {"amanaCode": MADINAH, "count": 1, "createdAt": "2026-12-30T01:00:05"}]}
+
+
 class AgentApiTest(unittest.TestCase):
     def setUp(self):
         self.upstream_requests = []
         self.upstream = {"statistics": {"code": 200, "data": STATISTICS}, "list": {"code": 200, "data": {"park": PARKS}},
-                         "buffer": {"code": 200, "data": {"assetBuffer": json.dumps(SQUARE)}}}
+                         "buffer": {"code": 200, "data": {"assetBuffer": json.dumps(SQUARE)}},
+                         BVD: {"code": 200, "data": ncbm()}}
+        self.menus = [MENU, BVD_MENU]
         case = self
 
         class Platform(BaseHTTPRequestHandler):
@@ -59,10 +83,11 @@ class AgentApiTest(unittest.TestCase):
                     value = {"code": 401} if member_id is None else {"code": 200, "data": {
                         "member": {"memberId": member_id, "primaryType": "USER", "approvalState": 1, "effectiveCity": city},
                         "account": {"email": "test@example.invalid"},
-                        "role": {"menus": [{"remotePath": MENU, "canRead": True}]}}}
+                        "role": {"menus": [{"remotePath": path, "canRead": True} for path in case.menus]}}}
                 else:
                     name = url.path.removeprefix(ASSET)
-                    case.upstream_requests.append((name, token, parse_qs(url.query) or json.loads(body or b"{}")))
+                    query = parse_qs(url.query)
+                    case.upstream_requests.append((name, token, query or json.loads(body or b"{}")))
                     value = case.upstream.get(name, {"code": 404})
                 raw = json.dumps(value).encode()
                 self.send_response(200)
@@ -88,15 +113,17 @@ class AgentApiTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         return server.server_port
 
-    def assistant(self, *, plan=None, assets=True, prepare=None):
+    def assistant(self, *, plan=None, assets=True, bvd=True, prepare=None):
         statistics = ParkStatistics(self.base + ASSET + "statistics", self.base + AUTH,
                                     opener=build_opener(ProxyHandler({}), NoRedirect())) if assets else None
         server = create_server(
-            ("127.0.0.1", 0), session_verifier(self.base + AUTH, asset_menu_path=MENU),
+            ("127.0.0.1", 0), session_verifier(self.base + AUTH, asset_menu_path=MENU, bvd_menu_path=BVD_MENU),
             plan=plan or create_plan(self.model, self.index), park_statistics=statistics,
             agent_runner=AgentRunner(), skills=SkillRegistry.load(builtin_tools()),
             asset_tools=AssetTools(statistics) if statistics else None,
-            result_store=MemoryResultStore(), action_ledger=self.ledger)
+            result_store=MemoryResultStore(), action_ledger=self.ledger,
+            bvd_tools=BvdTools(self.base + BVD, self.base + AUTH, opener=build_opener(ProxyHandler({}), NoRedirect()))
+            if bvd else None)
         if prepare is not None:
             prepare(server)
         return self.start(server)
@@ -131,6 +158,97 @@ class AgentApiTest(unittest.TestCase):
 
     def ack(self, run_id, status="ok", token="madinah", action="act-1"):
         return self.post("/agent/ack", {"runId": run_id, "actionId": action, "status": status}, token)
+
+    # Building licences (BVD)
+
+    def test_license_status_matches_the_screen_figures_of_the_callers_city(self):
+        status, envelope = self.run_agent("메디나 건물 인허가 현황 알려줘")
+        self.assertEqual((status, envelope["skill"], envelope["warnings"]), (200, "building-violation", []))
+        self.assertEqual([(row["assetType"], row["count"]) for row in envelope["table"]["rows"]],
+                         [("total", 1000), ("linked", 640), ("unlinked", 360)])
+        for part in ("1,000채", "640채", "360채", "2026-12-30 01:00", "뺀", "불법 건물이라는 뜻이 아닙니다"):
+            self.assertIn(part, envelope["answer"])
+        self.assertEqual(self.upstream_requests, [(BVD, "madinah", {})])
+        self.assertNotIn("resultId", envelope)
+        self.model.complete.assert_not_called()
+
+    def test_license_reply_never_shows_another_city(self):
+        for text in ("메디나 건물 인허가 현황 알려줘", "메디나 건물 인허가를 용도별로 보여줘"):
+            reply = json.dumps(self.run_agent(text)[1], ensure_ascii=False)
+            for secret in ("987,654", "987654", "876543", "876,543", "Makkah only", "09:09"):
+                self.assertNotIn(secret, reply)
+
+    def test_license_by_purpose_shows_ten_and_the_rest(self):
+        for text, view, first, rest in (("메디나 건물 인허가를 용도별로 보여줘", "linked", ("Use 00", 10), 20),
+                                        ("메디나에서 인허가 없는 건물을 용도별로 보여줘", "unlinked", ("Use 11", 21), 21)):
+            with self.subTest(view=view):
+                rows = self.run_agent(text)[1]["table"]["rows"]
+                self.assertEqual((len(rows), rows[0]["label"], rows[0]["count"], rows[-1]["count"]), (11, *first, rest))
+                self.assertEqual({row["assetType"] for row in rows}, {view})
+
+    def test_license_needs_the_bvd_menu_and_the_city(self):
+        for text, menus in (("메카 건물 인허가 현황 알려줘", [MENU, BVD_MENU]), ("메디나 건물 인허가 현황 알려줘", [MENU])):
+            with self.subTest(text=text, menus=menus):
+                self.menus = menus
+                status, envelope = self.run_agent(text)
+                self.assertEqual((status, envelope["error"]), (403, "forbidden"))
+        self.assertEqual(self.upstream_requests, [])
+        self.menus = [BVD_MENU]
+        self.assertEqual(self.run_agent("메디나 건물 인허가 현황 알려줘")[0], 200)
+        self.assertEqual(self.run_agent("메디나 시설 유형별로 집계해 줘")[0], 403)
+
+    def test_license_asks_for_a_supported_city(self):
+        for text, city in (("건물 인허가 현황 알려줘", None), ("타이프 건물 인허가 현황", MADINAH), ("제다 건물 인허가 현황 알려줘", MADINAH),
+                           ("메카와 메디나 건물 인허가 현황 알려줘", None)):
+            with self.subTest(text=text):
+                status, envelope = self.run_agent(text, city=city)
+                self.assertEqual((status, envelope["warnings"]), (200, ["city_required"]))
+        self.assertEqual(self.upstream_requests, [])
+
+    def test_license_without_configuration_leaves_the_question_alone(self):
+        plan = Mock(side_effect=lambda _body, on_route, **_options: (on_route("knowledge"), {"decision": "no_answer"})[1])
+        port = self.assistant(plan=plan, bvd=False)
+        envelope = self.run_agent("메디나 건물 인허가 현황 알려줘", port=port)[1]
+        self.assertEqual((envelope["skill"], envelope["result"]), ("platform-guide", {"decision": "no_answer"}))
+        self.assertEqual(self.run_agent("메디나 시설 유형별로 집계해 줘", port=port)[0], 200)
+
+    def test_bad_license_replies_never_become_a_number(self):
+        def changed(change):
+            data = ncbm()
+            change(data)
+            return {"code": 200, "data": data}
+
+        mixed = changed(lambda data: data["ncbmBuildingLicenseStats"][1].update(spatialJoinedCountPisExcluded=None))
+        negative = changed(lambda data: data["ncbmBuildingLicenseStats"][1].update(spatialJoinedCountPisExcluded=-1))
+        for reply, status, error in (({"code": 500, "msg": "SQL detail"}, 503, "unavailable"), ({"code": 403}, 403, "forbidden"),
+                                     ({"code": 200, "data": []}, 503, "unavailable"), (mixed, 503, "unavailable"),
+                                     (negative, 503, "unavailable"),
+                                     ({"code": 200, "data": {"pad": "x" * (2 * 1024 * 1024)}}, 503, "unavailable")):
+            with self.subTest(status=status):
+                self.upstream[BVD] = reply
+                got, envelope = self.run_agent("메디나 건물 인허가 현황 알려줘")
+                self.assertEqual((got, envelope["error"]), (status, error))
+                self.assertNotIn("SQL", json.dumps(envelope))
+
+    def test_license_reply_without_optional_parts(self):
+        data = ncbm()
+        data["ncbmBuildingLicenseStats"] = data["ncbmBuildingLicenseStats"][:1]
+        self.upstream[BVD] = {"code": 200, "data": data}
+        self.assertEqual(self.run_agent("메디나 건물 인허가 현황 알려줘")[1]["warnings"], ["empty"])
+        old = {key: value for key, value in building_row(MADINAH, 1000, 640).items() if "Pis" not in key}
+        self.upstream[BVD] = {"code": 200, "data": {"ncbmBuildingLicenseStats": [old]}}
+        envelope = self.run_agent("메디나 건물 인허가 현황 알려줘")[1]
+        self.assertEqual((envelope["table"]["rows"][0]["count"], envelope["warnings"]), (1020, ["as_of_unknown"]))
+        self.assertIn("포함한", envelope["answer"])
+
+    def test_license_questions_in_three_languages(self):
+        for line in ROUTING.read_text(encoding="utf-8").splitlines():
+            case = json.loads(line)
+            with self.subTest(id=case["id"]):
+                intent = license_request({"text": case["text"]})
+                self.assertEqual(intent and (intent["lang"], intent["view"]),
+                                 case["expected"] and (case["lang"], case["expected"]))
+        self.assertIsNotNone(asset_request({"text": "메디나 시설 유형별로 집계해 줘"}))
 
     # Facility counts
 
@@ -495,6 +613,8 @@ class PlatformApiTest(unittest.TestCase):
             with self.assertRaises(TimeoutError):
                 call(0)
         self.assertEqual(statistics.read(MADINAH, cities, "t", timeout=0).status, "unavailable")
+        with self.assertRaises(TimeoutError):
+            BvdTools(base + BVD, base + AUTH, opener=opener).building_license_status(MADINAH, cities, "t", timeout=0)
         opener.open.assert_not_called()
 
     def test_silent_server_and_spent_time_are_timeouts(self):

@@ -162,6 +162,16 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 & $py -c "from app.agent.results import ActionLedger; a = ActionLedger(); a.register(1, 'r-1', ['act-1']); print(a.ack(1, 'r-1', 'act-1', 'ok'), a.ack(1, 'r-1', 'act-1', 'ok'), a.ack(2, 'r-1', 'act-1', 'ok'))"
 ```
 
+**두 번째 도메인 붙이기.** [건물 인허가 도구](../app/tools/bvd.py)와 [워크플로](../app/agent/workflows/bvd_license.py)는 자산 기능과 같은 하네스 위에 얹었다. 권한 관문, 시간 한도, 응답 검사는 다시 만들지 않았다. 새로 정한 것은 **업무 의미**다. 어떤 도시의 행을 읽을지, 정착지를 뺀 값인지, "미연결"을 어떻게 말할지가 여기에 해당한다.
+
+규칙으로 질문을 알아들을 때는 **알아듣지 말아야 할 문장**이 더 중요하다. 처음 만든 규칙은 "인허가 안 받은 건물"을 거꾸로 알아듣고 "화면 열어줘"까지 가로챘다. 코드 리뷰에서 찾은 문장을 [질문 목록](../evaluation/agent-routing/bvd-license.jsonl)에 넣어 다시 틀리지 않게 했다. 문장을 바꿔 가며 시험해 보자. `None`은 기존 경로로 보낸다는 뜻이다.
+
+```powershell
+& $py -X utf8 -c "from app.agent.router import license_request as r; [print(t, r({'text': t})) for t in ('메디나 건물 인허가 현황 알려줘', '메디나 인허가 안 받은 건물 용도별로 보여줘', '메디나 건물 인허가 현황 화면 열어줘')]"
+```
+
+**확인 질문.** API가 모든 도시의 숫자를 돌려주는데 화면에서만 다른 도시를 숨기면 왜 부족할까? (응답과 로그에는 이미 들어 있기 때문이다. 서버에서 버려야 한다.)
+
 **확인 질문.** 다른 사용자의 결과를 요청했을 때 "권한 없음" 대신 "없음"으로 답하는 이유는 무엇일까? 서버가 두 대가 되면 이 저장소는 왜 깨질까?
 
 ### 8. 평가

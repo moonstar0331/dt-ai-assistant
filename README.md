@@ -22,6 +22,7 @@ KSA 디지털 트윈 지도에서 자연어로 지도를 조작하고, 사용법
 | 지자체별 집계 | 승인된 템플릿으로 시설 유형 하나의 지자체별 건수(상위 20개까지)를 보여 줍니다. | “메디나 학교를 지자체별로 집계해 줘” |
 | 후속 질문 | 직전 집계 결과를 바탕으로 자산 분석 서비스에서 해당 유형을 표시하는 단계를 준비합니다. 완료 여부는 브라우저가 알려 줍니다. | “그중 학교만 표시해 줘” |
 | 공원 주변 영역 | 아랍어 공원 이름으로 한 곳을 찾아 자산 분석 서비스가 계산한 주변 영역(반경은 분류별 고정값)을 지도에 그립니다. | “메디나 حديقة إدمان 주변 영역 보여줘” |
+| 건물 인허가 현황 | 도시 한 곳의 전체 건물 수와 인허가 자료가 연결된·연결되지 않은 건물 수를 BVD의 NCBM 통계에서 읽어 줍니다. 용도별로도 볼 수 있습니다. | “메디나 건물 인허가 현황 알려줘” |
 | 추천과 관리 화면 | 사용자 권한에 맞는 질문과 서비스를 추천합니다. 승인 관리자는 수집한 스키마, ERD, 시멘틱 정의, 공원 집계 SQL을 확인할 수 있습니다. | “건물 주변 일조를 어디서 확인해?” |
 
 ## 아키텍처
@@ -37,7 +38,8 @@ Vite 개발 프록시 (5000) ── JSON ── Python Assistant (8012)
                                      ├─ 지식 카드·시멘틱 정의       답변 근거
                                      ├─ 개발 DDL / PostgreSQL     스키마 메타데이터 수집
                                      ├─ 기존 인증 API              로그인·권한 확인
-                                     └─ 기존 자산 분석 API         시설 통계·공원 목록·주변 영역 조회
+                                     ├─ 기존 자산 분석 API         시설 통계·공원 목록·주변 영역 조회
+                                     └─ 기존 BVD API              건물 인허가 통계 조회
 ```
 
 | 구성요소 | 역할 |
@@ -45,8 +47,8 @@ Vite 개발 프록시 (5000) ── JSON ── Python Assistant (8012)
 | [지도 앱](../KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/) | 채팅, 추천 질문, 관리 화면과 실행 미리보기를 표시합니다. Map SDK가 검증된 단계를 실행합니다. |
 | [Python 서버](app/main.py) / [HTTP 처리](app/api/routes.py) | 인증과 요청 형식을 확인하고, 답변·계획·관리 정보를 JSON으로 반환합니다. |
 | [Agent 실행기](app/agent/runner.py) / [Skill 등록](app/agent/skills.py) / [라우터](app/agent/router.py) | `/agent/run`의 요청을 Skill에 연결하고, 단계 6개·도구 호출 4개·30초 한도 안에서 실행합니다. Skill이 선언하지 않은 도구는 호출할 수 없습니다. |
-| [결정적 워크플로](app/agent/workflows/) | 시설 집계, 지자체별 집계, 후속 질문, 공원 주변 영역을 코드로 처리합니다. 모델을 쓰지 않아 숫자나 좌표가 만들어지지 않습니다. |
-| [자산 도구](app/tools/asset.py) / [도구 계약](app/tools/contracts.py) | 자산 분석 API 조회와 입력 검증을 담당하고, Skill이 쓸 수 있는 도구 이름을 한곳에서 정의합니다. |
+| [결정적 워크플로](app/agent/workflows/) | 시설 집계, 지자체별 집계, 후속 질문, 공원 주변 영역, 건물 인허가 현황을 코드로 처리합니다. 모델을 쓰지 않아 숫자나 좌표가 만들어지지 않습니다. |
+| [자산 도구](app/tools/asset.py) / [BVD 도구](app/tools/bvd.py) / [도구 계약](app/tools/contracts.py) | 자산 분석과 BVD API 조회와 입력 검증을 담당하고, Skill이 쓸 수 있는 도구 이름을 한곳에서 정의합니다. |
 | [로컬 모델 실행기](app/llm/llama_server.py) | Windows용 llama.cpp에서 Qwen3.5-4B GGUF를 실행합니다. |
 | [검색 및 시멘틱 처리](app/retrieval/) | 카드와 레이어는 문자열 유사도와 로컬 E5 벡터를 사용합니다. 스키마 검색은 테이블·컬럼 이름, 별칭과 업무 설명을 사용합니다. |
 | [플랫폼 데이터 연결](app/infrastructure/) | 승인 범위 안에서 스키마를 수집하고 검증된 카탈로그를 갱신합니다. |
@@ -66,11 +68,11 @@ dt-ai-assistant/
 │   ├── agent/skills.py               # Skill 읽기와 도구 범위 검사
 │   ├── agent/router.py               # 요청을 Skill·워크플로로 연결
 │   ├── agent/results.py              # 결과 저장소(메모리 TTL)와 지도 단계 ACK 기록
-│   ├── agent/workflows/              # 시설 집계·지자체별·후속 질문·공원 주변 영역
+│   ├── agent/workflows/              # 시설 집계·지자체별·후속 질문·공원 주변 영역·건물 인허가
 │   ├── llm/                         # llama.cpp 실행, E5 임베딩, 모델 게이트웨이 인터페이스
 │   ├── retrieval/                   # 지식 카드·지도 카탈로그·DB 검색
 │   ├── infrastructure/              # DDL·PostgreSQL 메타데이터 수집
-│   ├── tools/                       # 도구 정의·계약, 공원 통계와 자산 조회
+│   ├── tools/                       # 도구 정의·계약, 공원 통계, 자산·BVD 조회
 │   └── prompts/map_planner/          # 모델에 전달하는 지도 명령 예시
 ├── agent-skills/                     # Skill 선언(SKILL.md, manifest.json)
 ├── knowledge/
@@ -81,6 +83,7 @@ dt-ai-assistant/
 ├── tools/                            # 실행 진입점·작성·검사·평가 명령
 ├── tests/                            # 자동 테스트와 테스트용 카탈로그
 ├── evaluation/
+│   ├── agent-routing/               # 질문을 알맞은 Skill로 보내는지 평가
 │   ├── knowledge-answers/           # 지식 검색·답변 평가
 │   ├── map-planner/                 # 지도 실행 계획 평가
 │   └── legacy-intent/               # 초기 의도 분류 평가
@@ -223,6 +226,14 @@ PostgreSQL 모드는 저장소 루트의 `.env.local`에 인증 주소, 연결 I
 - PostgreSQL 모드에서는 `MAP_ASSISTANT_ASSET_STATS_SOURCE_ID`를 활성 연결 ID와 같게 설정합니다.
 - 관리자가 아닌 사용자는 `MAP_ASSISTANT_ASSET_MENU_PATH`와 `remotePath`가 일치하는 메뉴의 읽기 권한이 있어야 조회할 수 있습니다.
 
+### 건물 인허가 통계 연결하기
+
+건물 인허가 현황은 BVD API 주소를 설정해야 동작합니다. 시작 로그의 `Building license statistics` 줄이 `on`이면 연결된 상태입니다. 설정이 없으면 이 기능만 꺼지고 질문은 기존 경로로 처리됩니다.
+
+- `MAP_ASSISTANT_BVD_LICENSE_URL`에 `/api/building/ncbm/get`으로 끝나는 주소를 넣습니다. 출처 규칙은 자산 통계와 같습니다.
+- 관리자가 아닌 사용자는 `MAP_ASSISTANT_BVD_MENU_PATH`와 `remotePath`가 일치하는 메뉴의 읽기 권한이 있어야 합니다. 자산 분석 메뉴의 권한과는 별개입니다.
+- 자산과 BVD 백엔드는 기본 포트가 모두 9090입니다. 로컬에서 함께 띄울 때는 BVD에 환경 변수 `SERVER_PORT`로 다른 포트를 지정합니다.
+
 ## 환경 변수
 
 서버 설정 적용 순서는 **명령줄 인자 → 프로세스 환경 변수 → `.env.local` → 기본값**입니다. DDL과 PostgreSQL은 두 소스 중 하나를 선택하며, 프로세스에 소스 선택 변수를 설정하면 파일의 소스 선택보다 우선합니다. `.env.local`은 `KEY=VALUE`를 한 줄씩 적고, 주석은 별도의 `#` 줄에 둡니다. 값 전체를 따옴표로 감쌀 수 있습니다. 서버는 시작 시 파일을 읽습니다.
@@ -240,6 +251,8 @@ PostgreSQL 모드는 저장소 루트의 `.env.local`에 인증 주소, 연결 I
 | `MAP_ASSISTANT_ASSET_STATS_URL` | 자산 분석 통계 API 주소 | 설정 시 사용 |
 | `MAP_ASSISTANT_ASSET_STATS_SOURCE_ID` | 통계 API와 짝이 되는 PostgreSQL 연결 ID | PostgreSQL 모드에서 통계를 쓸 때 필요 |
 | `MAP_ASSISTANT_ASSET_MENU_PATH` | 일반 사용자의 자산 분석 메뉴 `remotePath` | 설정 시 사용 |
+| `MAP_ASSISTANT_BVD_LICENSE_URL` | BVD 건물 인허가 통계 API 주소 | 설정 시 사용 |
+| `MAP_ASSISTANT_BVD_MENU_PATH` | 일반 사용자의 BVD 메뉴 `remotePath` | 설정 시 사용 |
 | `MAP_ASSISTANT_URL` | 지도 Vite 프록시가 사용할 Assistant 주소 | `http://127.0.0.1:8012` |
 | `VITE_USE_LOCAL_SDK` | 지도 앱에서 작업 트리의 Map SDK 사용 | 로컬 SDK 개발 시 `true` 지정 |
 
@@ -265,8 +278,8 @@ Get-NetTCPConnection -LocalPort 8012 -State Listen -ErrorAction SilentlyContinue
 | `400 invalid_input` 또는 수정 전 동작이 보임 | 브라우저 개발자 도구에서 요청·응답을 확인하고 이전 Assistant 프로세스가 포트를 사용 중인지 확인합니다. |
 | `503 busy` | 서버는 추론 요청을 한 번에 하나 처리합니다. 잠시 후 다시 보냅니다. |
 | 집계 요청에 "어느 도시를 선택할까요?"가 반복됨 | 기존 planner로 넘어간 것입니다. `/agent/run` 응답의 `skill`이 `map-control`인지 확인합니다. |
-| `/agent/run`이 `503 unavailable`로 실패함(집계·공원 주변 영역) | 자산 백엔드가 떠 있는지, DB 연결이 정상인지(`/actuator/health`), 통계 주소와 메뉴 경로 설정을 확인합니다. |
-| `/agent/run`이 `504 timeout`으로 실패함 | 자산 백엔드가 제때 응답하지 않은 것입니다. 통계와 주변 영역은 3초, 공원 목록은 11초까지 기다립니다. |
+| `/agent/run`이 `503 unavailable`로 실패함(집계·공원 주변 영역·건물 인허가) | 자산 또는 BVD 백엔드가 떠 있는지, DB 연결이 정상인지(`/actuator/health`), 통계 주소와 메뉴 경로 설정을 확인합니다. |
+| `/agent/run`이 `504 timeout`으로 실패함 | 자산 또는 BVD 백엔드가 제때 응답하지 않은 것입니다. 통계와 주변 영역은 3초, 건물 인허가는 5초, 공원 목록은 11초까지 기다립니다. |
 | 공원 주변 영역에서 "일치하는 공원이 없다"거나 "여러 곳"이라고 함 | 공원 이름은 아랍어만 검색하며 이름이 있는 공원은 일부입니다. 이름을 더 구체적으로 입력합니다. |
 | ERD 또는 추천 질문이 비어 있음 | 활성 데이터 소스, `/health`의 스키마 상태, DB 권한, 허용 목록과 재수집 결과를 확인합니다. |
 | CUDA 오류 또는 GPU 메모리 부족 | CUDA용 llama.cpp 실행 파일과 드라이버, 다른 프로세스의 GPU 메모리 사용량을 확인합니다. |

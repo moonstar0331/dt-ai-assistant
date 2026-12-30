@@ -13,7 +13,7 @@ NAME = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
 MANIFEST_KEYS = {"name", "version", "routes", "allowedTools", "allowedKinds", "limits"}
 LIMIT_KEYS = {"maxSteps", "maxToolCalls", "timeoutSeconds"}
-ROUTES = frozenset({"plan", "knowledge", "schema", "api_notice", "asset"})
+ROUTES = frozenset({"plan", "knowledge", "schema", "api_notice", "asset", "bvd"})
 LIMIT_MAX = {"maxSteps": 6, "maxToolCalls": 4, "timeoutSeconds": 30}
 
 

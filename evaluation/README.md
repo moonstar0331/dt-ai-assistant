@@ -5,6 +5,7 @@
 | 목적 | 현재 위치 | 이전 위치 |
 | --- | --- | --- |
 | 사용법 질문의 검색·답변과 지도 명령 회귀 확인 | [knowledge-answers/](knowledge-answers/)의 `dev-questions.jsonl`, `plan-regression.jsonl`, `dev-reports/` | `data/knowledge/` |
+| 건물 인허가 질문을 알아듣는지, 다른 질문을 가로채지 않는지 확인 | [agent-routing/](agent-routing/)의 `bvd-license.jsonl`. `expected`가 `null`이면 기존 경로로 가야 한다. 자동 테스트가 읽는다 | 없음 |
 | 단일·복합 지도 명령과 되묻기 검증 | [map-planner/](map-planner/)의 P4 개발·최종 평가셋과 실행 기록 | `data/v4/` |
 | 이전 의도 분류와 hybrid 기준선 재현 | [legacy-intent/](legacy-intent/)의 v2 평가셋, 가상 카탈로그와 과거 결과 | `data/v2/` |
 

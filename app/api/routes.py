@@ -24,11 +24,15 @@ class ApiError(Exception):
 
 
 class Cities(frozenset):
-    """The permitted city codes of a verified session, plus its member id (used to bind stored results)."""
+    """The city codes a verified session may read in Asset Analysis, plus its member id (used to bind stored results).
 
-    def __new__(cls, cities, member_id):
+    ``bvd`` holds the cities it may read in Building Violation Detection, which is a menu permission of its own.
+    """
+
+    def __new__(cls, cities, member_id, bvd=()):
         instance = super().__new__(cls, cities)
         instance.member_id = member_id
+        instance.bvd = frozenset(bvd)
         return instance
 
 
@@ -38,7 +42,7 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def session_verifier(auth_url, *, asset_menu_path=None, admin_only=False):
+def session_verifier(auth_url, *, asset_menu_path=None, bvd_menu_path=None, admin_only=False):
     from app.retrieval.card_format import unique_object
     from app.tools.park_statistics import allowed_cities
 
@@ -74,7 +78,7 @@ def session_verifier(auth_url, *, asset_menu_path=None, admin_only=False):
                     cities = allowed_cities(member, data.get("role"), asset_menu_path)
                     if admin_only and (member.get("primaryType") != "ADMIN" or not cities):
                         raise ApiError(HTTPStatus.FORBIDDEN, "admin_required")
-                    return Cities(cities, member["memberId"])
+                    return Cities(cities, member["memberId"], allowed_cities(member, data.get("role"), bvd_menu_path))
         raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "auth_unavailable")
 
     return verify
@@ -86,7 +90,8 @@ AGENT_ERROR_STATUS = {"invalid_input": HTTPStatus.BAD_REQUEST, "invalid_reply": 
 
 
 def create_server(address, verify_session, *, plan, park_statistics=None, inspector=None, verify_admin=None,
-                  live_schema=None, agent_runner=None, skills=None, asset_tools=None, result_store=None, action_ledger=None):
+                  live_schema=None, agent_runner=None, skills=None, asset_tools=None, result_store=None, action_ledger=None,
+                  bvd_tools=None):
     from app.agent.map_planner import PlanError
 
     inference_slot = BoundedSemaphore(1)
@@ -185,8 +190,8 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                                         (snapshot.status == "ready" and view.statistics_enabled and view.catalog["joins"]))
                     if self.path == "/agent/run":
                         from app.agent.router import (
-                            asset_request, followup_request, park_area_request, query_request, run_asset, run_followup,
-                            run_legacy, run_park_area, run_query, run_unavailable)
+                            asset_request, followup_request, license_request, park_area_request, query_request, run_asset,
+                            run_followup, run_legacy, run_license, run_park_area, run_query, run_unavailable)
                         from app.agent.runner import InvalidRequest, map_context, strip_agent_fields
 
                         try:
@@ -224,7 +229,12 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                         elif intent:
                             handler = lambda ctx: run_asset(ctx, skills, asset_tools, result_store, payload, intent,
                                                             cities, member_id, token, context["revision"])
-                        result = agent_runner.run("legacy-plan", handler, cities=cities)
+                        run_cities = cities
+                        license_intent = None if bvd_tools is None or follow or query or intent or area else license_request(payload)
+                        if license_intent:
+                            run_cities = getattr(cities, "bvd", frozenset())
+                            handler = lambda ctx: run_license(ctx, skills, bvd_tools, payload, license_intent, token)
+                        result = agent_runner.run("legacy-plan", handler, cities=run_cities)
                         status = AGENT_ERROR_STATUS[result["error"]] if "error" in result else HTTPStatus.OK
                     elif park_statistics is None or not statistics_ready:
                         result = run_plan(payload)

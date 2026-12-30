@@ -5,16 +5,33 @@ import json
 from queue import Empty, Queue
 from threading import Event, Thread
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 
 from app.retrieval.card_format import unique_object
 
 CHUNK_BYTES = 64 * 1024
+LOOPBACK_HOSTS = frozenset(("localhost", "127.0.0.1", "::1"))
 
 
 class ToolError(Exception):
     def __init__(self, code):
         super().__init__(code)
         self.code = code
+
+
+def same_platform(url, auth_url, path):
+    """Whether ``url`` ends with ``path`` and may receive the session cookie of the authentication service."""
+    parsed, auth = urlsplit(url), urlsplit(auth_url)
+
+    def origin(parts):
+        return parts.scheme, parts.hostname, parts.port or (443 if parts.scheme == "https" else 80)
+
+    # A local setup serves the auth gateway and the partner backends on different ports of this machine. The session
+    # cookie then still never leaves the host, so loopback-to-loopback may differ in port (not in scheme).
+    both_loopback = parsed.hostname in LOOPBACK_HOSTS and auth.hostname in LOOPBACK_HOSTS
+    return (parsed.scheme in {"http", "https"} and bool(parsed.hostname) and parsed.username is None
+            and not parsed.query and not parsed.fragment and "\\" not in parsed.path and parsed.path.endswith(path)
+            and (origin(parsed) == origin(auth) or (both_loopback and parsed.scheme == auth.scheme)))
 
 
 def fetch_data(opener, request, *, max_bytes, timeout):

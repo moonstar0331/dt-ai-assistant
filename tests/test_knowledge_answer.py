@@ -316,8 +316,9 @@ class KnowledgeAnswerTest(unittest.TestCase):
         self.assertNotIn("open", result)
 
     def test_real_card_prompts_preserve_sections_and_ranges_without_machine_labels(self):
-        cards = card_payloads(CARDS)
-        self.assertEqual(len(cards), 20)
+        # Answers use reviewed cards only; a new card waits for its review.
+        cards = [(path, raw) for path, raw in card_payloads(CARDS) if b'"reviewed": true' in raw]
+        self.assertGreaterEqual(len(cards), 20)
         for path, raw in cards:
             for lang, headings in SECTIONS.items():
                 with self.subTest(card=path.stem, lang=lang):

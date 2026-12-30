@@ -55,6 +55,8 @@ def parse_server_args(argv=None, *, env_file=None, environ=None):
     parser.add_argument("--asset-stats-url", help="read-only Asset Analysis statistics URL on the authentication origin")
     parser.add_argument("--asset-stats-source-id", help="bind the statistics API to this PostgreSQL source id")
     parser.add_argument("--asset-menu-path", help="exact authorized Asset Analysis remotePath for non-admin users")
+    parser.add_argument("--bvd-license-url", help="read-only NCBM license URL on the authentication origin")
+    parser.add_argument("--bvd-menu-path", help="exact authorized BVD (NCBM) remotePath for non-admin users")
     args = parser.parse_args(argv)
     environ = os.environ if environ is None else environ
     try:
@@ -66,6 +68,7 @@ def parse_server_args(argv=None, *, env_file=None, environ=None):
         ("host", "127.0.0.1", str), ("port", 8012, int), ("auth_url", None, str),
         ("schema_refresh_seconds", 60, int), ("asset_stats_url", None, str),
         ("asset_stats_source_id", None, str), ("asset_menu_path", None, str),
+        ("bvd_license_url", None, str), ("bvd_menu_path", None, str),
     ):
         if getattr(args, name) is not None:
             continue
@@ -107,11 +110,12 @@ def main():
     from app.llm.llama_server import LlamaServer
     from app.agent.results import ActionLedger, MemoryResultStore
     from app.tools.asset import AssetTools
+    from app.tools.bvd import BvdTools
     from app.tools.park_statistics import ParkStatistics
     from app.retrieval.schema_knowledge import SchemaKnowledge
 
     try:
-        verify = session_verifier(args.auth_url, asset_menu_path=args.asset_menu_path)
+        verify = session_verifier(args.auth_url, asset_menu_path=args.asset_menu_path, bvd_menu_path=args.bvd_menu_path)
         verify_admin = session_verifier(args.auth_url, admin_only=True)
         connector = None
         if args.schema_postgres:
@@ -124,6 +128,8 @@ def main():
             schema = SchemaKnowledge.load(ddl_path=args.schema_ddl)
         statistics = (ParkStatistics(args.asset_stats_url, args.auth_url, opener=build_opener(ProxyHandler({}), NoRedirect()))
                       if args.asset_stats_url else None)
+        bvd = (BvdTools(args.bvd_license_url, args.auth_url, opener=build_opener(ProxyHandler({}), NoRedirect()))
+               if args.bvd_license_url else None)
         torch.set_num_threads(6)
         try:
             index = create_knowledge_index()
@@ -150,9 +156,12 @@ def main():
                     verify_admin=verify_admin, live_schema=live,
                     agent_runner=AgentRunner(), skills=skills,
                     asset_tools=AssetTools(statistics) if statistics else None,
-                    result_store=MemoryResultStore(), action_ledger=ActionLedger()) as server:
+                    result_store=MemoryResultStore(), action_ledger=ActionLedger(),
+                    bvd_tools=bvd) as server:
                 print("Facility statistics (집계·지자체별·후속 질문): "
                       + ("on" if statistics else "OFF - set --asset-stats-url or MAP_ASSISTANT_ASSET_STATS_URL"), flush=True)
+                print("Building license statistics (NCBM): "
+                      + ("on" if bvd else "OFF - set --bvd-license-url or MAP_ASSISTANT_BVD_LICENSE_URL"), flush=True)
                 print(f"Map assistant ready at http://{args.host}:{server.server_port} (planner + knowledge)", flush=True)
                 server.serve_forever()
     except KeyboardInterrupt:

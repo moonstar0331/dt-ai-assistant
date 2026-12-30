@@ -1,0 +1,57 @@
+{"id": "bl-01", "lang": "ko", "text": "메디나 건물 인허가 현황 알려줘", "expected": "summary"}
+{"id": "bl-02", "lang": "ko", "text": "메디나에 인허가 없는 건물이 몇 채야?", "expected": "summary"}
+{"id": "bl-03", "lang": "ko", "text": "메카 건물 인허가 통계", "expected": "summary"}
+{"id": "bl-04", "lang": "ko", "text": "메디나 건물 인허가를 용도별로 보여줘", "expected": "linked"}
+{"id": "bl-05", "lang": "ko", "text": "메카에서 인허가 없는 건물을 용도별로 보여줘", "expected": "unlinked"}
+{"id": "bl-06", "lang": "ko", "text": "메디나 건물 인허가 현황이 어떻게 돼?", "expected": "summary"}
+{"id": "bl-07", "lang": "en", "text": "How many buildings in Madinah have no license?", "expected": "summary"}
+{"id": "bl-08", "lang": "en", "text": "Show building license status in Makkah", "expected": "summary"}
+{"id": "bl-09", "lang": "en", "text": "Building licenses by purpose in Madinah", "expected": "linked"}
+{"id": "bl-10", "lang": "en", "text": "Unlicensed buildings by purpose in Makkah", "expected": "unlinked"}
+{"id": "bl-11", "lang": "ar", "text": "كم عدد المباني بدون رخصة في المدينة المنورة؟", "expected": "summary"}
+{"id": "bl-12", "lang": "ar", "text": "حالة رخص المباني في مكة", "expected": "summary"}
+{"id": "bl-13", "lang": "ar", "text": "المباني المرخصة حسب الغرض في المدينة المنورة", "expected": "linked"}
+{"id": "bl-14", "lang": "ar", "text": "المباني بدون رخصة حسب الغرض في مكة", "expected": "unlinked"}
+{"id": "bl-15", "lang": "ko", "text": "건물 인허가 데이터에는 어떤 항목이 있어?", "expected": null}
+{"id": "bl-16", "lang": "ko", "text": "건축 인허가란 뭐야?", "expected": null}
+{"id": "bl-17", "lang": "ko", "text": "건물 인허가 현황은 어디서 봐?", "expected": null}
+{"id": "bl-18", "lang": "ko", "text": "메디나 인허가 건물 레이어 켜줘", "expected": null}
+{"id": "bl-19", "lang": "ko", "text": "메디나 건물 인허가를 지자체별로 집계해 줘", "expected": null}
+{"id": "bl-20", "lang": "ko", "text": "건물 인허가 통계 API 알려줘", "expected": null}
+{"id": "bl-21", "lang": "ko", "text": "메디나 건물 위반 현황 알려줘", "expected": null}
+{"id": "bl-22", "lang": "ko", "text": "메디나 시설 유형별로 집계해 줘", "expected": null}
+{"id": "bl-23", "lang": "ko", "text": "메디나 빌딩 보여줘", "expected": null}
+{"id": "bl-24", "lang": "en", "text": "How do I check building license status?", "expected": null}
+{"id": "bl-25", "lang": "en", "text": "What fields are in the building license data?", "expected": null}
+{"id": "bl-26", "lang": "en", "text": "How many parks are in Madinah?", "expected": null}
+{"id": "bl-27", "lang": "ar", "text": "كيف أعرض حالة رخص المباني؟", "expected": null}
+{"id": "bl-28", "lang": "ar", "text": "كم حديقة في المدينة المنورة؟", "expected": null}
+{"id": "bl-29", "lang": "ko", "text": "메디나 인허가 안 받은 건물 용도별로 보여줘", "expected": "unlinked"}
+{"id": "bl-30", "lang": "ko", "text": "메디나 허가받지 못한 건물 용도별로", "expected": "unlinked"}
+{"id": "bl-31", "lang": "en", "text": "Buildings that do not have a license by purpose in Madinah", "expected": "unlinked"}
+{"id": "bl-32", "lang": "en", "text": "Buildings that don't have a permit by purpose in Madinah", "expected": "unlinked"}
+{"id": "bl-33", "lang": "en", "text": "Buildings lacking a permit by purpose in Madinah", "expected": "unlinked"}
+{"id": "bl-34", "lang": "ar", "text": "المباني التي ليس لها رخصة حسب الغرض في مكة", "expected": "unlinked"}
+{"id": "bl-35", "lang": "ko", "text": "메디나 건물 인허가 현황 화면 열어줘", "expected": null}
+{"id": "bl-36", "lang": "ko", "text": "NCBM 건물 인허가 현황 열어줘", "expected": null}
+{"id": "bl-37", "lang": "ko", "text": "건물 인허가 현황 화면 사용법 알려줘", "expected": null}
+{"id": "bl-38", "lang": "ko", "text": "건물 인허가 현황은 실시간이야?", "expected": null}
+{"id": "bl-39", "lang": "ko", "text": "건물 인허가 통계는 언제 갱신돼?", "expected": null}
+{"id": "bl-40", "lang": "ko", "text": "건물 인허가 현황에서 미연결 건물은 불법이야?", "expected": null}
+{"id": "bl-41", "lang": "ko", "text": "메디나 건물 인허가 건수 알려줘", "expected": null}
+{"id": "bl-42", "lang": "ko", "text": "2025년 메디나 건물 인허가 현황", "expected": null}
+{"id": "bl-43", "lang": "ko", "text": "메디나 건물 인허가 구역별 현황", "expected": null}
+{"id": "bl-44", "lang": "en", "text": "Open the building license status screen", "expected": null}
+{"id": "bl-45", "lang": "en", "text": "Go to building license status", "expected": null}
+{"id": "bl-46", "lang": "en", "text": "What is building license status?", "expected": null}
+{"id": "bl-47", "lang": "en", "text": "Why does building license status differ between cities?", "expected": null}
+{"id": "bl-48", "lang": "en", "text": "How many building licenses were issued in Madinah?", "expected": null}
+{"id": "bl-49", "lang": "en", "text": "Building permits by type in Madinah", "expected": null}
+{"id": "bl-50", "lang": "en", "text": "Building license count by district in Madinah", "expected": null}
+{"id": "bl-51", "lang": "ar", "text": "افتح شاشة حالة رخص المباني", "expected": null}
+{"id": "bl-52", "lang": "ar", "text": "كم عدد رخص البناء في مكة؟", "expected": null}
+{"id": "bl-53", "lang": "ko", "text": "메디나 미허가 건축물 숫자", "expected": "summary"}
+{"id": "bl-54", "lang": "en", "text": "What percentage of buildings in Makkah are licensed?", "expected": "summary"}
+{"id": "bl-55", "lang": "en", "text": "What is the building license status in Madinah?", "expected": "summary"}
+{"id": "bl-56", "lang": "ar", "text": "إحصائيات رخص البناء في المدينة المنورة", "expected": "summary"}
+{"id": "bl-57", "lang": "ar", "text": "احصائيات رخص المباني في مكة", "expected": "summary"}

@@ -1,6 +1,6 @@
 """Choose a Skill for each request.
 
-Facility questions are recognized here. Every other question keeps its routing in ``KnowledgeAnswer.handle``
+Facility and building-licence questions are recognized here. Every other question keeps its routing in ``KnowledgeAnswer.handle``
 (regex and semantic match, unchanged), which reports the route it takes before doing any work; that route binds
 the run to the Skill that owns it.
 """
@@ -8,9 +8,9 @@ the run to the Skill that owns it.
 import re
 
 from app.agent.knowledge_answer import language, route_normalized, routing_text
-from app.agent.map_planner import CITY_ALIASES, detect_cities
+from app.agent.map_planner import CITY_ALIASES, detect_cities, layer_cities
 from app.agent.runner import RunOutput, ToolNotAllowed, strip_agent_fields
-from app.agent.workflows import asset_aggregate, asset_followup, asset_park_area, asset_query
+from app.agent.workflows import asset_aggregate, asset_followup, asset_park_area, asset_query, bvd_license
 from app.tools.asset import park_tokens
 
 
@@ -193,3 +193,74 @@ def run_query(ctx, skills, tools, store, payload, intent, cities, member_id, ses
         return asset_aggregate.city_required(lang)
     return asset_query.run(ctx, skills.for_route("asset"), tools, store, lang=lang, city=city, kind=intent["type"],
                            cities=cities, member_id=member_id, session_cookie=session_cookie, revision=revision)
+
+
+BUILDING = re.compile(r"건물|건축|빌딩|\bbuildings?\b|\bncbm\b|مبنى|مباني|البناء")
+LICENSE = re.compile(r"허가|라이[선센]스|licen[cs]|\bpermits?\b|رخص|ترخيص|تراخيص")
+LICENSE_FIGURES = re.compile(
+    r"현황|통계|집계|비율|개수|숫자|(?:건물|건축물|빌딩)\s*수|몇\s*(?:채|개|동|곳|퍼센트|%)|얼마나"
+    r"|\bstatus\b|\bstatistics?\b|\bcounts?\b|\bnumber of\b|\bhow many\b|\bsummary\b|\bpercent(?:age)?\b"
+    r"|حالة|[إا]حصاء|[إا]حصائيات|عدد|نسبة|(?:^|\s)كم\s")
+PURPOSE = re.compile(r"용도\s*별|목적\s*별|\bby (?:building )?(?:purpose|use)\b|\bby building type\b|حسب (?:الغرض|الاستخدام)")
+# Any negation asks for the other group. A missed one would show the opposite figures, so the list is broad.
+UNLINKED = re.compile(r"없|않|못|안\s*(?:된|되|받|한|나온)|미\s*(?:인허가|허가|연결|등록|발급)|무허가"
+                      r"|\bun(?:licen[cs]ed|permitted|linked)\b|\bwithout\b|\bno\b|\bnot\b|n['’]t\b|\black(?:s|ing)?\b|\bmissing\b"
+                      r"|بدون|بلا|غير|ليس|لا\s|لم\s")
+# Screens, meanings, freshness, data fields and layers belong to the planner, the cards or the database descriptions.
+NOT_LICENSE_FIGURES = re.compile(
+    r"뭐(?:야|예요|에요)|무엇|무슨\s*뜻|의미|어디서|어떻게\s*(?:보|봐|확인|찾|조회)|메뉴|항목|컬럼|필드|스키마|테이블|레이어"
+    r"|열어|화면|사용법|실시간|갱신|언제|왜|불법"
+    r"|\b(?:meaning|means?|define|definition|explain|where|why|when|how (?:do|can|should|to)|menu|columns?|fields?|schema"
+    r"|layers?|open|go to|screen|page|real[- ]?time|live|updated?|illegal)\b"
+    r"|كيف|أين|معنى|اشرح|حقول|أعمدة|طبقة|طبقات|افتح|شاشة|لماذا|متى|مخالف")
+DEFINITION = re.compile(r"\bwhat (?:is|are)\b|\bما ه[يو]\b")
+# Figures the API has under another meaning (licences issued) or not at all (a year, a district).
+OTHER_LICENSE_FIGURES = re.compile(
+    r"건수|몇\s*건|발급\s*(?:건|수|현황|통계)|유형\s*별|종류\s*별|(?:구역|지역|동|구|연도|년도|월)\s*별|작년|지난\s*(?:해|달)|올해"
+    r"|(?<!\d)(?:14|19|20)\d\d(?!\d)|\bissued\b|\bby (?:license |permit )?type\b"
+    r"|\b(?:how many|number of) (?:building )?(?:licen[cs]es|permits)\b|\b(?:licen[cs]e|permit) counts?\b"
+    r"|\b(?:by|per) (?:district|zone|area|region|neighbou?rhood|year|month)\b|\b(?:last|this) (?:year|month)\b"
+    r"|عدد (?:ال)?(?:رخص|تراخيص)|حسب (?:النوع|نوع|الحي|المنطقة|السنة|الشهر)|الصادرة")
+
+
+def license_request(payload):
+    """Recognize building-licence figures. Returns ``{"lang", "cities", "view"}`` or ``None``.
+
+    These questions reach the planner, the knowledge cards or the database descriptions today, and none of those can
+    give a number, so every route except the API notice is taken over. A question this figure would answer only in
+    part or under another meaning is left alone.
+    """
+    text = payload.get("text") if isinstance(payload, dict) else None
+    if not isinstance(text, str) or not 0 < len(text.strip()) <= 256:
+        return None
+    normalized = routing_text(text)
+    by_purpose = PURPOSE.search(normalized)
+    if (not BUILDING.search(normalized) or not LICENSE.search(normalized)
+            or not (by_purpose or LICENSE_FIGURES.search(normalized)) or NOT_LICENSE_FIGURES.search(normalized)
+            or OTHER_LICENSE_FIGURES.search(normalized) or MUNICIPALITY.search(normalized) or route_normalized(normalized) == "api_notice"):
+        return None
+    cities = sorted(layer_cities(text))
+    if not cities and DEFINITION.search(normalized):
+        return None
+    view = "summary" if not by_purpose else "unlinked" if UNLINKED.search(normalized) else "linked"
+    # ``layer_cities`` also knows places without figures (Jeddah, Riyadh), so they are not answered with another city.
+    return {"lang": language(text) or "ko", "cities": cities, "view": view}
+
+
+def run_license(ctx, skills, tools, payload, intent, session_cookie):
+    """Building licence status: validate like /plan, choose one city, then read it.
+
+    The city selected in Asset Analysis is not used: it belongs to another screen, and falling back to it would answer a
+    question about an unknown place with the figures of that city.
+    """
+    from app.agent.map_planner import parse_body
+    from app.tools.park_statistics import CITY_TITLES
+
+    lang, named = intent["lang"], intent["cities"]
+    ctx.step("validate", lambda: parse_body(strip_agent_fields(payload)))
+    city = named[0] if len(named) == 1 else None
+    if city not in CITY_TITLES:
+        ctx.set_skill(skills.for_route("bvd"))
+        return bvd_license.city_required(lang)
+    return bvd_license.run(ctx, skills.for_route("bvd"), tools, lang=lang, city=city, view=intent["view"],
+                           cities=ctx.cities, session_cookie=session_cookie)
