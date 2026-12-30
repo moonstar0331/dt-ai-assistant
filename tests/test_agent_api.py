@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
 from app.agent.results import ActionLedger, MemoryResultStore
-from app.agent.router import asset_request, license_request, run_legacy
+from app.agent.router import asset_request, license_request, park_area_request, query_request, run_legacy
 from app.agent.runner import AgentRunner, ToolNotAllowed
 from app.agent.skills import SkillRegistry
 from app.agent.workflow import create_plan
@@ -323,6 +323,23 @@ class AgentApiTest(unittest.TestCase):
         self.assertIsNotNone(asset_request({"text": "메디나 시설 유형별로 집계해 줘"}))
 
     # Facility counts
+
+    def test_a_question_is_never_taken_by_the_wrong_tool(self):
+        # A missed question is not wrong: it takes the existing path. The count keeps the rules from getting narrower.
+        for name, recognized in (("asset", 16), ("unseen", 10)):
+            count = 0
+            for line in ROUTING.with_name(f"{name}.jsonl").read_text(encoding="utf-8").splitlines():
+                case = json.loads(line)
+                payload = {"text": case["text"]}
+                query, license_intent = query_request(payload), license_request(payload)
+                found = {f"query_assets:{query['type']}"} if query else set()
+                found |= {"aggregate_assets"} if asset_request(payload) else set()
+                found |= {"park_area"} if park_area_request(payload) else set()
+                found |= {f"building_license_status:{license_intent['view']}"} if license_intent else set()
+                count += bool(found)
+                with self.subTest(case["id"]):
+                    self.assertLessEqual(found, {case["expected"]})
+            self.assertGreaterEqual(count, recognized)
 
     def test_aggregation_sums_the_live_response_with_the_callers_session(self):
         envelope = self.aggregate()

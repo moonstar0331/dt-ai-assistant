@@ -1,0 +1,50 @@
+{"id": "as-01", "lang": "ko", "text": "메디나 시설 유형별로 집계해 줘", "expected": "aggregate_assets"}
+{"id": "as-02", "lang": "ko", "text": "메카 자산 종류별 개수 알려줘", "expected": "aggregate_assets"}
+{"id": "as-03", "lang": "ko", "text": "메디나 시설 유형별 통계 보여줘", "expected": "aggregate_assets"}
+{"id": "as-04", "lang": "ko", "text": "메디나에 학교, 병원, 공원, 모스크가 각각 몇 개씩 있어?", "expected": "aggregate_assets"}
+{"id": "as-05", "lang": "ko", "text": "메카 공공시설 수를 종류별로 정리해 줘", "expected": "aggregate_assets"}
+{"id": "as-06", "lang": "en", "text": "Facility counts by type in Madinah", "expected": "aggregate_assets"}
+{"id": "as-07", "lang": "en", "text": "Summarize the assets in Makkah by category", "expected": "aggregate_assets"}
+{"id": "as-08", "lang": "en", "text": "How many schools, hospitals, parks and mosques are there in Madinah?", "expected": "aggregate_assets"}
+{"id": "as-09", "lang": "en", "text": "Give me a breakdown of facilities in Makkah", "expected": "aggregate_assets"}
+{"id": "as-10", "lang": "ar", "text": "عدد المرافق حسب النوع في المدينة المنورة", "expected": "aggregate_assets"}
+{"id": "as-11", "lang": "ar", "text": "إحصائيات الأصول حسب الفئة في مكة", "expected": "aggregate_assets"}
+{"id": "as-12", "lang": "ar", "text": "كم عدد المدارس والمستشفيات والحدائق والمساجد في مكة؟", "expected": "aggregate_assets"}
+{"id": "as-13", "lang": "ko", "text": "메디나 학교를 지자체별로 집계해 줘", "expected": "query_assets:school"}
+{"id": "as-14", "lang": "ko", "text": "메카 모스크 지자체별 건수", "expected": "query_assets:mosque"}
+{"id": "as-15", "lang": "ko", "text": "메디나에서 병원이 가장 많은 지자체는 어디야?", "expected": "query_assets:hospital"}
+{"id": "as-16", "lang": "ko", "text": "메디나 공원 수를 지자체별로 비교해 줘", "expected": "query_assets:park"}
+{"id": "as-17", "lang": "en", "text": "School counts by municipality in Madinah", "expected": "query_assets:school"}
+{"id": "as-18", "lang": "en", "text": "Which municipality in Makkah has the most mosques?", "expected": "query_assets:mosque"}
+{"id": "as-19", "lang": "en", "text": "Number of parks per municipality in Madinah", "expected": "query_assets:park"}
+{"id": "as-20", "lang": "ar", "text": "عدد المدارس حسب البلدية في المدينة المنورة", "expected": "query_assets:school"}
+{"id": "as-21", "lang": "ar", "text": "ما البلدية التي بها أكبر عدد من المساجد في مكة؟", "expected": "query_assets:mosque"}
+{"id": "as-22", "lang": "ko", "text": "메디나 حديقة النور 주변 영역 표시해 줘", "expected": "park_area"}
+{"id": "as-23", "lang": "ko", "text": "메카 حديقة النور 공원 이용권 보여줘", "expected": "park_area"}
+{"id": "as-24", "lang": "en", "text": "Show the area around حديقة النور park in Madinah", "expected": "park_area"}
+{"id": "as-25", "lang": "en", "text": "Display the catchment of the park حديقة النور in Makkah", "expected": "park_area"}
+{"id": "as-26", "lang": "ar", "text": "اعرض المنطقة حول حديقة النور في المدينة المنورة", "expected": "park_area"}
+{"id": "as-27", "lang": "ko", "text": "메디나 학교 보여줘", "expected": null}
+{"id": "as-28", "lang": "ko", "text": "메디나 자산 분석 열어줘", "expected": null}
+{"id": "as-29", "lang": "ko", "text": "자산 분석은 어떻게 사용해?", "expected": null}
+{"id": "as-30", "lang": "ko", "text": "시설 유형 필터는 어디서 바꿔?", "expected": null}
+{"id": "as-31", "lang": "ko", "text": "메디나 공원 레이어 켜줘", "expected": null}
+{"id": "as-32", "lang": "ko", "text": "학교 데이터에는 어떤 컬럼이 있어?", "expected": null}
+{"id": "as-33", "lang": "ko", "text": "시설 통계 API 주소 알려줘", "expected": null}
+{"id": "as-34", "lang": "ko", "text": "메디나 건물 인허가 현황 알려줘", "expected": "building_license_status:summary"}
+{"id": "as-35", "lang": "ko", "text": "메디나로 이동해 줘", "expected": null}
+{"id": "as-36", "lang": "ko", "text": "지자체 경계 레이어 켜줘", "expected": null}
+{"id": "as-37", "lang": "ko", "text": "메디나 병원만 보고 싶어", "expected": null}
+{"id": "as-38", "lang": "ko", "text": "공원 주변 일조 분석 해줘", "expected": null}
+{"id": "as-39", "lang": "en", "text": "Show schools in Madinah", "expected": null}
+{"id": "as-40", "lang": "en", "text": "Open Asset Analysis", "expected": null}
+{"id": "as-41", "lang": "en", "text": "How do I filter facilities by type?", "expected": null}
+{"id": "as-42", "lang": "en", "text": "What columns are in the mosque table?", "expected": null}
+{"id": "as-43", "lang": "en", "text": "Turn on the municipality boundary layer", "expected": null}
+{"id": "as-44", "lang": "en", "text": "Which service shows parks on the map?", "expected": null}
+{"id": "as-45", "lang": "ar", "text": "افتح تحليل الأصول", "expected": null}
+{"id": "as-46", "lang": "ar", "text": "كيف أصفي المرافق حسب النوع؟", "expected": null}
+{"id": "as-47", "lang": "ar", "text": "اعرض المدارس في مكة", "expected": null}
+{"id": "as-48", "lang": "ar", "text": "ما الأعمدة في جدول المساجد؟", "expected": null}
+{"id": "as-49", "lang": "ko", "text": "메디나 시설을 유형별로 색칠해서 보여줘", "expected": null}
+{"id": "as-50", "lang": "ko", "text": "레이어를 종류별로 정리해 줘", "expected": null}

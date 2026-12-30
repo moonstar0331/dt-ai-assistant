@@ -1,0 +1,62 @@
+{"id": "ho-01", "lang": "ko", "text": "메디나에 어떤 시설이 얼마나 있는지 숫자로 알려줘", "expected": "aggregate_assets"}
+{"id": "ho-02", "lang": "ko", "text": "메카 시설 현황을 유형별 표로 줘", "expected": "aggregate_assets"}
+{"id": "ho-03", "lang": "ko", "text": "메디나 자산을 카테고리별로 세어 줘", "expected": "aggregate_assets"}
+{"id": "ho-04", "lang": "ko", "text": "시설 종류마다 몇 개인지 궁금해, 메카로", "expected": "aggregate_assets"}
+{"id": "ho-05", "lang": "en", "text": "Count Madinah facilities for each category", "expected": "aggregate_assets"}
+{"id": "ho-06", "lang": "en", "text": "I need the number of assets of every type in Makkah", "expected": "aggregate_assets"}
+{"id": "ho-07", "lang": "en", "text": "What's the facility mix in Madinah, in numbers?", "expected": "aggregate_assets"}
+{"id": "ho-08", "lang": "ar", "text": "أعطني أعداد المرافق لكل نوع في مكة", "expected": "aggregate_assets"}
+{"id": "ho-09", "lang": "ar", "text": "ملخص المرافق حسب الفئة في المدينة المنورة", "expected": "aggregate_assets"}
+{"id": "ho-10", "lang": "ko", "text": "메카 학교는 지자체마다 몇 개야?", "expected": "query_assets:school"}
+{"id": "ho-11", "lang": "ko", "text": "메디나 병원 수가 많은 지자체 순서로 알려줘", "expected": "query_assets:hospital"}
+{"id": "ho-12", "lang": "ko", "text": "지자체별 모스크 순위 알려줘, 메디나", "expected": "query_assets:mosque"}
+{"id": "ho-13", "lang": "en", "text": "Rank Makkah municipalities by number of hospitals", "expected": "query_assets:hospital"}
+{"id": "ho-14", "lang": "en", "text": "Parks in Madinah, split by municipality", "expected": "query_assets:park"}
+{"id": "ho-15", "lang": "en", "text": "How are mosques distributed across the municipalities of Madinah? Give counts", "expected": "query_assets:mosque"}
+{"id": "ho-16", "lang": "ar", "text": "كم مستشفى في كل بلدية في مكة؟", "expected": "query_assets:hospital"}
+{"id": "ho-17", "lang": "ar", "text": "ترتيب البلديات حسب عدد الحدائق في المدينة المنورة", "expected": "query_assets:park"}
+{"id": "ho-18", "lang": "ko", "text": "메디나에 있는 공원 حديقة الياسمين 근처 범위를 지도에 그려줘", "expected": "park_area"}
+{"id": "ho-19", "lang": "ko", "text": "حديقة الياسمين 공원 영향권 보여줘", "expected": "park_area"}
+{"id": "ho-20", "lang": "en", "text": "Draw the zone surrounding حديقة الياسمين park", "expected": "park_area"}
+{"id": "ho-21", "lang": "ar", "text": "أظهر محيط حديقة الياسمين في مكة", "expected": "park_area"}
+{"id": "ho-22", "lang": "ko", "text": "메디나에서 허가받은 건물이 얼마나 돼?", "expected": "building_license_status:summary"}
+{"id": "ho-23", "lang": "ko", "text": "메카 건축 허가 연결된 건물 수 알려줘", "expected": "building_license_status:summary"}
+{"id": "ho-24", "lang": "ko", "text": "메디나 건물 중에 허가 정보가 없는 게 몇 퍼센트야?", "expected": "building_license_status:summary"}
+{"id": "ho-25", "lang": "ko", "text": "메카에서 허가받은 건물을 용도에 따라 나눠서 보여줘", "expected": "building_license_status:linked"}
+{"id": "ho-26", "lang": "ko", "text": "메디나 무허가 건물, 어떤 용도가 많아?", "expected": "building_license_status:unlinked"}
+{"id": "ho-27", "lang": "en", "text": "Tell me how many Makkah buildings are licensed", "expected": "building_license_status:summary"}
+{"id": "ho-28", "lang": "en", "text": "Share of Madinah buildings with a permit", "expected": "building_license_status:summary"}
+{"id": "ho-29", "lang": "en", "text": "Break down licensed buildings in Makkah by use", "expected": "building_license_status:linked"}
+{"id": "ho-30", "lang": "en", "text": "What purposes do unlicensed buildings in Madinah serve?", "expected": "building_license_status:unlinked"}
+{"id": "ho-31", "lang": "ar", "text": "كم مبنى مرخص في مكة؟", "expected": "building_license_status:summary"}
+{"id": "ho-32", "lang": "ar", "text": "نسبة المباني المرخصة في المدينة المنورة", "expected": "building_license_status:summary"}
+{"id": "ho-33", "lang": "ar", "text": "توزيع المباني غير المرخصة حسب الاستخدام في مكة", "expected": "building_license_status:unlinked"}
+{"id": "ho-34", "lang": "ko", "text": "메디나 허가 건물 레이어 투명도 낮춰줘", "expected": null}
+{"id": "ho-35", "lang": "ko", "text": "건물 인허가 자료는 어디서 가져와?", "expected": null}
+{"id": "ho-36", "lang": "ko", "text": "작년에 메디나에서 허가 나온 건물 몇 채야?", "expected": null}
+{"id": "ho-37", "lang": "ko", "text": "메카 건물 인허가를 동네별로 알려줘", "expected": null}
+{"id": "ho-38", "lang": "ko", "text": "인허가 신청은 어떻게 해?", "expected": null}
+{"id": "ho-39", "lang": "ko", "text": "메디나 건물 위반 건수 알려줘", "expected": null}
+{"id": "ho-40", "lang": "ko", "text": "메카 건물 높이 통계 알려줘", "expected": null}
+{"id": "ho-41", "lang": "ko", "text": "리야드 인구 통계 알려줘", "expected": null}
+{"id": "ho-42", "lang": "ko", "text": "메디나 도로를 유형별로 집계해 줘", "expected": null}
+{"id": "ho-43", "lang": "ko", "text": "메디나 시설을 연도별로 집계해 줘", "expected": null}
+{"id": "ho-44", "lang": "ko", "text": "메디나 학교 학생 수 알려줘", "expected": null}
+{"id": "ho-45", "lang": "ko", "text": "메카 병원 병상 수를 지자체별로 알려줘", "expected": null}
+{"id": "ho-46", "lang": "ko", "text": "학교 근처 가시권 분석 해줘", "expected": null}
+{"id": "ho-47", "lang": "ko", "text": "메디나 공원 이름 목록 보여줘", "expected": null}
+{"id": "ho-48", "lang": "ko", "text": "시설 유형이 뭐야?", "expected": null}
+{"id": "ho-49", "lang": "en", "text": "Hide the building permit layer", "expected": null}
+{"id": "ho-50", "lang": "en", "text": "How many violations do Madinah buildings have?", "expected": null}
+{"id": "ho-51", "lang": "en", "text": "Building permits issued per month in Makkah", "expected": null}
+{"id": "ho-52", "lang": "en", "text": "How do I apply for a building license?", "expected": null}
+{"id": "ho-53", "lang": "en", "text": "Count roads by type in Madinah", "expected": null}
+{"id": "ho-54", "lang": "en", "text": "Number of students per school in Makkah", "expected": null}
+{"id": "ho-55", "lang": "en", "text": "Hospital beds by municipality in Madinah", "expected": null}
+{"id": "ho-56", "lang": "en", "text": "Show buildings around the mosque", "expected": null}
+{"id": "ho-57", "lang": "en", "text": "What does facility type mean?", "expected": null}
+{"id": "ho-58", "lang": "ar", "text": "كم عدد مخالفات المباني في مكة؟", "expected": null}
+{"id": "ho-59", "lang": "ar", "text": "رخص البناء الصادرة هذا العام في مكة", "expected": null}
+{"id": "ho-60", "lang": "ar", "text": "عدد الطرق حسب النوع في المدينة المنورة", "expected": null}
+{"id": "ho-61", "lang": "ar", "text": "كيف أقدم على رخصة بناء؟", "expected": null}
+{"id": "ho-62", "lang": "ar", "text": "أخف طبقة رخص المباني", "expected": null}
