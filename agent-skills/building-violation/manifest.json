@@ -5,11 +5,13 @@
     "bvd"
   ],
   "allowedTools": [
-    "building_license_status"
+    "building_license_status",
+    "service.open",
+    "ncbm.selectCity"
   ],
   "allowedKinds": [],
   "limits": {
-    "maxSteps": 2,
+    "maxSteps": 3,
     "maxToolCalls": 1,
     "timeoutSeconds": 8
   }

@@ -1,4 +1,4 @@
-"""Deterministic workflow: building licence status of one city, in total or by building purpose.
+"""Deterministic workflows: building licence status of one city, and the NCBM screen of that city as a follow-up.
 
 No model is involved. "Unlinked" means that no licence record was matched to the building's location, so the
 wording never calls such a building illegal.
@@ -7,6 +7,7 @@ wording never calls such a building illegal.
 from app.agent.runner import RunOutput
 from app.tools.bvd import top_purposes
 from app.tools.park_statistics import CITY_TITLES
+from app.tools.registry import normalize
 
 SOURCE = {"id": "ncbm-license-statistics", "title": {"ko": "NCBM 건물 인허가 통계", "en": "NCBM building license statistics",
                                                      "ar": "إحصاءات رخص المباني في NCBM"}}
@@ -65,12 +66,30 @@ CITY_REQUIRED = {
     "ar": "تتوفر حالة رخص المباني لمدينة واحدة في كل مرة، مكة أو المدينة المنورة. مثلاً: حالة رخص المباني في المدينة المنورة.",
 }
 
+ACTION_ID = "act-1"
+RESULT_KIND = "building-license"
+PREPARED = {
+    "ko": "{city}의 NCBM 대시보드를 여는 단계를 준비했습니다. 실행 결과는 완료된 뒤 알려 드립니다.",
+    "en": "Prepared the steps to open the NCBM dashboard for {city}. I will report the result once they finish.",
+    "ar": "تم تجهيز خطوات فتح لوحة NCBM في {city}. سأبلغك بالنتيجة بعد اكتمالها.",
+}
+NO_SERVICE = {
+    "ko": "사용할 수 있는 메뉴에서 NCBM을 찾지 못해 화면을 열 수 없습니다.",
+    "en": "NCBM is not among your available services, so I cannot open the screen.",
+    "ar": "لا توجد خدمة NCBM ضمن الخدمات المتاحة لك، لذلك لا يمكن فتح الشاشة.",
+}
+SEVERAL_SERVICES = {
+    "ko": "NCBM이라는 메뉴가 여러 개라 어느 것을 열지 정할 수 없습니다. 메뉴에서 직접 열어 주세요.",
+    "en": "Several of your services are named NCBM, so I cannot tell which one to open. Please open it from the menu.",
+    "ar": "توجد أكثر من خدمة باسم NCBM، لذلك لا يمكنني تحديد أيها أفتح. يرجى فتحها من القائمة.",
+}
+
 
 def city_required(lang):
     return RunOutput(answer=CITY_REQUIRED[lang], sources=[], warnings=["city_required"])
 
 
-def run(ctx, skill, tools, *, lang, city, view, cities, session_cookie):
+def run(ctx, skill, tools, store, *, lang, city, view, cities, member_id, session_cookie):
     """``view`` is ``"summary"``, or the figure to split by purpose: ``"linked"`` or ``"unlinked"``."""
     ctx.set_skill(skill)
     data = ctx.call_tool("building_license_status", lambda timeout: tools.building_license_status(
@@ -93,7 +112,24 @@ def run(ctx, skill, tools, *, lang, city, view, cities, session_cookie):
             answer.append(UNLINKED_NOTE[lang])
     answer.append(BASIS[data["settlementsExcluded"]][lang])
     answer.append(AS_OF[lang].format(at=data["asOf"]) if data["asOf"] else AS_OF_UNKNOWN[lang])
+    # Only the city is kept: a follow-up opens the screen, which reads its own figures.
+    result_id = ctx.step("store_result", lambda: store.put(member_id, city, {"kind": RESULT_KIND, "city": city}))
     return RunOutput(
-        answer=" ".join(answer), sources=[SOURCE],
+        answer=" ".join(answer), sources=[SOURCE], resultId=result_id,
         table={"columns": [{"key": "label", "title": label_title}, {"key": "count", "title": count_title}], "rows": rows},
         chart={"kind": "bar", "x": "label", "y": "count"}, warnings=[] if data["asOf"] else ["as_of_unknown"])
+
+
+def open_screen(ctx, skill, skills, ledger, *, lang, city, services, member_id):
+    """Prepare "open NCBM, then its dashboard for ``city``". The browser runs the steps and reports the result."""
+    ctx.set_skill(skill)
+    keys = [item["key"] for item in services if any("ncbm" in normalize(label) for label in item["names"])]
+    if not keys:
+        return RunOutput(answer=NO_SERVICE[lang], sources=[], warnings=["ncbm_service_missing"])
+    if len(keys) > 1:
+        return RunOutput(answer=SEVERAL_SERVICES[lang], sources=[], warnings=["ncbm_service_ambiguous"])
+    steps = [{"tool": "service.open", "args": {"service": keys[0]}}, {"tool": "ncbm.selectCity", "args": {"amana": city}}]
+    skills.check_steps(skill, {"steps": steps})
+    ledger.register(member_id, ctx.run_id, [ACTION_ID])
+    return RunOutput(answer=PREPARED[lang].format(city=CITY_TITLES[city][lang]), sources=[],
+                     actions=[{"id": ACTION_ID, "kind": "plan", "steps": steps}])

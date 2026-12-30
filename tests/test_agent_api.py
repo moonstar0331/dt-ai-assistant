@@ -141,11 +141,13 @@ class AgentApiTest(unittest.TestCase):
             connection.close()
 
     @staticmethod
-    def body(text, *, previous=None, revision=0, opened=False, city=None, **extra):
+    def body(text, *, previous=None, revision=0, opened=False, city=None, ncbm_names=("NCBM Dashboard",), **extra):
         return {"text": text, "surface": "map",
                 "state": {"assetServiceOpen": opened, "selectedCity": city, "today": "2026-12-30"},
                 "catalog": {"layers": [{"key": "45", "names": ["Madinah Buildings", "메디나 빌딩"]}], "basemaps": [],
-                            "services": [{"key": "asset-key", "names": ["Asset Analysis", "자산 분석"]}]},
+                            "services": [{"key": "asset-key", "names": ["Asset Analysis", "자산 분석"]},
+                                         *({"key": f"ncbm-{index}", "names": ["Building Violation Detection", name]}
+                                           for index, name in enumerate(ncbm_names))]},
                 "conversationId": "c-1", "mapContext": {"revision": revision, "previousResultId": previous}, **extra}
 
     def run_agent(self, text, token="madinah", *, port=None, **options):
@@ -169,7 +171,6 @@ class AgentApiTest(unittest.TestCase):
         for part in ("1,000채", "640채", "360채", "2026-12-30 01:00", "뺀", "불법 건물이라는 뜻이 아닙니다"):
             self.assertIn(part, envelope["answer"])
         self.assertEqual(self.upstream_requests, [(BVD, "madinah", {})])
-        self.assertNotIn("resultId", envelope)
         self.model.complete.assert_not_called()
 
     def test_license_reply_never_shows_another_city(self):
@@ -204,6 +205,75 @@ class AgentApiTest(unittest.TestCase):
                 status, envelope = self.run_agent(text, city=city)
                 self.assertEqual((status, envelope["warnings"]), (200, ["city_required"]))
         self.assertEqual(self.upstream_requests, [])
+
+    SCREEN_STEPS = [{"tool": "service.open", "args": {"service": "ncbm-0"}}, {"tool": "ncbm.selectCity", "args": {"amana": MADINAH}}]
+
+    def license_result(self, text="메디나 건물 인허가 현황 알려줘", **options):
+        return self.run_agent(text, **options)[1]["resultId"]
+
+    def planner_port(self):
+        """A server whose planner only reports that it was asked."""
+        return self.assistant(plan=lambda _body, on_route, **_options: (on_route("plan"), {"decision": "no_action"})[1])
+
+    def test_license_followup_prepares_the_screen_of_the_same_city(self):
+        for first in ("메디나 건물 인허가 현황 알려줘", "메디나 건물 인허가를 용도별로 보여줘"):
+            previous = self.license_result(first)
+            self.upstream_requests.clear()
+            for text, words in (("NCBM 화면에서 보여줘", "준비했습니다"), ("NCBM 열어줘", "메디나"), ("메디나를 NCBM에서 보여줘", "메디나"),
+                                ("인허가 화면에서 보여줘", "메디나"), ("그 결과를 NCBM 대시보드로 열어줘", "메디나"),
+                                ("Show it in NCBM", "Prepared"), ("Open the NCBM dashboard", "Prepared"),
+                                ("اعرضها في شاشة NCBM", "تم تجهيز"), ("افتح NCBM", "تم تجهيز"),
+                                ("건물 인허가 현황을 NCBM에서 보여줘", "메디나"), ("NCBM 대시보드에서 인허가 현황 보여줘", "메디나"),
+                                ("메디나 건물 인허가 현황을 NCBM에서 보여줘", "메디나"), ("NCBM에서 보고 싶어", "메디나"),
+                                ("NCBM 화면 열어 줄래?", "메디나"), ("Show the building license status in NCBM", "Prepared"),
+                                ("Can you open NCBM for Madinah, please?", "Prepared"),
+                                ("اعرض حالة رخص المباني في NCBM", "تم تجهيز"), ("هل يمكنك فتح NCBM؟", "تم تجهيز"),
+                                ("افتح NCBM في المدينة المنورة", "في المدينة المنورة")):
+                with self.subTest(first=first, text=text):
+                    # The city selected in Asset Analysis is another one on purpose.
+                    status, envelope = self.run_agent(text, previous=previous, city=MAKKAH, revision=3)
+                    self.assertEqual((status, envelope["skill"]), (200, "building-violation"))
+                    self.assertEqual(envelope["actions"], [{"id": "act-1", "kind": "plan", "steps": self.SCREEN_STEPS}])
+                    self.assertIn(words, envelope["answer"])
+                    self.assertEqual(self.ack(envelope["runId"], token="other")[0], 404)
+                    self.assertEqual(self.ack(envelope["runId"]), (200, {"ok": True}))
+            self.assertEqual(self.upstream_requests, [])
+
+    def test_license_screen_leaves_other_requests_to_the_planner(self):
+        port = self.planner_port()
+        previous, facilities = self.license_result(port=port), self.run_agent("메디나 시설 유형별로 집계해 줘", port=port)[1]["resultId"]
+        for text, options in (("NCBM 열어줘", {}), ("NCBM 열어줘", {"previous": "res-unknown"}), ("NCBM 열어줘", {"previous": facilities}),
+                              ("NCBM 열어줘", {"previous": previous, "token": "other"}), ("NCBM 열어줘", {"previous": previous, "token": "moved"}),
+                              *((text, {"previous": previous}) for text in (
+                                  "메카를 NCBM 화면에서 보여줘", "제다 NCBM 화면 열어줘", "NCBM 닫아줘", "NCBM 레이어 보여줘", "NCBM 열지 말고 닫아줘",
+                                  "Close NCBM", "Don't open NCBM", "Show NCBM layers", "أغلق NCBM", "메디나 빌딩 보여줘", "화면에서 보여줘",
+                                  "Open NCBM for Taif", "Open NCBM in Dammam", "افتح شاشة NCBM لمدينة الطائف", "다른 도시 NCBM 화면 보여줘",
+                                  "Open NCBM for the other city", "Open NCBM and zoom in", "메디나를 NCBM에서 보여주고 줌인해줘",
+                                  "NCBM 화면 보여줘 그리고 위성 지도로 바꿔줘", "NCBM 화면이 안 보여", "Never open NCBM",
+                                  "NCBM 화면은 어떻게 열어?", "How do I open NCBM?", "كيف أفتح NCBM؟"))):
+            with self.subTest(text=text, options=options):
+                status, envelope = self.run_agent(text, port=port, **options)
+                self.assertEqual((status, envelope["skill"], envelope["actions"]), (200, "map-control", []))
+        self.menus = [MENU]
+        self.assertEqual(self.run_agent("NCBM 열어줘", port=port, previous=previous)[1]["skill"], "map-control")
+
+    def test_license_screen_needs_exactly_one_ncbm_service(self):
+        previous = self.license_result()
+        for names, warning in (((), "ncbm_service_missing"), (("NCBM Dashboard", "NCBM old"), "ncbm_service_ambiguous")):
+            with self.subTest(names=names):
+                envelope = self.run_agent("NCBM 화면에서 보여줘", previous=previous, ncbm_names=names)[1]
+                self.assertEqual((envelope["actions"], envelope["warnings"]), ([], [warning]))
+                self.assertEqual(self.ack(envelope["runId"])[0], 404)
+
+    def test_figures_can_be_asked_again_after_a_license_answer(self):
+        previous = self.license_result()
+        for text in ("메디나 건물 인허가 현황 알려줘", "메디나 건물 인허가 통계 보여줘", "메디나 NCBM 건물 인허가 통계 보여줘"):
+            with self.subTest(text=text):
+                self.assertIn("table", self.run_agent(text, previous=previous)[1])
+
+    def test_facility_followup_does_not_read_a_license_result(self):
+        envelope = self.run_agent("그중 학교만 표시해 줘", previous=self.license_result())[1]
+        self.assertEqual((envelope["actions"], envelope["warnings"]), ([], ["no_previous_result"]))
 
     def test_license_without_configuration_leaves_the_question_alone(self):
         plan = Mock(side_effect=lambda _body, on_route, **_options: (on_route("knowledge"), {"decision": "no_answer"})[1])

@@ -35,6 +35,7 @@ SERVER_TOOLS = (
 # ``registry/features.json`` (the planner chooses from that list and cannot supply their arguments).
 SERVER_BUILT_UI_TOOLS = (
     ToolContract("map.showGeoJson", "server_ui", "screen"),
+    ToolContract("ncbm.selectCity", "server_ui", "screen"),
 )
 
 

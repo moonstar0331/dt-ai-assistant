@@ -23,6 +23,7 @@ KSA 디지털 트윈 지도에서 자연어로 지도를 조작하고, 사용법
 | 후속 질문 | 직전 집계 결과를 바탕으로 자산 분석 서비스에서 해당 유형을 표시하는 단계를 준비합니다. 완료 여부는 브라우저가 알려 줍니다. | “그중 학교만 표시해 줘” |
 | 공원 주변 영역 | 아랍어 공원 이름으로 한 곳을 찾아 자산 분석 서비스가 계산한 주변 영역(반경은 분류별 고정값)을 지도에 그립니다. | “메디나 حديقة إدمان 주변 영역 보여줘” |
 | 건물 인허가 현황 | 도시 한 곳의 전체 건물 수와 인허가 자료가 연결된·연결되지 않은 건물 수를 BVD의 NCBM 통계에서 읽어 줍니다. 용도별로도 볼 수 있습니다. | “메디나 건물 인허가 현황 알려줘” |
+| NCBM 화면 열기 | 건물 인허가 답변에 이어서 같은 도시의 NCBM 대시보드를 엽니다. | “NCBM 화면에서 보여줘” |
 | 추천과 관리 화면 | 사용자 권한에 맞는 질문과 서비스를 추천합니다. 승인 관리자는 수집한 스키마, ERD, 시멘틱 정의, 공원 집계 SQL을 확인할 수 있습니다. | “건물 주변 일조를 어디서 확인해?” |
 
 ## 아키텍처
@@ -160,13 +161,14 @@ pnpm dev
 | `platform-guide` | 사용법 답변, API 안내 | `search_document` |
 | `data-info` | DB 항목 설명, 공원 수량 | `search_semantic_definition`, `park_statistics` |
 | `asset-analysis` | 시설 집계, 지자체별 집계, 후속 질문, 공원 주변 영역 | `aggregate_assets`, `query_assets`, `search_parks`, `park_buffer`, `service.open`, `asset.selectCity`, `asset.setFacilityType`, `map.showGeoJson` |
+| `building-violation` | 건물 인허가 현황, NCBM 대시보드 열기 | `building_license_status`, `service.open`, `ncbm.selectCity` |
 
 - **한도와 실패**: 한 번의 실행은 단계 6개, 도구 호출 4개, 30초를 넘을 수 없고, Skill의 `manifest.json`에 더 작은 `limits`가 있으면 그 값을 씁니다(자산 분석 11초, 나머지 8초). 남은 시간은 도구에 전달됩니다. 실패는 HTTP 상태와 `{error, failedStep, recoverable, executed, status:"FAILED", trace}`로 반환합니다(`invalid_input` 400, `forbidden` 403, `invalid_reply` 502, `unavailable`·`limit_exceeded` 503, `timeout` 504).
 - **권한 확인**: 서버 도구는 실행기의 관문 한곳을 지납니다. Skill이 선언하지 않은 도구와 세션이 볼 수 없는 도시의 데이터는 요청을 보내기 전에 거부합니다.
 - **trace**: 단계 이름과 걸린 시간만 담습니다. 사용자 문장과 해석 결과는 담지 않습니다.
 - **결과 저장소**: 집계 표는 `resultId`로 서버 메모리에 30분간 보관합니다(전체 200개, 사용자당 20개, 64KB 이하). 사용자와 도시에 묶여 있어 다른 사용자는 읽을 수 없고, 서버를 다시 시작하면 사라집니다.
 - **지도 단계와 ACK**: 서버는 `actions`로 지도 단계를 돌려주며 "준비했습니다"라고만 말합니다. 브라우저가 실행한 뒤 `/agent/ack`로 `ok`·`failed`·`cancelled`를 알립니다. 기록은 10분간 유지되고 같은 단계의 중복 ACK는 409입니다. 채팅은 서버가 보고를 수락한 뒤에만 완료로 표시합니다. 응답이 없으면 보고만 한 번 더 보내고, 그래도 확인되지 않으면 완료 확인을 받지 못했다고 알립니다.
-- **서버가 만드는 지도 단계**: `map.showGeoJson`은 `registry/features.json`의 기능이 아니라 서버가 직접 만드는 단계입니다. 모델 플래너는 이 단계를 고를 수 없습니다.
+- **서버가 만드는 지도 단계**: `map.showGeoJson`과 `ncbm.selectCity`는 `registry/features.json`의 기능이 아니라 서버가 직접 만드는 단계입니다. 모델 플래너는 이 단계를 고를 수 없습니다.
 
 ### 시설 집계와 공원 주변 영역
 
@@ -232,6 +234,7 @@ PostgreSQL 모드는 저장소 루트의 `.env.local`에 인증 주소, 연결 I
 
 - `MAP_ASSISTANT_BVD_LICENSE_URL`에 `/api/building/ncbm/get`으로 끝나는 주소를 넣습니다. 출처 규칙은 자산 통계와 같습니다.
 - 관리자가 아닌 사용자는 `MAP_ASSISTANT_BVD_MENU_PATH`와 `remotePath`가 일치하는 메뉴의 읽기 권한이 있어야 합니다. 자산 분석 메뉴의 권한과는 별개입니다.
+- NCBM 화면을 여는 기능은 지도 앱과 BVD 프런트가 모두 `feature/ai-poc` 브랜치여야 하고, 메뉴 이름에 `NCBM`이 들어 있어야 합니다.
 - 자산과 BVD 백엔드는 기본 포트가 모두 9090입니다. 로컬에서 함께 띄울 때는 BVD에 환경 변수 `SERVER_PORT`로 다른 포트를 지정합니다.
 
 ## 환경 변수

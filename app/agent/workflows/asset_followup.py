@@ -56,6 +56,11 @@ def run(ctx, skill, skills, tools, store, ledger, *, parsed, intent, context, ci
         out["warnings"] = ["no_previous_result"]
         return out
     previous = store.get(member_id, previous_id, cities)
+    if previous is not None and "totals" not in previous:
+        # The last table was about something else (building licences), so "among them" has no facilities to refer to.
+        out = message(NO_PREVIOUS, lang)
+        out["warnings"] = ["no_previous_result"]
+        return out
     if previous is None:
         out = message(EXPIRED, lang)
         out["warnings"] = ["result_expired"]

@@ -190,8 +190,9 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                                         (snapshot.status == "ready" and view.statistics_enabled and view.catalog["joins"]))
                     if self.path == "/agent/run":
                         from app.agent.router import (
-                            asset_request, followup_request, license_request, park_area_request, query_request, run_asset,
-                            run_followup, run_legacy, run_license, run_park_area, run_query, run_unavailable)
+                            asset_request, followup_request, license_request, license_screen_request, park_area_request,
+                            query_request, run_asset, run_followup, run_legacy, run_license, run_license_screen, run_park_area,
+                            run_query, run_unavailable)
                         from app.agent.runner import InvalidRequest, map_context, strip_agent_fields
 
                         try:
@@ -230,10 +231,19 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                             handler = lambda ctx: run_asset(ctx, skills, asset_tools, result_store, payload, intent,
                                                             cities, member_id, token, context["revision"])
                         run_cities = cities
-                        license_intent = None if bvd_tools is None or follow or query or intent or area else license_request(payload)
+                        bvd_ready = (bvd_tools is not None and result_store is not None and member_id is not None
+                                     and not (follow or query or intent or area))
+                        bvd_cities = getattr(cities, "bvd", frozenset())
+                        screen = (license_screen_request(payload, context, result_store, member_id, bvd_cities)
+                                  if bvd_ready and action_ledger is not None else None)
+                        license_intent = license_request(payload) if bvd_ready and not screen else None
                         if license_intent:
-                            run_cities = getattr(cities, "bvd", frozenset())
-                            handler = lambda ctx: run_license(ctx, skills, bvd_tools, payload, license_intent, token)
+                            run_cities = bvd_cities
+                            handler = lambda ctx: run_license(ctx, skills, bvd_tools, result_store, payload, license_intent,
+                                                              member_id, token)
+                        elif screen:
+                            run_cities = bvd_cities
+                            handler = lambda ctx: run_license_screen(ctx, skills, action_ledger, payload, screen, member_id)
                         result = agent_runner.run("legacy-plan", handler, cities=run_cities)
                         status = AGENT_ERROR_STATUS[result["error"]] if "error" in result else HTTPStatus.OK
                     elif park_statistics is None or not statistics_ready:

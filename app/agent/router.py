@@ -247,7 +247,7 @@ def license_request(payload):
     return {"lang": language(text) or "ko", "cities": cities, "view": view}
 
 
-def run_license(ctx, skills, tools, payload, intent, session_cookie):
+def run_license(ctx, skills, tools, store, payload, intent, member_id, session_cookie):
     """Building licence status: validate like /plan, choose one city, then read it.
 
     The city selected in Asset Analysis is not used: it belongs to another screen, and falling back to it would answer a
@@ -262,5 +262,57 @@ def run_license(ctx, skills, tools, payload, intent, session_cookie):
     if city not in CITY_TITLES:
         ctx.set_skill(skills.for_route("bvd"))
         return bvd_license.city_required(lang)
-    return bvd_license.run(ctx, skills.for_route("bvd"), tools, lang=lang, city=city, view=intent["view"],
-                           cities=ctx.cities, session_cookie=session_cookie)
+    return bvd_license.run(ctx, skills.for_route("bvd"), tools, store, lang=lang, city=city, view=intent["view"],
+                           cities=ctx.cities, member_id=member_id, session_cookie=session_cookie)
+
+
+NCBM = re.compile(r"\bncbm(?![a-z0-9])", re.IGNORECASE)
+SCREEN = re.compile(r"화면|대시보드|\bscreen\b|\bdashboard\b|شاشة|لوحة")
+OPEN = re.compile(r"열어|열기|띄워|보고\s*싶|볼래|\bopen\b|\bview\b|\bsee\b|افتح|فتح|[أا]رني")
+# "in NCBM", "on the dashboard": without it, a sentence with figure words asks for the figures again.
+IN_NCBM = re.compile(r"ncbm\s*(?:에서|에|으로|로)|화면|대시보드|\b(?:in|on) (?:the )?ncbm\b|\bscreen\b|\bdashboard\b|(?:في|على)\s+ncbm|شاشة|لوحة")
+# The whole sentence must consist of these words. Another place, a second command, a negation or a complaint leaves a
+# word over, and the planner gets the request. A list of forbidden words could never be complete.
+SCREEN_WORD = re.compile(
+    r"(?:ncbm|그|이|이거|그거|이것|그것|방금|아까|위|결과|도시|건물|건축물|인허가|허가|현황|통계|자료|내용|숫자|화면|대시보드)*"
+    r"(?:을|를|은|는|이|가|의|에|에서|으로|로|도)?"
+    r"|(?:보여|열어|띄워|표시해)?(?:줘|줘요|주세요|줄래|줄래요|줄|주실래요|주시겠어요)?|열기|보기|보고|볼래|볼래요|싶어|싶어요|싶습니다|수|있어|있어요|있나요|좀|다시|바로|이제"
+    r"|show|display|open|view|see|it|this|that|them|these|those|the|results?|in|on|to|me|please|can|could|would|you|i|i'd|like|want"
+    r"|now|again|screen|dashboard|buildings?|licen[cs]es?|licen[cs]ing|permits?|status|statistics|figures|data|of|for|'s"
+    r"|افتح|فتح|اعرض|اعرضها|اعرضه|[أا]ظهر|[أا]ظهرها|عرض|[أا]رني|هل|يمكنك|من|فضلك|لي|ذلك|هذا|هذه|النتيجة|النتائج|في|على|شاشة|لوحة"
+    r"|حالة|رخص|رخصة|المباني|مباني|البناء|[إا]حصاءات|[إا]حصائيات|بيانات")
+
+
+def license_screen_request(payload, context, store, member_id, cities):
+    """Recognize "show it in NCBM" after a building-licence answer. Returns ``{"lang", "city"}`` or ``None``.
+
+    The city comes from the stored result, never from the sentence. Without such a result, or when the sentence names
+    another place, the request stays with the planner, which can open NCBM without choosing a city.
+    """
+    text = payload.get("text") if isinstance(payload, dict) else None
+    if not isinstance(text, str) or not 0 < len(text.strip()) <= 256 or context["previousResultId"] is None:
+        return None
+    normalized = routing_text(text)
+    named = NCBM.search(normalized) or (LICENSE.search(normalized) and SCREEN.search(normalized))
+    # A polite question ("열어 줄래?") has the knowledge route; asking how to open it leaves "how" over below.
+    if (route_normalized(normalized) == "api_notice" or not named or not (OPEN.search(normalized) or DISPLAY.search(normalized))
+            or (LICENSE_FIGURES.search(normalized) and not IN_NCBM.search(normalized))):
+        return None
+    previous = store.get(member_id, context["previousResultId"], cities)
+    if previous is None or previous.get("kind") != bvd_license.RESULT_KIND:
+        return None
+    rest = normalized.replace("’", "'")
+    for name in sorted(CITY_ALIASES[previous["city"]], key=len, reverse=True):
+        rest = rest.replace(routing_text(name), " ")
+    if not all(SCREEN_WORD.fullmatch(word) for word in re.findall(r"[\w']+", rest)):
+        return None
+    # The Latin name alone would make a short Korean or Arabic request look English.
+    return {"lang": language(NCBM.sub(" ", text)) or "ko", "city": previous["city"]}
+
+
+def run_license_screen(ctx, skills, ledger, payload, intent, member_id):
+    from app.agent.map_planner import parse_body
+
+    catalog = ctx.step("validate", lambda: parse_body(strip_agent_fields(payload)))[2]
+    return bvd_license.open_screen(ctx, skills.for_route("bvd"), skills, ledger, lang=intent["lang"], city=intent["city"],
+                                   services=catalog["services"], member_id=member_id)
