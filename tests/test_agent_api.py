@@ -370,6 +370,33 @@ class AgentApiTest(unittest.TestCase):
                 self.assertNotIn("answer", envelope)
         self.assertEqual(self.upstream_requests, [])
 
+    def test_another_city_is_never_answered_with_the_selected_one(self):
+        for text in ("리야드 시설 유형별로 집계해 줘", "리야드 학교를 지자체별로 집계해 줘", "담맘 시설 유형별로 집계해 줘", "젯다 시설 유형별로 집계해 줘",
+                     "Facility counts by type in Jeddah", "School counts by municipality in Yanbu",
+                     "عدد المرافق حسب النوع في الرياض", "عدد المدارس حسب البلدية في الطائف",
+                     "메디나와 리야드 시설 유형별로 집계해 줘", "리야드 공원 حديقة النور 주변 영역 표시해 줘"):
+            with self.subTest(text):
+                status, envelope = self.run_agent(text, city=MADINAH)
+                self.assertEqual((status, envelope["warnings"]), (200, ["city_required"]))
+        self.assertEqual(self.upstream_requests, [])
+        # Without a place in the sentence the selected city still answers, and a park may carry the name of another city.
+        self.assertEqual(self.run_agent("시설 유형별로 집계해 줘", city=MADINAH)[1]["warnings"], [])
+        self.assertEqual(park_area_request({"text": "메디나 حديقة الرياض 주변 영역 표시해 줘"})["cities"], [MADINAH])
+
+    def test_figures_about_a_facility_are_not_facility_counts(self):
+        for text in ("메카 병원 병상 수를 지자체별로 집계해 줘", "메디나 학교 학생 수를 지자체별로 집계해 줘",
+                     "메디나 시설 면적을 시설 유형별로 집계해 줘", "Hospital bed counts by municipality in Madinah",
+                     "Student counts per municipality for schools in Madinah", "Total area of parks by municipality, counts",
+                     "Summary of the area of parks by municipality in Madinah",
+                     "عدد أسرة المستشفيات حسب البلدية في مكة", "عدد الطلاب في المدارس حسب البلدية في مكة"):
+            with self.subTest(text):
+                self.assertIsNone(query_request({"text": text}))
+                self.assertIsNone(asset_request({"text": text}))
+        for text in ("Facility counts by type in the Madinah area", "Facility counts by type in the selected area",
+                     "직원용 시설 유형별 집계해 줘"):
+            with self.subTest(text):
+                self.assertIsNotNone(asset_request({"text": text}))
+
     def test_missing_city_asks_instead_of_guessing(self):
         status, envelope = self.run_agent("시설 유형별로 집계해 줘")
         self.assertEqual((status, envelope["warnings"]), (200, ["city_required"]))

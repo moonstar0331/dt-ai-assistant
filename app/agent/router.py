@@ -49,6 +49,22 @@ BREAKDOWN = re.compile(
     r"\bby (?:facility|asset) (?:type|category)\b|\bper (?:facility|asset) type\b|"
     r"(?:المنشآت|المرافق|الأصول) حسب")
 AGGREGATE = re.compile(r"집계|통계|현황|건수|개수|몇\s*(?:개|건|곳)|\bcounts?\b|\btotals?\b|\bsummar\w*|\bbreakdown\b|\bstatistics?\b|إحصاء|إحصائيات|عدد")
+# The statistics only count facilities. These words ask for another figure about them, which must not get that count.
+OTHER_FACILITY_FIGURES = re.compile(
+    r"병상|침상|침대|학생|학급|교실|교사|교직원|의사|간호사|환자|직원(?!용)|의료진|인구|예산|인원|신도|방문객|방문자|이용객|이용자|면적|수용"
+    r"|\b(?:beds?|students?|pupils?|classrooms?|teachers?|doctors?|nurses?|patients?|staff|employees?|visitors?|worshipp?ers?"
+    r"|capacity|enrol?lments?|square|sizes?|surface|budgets?|population|areas? of)\b|(?<!the )(?<!this )(?<!selected )(?<!city )(?<!madinah )(?<!medina )(?<!makkah )(?<!mecca )\barea\b"
+    r"|(?:^|\s)(?:و|ب|ل)?(?:ال|ل)?(?:سرير|[أا]سر[ةه]|طلاب|طلب[ةه]|طالب|فصول|معلم|[أا]طباء|طبيب|مرضى|ممرض|موظف|زوار|سكان|ميزاني|مصلين|مساح[ةه]|سع[ةه])")
+# Places without figures that the map planner does not know. Not every place is listed.
+OTHER_PLACE = re.compile(
+    r"담맘|타이프|타부크|얀부|아브하|지잔|자잔|나지란|하일(?!라이트)|부라이다|알코바르|젯다|카티프|주바일|알울라"
+    r"|\b(?:dammam|ta'?if|jiddah|qatif|jubail|al-?ula|tabuk|yanbu|abha|jazan|jizan|najran|hail|buraidah|khobar)\b"
+    r"|الدمام|الطائف|تبوك|ينبع|[أا]بها|جازان|نجران|حائل|بريد[ةه]|جيزان|الخبر|القطيف|الجبيل|العلا")
+
+
+def asked_cities(text, normalized):
+    """The places a question names. One without figures counts too: otherwise the answer would be for the selected city."""
+    return sorted(layer_cities(text)) + (["other"] if OTHER_PLACE.search(normalized) else [])
 
 
 def asset_request(payload):
@@ -62,9 +78,10 @@ def asset_request(payload):
     if not isinstance(text, str) or not 0 < len(text.strip()) <= 256:
         return None
     normalized = routing_text(text)
-    if route_normalized(normalized) != "plan" or not BREAKDOWN.search(normalized) or not AGGREGATE.search(normalized):
+    if (route_normalized(normalized) != "plan" or not BREAKDOWN.search(normalized) or not AGGREGATE.search(normalized)
+            or OTHER_FACILITY_FIGURES.search(normalized)):
         return None
-    return {"lang": language(text) or "ko", "cities": detect_cities(text)}
+    return {"lang": language(text) or "ko", "cities": asked_cities(text, normalized)}
 
 
 def run_unavailable(ctx, skills, intent):
@@ -145,7 +162,9 @@ def park_area_request(payload):
     runs = [run.strip() for run in ARABIC_RUN.findall(rest)]
     tokens = [token for run in runs for token in park_tokens(run)]
     query = " ".join(run for run in runs if park_tokens(run))[:MAX_QUERY]
-    return {"lang": language(text) or "ko", "cities": detect_cities(text), "query": query, "tokens": tokens[:8]}
+    # A park can be named after another city, so the Arabic part does not count as a place without figures.
+    places = set(asked_cities(ARABIC_RUN.sub(" ", text), ARABIC_RUN.sub(" ", normalized))) | set(detect_cities(text))
+    return {"lang": language(text) or "ko", "cities": sorted(places), "query": query, "tokens": tokens[:8]}
 
 
 def run_park_area(ctx, skills, tools, ledger, payload, intent, cities, member_id, session_cookie):
@@ -175,9 +194,9 @@ def query_request(payload):
     normalized = routing_text(text)
     kinds = [kind for kind, pattern in TYPE_WORDS.items() if pattern.search(normalized)]
     if (route_normalized(normalized) != "plan" or len(kinds) != 1 or not MUNICIPALITY.search(normalized)
-            or not AGGREGATE.search(normalized)):
+            or not AGGREGATE.search(normalized) or OTHER_FACILITY_FIGURES.search(normalized)):
         return None
-    return {"lang": language(text) or "ko", "type": kinds[0], "cities": detect_cities(text)}
+    return {"lang": language(text) or "ko", "type": kinds[0], "cities": asked_cities(text, normalized)}
 
 
 def run_query(ctx, skills, tools, store, payload, intent, cities, member_id, session_cookie, revision=0):
