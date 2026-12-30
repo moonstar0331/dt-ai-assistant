@@ -117,7 +117,7 @@ class AgentApiTest(unittest.TestCase):
         statistics = ParkStatistics(self.base + ASSET + "statistics", self.base + AUTH,
                                     opener=build_opener(ProxyHandler({}), NoRedirect())) if assets else None
         server = create_server(
-            ("127.0.0.1", 0), session_verifier(self.base + AUTH, asset_menu_path=MENU, bvd_menu_path=BVD_MENU),
+            ("127.0.0.1", 0), session_verifier(self.base + AUTH, menu_paths={"asset": MENU, "bvd": BVD_MENU}),
             plan=plan or create_plan(self.model, self.index), park_statistics=statistics,
             agent_runner=AgentRunner(), skills=SkillRegistry.load(builtin_tools()),
             asset_tools=AssetTools(statistics) if statistics else None,

@@ -70,6 +70,7 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 - 프런트 컨테이너는 PC의 `dist`를 그대로 보여 주므로 빌드 뒤 컨테이너를 재시작하지 않는다.
 - 플랫폼 백엔드(게이트웨이 8000)와 Assistant는 컨테이너가 아니라 PC에서 실행한다. 사용자가 켠 프로세스는 묻지 않고 끄지 않는다.
 - BVD 컨테이너는 `building-violation-detection/partner-{front,back}-bvd`를 쓴다. 옛 폴더 `dt-partner-front/ksa-platform-front-bvd`를 고치면 화면에 나오지 않는다.
+- Assistant의 앱 API 주소는 `MAP_ASSISTANT_PLATFORM_URL=http://127.0.0.1:5100` 하나로 설정한다. 앱별 경로는 `registry/apps/`에 있다. 백엔드는 컨테이너 안에만 있어 `localhost:9090`으로는 접속할 수 없다.
 - 이 구성은 로컬 확인 전용이다. minikube로 바꾸거나 배포용으로 넓히지 않는다.
 
 ## 문서 안내

@@ -12,6 +12,9 @@ from app.agent.runner import AgentRunner
 from app.agent.skills import SkillRegistry
 from app.agent.workflow import create_plan
 from app.api.routes import INFERENCE_TIMEOUT, NoRedirect, create_server, session_verifier
+from app.tools.app_registry import load_apps, valid_platform_url
+from app.tools.contracts import SERVER_TOOLS
+from app.tools.platform_api import same_platform
 
 SERVER_ROOT = Path(__file__).resolve().parents[1]
 SERVER_ENV_FILE = SERVER_ROOT / ".env.local"
@@ -52,6 +55,7 @@ def parse_server_args(argv=None, *, env_file=None, environ=None):
     source.add_argument("--schema-postgres", metavar="SOURCE_ID", help="use MAP_ASSISTANT_POSTGRES_DSN")
     parser.add_argument("--schema-scope", type=Path, help="approved live PostgreSQL tables and domain titles")
     parser.add_argument("--schema-refresh-seconds", type=int, help="live PostgreSQL refresh interval, default: 60")
+    parser.add_argument("--platform-url", help="address that serves every app in registry/apps, for example http://127.0.0.1:5100")
     parser.add_argument("--asset-stats-url", help="read-only Asset Analysis statistics URL on the authentication origin")
     parser.add_argument("--asset-stats-source-id", help="bind the statistics API to this PostgreSQL source id")
     parser.add_argument("--asset-menu-path", help="exact authorized Asset Analysis remotePath for non-admin users")
@@ -64,11 +68,15 @@ def parse_server_args(argv=None, *, env_file=None, environ=None):
     except ValueError as error:
         parser.error(str(error))
 
+    try:
+        apps = load_apps([tool.name for tool in SERVER_TOOLS if tool.kind == "data"])
+    except ValueError as error:
+        parser.error(str(error))
     for name, default, convert in (
         ("host", "127.0.0.1", str), ("port", 8012, int), ("auth_url", None, str),
-        ("schema_refresh_seconds", 60, int), ("asset_stats_url", None, str),
-        ("asset_stats_source_id", None, str), ("asset_menu_path", None, str),
-        ("bvd_license_url", None, str), ("bvd_menu_path", None, str),
+        ("schema_refresh_seconds", 60, int),
+        ("asset_stats_source_id", None, str), ("asset_menu_path", apps["asset"].menu_path, str),
+        ("bvd_menu_path", apps["bvd"].menu_path, str),
     ):
         if getattr(args, name) is not None:
             continue
@@ -78,6 +86,20 @@ def parse_server_args(argv=None, *, env_file=None, environ=None):
             setattr(args, name, convert(value) if value else default)
         except ValueError:
             parser.error(f"Invalid value for {key}")
+
+    if args.platform_url is None:
+        args.platform_url = environ.get("MAP_ASSISTANT_PLATFORM_URL", local.get("MAP_ASSISTANT_PLATFORM_URL")) or None
+    if args.platform_url:
+        if not valid_platform_url(args.platform_url):
+            parser.error("MAP_ASSISTANT_PLATFORM_URL must be only a scheme, host and port")
+        # One address replaces the per-app variables; an address given on the command line still wins.
+        if not same_platform(args.platform_url.rstrip("/"), args.auth_url or "", ""):
+            parser.error("MAP_ASSISTANT_PLATFORM_URL and MAP_ASSISTANT_AUTH_URL must share one origin (localhost ports may differ)")
+        args.asset_stats_url = args.asset_stats_url or apps["asset"].url(args.platform_url, "aggregate_assets")
+        args.bvd_license_url = args.bvd_license_url or apps["bvd"].url(args.platform_url, "building_license_status")
+    for name in ("asset_stats_url", "bvd_license_url"):
+        key = "MAP_ASSISTANT_" + name.upper()
+        setattr(args, name, getattr(args, name) or environ.get(key, local.get(key)) or None)
 
     if args.schema_ddl is None and args.schema_postgres is None:
         ddl_key, postgres_key = "MAP_ASSISTANT_SCHEMA_DDL", "MAP_ASSISTANT_SCHEMA_POSTGRES"
@@ -96,7 +118,7 @@ def parse_server_args(argv=None, *, env_file=None, environ=None):
     if args.schema_refresh_seconds <= 0 or (args.schema_scope is not None and not args.schema_postgres):
         parser.error("A positive refresh interval and a PostgreSQL source are required for live scope")
     if args.schema_postgres and args.asset_stats_url and args.asset_stats_source_id != args.schema_postgres:
-        parser.error("Bind --asset-stats-source-id to the active PostgreSQL source")
+        parser.error("Set MAP_ASSISTANT_ASSET_STATS_SOURCE_ID to the active PostgreSQL source")
     return args
 
 
@@ -115,7 +137,7 @@ def main():
     from app.retrieval.schema_knowledge import SchemaKnowledge
 
     try:
-        verify = session_verifier(args.auth_url, asset_menu_path=args.asset_menu_path, bvd_menu_path=args.bvd_menu_path)
+        verify = session_verifier(args.auth_url, menu_paths={"asset": args.asset_menu_path, "bvd": args.bvd_menu_path})
         verify_admin = session_verifier(args.auth_url, admin_only=True)
         connector = None
         if args.schema_postgres:
@@ -159,9 +181,9 @@ def main():
                     result_store=MemoryResultStore(), action_ledger=ActionLedger(),
                     bvd_tools=bvd) as server:
                 print("Facility statistics (집계·지자체별·후속 질문): "
-                      + ("on" if statistics else "OFF - set --asset-stats-url or MAP_ASSISTANT_ASSET_STATS_URL"), flush=True)
+                      + (f"on ({args.asset_stats_url})" if statistics else "OFF - set MAP_ASSISTANT_PLATFORM_URL"), flush=True)
                 print("Building license statistics (NCBM): "
-                      + ("on" if bvd else "OFF - set --bvd-license-url or MAP_ASSISTANT_BVD_LICENSE_URL"), flush=True)
+                      + (f"on ({args.bvd_license_url})" if bvd else "OFF - set MAP_ASSISTANT_PLATFORM_URL"), flush=True)
                 print(f"Map assistant ready at http://{args.host}:{server.server_port} (planner + knowledge)", flush=True)
                 server.serve_forever()
     except KeyboardInterrupt:

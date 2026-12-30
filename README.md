@@ -81,6 +81,7 @@ dt-ai-assistant/
 │   ├── schema/scope.json            # 승인된 스키마 수집 범위
 │   └── semantics/domains/           # 업무 용어·조인·집계 정의
 ├── registry/features.json            # 지도 기능과 허용 인자
+├── registry/apps/                   # 앱별 API 도구 선언(자산, BVD)
 ├── tools/                            # 실행 진입점·작성·검사·평가 명령
 ├── tests/                            # 자동 테스트와 테스트용 카탈로그
 ├── evaluation/
@@ -220,22 +221,32 @@ PostgreSQL 모드는 저장소 루트의 `.env.local`에 인증 주소, 연결 I
 
 기본 갱신 간격은 60초입니다. 관리 화면의 **스키마 다시 수집**을 누르면 즉시 갱신을 요청합니다. 수집에 실패하면 관리 화면은 상태와 마지막 검증본을 표시하고, 새로운 스키마 답변과 데이터 추천은 수집이 회복될 때까지 보류됩니다.
 
+### 앱 API 연결하기
+
+자산 분석과 BVD의 데이터를 읽으려면 플랫폼 주소 하나를 설정합니다. 앱마다 주소를 따로 적지 않습니다.
+
+```dotenv
+MAP_ASSISTANT_PLATFORM_URL=http://127.0.0.1:5100
+```
+
+- 앱별 경로와 도구는 [`registry/apps/`](registry/apps/)의 선언 파일에 있습니다. 서버는 `플랫폼 주소 + basePath + path`로 API를 호출합니다. 선언이 잘못되면 이유를 알리고 시작하지 않습니다.
+- 주소에는 프로토콜, 호스트, 포트만 적습니다. 로그인 쿠키를 전달하므로 인증 서버와 출처가 같아야 합니다. 둘 다 `localhost`나 `127.0.0.1`이면 포트는 달라도 됩니다.
+- **Windows에서는 `localhost`보다 `127.0.0.1`을 권장합니다.** 로컬 compose는 IPv4만 열어 두어, `localhost`로 적으면 IPv6 연결을 먼저 시도하느라 요청마다 약 2초가 늦어집니다.
+- 적용 순서는 명령줄 인자, 플랫폼 주소, 예전 앱별 변수(`MAP_ASSISTANT_ASSET_STATS_URL`, `MAP_ASSISTANT_BVD_LICENSE_URL`)입니다. 예전 변수는 로드맵 단계 7이 끝나면 없앱니다.
+
 ### 자산 통계 연결하기
 
-공원 통계, 시설 집계, 후속 질문, 공원 주변 영역은 자산 분석 API 주소를 설정해야 동작합니다. 시작 로그의 `Facility statistics` 줄이 `on`이면 연결된 상태입니다.
+공원 통계, 시설 집계, 후속 질문, 공원 주변 영역은 [플랫폼 주소](#앱-api-연결하기)를 설정해야 동작합니다. 시작 로그의 `Facility statistics` 줄이 `on`이면 연결된 상태입니다.
 
-- `MAP_ASSISTANT_ASSET_STATS_URL`에 `/api/asset/statistics`로 끝나는 주소를 넣습니다. 로그인 쿠키를 전달하므로 인증 서버와 출처가 같아야 합니다. 두 주소가 모두 `localhost`나 `127.0.0.1`이면 포트는 달라도 됩니다.
 - PostgreSQL 모드에서는 `MAP_ASSISTANT_ASSET_STATS_SOURCE_ID`를 활성 연결 ID와 같게 설정합니다.
-- 관리자가 아닌 사용자는 `MAP_ASSISTANT_ASSET_MENU_PATH`와 `remotePath`가 일치하는 메뉴의 읽기 권한이 있어야 조회할 수 있습니다.
+- 관리자가 아닌 사용자는 자산 분석 메뉴의 읽기 권한이 있어야 조회할 수 있습니다. 메뉴는 `ksa_menu.remote_path`로 찾으며, 선언 파일의 `menuPath`에 있습니다(자산 `asset`, 인허가 `ncbm`). 환경마다 다르면 `MAP_ASSISTANT_ASSET_MENU_PATH`로 바꿉니다. 빈 값으로 두면 선언의 값을 씁니다. `remoteEntry.js`로 끝나는 `ksa_service.remote_url`과는 다른 값입니다.
 
 ### 건물 인허가 통계 연결하기
 
-건물 인허가 현황은 BVD API 주소를 설정해야 동작합니다. 시작 로그의 `Building license statistics` 줄이 `on`이면 연결된 상태입니다. 설정이 없으면 이 기능만 꺼지고 질문은 기존 경로로 처리됩니다.
+건물 인허가 현황은 [플랫폼 주소](#앱-api-연결하기)를 설정해야 동작합니다. 시작 로그의 `Building license statistics` 줄이 `on`이면 연결된 상태입니다. 설정이 없으면 이 기능만 꺼지고 질문은 기존 경로로 처리됩니다.
 
-- `MAP_ASSISTANT_BVD_LICENSE_URL`에 `/api/building/ncbm/get`으로 끝나는 주소를 넣습니다. 출처 규칙은 자산 통계와 같습니다.
 - 관리자가 아닌 사용자는 `MAP_ASSISTANT_BVD_MENU_PATH`와 `remotePath`가 일치하는 메뉴의 읽기 권한이 있어야 합니다. 자산 분석 메뉴의 권한과는 별개입니다.
 - NCBM 화면을 여는 기능은 지도 앱과 BVD 프런트가 모두 `feature/ai-poc` 브랜치여야 하고, 메뉴 이름에 `NCBM`이 들어 있어야 합니다.
-- 자산과 BVD 백엔드는 기본 포트가 모두 9090입니다. 로컬에서 함께 띄울 때는 BVD에 환경 변수 `SERVER_PORT`로 다른 포트를 지정합니다.
 
 ## 환경 변수
 
@@ -251,11 +262,12 @@ PostgreSQL 모드는 저장소 루트의 `.env.local`에 인증 주소, 연결 I
 | `MAP_ASSISTANT_POSTGRES_DSN` | PostgreSQL 읽기 전용 계정의 접속 정보 | PostgreSQL 모드에서 필요 |
 | `MAP_ASSISTANT_SCHEMA_SCOPE` | PostgreSQL 모드의 사용자 지정 허용 범위 | `knowledge/schema/scope.json` |
 | `MAP_ASSISTANT_SCHEMA_REFRESH_SECONDS` | PostgreSQL 스키마 갱신 간격 | `60` |
-| `MAP_ASSISTANT_ASSET_STATS_URL` | 자산 분석 통계 API 주소 | 설정 시 사용 |
+| `MAP_ASSISTANT_PLATFORM_URL` | 자산·BVD API를 제공하는 플랫폼 주소 | 설정 시 사용 |
+| `MAP_ASSISTANT_ASSET_STATS_URL` | 예전 방식의 자산 통계 API 주소 | 플랫폼 주소에서 만듦 |
 | `MAP_ASSISTANT_ASSET_STATS_SOURCE_ID` | 통계 API와 짝이 되는 PostgreSQL 연결 ID | PostgreSQL 모드에서 통계를 쓸 때 필요 |
-| `MAP_ASSISTANT_ASSET_MENU_PATH` | 일반 사용자의 자산 분석 메뉴 `remotePath` | 설정 시 사용 |
-| `MAP_ASSISTANT_BVD_LICENSE_URL` | BVD 건물 인허가 통계 API 주소 | 설정 시 사용 |
-| `MAP_ASSISTANT_BVD_MENU_PATH` | 일반 사용자의 BVD 메뉴 `remotePath` | 설정 시 사용 |
+| `MAP_ASSISTANT_ASSET_MENU_PATH` | 일반 사용자의 자산 분석 메뉴 `remotePath` | 선언의 `asset` |
+| `MAP_ASSISTANT_BVD_LICENSE_URL` | 예전 방식의 BVD 인허가 API 주소 | 플랫폼 주소에서 만듦 |
+| `MAP_ASSISTANT_BVD_MENU_PATH` | 일반 사용자의 NCBM 메뉴 `remotePath` | 선언의 `ncbm` |
 | `MAP_ASSISTANT_URL` | 지도 Vite 프록시가 사용할 Assistant 주소 | `http://127.0.0.1:8012` |
 | `VITE_USE_LOCAL_SDK` | 지도 앱에서 작업 트리의 Map SDK 사용 | 로컬 SDK 개발 시 `true` 지정 |
 

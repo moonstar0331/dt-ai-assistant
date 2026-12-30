@@ -1,0 +1,73 @@
+{
+  "app": "asset",
+  "basePath": "/dtcloud-partner/asset",
+  "menuPath": "asset",
+  "tools": [
+    {
+      "name": "park_statistics",
+      "description": "Count the parks of one city.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "city": { "type": "string" } },
+        "required": ["city"],
+        "additionalProperties": false
+      },
+      "request": { "method": "GET", "path": "/api/asset/statistics" }
+    },
+    {
+      "name": "aggregate_assets",
+      "description": "Count the schools, hospitals, parks and mosques of one city.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "city": { "type": "string" } },
+        "required": ["city"],
+        "additionalProperties": false
+      },
+      "request": { "method": "GET", "path": "/api/asset/statistics" }
+    },
+    {
+      "name": "query_assets",
+      "description": "Count the facilities of one type in one city by municipality, largest first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": { "type": "string" },
+          "assetType": { "type": "string", "enum": ["school", "hospital", "park", "mosque"] },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 20 }
+        },
+        "required": ["city", "assetType", "limit"],
+        "additionalProperties": false
+      },
+      "request": { "method": "GET", "path": "/api/asset/statistics" }
+    },
+    {
+      "name": "search_parks",
+      "description": "Find the parks of one city whose name contains every given word.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": { "type": "string" },
+          "tokens": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["city", "tokens"],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/asset/list",
+        "readOnlyReason": "The list API takes its search conditions in the request body and changes nothing."
+      }
+    },
+    {
+      "name": "park_buffer",
+      "description": "Read the ready-made surrounding area of one park.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "city": { "type": "string" }, "unqId": { "type": "string" } },
+        "required": ["city", "unqId"],
+        "additionalProperties": false
+      },
+      "request": { "method": "GET", "path": "/api/asset/buffer" }
+    }
+  ]
+}

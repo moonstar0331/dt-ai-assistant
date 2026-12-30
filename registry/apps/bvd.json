@@ -1,0 +1,18 @@
+{
+  "app": "bvd",
+  "basePath": "/dtcloud-partner/bvd",
+  "menuPath": "ncbm",
+  "tools": [
+    {
+      "name": "building_license_status",
+      "description": "Read how many buildings of one city are linked to building licence data, in total and by purpose.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "city": { "type": "string" } },
+        "required": ["city"],
+        "additionalProperties": false
+      },
+      "request": { "method": "GET", "path": "/api/building/ncbm/get" }
+    }
+  ]
+}

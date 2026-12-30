@@ -348,7 +348,7 @@ class ModelApiTest(unittest.TestCase):
 
         upstream_port = self.start(ThreadingHTTPServer(("127.0.0.1", 0), UpstreamHandler))
         base = f"http://127.0.0.1:{upstream_port}"
-        verify = session_verifier(base + auth_path, asset_menu_path=menu_path)
+        verify = session_verifier(base + auth_path, menu_paths={"asset": menu_path})
         statistics = ParkStatistics(base + stats_path, base + auth_path,
                                     opener=build_opener(ProxyHandler({}), serve_map_assistant.NoRedirect()))
         model, index = Mock(), Mock()

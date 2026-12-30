@@ -26,14 +26,17 @@ class ApiError(Exception):
 class Cities(frozenset):
     """The city codes a verified session may read in Asset Analysis, plus its member id (used to bind stored results).
 
-    ``bvd`` holds the cities it may read in Building Violation Detection, which is a menu permission of its own.
+    Every other app has a menu permission of its own: ``for_app(name)`` holds the cities the session may read there.
     """
 
-    def __new__(cls, cities, member_id, bvd=()):
+    def __new__(cls, cities, member_id, apps=None):
         instance = super().__new__(cls, cities)
         instance.member_id = member_id
-        instance.bvd = frozenset(bvd)
+        instance._apps = {name: frozenset(allowed) for name, allowed in (apps or {}).items()}
         return instance
+
+    def for_app(self, name):
+        return self._apps.get(name, frozenset())
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -42,7 +45,7 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def session_verifier(auth_url, *, asset_menu_path=None, bvd_menu_path=None, admin_only=False):
+def session_verifier(auth_url, *, menu_paths=None, admin_only=False):
     from app.retrieval.card_format import unique_object
     from app.tools.park_statistics import allowed_cities
 
@@ -50,6 +53,7 @@ def session_verifier(auth_url, *, asset_menu_path=None, bvd_menu_path=None, admi
     if (url.scheme not in {"http", "https"} or not url.hostname or url.username is not None
             or not url.path.endswith("/api/get/user-context") or url.query or url.fragment):
         raise ValueError("--auth-url must be the trusted GET user-context endpoint")
+    menu_paths = {"asset": None, **(menu_paths or {})}
     opener = build_opener(ProxyHandler({}), NoRedirect())
 
     def verify(token):
@@ -75,10 +79,11 @@ def session_verifier(auth_url, *, asset_menu_path=None, bvd_menu_path=None, admi
                 if (isinstance(member, dict) and type(member.get("memberId")) is int
                         and member["memberId"] > 0 and isinstance(account, dict)
                         and isinstance(account.get("email"), str)):
-                    cities = allowed_cities(member, data.get("role"), asset_menu_path)
+                    apps = {name: allowed_cities(member, data.get("role"), path) for name, path in menu_paths.items()}
+                    cities = apps["asset"]
                     if admin_only and (member.get("primaryType") != "ADMIN" or not cities):
                         raise ApiError(HTTPStatus.FORBIDDEN, "admin_required")
-                    return Cities(cities, member["memberId"], allowed_cities(member, data.get("role"), bvd_menu_path))
+                    return Cities(cities, member["memberId"], apps)
         raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "auth_unavailable")
 
     return verify
@@ -233,7 +238,7 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                         run_cities = cities
                         bvd_ready = (bvd_tools is not None and result_store is not None and member_id is not None
                                      and not (follow or query or intent or area))
-                        bvd_cities = getattr(cities, "bvd", frozenset())
+                        bvd_cities = cities.for_app("bvd") if isinstance(cities, Cities) else frozenset()
                         screen = (license_screen_request(payload, context, result_store, member_id, bvd_cities)
                                   if bvd_ready and action_ledger is not None else None)
                         license_intent = license_request(payload) if bvd_ready and not screen else None

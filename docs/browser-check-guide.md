@@ -15,8 +15,7 @@
 | Assistant 서버 | `127.0.0.1:8012` | `Invoke-RestMethod http://127.0.0.1:8012/health` → `status: ready` |
 | 인증 게이트웨이 | `localhost:8000` | 지도 로그인 가능 |
 | 지도 프런트엔드 | `localhost:5000` (`$env:VITE_USE_LOCAL_SDK = "true"` 설정 후 `pnpm dev`) | **`localhost`로 접속**합니다. IPv6(`[::1]`)로만 떠 있어 `127.0.0.1:5000`은 열리지 않습니다. 로그인한 뒤 **Time Control → AI Assistant**로 채팅을 엽니다 |
-| 자산 백엔드 | `localhost:9090` | `http://localhost:9090/actuator/health`의 `db`가 `UP` |
-| BVD 백엔드 (L 시나리오) | 자산과 다른 포트, 예를 들어 `localhost:9091` | 환경 변수 `SERVER_PORT`로 포트를 바꿔 띄우고 [주소와 메뉴 경로](../README.md#건물-인허가-통계-연결하기)를 설정 |
+| 리모트 앱과 백엔드 | `localhost:5100` (`D:\dt-cloud\local-stack`에서 `docker compose up -d`) | `docker compose ps`에 8개가 모두 있음 |
 | 자산 분석 앱(remote) | 지도 호스트가 불러옴 | 후속 질문(F 시나리오) 확인에 필요 |
 
 > 코드를 바꾼 뒤에는 **Assistant 서버를 다시 시작**하고, `vite.config.ts`의 프록시 허용 목록을 바꿨다면 **Vite도 다시 시작**한 뒤 브라우저를 강력 새로고침(Ctrl+Shift+R)합니다. 서버가 `/agent/run`을 모른다고 응답(404)하면 프런트가 그 사실을 기억해 `/plan`으로만 보내는데, 새로고침 전까지 풀리지 않습니다.
@@ -25,11 +24,11 @@
 시작 로그에 다음 줄이 보여야 합니다.
 
 ```
-Facility statistics (집계·지자체별·후속 질문): on
-Building license statistics (NCBM): on
+Facility statistics (집계·지자체별·후속 질문): on (http://127.0.0.1:5100/dtcloud-partner/asset/api/asset/statistics)
+Building license statistics (NCBM): on (http://127.0.0.1:5100/dtcloud-partner/bvd/api/building/ncbm/get)
 ```
 
-`OFF`이면 자산 통계 주소가 설정되지 않은 것이므로 시설 집계 시나리오(S, M, F, G)는 설정 안내만 나옵니다(E-1에서 확인).
+`on`은 주소가 설정됐다는 뜻이며 앱 서버가 켜져 있는지는 확인하지 않습니다. 괄호 안의 주소가 다르면 [설정](../README.md#앱-api-연결하기)을 확인합니다. `OFF`이면 주소가 없는 것이므로 시설 집계 시나리오(S, M, F, G)는 설정 안내만 나옵니다(E-1에서 확인).
 
 ### 1.3 계정
 - **ADMIN 계정**: 두 도시를 모두 조회할 수 있으면 가장 확인하기 쉽습니다.
@@ -159,7 +158,7 @@ S-1(또는 M-1)을 보낸 **직후**에 이어서 입력합니다. 지도 단계
 | ID | 상황 | 기대 결과 | 결과 |
 | --- | --- | --- | --- |
 | E-1 | 서버를 자산 통계 주소 **없이** 시작하고 `메디나 시설 유형별로 집계해 줘` | "이 서버에는 시설 통계 조회가 설정되어 있지 않아 집계할 수 없습니다…" 안내. `warnings: ["asset_not_configured"]`. "어느 도시를 선택할까요?"가 **나오면 안 됩니다** | ☐ |
-| E-2 | 자산 백엔드(9090)를 중지하고 집계 요청 | `/agent/run`이 **503**으로 실패하고 채팅이 오류 안내를 표시합니다. 다시 시작하면 정상으로 돌아옵니다 | ☐ |
+| E-2 | 자산 백엔드를 중지하고(`docker compose stop back-asset`) 집계 요청 | `/agent/run`이 **503**으로 실패하고 채팅이 오류 안내를 표시합니다. 다시 시작하면 정상으로 돌아옵니다 | ☐ |
 | E-3 | 질문을 연속으로 빠르게 두 번 전송 | 한쪽이 `503 busy`(서버는 추론을 한 번에 하나 처리)일 수 있습니다. 화면이 멈추지 않고 안내가 나옵니다 | ☐ |
 
 ## 4. 알려진 한계 (실패가 아닙니다)
