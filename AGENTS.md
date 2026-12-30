@@ -53,6 +53,25 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 
 프런트를 바꿨다면 `KSA-MFA/ksa-platform-front-map`에서 `pnpm lint`와 `pnpm build`를 실행한다. lint는 이미 오류 300개가 있으므로 새로 늘었는지만 본다. 모델과 가상환경은 `.ai-poc/`에 있고 Git에 올리지 않는다.
 
+## 로컬 화면 확인 환경
+
+리모트 앱(asset, bvd 등)과 함께 확인할 때는 `D:\dt-cloud\local-stack`의 Docker Compose를 쓴다. 입구는 `http://localhost:5100/map`이다. `pnpm dev`(5000)는 `/mfe/...` 주소를 처리하지 못해 리모트가 열리지 않는다. 구성, 실행, 문제 해결은 `D:\dt-cloud\docs\local-stack-guide.md`를 먼저 읽는다.
+
+**고친 내용은 자동으로 반영되지 않는다.** 화면 확인을 요청하기 전에 아래를 실행하고, 무엇을 다시 빌드했는지 알린다.
+
+| 고친 것 | 할 일 |
+| --- | --- |
+| `dt-ai-assistant` | Assistant(8012) 재시작. 프런트 빌드는 필요 없다 |
+| 지도 앱, `map-sdk` | 지도 앱 폴더에서 `$env:VITE_USE_LOCAL_SDK="true"; pnpm build` 후 새로고침 |
+| 리모트 앱 | 해당 폴더에서 `pnpm build` 후 새로고침 |
+| `back-asset`, `back-bvd` | 해당 폴더에서 `.\gradlew bootJar`, 이어서 `local-stack`에서 `docker compose up -d --build` |
+| `front-map.conf` | `local-stack`에서 `docker compose restart front-map` |
+
+- 프런트 컨테이너는 PC의 `dist`를 그대로 보여 주므로 빌드 뒤 컨테이너를 재시작하지 않는다.
+- 플랫폼 백엔드(게이트웨이 8000)와 Assistant는 컨테이너가 아니라 PC에서 실행한다. 사용자가 켠 프로세스는 묻지 않고 끄지 않는다.
+- BVD 컨테이너는 `building-violation-detection/partner-{front,back}-bvd`를 쓴다. 옛 폴더 `dt-partner-front/ksa-platform-front-bvd`를 고치면 화면에 나오지 않는다.
+- 이 구성은 로컬 확인 전용이다. minikube로 바꾸거나 배포용으로 넓히지 않는다.
+
 ## 문서 안내
 
 | 알고 싶은 것 | 문서 |
@@ -62,6 +81,7 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 | 요청 흐름과 설계 이유 | [docs/architecture.md](docs/architecture.md) |
 | 앞으로 할 일과 계획 양식 | [docs/roadmap.md](docs/roadmap.md) |
 | 성능 비교 기준 | [docs/baseline.md](docs/baseline.md) |
+| 리모트 앱까지 함께 띄우는 방법 | `D:\dt-cloud\docs\local-stack-guide.md` (저장소 밖) |
 | 화면에서 직접 확인할 항목 | [docs/browser-check-guide.md](docs/browser-check-guide.md) |
 | 지식 카드·업무 정의 작성 | [knowledge/README.md](knowledge/README.md) |
 | 평가 자료, 도구, 초기 학습 자료 | [evaluation/](evaluation/README.md) · [tools/](tools/README.md) · [data/](data/README.md) |
