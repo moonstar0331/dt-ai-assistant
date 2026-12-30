@@ -9,13 +9,14 @@ Codex와 Claude Code가 같은 규칙으로 이어서 작업하기 위한 문서
 - **문서는 이 직무를 처음 준비하는 사람이 읽는다고 생각하고 쓴다.** 용어는 처음 나올 때 풀어 쓰고, 무엇인지·왜 필요한지·코드 어디에 있는지를 함께 적는다.
 - **작업을 제안할 때** 어떤 직무 역량과 이어지는지, 다른 방법은 무엇이고 왜 고르지 않았는지 설명한다.
 - **작업을 마칠 때** 새로 나온 개념을 [학습 가이드](docs/learning-guide.md)에 반영한다. 직접 해 볼 수 있는 명령이나 확인 질문을 하나 이상 남긴다.
+- **끝을 정하지 않고 계속 발전시킨다.** "여기까지가 완성"이라는 구분을 두지 않는다. [로드맵](docs/roadmap.md)의 작은 단계를 하나씩 끝내고 다음을 고른다.
 - **과장하지 않는다.** 해 본 것과 아직 안 해 본 것, 확인한 것과 추정한 것을 구분한다. 이 문서들은 이력서와 면접의 근거가 된다.
 
 ## 시작할 때
 
 1. [SESSION.md](SESSION.md)의 현재 상태, 다음 할 일, 최근 로그를 읽는다.
 2. 할 일이 [로드맵](docs/roadmap.md)에 있고 **사용자가 승인했는지** 확인한다. 없으면 로드맵의 양식으로 계획을 먼저 쓰고 승인을 기다린다. 범위가 바뀌면 계획을 먼저 고친다.
-3. 작업 범위는 이 저장소와 지도 앱의 `KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/`다. 그 밖의 파일은 계획에 적고 승인받는다.
+3. 작업 범위는 이 저장소와 지도 앱의 `KSA-MFA/ksa-platform-front-map/map-sdk/src/components/shell/AssistantChat/`다. 연동 대상 앱은 자산 분석(`asset-analysis/`)과 BVD(`dt-partner-front/ksa-platform-front-bvd`, `dt-partner-back/ksa-platform-back-bvd`)이며, 이 저장소들은 읽기만 한다. 그 밖의 파일은 계획에 적고 승인받는다.
 
 ## 끝낼 때
 

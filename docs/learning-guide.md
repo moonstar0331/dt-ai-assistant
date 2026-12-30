@@ -123,6 +123,8 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 
 **무엇인가.** `AgentRunner`가 요청을 단계로 나누어 실행하면서 단계 6개, 도구 4회, 30초를 넘지 못하게 한다. Skill은 "이 종류의 일에는 이 도구만 쓴다"는 선언이다.
 
+**하네스라는 말.** 모델을 둘러싸고 실행을 통제하는 코드 전체를 하네스(harness, 안전띠)라고 부른다. 이 서버 안에서 사용자 요청을 통제하는 것은 **제품 하네스**, Claude Code나 Codex가 이 저장소를 고칠 때 규칙과 검사를 강제하는 것은 **개발용 하네스**다. 둘의 현재 상태는 [하네스 적용 상태](architecture.md#하네스-적용-상태)에 있다.
+
 **왜 필요한가.** 여러 단계를 도는 Agent는 끝없이 반복하거나 엉뚱한 도구를 부를 수 있다. 프롬프트로 부탁하는 것이 아니라 코드로 막아야 한다.
 
 **코드.** [실행기](../app/agent/runner.py)의 `RunContext.step`과 `call_tool`, [Skill 등록](../app/agent/skills.py), [도구 계약](../app/tools/contracts.py), [Skill 선언](../agent-skills/asset-analysis/manifest.json).
@@ -172,7 +174,7 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 
 ### 9. 운영 (앞으로 배울 부분)
 
-동시 요청 한계 측정, 지표 수집, 저장소 분리(Redis/Valkey), 컨테이너와 배포가 여기에 든다. 지금은 로컬 PC에서만 돌므로 **경험했다고 말할 수 없는 영역**이다. [로드맵의 후속 과제](roadmap.md#mvp-이후)에서 하나씩 다룬다.
+동시 요청 한계 측정, 지표 수집, 저장소 분리(Redis/Valkey), 컨테이너와 배포가 여기에 든다. 지금은 로컬 PC에서만 돌므로 **경험했다고 말할 수 없는 영역**이다. [로드맵의 다음 후보](roadmap.md#다음-후보)에서 하나씩 다룬다.
 
 ## 실험에서 배운 것
 
