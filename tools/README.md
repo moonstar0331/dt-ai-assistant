@@ -14,6 +14,7 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 | [schema_catalog.py](schema_catalog.py), [schema_scope.py](schema_scope.py) | 개발 DDL에서 수집한 테이블·컬럼·코멘트·키와 설명 대상 범위를 확인한다. |
 | [semantic_layer.py](semantic_layer.py) | 도메인 정의를 DDL과 대조해 검증 상태를 표시한다. |
 | [build_knowledge_cards.py](build_knowledge_cards.py) | 레지스트리 기반 카드 설명 블록을 검사하고 갱신한다. |
+| [evaluation/baseline.py](evaluation/baseline.py) | 로컬 모델로 [성능 기준선](../docs/baseline.md)을 다시 재고 네 합격 기준을 판정한다. |
 | [validate_p4_set.py](validate_p4_set.py) | 지도 플래너 평가의 형식과 잠금 해시를 검증한다. |
 
 서버는 [app/](../app/)에서 프롬프트·검색·모델 연결을 로드한다. 평가 스크립트도 같은 모듈을 가져와 검증한다.

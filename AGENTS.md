@@ -49,7 +49,9 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 & $py tools\validate_p4_set.py verify                  # 잠긴 평가셋 해시
 ```
 
-프런트를 바꿨다면 `KSA-MFA/ksa-platform-front-map`에서 `pnpm lint`와 `pnpm build`를 실행한다. 모델과 가상환경은 `.ai-poc/`에 있고 Git에 올리지 않는다.
+서버의 답변이나 실행 흐름을 바꿨다면 [성능 기준선](docs/baseline.md#다시-재는-방법)도 다시 잰다. 로컬 모델이 필요하고 약 2분 걸린다.
+
+프런트를 바꿨다면 `KSA-MFA/ksa-platform-front-map`에서 `pnpm lint`와 `pnpm build`를 실행한다. lint는 이미 오류 300개가 있으므로 새로 늘었는지만 본다. 모델과 가상환경은 `.ai-poc/`에 있고 Git에 올리지 않는다.
 
 ## 문서 안내
 

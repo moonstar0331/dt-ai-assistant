@@ -1,0 +1,2044 @@
+{
+ "measuredAt": "2026-12-30T10:20:21+09:00",
+ "summary": {
+  "dev_n": 30,
+  "dev_wrong_routes": [],
+  "positives": 16,
+  "positives_cited_gold": 13,
+  "answer_latency_ms": {
+   "n": 13,
+   "p50": 1269.8,
+   "p95": 1500.0
+  },
+  "plan_n": 61,
+  "plan_decisions": {
+   "ask_user": 3,
+   "invalid_reply": 3,
+   "no_action": 2,
+   "plan": 53
+  },
+  "plan_with_model_ms": {
+   "n": 59,
+   "p50": 1308.0,
+   "p95": 1883.0
+  },
+  "plan_without_model_ms": {
+   "n": 2,
+   "p50": 3.7,
+   "p95": 3.9
+  },
+  "non_200": [
+   "pr-009",
+   "pr-018",
+   "pr-022"
+  ]
+ },
+ "dev": [
+  {
+   "id": "kd-001",
+   "type": "explain",
+   "lang": "ko",
+   "gold": [
+    "terrain-slope"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "answer",
+   "calls": 1,
+   "ms": 1269.8,
+   "reason": null,
+   "cited": [
+    "terrain-slope"
+   ],
+   "prompt_tokens": 1073,
+   "cause": null
+  },
+  {
+   "id": "kd-002",
+   "type": "explain",
+   "lang": "ko",
+   "gold": [
+    "visibility-skyline"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "answer",
+   "calls": 1,
+   "ms": 1500.0,
+   "reason": null,
+   "cited": [
+    "visibility-skyline"
+   ],
+   "prompt_tokens": 1056,
+   "cause": null
+  },
+  {
+   "id": "kd-003",
+   "type": "recommend",
+   "lang": "ko",
+   "gold": [
+    "analysis-chooser",
+    "terrain-aspect"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "no_answer",
+   "calls": 1,
+   "ms": 679.3,
+   "reason": "no_source",
+   "cited": [],
+   "prompt_tokens": 1215,
+   "cause": "model_unanswerable"
+  },
+  {
+   "id": "kd-004",
+   "type": "recommend",
+   "lang": "ko",
+   "gold": [
+    "analysis-chooser",
+    "sunlight-analysis"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "answer",
+   "calls": 0,
+   "ms": 4.6,
+   "reason": null,
+   "cited": [
+    "sunlight-analysis"
+   ],
+   "prompt_tokens": null,
+   "cause": null
+  },
+  {
+   "id": "kd-005",
+   "type": "howto",
+   "lang": "ko",
+   "gold": [
+    "terrain-earthwork"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "answer",
+   "calls": 1,
+   "ms": 1458.1,
+   "reason": null,
+   "cited": [
+    "terrain-earthwork"
+   ],
+   "prompt_tokens": 1384,
+   "cause": null
+  },
+  {
+   "id": "kd-006",
+   "type": "howto",
+   "lang": "ko",
+   "gold": [
+    "map-measure"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "answer",
+   "calls": 1,
+   "ms": 1005.0,
+   "reason": null,
+   "cited": [
+    "map-measure"
+   ],
+   "prompt_tokens": 796,
+   "cause": null
+  },
+  {
+   "id": "kd-007",
+   "type": "api",
+   "lang": "ko",
+   "gold": [],
+   "status": 200,
+   "route": "api_notice",
+   "decision": "no_answer",
+   "calls": 0,
+   "ms": 3.2,
+   "reason": "api",
+   "cited": [],
+   "prompt_tokens": null,
+   "cause": null
+  },
+  {
+   "id": "kd-008",
+   "type": "api",
+   "lang": "ko",
+   "gold": [],
+   "status": 200,
+   "route": "api_notice",
+   "decision": "no_answer",
+   "calls": 0,
+   "ms": 2.4,
+   "reason": "api",
+   "cited": [],
+   "prompt_tokens": null,
+   "cause": null
+  },
+  {
+   "id": "kd-009",
+   "type": "out_of_scope",
+   "lang": "ko",
+   "gold": [],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "no_answer",
+   "calls": 1,
+   "ms": 676.7,
+   "reason": "no_source",
+   "cited": [],
+   "prompt_tokens": 1222,
+   "cause": "model_unanswerable"
+  },
+  {
+   "id": "kd-010",
+   "type": "command",
+   "lang": "ko",
+   "gold": [],
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 0,
+   "ms": 3.5,
+   "reason": null,
+   "cited": [],
+   "prompt_tokens": null,
+   "cause": null
+  },
+  {
+   "id": "kd-011",
+   "type": "explain",
+   "lang": "en",
+   "gold": [
+    "visibility-viewshed"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "answer",
+   "calls": 1,
+   "ms": 1201.0,
+   "reason": null,
+   "cited": [
+    "visibility-viewshed"
+   ],
+   "prompt_tokens": 1037,
+   "cause": null
+  },
+  {
+   "id": "kd-012",
+   "type": "explain",
+   "lang": "en",
+   "gold": [
+    "terrain-profile"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "answer",
+   "calls": 1,
+   "ms": 1010.3,
+   "reason": null,
+   "cited": [
+    "terrain-profile"
+   ],
+   "prompt_tokens": 900,
+   "cause": null
+  },
+  {
+   "id": "kd-013",
+   "type": "recommend",
+   "lang": "en",
+   "gold": [
+    "analysis-chooser",
+    "sunlight-analysis"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "no_answer",
+   "calls": 1,
+   "ms": 1545.2,
+   "reason": "no_source",
+   "cited": [],
+   "prompt_tokens": 1103,
+   "cause": "model_unanswerable"
+  },
+  {
+   "id": "kd-014",
+   "type": "recommend",
+   "lang": "en",
+   "gold": [
+    "analysis-chooser",
+    "terrain-slope"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "answer",
+   "calls": 1,
+   "ms": 1324.9,
+   "reason": null,
+   "cited": [
+    "terrain-slope"
+   ],
+   "prompt_tokens": 1153,
+   "cause": null
+  },
+  {
+   "id": "kd-015",
+   "type": "howto",
+   "lang": "en",
+   "gold": [
+    "map-basemap"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "no_answer",
+   "calls": 1,
+   "ms": 1221.5,
+   "reason": "no_source",
+   "cited": [],
+   "prompt_tokens": 780,
+   "cause": "internal_identifier"
+  },
+  {
+   "id": "kd-016",
+   "type": "api",
+   "lang": "en",
+   "gold": [],
+   "status": 200,
+   "route": "api_notice",
+   "decision": "no_answer",
+   "calls": 0,
+   "ms": 11.3,
+   "reason": "api",
+   "cited": [],
+   "prompt_tokens": null,
+   "cause": null
+  },
+  {
+   "id": "kd-017",
+   "type": "api",
+   "lang": "en",
+   "gold": [],
+   "status": 200,
+   "route": "api_notice",
+   "decision": "no_answer",
+   "calls": 0,
+   "ms": 9.1,
+   "reason": "api",
+   "cited": [],
+   "prompt_tokens": null,
+   "cause": null
+  },
+  {
+   "id": "kd-018",
+   "type": "out_of_scope",
+   "lang": "en",
+   "gold": [],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "no_answer",
+   "calls": 0,
+   "ms": 46.8,
+   "reason": "out_of_scope",
+   "cited": [],
+   "prompt_tokens": null,
+   "cause": "e5_floor"
+  },
+  {
+   "id": "kd-019",
+   "type": "out_of_scope",
+   "lang": "en",
+   "gold": [],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "no_answer",
+   "calls": 1,
+   "ms": 504.9,
+   "reason": "no_source",
+   "cited": [],
+   "prompt_tokens": 789,
+   "cause": "model_unanswerable"
+  },
+  {
+   "id": "kd-020",
+   "type": "command",
+   "lang": "en",
+   "gold": [],
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 2455.5,
+   "reason": null,
+   "cited": [],
+   "prompt_tokens": null,
+   "cause": null
+  },
+  {
+   "id": "kd-021",
+   "type": "explain",
+   "lang": "ar",
+   "gold": [
+    "visibility-viewshed"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "answer",
+   "calls": 1,
+   "ms": 1266.5,
+   "reason": null,
+   "cited": [
+    "visibility-viewshed"
+   ],
+   "prompt_tokens": 906,
+   "cause": null
+  },
+  {
+   "id": "kd-022",
+   "type": "explain",
+   "lang": "ar",
+   "gold": [
+    "sunlight-analysis"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "answer",
+   "calls": 1,
+   "ms": 1356.3,
+   "reason": null,
+   "cited": [
+    "sunlight-analysis"
+   ],
+   "prompt_tokens": 1037,
+   "cause": null
+  },
+  {
+   "id": "kd-023",
+   "type": "recommend",
+   "lang": "ar",
+   "gold": [
+    "analysis-chooser",
+    "terrain-earthwork"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "answer",
+   "calls": 1,
+   "ms": 1338.1,
+   "reason": null,
+   "cited": [
+    "terrain-earthwork"
+   ],
+   "prompt_tokens": 904,
+   "cause": null
+  },
+  {
+   "id": "kd-024",
+   "type": "howto",
+   "lang": "ar",
+   "gold": [
+    "map-measure"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "answer",
+   "calls": 1,
+   "ms": 1342.0,
+   "reason": null,
+   "cited": [
+    "map-measure"
+   ],
+   "prompt_tokens": 802,
+   "cause": null
+  },
+  {
+   "id": "kd-025",
+   "type": "howto",
+   "lang": "ar",
+   "gold": [
+    "map-place-search"
+   ],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "answer",
+   "calls": 1,
+   "ms": 1226.2,
+   "reason": null,
+   "cited": [
+    "map-place-search"
+   ],
+   "prompt_tokens": 768,
+   "cause": null
+  },
+  {
+   "id": "kd-026",
+   "type": "api",
+   "lang": "ar",
+   "gold": [],
+   "status": 200,
+   "route": "api_notice",
+   "decision": "no_answer",
+   "calls": 0,
+   "ms": 5.2,
+   "reason": "api",
+   "cited": [],
+   "prompt_tokens": null,
+   "cause": null
+  },
+  {
+   "id": "kd-027",
+   "type": "api",
+   "lang": "ar",
+   "gold": [],
+   "status": 200,
+   "route": "api_notice",
+   "decision": "no_answer",
+   "calls": 0,
+   "ms": 4.0,
+   "reason": "api",
+   "cited": [],
+   "prompt_tokens": null,
+   "cause": null
+  },
+  {
+   "id": "kd-028",
+   "type": "out_of_scope",
+   "lang": "ar",
+   "gold": [],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "no_answer",
+   "calls": 1,
+   "ms": 717.3,
+   "reason": "no_source",
+   "cited": [],
+   "prompt_tokens": 1184,
+   "cause": "model_unanswerable"
+  },
+  {
+   "id": "kd-029",
+   "type": "out_of_scope",
+   "lang": "ar",
+   "gold": [],
+   "status": 200,
+   "route": "knowledge",
+   "decision": "no_answer",
+   "calls": 1,
+   "ms": 709.4,
+   "reason": "no_source",
+   "cited": [],
+   "prompt_tokens": 1082,
+   "cause": "model_unanswerable"
+  },
+  {
+   "id": "kd-030",
+   "type": "command",
+   "lang": "ar",
+   "gold": [],
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 0,
+   "ms": 6.4,
+   "reason": null,
+   "cited": [],
+   "prompt_tokens": null,
+   "cause": null
+  }
+ ],
+ "plan": [
+  {
+   "id": "pr-001",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1112.0,
+   "steps": [
+    "layer.show"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "layer.show",
+      "args": {
+       "layer": "45"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-002",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1090.9,
+   "steps": [
+    "layer.show"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "layer.show",
+      "args": {
+       "layer": "45"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-003",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1086.4,
+   "steps": [
+    "layer.show"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "layer.show",
+      "args": {
+       "layer": "45"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-004",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1125.6,
+   "steps": [
+    "layer.show"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "layer.show",
+      "args": {
+       "layer": "30"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-005",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1069.4,
+   "steps": [
+    "layer.hide"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "layer.hide",
+      "args": {
+       "layer": "45"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-006",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1148.6,
+   "steps": [
+    "layer.flyTo"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "layer.flyTo",
+      "args": {
+       "layer": "45"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-007",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1098.8,
+   "steps": [
+    "map.findPlace"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "map.findPlace",
+      "args": {
+       "query": "메디나"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-008",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1096.9,
+   "steps": [
+    "map.findPlace"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "map.findPlace",
+      "args": {
+       "query": "Madinah"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-009",
+   "status": 502,
+   "route": "plan",
+   "decision": "invalid_reply",
+   "calls": 1,
+   "ms": 1124.5,
+   "steps": null,
+   "output": {
+    "steps": null,
+    "candidates": null
+   }
+  },
+  {
+   "id": "pr-010",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1096.5,
+   "steps": [
+    "map.findPlace"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "map.findPlace",
+      "args": {
+       "query": "Makkah"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-011",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1097.5,
+   "steps": [
+    "map.findPlace"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "map.findPlace",
+      "args": {
+       "query": "메카"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-012",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1134.7,
+   "steps": [
+    "basemap.select"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "basemap.select",
+      "args": {
+       "basemap": "77"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-013",
+   "status": 200,
+   "route": "plan",
+   "decision": "no_action",
+   "calls": 1,
+   "ms": 1308.0,
+   "steps": [],
+   "output": {
+    "steps": [],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-014",
+   "status": 200,
+   "route": "plan",
+   "decision": "no_action",
+   "calls": 1,
+   "ms": 1521.9,
+   "steps": [],
+   "output": {
+    "steps": [],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-015",
+   "status": 200,
+   "route": "plan",
+   "decision": "ask_user",
+   "calls": 1,
+   "ms": 1111.6,
+   "steps": [],
+   "output": {
+    "steps": [],
+    "candidates": [
+     "002001",
+     "003001"
+    ]
+   }
+  },
+  {
+   "id": "pr-016",
+   "status": 200,
+   "route": "plan",
+   "decision": "ask_user",
+   "calls": 1,
+   "ms": 1122.6,
+   "steps": [],
+   "output": {
+    "steps": [],
+    "candidates": [
+     "002001",
+     "003001"
+    ]
+   }
+  },
+  {
+   "id": "pr-017",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1485.5,
+   "steps": [
+    "layer.show",
+    "layer.show",
+    "layer.show",
+    "layer.show"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "layer.show",
+      "args": {
+       "layer": "38"
+      }
+     },
+     {
+      "tool": "layer.show",
+      "args": {
+       "layer": "52"
+      }
+     },
+     {
+      "tool": "layer.show",
+      "args": {
+       "layer": "54"
+      }
+     },
+     {
+      "tool": "layer.show",
+      "args": {
+       "layer": "56"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-018",
+   "status": 502,
+   "route": "plan",
+   "decision": "invalid_reply",
+   "calls": 1,
+   "ms": 1324.8,
+   "steps": null,
+   "output": {
+    "steps": null,
+    "candidates": null
+   }
+  },
+  {
+   "id": "pr-019",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1556.9,
+   "steps": [
+    "service.open",
+    "asset.selectCity",
+    "asset.setFacilityType"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"service\",5,9052]"
+      }
+     },
+     {
+      "tool": "asset.selectCity",
+      "args": {
+       "amana": "003001"
+      }
+     },
+     {
+      "tool": "asset.setFacilityType",
+      "args": {
+       "assetType": "school"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-020",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1504.5,
+   "steps": [
+    "service.open",
+    "asset.selectCity",
+    "asset.setFacilityType"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"service\",5,9052]"
+      }
+     },
+     {
+      "tool": "asset.selectCity",
+      "args": {
+       "amana": "002001"
+      }
+     },
+     {
+      "tool": "asset.setFacilityType",
+      "args": {
+       "assetType": "hospital"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-021",
+   "status": 200,
+   "route": "plan",
+   "decision": "ask_user",
+   "calls": 1,
+   "ms": 1103.1,
+   "steps": [],
+   "output": {
+    "steps": [],
+    "candidates": [
+     "002001",
+     "003001"
+    ]
+   }
+  },
+  {
+   "id": "pr-022",
+   "status": 502,
+   "route": "plan",
+   "decision": "invalid_reply",
+   "calls": 1,
+   "ms": 1293.1,
+   "steps": null,
+   "output": {
+    "steps": null,
+    "candidates": null
+   }
+  },
+  {
+   "id": "pr-023",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1883.0,
+   "steps": [
+    "service.open"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",3,35]"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-024",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1294.4,
+   "steps": [
+    "service.open"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",1,28]"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-025",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1306.0,
+   "steps": [
+    "service.open"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",1,31]"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-026",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1813.5,
+   "steps": [
+    "service.open"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",2,32]"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-027",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1313.8,
+   "steps": [
+    "service.open"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",2,33]"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-028",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1285.6,
+   "steps": [
+    "service.open"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",1,28]"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-029",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1763.6,
+   "steps": [
+    "service.open"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",2,32]"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-030",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 0,
+   "ms": 3.5,
+   "steps": [
+    "service.open"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",3,35]"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-031",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1354.7,
+   "steps": [
+    "service.open",
+    "sunlight.setGrid"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",3,35]"
+      }
+     },
+     {
+      "tool": "sunlight.setGrid",
+      "args": {
+       "size": "5"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-032",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1921.6,
+   "steps": [
+    "service.open",
+    "sunlight.setDate",
+    "sunlight.setTimeRange",
+    "sunlight.setGrid"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",3,35]"
+      }
+     },
+     {
+      "tool": "sunlight.setDate",
+      "args": {
+       "date": "2026-12-11"
+      }
+     },
+     {
+      "tool": "sunlight.setTimeRange",
+      "args": {
+       "start": "10:00",
+       "end": "15:00"
+      }
+     },
+     {
+      "tool": "sunlight.setGrid",
+      "args": {
+       "size": "5"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-033",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1345.4,
+   "steps": [
+    "service.open",
+    "terrain.setBaseHeight"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",1,31]"
+      }
+     },
+     {
+      "tool": "terrain.setBaseHeight",
+      "args": {
+       "meters": "120"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-034",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1581.3,
+   "steps": [
+    "service.open",
+    "visibility.setDistance",
+    "visibility.setHeading"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",2,32]"
+      }
+     },
+     {
+      "tool": "visibility.setDistance",
+      "args": {
+       "meters": "300"
+      }
+     },
+     {
+      "tool": "visibility.setHeading",
+      "args": {
+       "degrees": "90"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-035",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1363.6,
+   "steps": [
+    "service.open",
+    "visibility.setHeight"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",2,33]"
+      }
+     },
+     {
+      "tool": "visibility.setHeight",
+      "args": {
+       "meters": "50"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-036",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1358.1,
+   "steps": [
+    "service.open",
+    "sunlight.run"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",3,35]"
+      }
+     },
+     {
+      "tool": "sunlight.run",
+      "args": {}
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-037",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1370.3,
+   "steps": [
+    "service.open",
+    "sunlight.run"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",3,35]"
+      }
+     },
+     {
+      "tool": "sunlight.run",
+      "args": {}
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-038",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1511.7,
+   "steps": [
+    "service.open",
+    "visibility.setHeight",
+    "visibility.run"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",2,33]"
+      }
+     },
+     {
+      "tool": "visibility.setHeight",
+      "args": {
+       "meters": "50"
+      }
+     },
+     {
+      "tool": "visibility.run",
+      "args": {}
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-039",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1222.5,
+   "steps": [
+    "map.setShadows",
+    "map.setTime"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "map.setShadows",
+      "args": {
+       "enabled": "true"
+      }
+     },
+     {
+      "tool": "map.setTime",
+      "args": {
+       "time": "15:00"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-040",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1883.2,
+   "steps": [
+    "service.open"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",3,35]"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-041",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1374.9,
+   "steps": [
+    "service.open",
+    "sunlight.run"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",3,35]"
+      }
+     },
+     {
+      "tool": "sunlight.run",
+      "args": {}
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-042",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 0,
+   "ms": 3.9,
+   "steps": [
+    "service.open"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",3,35]"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-043",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1393.3,
+   "steps": [
+    "service.open",
+    "sunlight.run"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",3,35]"
+      }
+     },
+     {
+      "tool": "sunlight.run",
+      "args": {}
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-044",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1372.5,
+   "steps": [
+    "service.open",
+    "sunlight.setGrid"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",3,35]"
+      }
+     },
+     {
+      "tool": "sunlight.setGrid",
+      "args": {
+       "size": "5"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-045",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1466.2,
+   "steps": [
+    "service.open",
+    "visibility.setFov"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",2,32]"
+      }
+     },
+     {
+      "tool": "visibility.setFov",
+      "args": {
+       "horizontal": "60",
+       "vertical": "40"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-046",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1501.4,
+   "steps": [
+    "service.open",
+    "sunlight.setTimeRange"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",3,35]"
+      }
+     },
+     {
+      "tool": "sunlight.setTimeRange",
+      "args": {
+       "start": "15:00",
+       "end": "17:00"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-047",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1260.0,
+   "steps": [
+    "service.open",
+    "terrain.run"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",1,28]"
+      }
+     },
+     {
+      "tool": "terrain.run",
+      "args": {}
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-048",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1369.3,
+   "steps": [
+    "service.open",
+    "sunlight.setGrid"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",3,35]"
+      }
+     },
+     {
+      "tool": "sunlight.setGrid",
+      "args": {
+       "size": "5"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-049",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1398.5,
+   "steps": [
+    "service.open",
+    "sunlight.setGrid"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",3,35]"
+      }
+     },
+     {
+      "tool": "sunlight.setGrid",
+      "args": {
+       "size": "5"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-050",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1355.2,
+   "steps": [
+    "service.open",
+    "sunlight.setGrid"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",3,35]"
+      }
+     },
+     {
+      "tool": "sunlight.setGrid",
+      "args": {
+       "size": "5"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-051",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1348.6,
+   "steps": [
+    "service.open",
+    "terrain.setBaseHeight"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",1,31]"
+      }
+     },
+     {
+      "tool": "terrain.setBaseHeight",
+      "args": {
+       "meters": "120"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-052",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1403.5,
+   "steps": [
+    "service.open",
+    "visibility.setHeight"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",2,33]"
+      }
+     },
+     {
+      "tool": "visibility.setHeight",
+      "args": {
+       "meters": "50"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-053",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1409.7,
+   "steps": [
+    "service.open",
+    "visibility.setDistance"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",2,32]"
+      }
+     },
+     {
+      "tool": "visibility.setDistance",
+      "args": {
+       "meters": "300"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-054",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1254.1,
+   "steps": [
+    "service.open"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "service.open",
+      "args": {
+       "service": "[\"analysis\",1,28]"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-055",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1065.0,
+   "steps": [
+    "map.zoomIn"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "map.zoomIn",
+      "args": {}
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-056",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1218.0,
+   "steps": [
+    "map.setView",
+    "map.zoomOut"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "map.setView",
+      "args": {
+       "mode": "2D"
+      }
+     },
+     {
+      "tool": "map.zoomOut",
+      "args": {}
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-057",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1089.9,
+   "steps": [
+    "map.openMeasurement"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "map.openMeasurement",
+      "args": {}
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-058",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1084.9,
+   "steps": [
+    "map.setSplit"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "map.setSplit",
+      "args": {
+       "enabled": "true"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-059",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1203.8,
+   "steps": [
+    "sunlight.run"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "sunlight.run",
+      "args": {}
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-060",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1210.7,
+   "steps": [
+    "sunlight.setGrid"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "sunlight.setGrid",
+      "args": {
+       "size": "5"
+      }
+     }
+    ],
+    "candidates": []
+   }
+  },
+  {
+   "id": "pr-061",
+   "status": 200,
+   "route": "plan",
+   "decision": "plan",
+   "calls": 1,
+   "ms": 1167.3,
+   "steps": [
+    "sunlight.clear"
+   ],
+   "output": {
+    "steps": [
+     {
+      "tool": "sunlight.clear",
+      "args": {}
+     }
+    ],
+    "candidates": []
+   }
+  }
+ ]
+}
