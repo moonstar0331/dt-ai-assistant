@@ -51,4 +51,5 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 - **초기 학습 데이터.** `data/archive/v1/`에서 읽는다. 분할과 보강의 기본 출력은 각각 `.ai-poc/v1-split/`, `.ai-poc/train-t05.jsonl`이다. [v1 매니페스트](../data/MANIFEST.md)
 - **v3·hybrid 비교.** `hybrid_map_assistant.py`, `score_map_assistant.py`와 [이전 의도 평가 자료](../evaluation/legacy-intent/)를 사용했다. 학습·분할은 새 출력 경로를 지정한다.
 - **개별 플래너 실험.** [experiments/](experiments/)의 `planner_phrase_experiment.py`는 대상 구절을 반환하는 방식의 비교에, `planner_f1_dev.py`는 도시 이름 힌트 실험에 사용했다. 당시 결과는 [지도 플래너 평가](../evaluation/map-planner/)에서 찾는다.
+- **도구 선택 실험.** [experiments/tool_choice_llm.py](experiments/tool_choice_llm.py)는 정규식과 로컬 LLM이 도구를 고른 결과를 비교한다. GPU가 필요하다. [결과](../docs/roadmap.md#로컬-llm-측정-결과-2026-12-30)
 - **로컬 보관.** 이전 테스트 시트 백업, 문서 검토 자료, T10·T11 빌드 출력은 `.ai-poc/archive/`에 있다. 모델과 체크포인트의 경로는 위의 실행·재현 명령을 따른다.

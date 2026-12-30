@@ -1,0 +1,64 @@
+{"id": "fr-01", "lang": "ko", "text": "메카에 있는 시설들을 유형으로 나눠서 몇 개인지 보여줘", "expected": "aggregate_assets"}
+{"id": "fr-02", "lang": "ko", "text": "메디나 시설 총괄표 좀 뽑아줘, 유형별 개수로", "expected": "aggregate_assets"}
+{"id": "fr-03", "lang": "ko", "text": "메카 학교랑 병원이랑 공원이랑 모스크 수 비교해 줘", "expected": "aggregate_assets"}
+{"id": "fr-04", "lang": "ko", "text": "메디나 자산 현황을 분류별 숫자로 요약해 줄래?", "expected": "aggregate_assets"}
+{"id": "fr-05", "lang": "en", "text": "What kinds of facilities does Madinah have, and how many of each?", "expected": "aggregate_assets"}
+{"id": "fr-06", "lang": "en", "text": "Compare the number of schools, hospitals, parks and mosques in Makkah", "expected": "aggregate_assets"}
+{"id": "fr-07", "lang": "en", "text": "Facility totals for Madinah, grouped by type", "expected": "aggregate_assets"}
+{"id": "fr-08", "lang": "ar", "text": "ما عدد كل نوع من المرافق في مكة؟", "expected": "aggregate_assets"}
+{"id": "fr-09", "lang": "ar", "text": "قارن بين أعداد المدارس والمستشفيات والحدائق والمساجد في المدينة المنورة", "expected": "aggregate_assets"}
+{"id": "fr-10", "lang": "ko", "text": "메디나에서 학교가 제일 많은 지자체 알려줘", "expected": "query_assets:school"}
+{"id": "fr-11", "lang": "ko", "text": "메카 공원 개수를 지자체 단위로 나눠 줘", "expected": "query_assets:park"}
+{"id": "fr-12", "lang": "ko", "text": "메카 지자체별로 모스크가 몇 곳씩 있는지 알려줘", "expected": "query_assets:mosque"}
+{"id": "fr-13", "lang": "ko", "text": "메디나 병원은 어느 지자체에 많이 몰려 있어?", "expected": "query_assets:hospital"}
+{"id": "fr-14", "lang": "en", "text": "Top municipalities in Makkah by number of schools", "expected": "query_assets:school"}
+{"id": "fr-15", "lang": "en", "text": "Hospital count for each municipality of Madinah", "expected": "query_assets:hospital"}
+{"id": "fr-16", "lang": "en", "text": "Where in Makkah are the most parks, by municipality?", "expected": "query_assets:park"}
+{"id": "fr-17", "lang": "ar", "text": "عدد المساجد في كل بلدية في المدينة المنورة", "expected": "query_assets:mosque"}
+{"id": "fr-18", "lang": "ar", "text": "أي بلدية في مكة فيها أكثر المدارس؟", "expected": "query_assets:school"}
+{"id": "fr-19", "lang": "ko", "text": "메디나 공원 حديقة الأمل 주변을 지도에 표시해 줘", "expected": "park_area"}
+{"id": "fr-20", "lang": "en", "text": "Show me the surroundings of حديقة الأمل park in Madinah", "expected": "park_area"}
+{"id": "fr-21", "lang": "ar", "text": "اعرض نطاق حديقة الأمل في مكة", "expected": "park_area"}
+{"id": "fr-22", "lang": "ko", "text": "메디나 건물 중 인허가 받은 게 몇 채인지 알려줘", "expected": "building_license_status:summary"}
+{"id": "fr-23", "lang": "ko", "text": "메카 건물 허가 보유율이 어떻게 돼?", "expected": "building_license_status:summary"}
+{"id": "fr-24", "lang": "ko", "text": "메카에 허가 기록이 없는 건물은 모두 몇 개야?", "expected": "building_license_status:summary"}
+{"id": "fr-25", "lang": "ko", "text": "메디나 허가 건물의 용도별 분포 보여줘", "expected": "building_license_status:linked"}
+{"id": "fr-26", "lang": "ko", "text": "메카 허가 안 난 건물들 용도별로 몇 채씩이야?", "expected": "building_license_status:unlinked"}
+{"id": "fr-27", "lang": "en", "text": "Count the unlicensed buildings in Makkah", "expected": "building_license_status:summary"}
+{"id": "fr-28", "lang": "en", "text": "Overview of building licensing in Madinah", "expected": "building_license_status:summary"}
+{"id": "fr-29", "lang": "en", "text": "Licensed Madinah buildings grouped by purpose", "expected": "building_license_status:linked"}
+{"id": "fr-30", "lang": "en", "text": "Makkah buildings with no permit, grouped by use", "expected": "building_license_status:unlinked"}
+{"id": "fr-31", "lang": "ar", "text": "ملخص حالة ترخيص المباني في المدينة المنورة", "expected": "building_license_status:summary"}
+{"id": "fr-32", "lang": "ar", "text": "المباني غير المرخصة في المدينة المنورة حسب الغرض", "expected": "building_license_status:unlinked"}
+{"id": "fr-33", "lang": "ko", "text": "메디나 학교 교사 수를 알려줘", "expected": null}
+{"id": "fr-34", "lang": "ko", "text": "메카 병원 중 응급실 있는 곳 몇 개야?", "expected": null}
+{"id": "fr-35", "lang": "ko", "text": "메디나 공원 면적을 지자체별로 알려줘", "expected": null}
+{"id": "fr-36", "lang": "ko", "text": "메카 지자체별 인구 알려줘", "expected": null}
+{"id": "fr-37", "lang": "ko", "text": "메디나 건물 용도별 개수 알려줘", "expected": null}
+{"id": "fr-38", "lang": "ko", "text": "메디나 건물 층수별 통계 보여줘", "expected": null}
+{"id": "fr-39", "lang": "ko", "text": "메카 신규 인허가 건수를 월별로 알려줘", "expected": null}
+{"id": "fr-40", "lang": "ko", "text": "메디나 인허가 처리 기간이 평균 며칠이야?", "expected": null}
+{"id": "fr-41", "lang": "ko", "text": "메디나 위반 건물을 용도별로 보여줘", "expected": null}
+{"id": "fr-42", "lang": "ko", "text": "메카 지하철역 개수 알려줘", "expected": null}
+{"id": "fr-43", "lang": "ko", "text": "메디나 시설 유형 목록만 알려줘", "expected": null}
+{"id": "fr-44", "lang": "ko", "text": "메카 공원 레이어 숨겨 줘", "expected": null}
+{"id": "fr-45", "lang": "ko", "text": "메카 학교 위치를 지도에서 보고 싶어", "expected": null}
+{"id": "fr-46", "lang": "ko", "text": "메디나 자산 분석 결과 엑셀로 내려받게 해줘", "expected": null}
+{"id": "fr-47", "lang": "ko", "text": "건물 인허가 레이어랑 건물 레이어 차이가 뭐야?", "expected": null}
+{"id": "fr-48", "lang": "ko", "text": "시설 개수는 얼마나 자주 업데이트돼?", "expected": null}
+{"id": "fr-49", "lang": "ko", "text": "오늘 메디나 날씨 어때?", "expected": null}
+{"id": "fr-50", "lang": "ko", "text": "메디나 도로 경사도 분석해 줘", "expected": null}
+{"id": "fr-51", "lang": "en", "text": "How many teachers work in Madinah schools?", "expected": null}
+{"id": "fr-52", "lang": "en", "text": "Average building height in Makkah by municipality", "expected": null}
+{"id": "fr-53", "lang": "en", "text": "Rejected building permits in Madinah", "expected": null}
+{"id": "fr-54", "lang": "en", "text": "Which facility type filter should I use?", "expected": null}
+{"id": "fr-55", "lang": "en", "text": "Export the list of hospitals in Makkah", "expected": null}
+{"id": "fr-56", "lang": "en", "text": "Zoom in to the largest park in Madinah", "expected": null}
+{"id": "fr-57", "lang": "en", "text": "Population by municipality in Makkah", "expected": null}
+{"id": "fr-58", "lang": "en", "text": "Why are some buildings unlicensed?", "expected": null}
+{"id": "fr-59", "lang": "ar", "text": "كم عدد الأطباء في مستشفيات مكة؟", "expected": null}
+{"id": "fr-60", "lang": "ar", "text": "مساحة الحدائق حسب البلدية في المدينة المنورة", "expected": null}
+{"id": "fr-61", "lang": "ar", "text": "ما هي أنواع المرافق المتاحة؟", "expected": null}
+{"id": "fr-62", "lang": "ar", "text": "أظهر طبقة المدارس في مكة", "expected": null}
+{"id": "fr-63", "lang": "ar", "text": "عدد السكان في المدينة المنورة", "expected": null}
+{"id": "fr-64", "lang": "ar", "text": "متى تم تحديث بيانات الرخص؟", "expected": null}
