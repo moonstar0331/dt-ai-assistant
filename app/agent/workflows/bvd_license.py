@@ -92,8 +92,7 @@ def city_required(lang):
 def run(ctx, skill, tools, store, *, lang, city, view, cities, member_id, session_cookie):
     """``view`` is ``"summary"``, or the figure to split by purpose: ``"linked"`` or ``"unlinked"``."""
     ctx.set_skill(skill)
-    data = ctx.call_tool("building_license_status", lambda timeout: tools.building_license_status(
-        city, cities, session_cookie, timeout=timeout), city=city)
+    data = tools.call(ctx, "building_license_status", {"city": city}, cities, session_cookie)
     name, counts = CITY_TITLES[city][lang], data["counts"]
     if counts is None or (view != "summary" and not data["purposes"]):
         return RunOutput(answer=EMPTY[lang].format(city=name), sources=[SOURCE], warnings=["empty"])

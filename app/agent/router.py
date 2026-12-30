@@ -247,7 +247,7 @@ def license_request(payload):
     return {"lang": language(text) or "ko", "cities": cities, "view": view}
 
 
-def run_license(ctx, skills, tools, store, payload, intent, member_id, session_cookie):
+def run_license(ctx, skills, tools, store, payload, intent, cities, member_id, session_cookie):
     """Building licence status: validate like /plan, choose one city, then read it.
 
     The city selected in Asset Analysis is not used: it belongs to another screen, and falling back to it would answer a
@@ -263,7 +263,7 @@ def run_license(ctx, skills, tools, store, payload, intent, member_id, session_c
         ctx.set_skill(skills.for_route("bvd"))
         return bvd_license.city_required(lang)
     return bvd_license.run(ctx, skills.for_route("bvd"), tools, store, lang=lang, city=city, view=intent["view"],
-                           cities=ctx.cities, member_id=member_id, session_cookie=session_cookie)
+                           cities=cities, member_id=member_id, session_cookie=session_cookie)
 
 
 NCBM = re.compile(r"\bncbm(?![a-z0-9])", re.IGNORECASE)

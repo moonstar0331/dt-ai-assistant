@@ -1,4 +1,4 @@
-"""Deterministic workflow: one facility type per municipality, from the approved ``by_municipality`` template."""
+"""Deterministic workflow: one facility type per municipality, with the declared ``query_assets`` tool."""
 
 from app.agent.runner import RunOutput
 from app.agent.workflows.asset_aggregate import SOURCE
@@ -20,9 +20,7 @@ EMPTY = {"ko": "{city}에서 {type} 통계 자료가 없습니다.", "en": "Asse
 
 def run(ctx, skill, tools, store, *, lang, city, kind, cities, member_id, session_cookie, revision=0):
     ctx.set_skill(skill)
-    data = ctx.call_tool("query_assets", lambda timeout: tools.query_assets(
-        "by_municipality", {"city": city, "assetType": kind, "limit": LIMIT}, cities, session_cookie, timeout=timeout),
-        city=city)
+    data = tools.call(ctx, "query_assets", {"city": city, "assetType": kind, "limit": LIMIT}, cities, session_cookie)
     name, type_name = CITY_TITLES[city][lang], TYPE_LABELS[kind][lang]
     warnings = ["unknown_asset_type_ignored"] if data["ignoredTypes"] else []
     if not data["groups"]:

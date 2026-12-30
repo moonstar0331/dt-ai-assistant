@@ -49,7 +49,8 @@ Vite 개발 프록시 (5000) ── JSON ── Python Assistant (8012)
 | [Python 서버](app/main.py) / [HTTP 처리](app/api/routes.py) | 인증과 요청 형식을 확인하고, 답변·계획·관리 정보를 JSON으로 반환합니다. |
 | [Agent 실행기](app/agent/runner.py) / [Skill 등록](app/agent/skills.py) / [라우터](app/agent/router.py) | `/agent/run`의 요청을 Skill에 연결하고, 단계 6개·도구 호출 4개·30초 한도 안에서 실행합니다. Skill이 선언하지 않은 도구는 호출할 수 없습니다. |
 | [결정적 워크플로](app/agent/workflows/) | 시설 집계, 지자체별 집계, 후속 질문, 공원 주변 영역, 건물 인허가 현황을 코드로 처리합니다. 모델을 쓰지 않아 숫자나 좌표가 만들어지지 않습니다. |
-| [자산 도구](app/tools/asset.py) / [BVD 도구](app/tools/bvd.py) / [도구 계약](app/tools/contracts.py) | 자산 분석과 BVD API 조회와 입력 검증을 담당하고, Skill이 쓸 수 있는 도구 이름을 한곳에서 정의합니다. |
+| [앱 선언](registry/apps/) / [공통 실행기](app/tools/executor.py) / [도구 계약](app/tools/contracts.py) | 선언에 적힌 API를 한곳에서 호출합니다. 앱별 도시 권한, 입력값, 시간과 크기 제한을 확인하고, Skill이 쓸 수 있는 도구 이름을 정의합니다. |
+| [자산 변환](app/tools/asset.py) / [BVD 변환](app/tools/bvd.py) | API 응답을 검사해 답변에 쓸 숫자로 바꿉니다. |
 | [로컬 모델 실행기](app/llm/llama_server.py) | Windows용 llama.cpp에서 Qwen3.5-4B GGUF를 실행합니다. |
 | [검색 및 시멘틱 처리](app/retrieval/) | 카드와 레이어는 문자열 유사도와 로컬 E5 벡터를 사용합니다. 스키마 검색은 테이블·컬럼 이름, 별칭과 업무 설명을 사용합니다. |
 | [플랫폼 데이터 연결](app/infrastructure/) | 승인 범위 안에서 스키마를 수집하고 검증된 카탈로그를 갱신합니다. |
@@ -232,18 +233,19 @@ MAP_ASSISTANT_PLATFORM_URL=http://127.0.0.1:5100
 - 앱별 경로와 도구는 [`registry/apps/`](registry/apps/)의 선언 파일에 있습니다. 서버는 `플랫폼 주소 + basePath + path`로 API를 호출합니다. 선언이 잘못되면 이유를 알리고 시작하지 않습니다.
 - 주소에는 프로토콜, 호스트, 포트만 적습니다. 로그인 쿠키를 전달하므로 인증 서버와 출처가 같아야 합니다. 둘 다 `localhost`나 `127.0.0.1`이면 포트는 달라도 됩니다.
 - **Windows에서는 `localhost`보다 `127.0.0.1`을 권장합니다.** 로컬 compose는 IPv4만 열어 두어, `localhost`로 적으면 IPv6 연결을 먼저 시도하느라 요청마다 약 2초가 늦어집니다.
+- 특정 앱만 끄려면 `MAP_ASSISTANT_DISABLED_APPS=bvd`처럼 선언의 앱 이름을 쉼표로 적습니다.
 - 적용 순서는 명령줄 인자, 플랫폼 주소, 예전 앱별 변수(`MAP_ASSISTANT_ASSET_STATS_URL`, `MAP_ASSISTANT_BVD_LICENSE_URL`)입니다. 예전 변수는 로드맵 단계 7이 끝나면 없앱니다.
 
 ### 자산 통계 연결하기
 
-공원 통계, 시설 집계, 후속 질문, 공원 주변 영역은 [플랫폼 주소](#앱-api-연결하기)를 설정해야 동작합니다. 시작 로그의 `Facility statistics` 줄이 `on`이면 연결된 상태입니다.
+공원 통계, 시설 집계, 후속 질문, 공원 주변 영역은 [플랫폼 주소](#앱-api-연결하기)를 설정해야 동작합니다. 시작 로그의 `App asset` 줄이 `on`이면 연결된 상태입니다.
 
 - PostgreSQL 모드에서는 `MAP_ASSISTANT_ASSET_STATS_SOURCE_ID`를 활성 연결 ID와 같게 설정합니다.
 - 관리자가 아닌 사용자는 자산 분석 메뉴의 읽기 권한이 있어야 조회할 수 있습니다. 메뉴는 `ksa_menu.remote_path`로 찾으며, 선언 파일의 `menuPath`에 있습니다(자산 `asset`, 인허가 `ncbm`). 환경마다 다르면 `MAP_ASSISTANT_ASSET_MENU_PATH`로 바꿉니다. 빈 값으로 두면 선언의 값을 씁니다. `remoteEntry.js`로 끝나는 `ksa_service.remote_url`과는 다른 값입니다.
 
 ### 건물 인허가 통계 연결하기
 
-건물 인허가 현황은 [플랫폼 주소](#앱-api-연결하기)를 설정해야 동작합니다. 시작 로그의 `Building license statistics` 줄이 `on`이면 연결된 상태입니다. 설정이 없으면 이 기능만 꺼지고 질문은 기존 경로로 처리됩니다.
+건물 인허가 현황은 [플랫폼 주소](#앱-api-연결하기)를 설정해야 동작합니다. 시작 로그의 `App bvd` 줄이 `on`이면 연결된 상태입니다. 설정이 없으면 이 기능만 꺼지고 질문은 기존 경로로 처리됩니다.
 
 - 관리자가 아닌 사용자는 `MAP_ASSISTANT_BVD_MENU_PATH`와 `remotePath`가 일치하는 메뉴의 읽기 권한이 있어야 합니다. 자산 분석 메뉴의 권한과는 별개입니다.
 - NCBM 화면을 여는 기능은 지도 앱과 BVD 프런트가 모두 `feature/ai-poc` 브랜치여야 하고, 메뉴 이름에 `NCBM`이 들어 있어야 합니다.
@@ -263,6 +265,7 @@ MAP_ASSISTANT_PLATFORM_URL=http://127.0.0.1:5100
 | `MAP_ASSISTANT_SCHEMA_SCOPE` | PostgreSQL 모드의 사용자 지정 허용 범위 | `knowledge/schema/scope.json` |
 | `MAP_ASSISTANT_SCHEMA_REFRESH_SECONDS` | PostgreSQL 스키마 갱신 간격 | `60` |
 | `MAP_ASSISTANT_PLATFORM_URL` | 자산·BVD API를 제공하는 플랫폼 주소 | 설정 시 사용 |
+| `MAP_ASSISTANT_DISABLED_APPS` | 끌 앱 이름(쉼표로 구분) | 없음 |
 | `MAP_ASSISTANT_ASSET_STATS_URL` | 예전 방식의 자산 통계 API 주소 | 플랫폼 주소에서 만듦 |
 | `MAP_ASSISTANT_ASSET_STATS_SOURCE_ID` | 통계 API와 짝이 되는 PostgreSQL 연결 ID | PostgreSQL 모드에서 통계를 쓸 때 필요 |
 | `MAP_ASSISTANT_ASSET_MENU_PATH` | 일반 사용자의 자산 분석 메뉴 `remotePath` | 선언의 `asset` |

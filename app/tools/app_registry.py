@@ -1,7 +1,8 @@
 """Declarations of the apps whose APIs this server reads: ``registry/apps/<app>.json``.
 
 A declaration says where an app is on the platform, which menu grants access to it and which read-only API each
-tool uses. ``name``, ``description`` and ``inputSchema`` follow the MCP tool format. A wrong file stops the start.
+tool uses. ``name``, ``description`` and ``inputSchema`` follow the MCP tool format; ``request``, ``limits`` and
+``adapter`` tell ``ToolExecutor`` how to call the API and read its reply. A wrong file stops the start.
 """
 
 from dataclasses import dataclass
@@ -11,12 +12,17 @@ import re
 from urllib.parse import urlsplit
 
 from app.retrieval.card_format import unique_object
+from app.tools.adapters import ADAPTERS
 
 APPS_DIR = Path(__file__).resolve().parents[2] / "registry" / "apps"
 APP_NAME = re.compile(r"[a-z][a-z0-9-]*")
 # Plain segments only: no host, "..", query, fragment, escape or trailing slash can appear.
 URL_PATH = re.compile(r"(?:/[A-Za-z0-9_-]+)+")
-INPUT_TYPES = {"string", "integer", "array"}
+FIELD_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
+# The part of JSON Schema that ``valid_input`` checks. Any other keyword is refused, so no rule is silently ignored.
+INPUT_KEYWORDS = {"string": {"enum", "minLength", "maxLength"}, "integer": {"minimum", "maximum"},
+                  "array": {"items", "minItems", "maxItems"}}
+LIMIT_MAX = {"timeoutSeconds": 30, "maxResponseBytes": 16 * 1024 * 1024, "cacheSeconds": 24 * 60 * 60}
 
 
 @dataclass(frozen=True)
@@ -26,6 +32,12 @@ class AppTool:
     input_schema: dict
     method: str
     path: str
+    arguments: dict  # API field -> tool input
+    constants: dict  # API field -> fixed text
+    timeout_seconds: int
+    max_response_bytes: int
+    cache_seconds: int
+    adapter: str
 
 
 @dataclass(frozen=True)
@@ -35,12 +47,9 @@ class AppDeclaration:
     menu_path: str | None
     tools: dict
 
-    def url(self, platform_url, tool):
-        return platform_url.rstrip("/") + self.base_path + self.tools[tool].path
 
-
-def load_apps(tool_names, directory=APPS_DIR):
-    """Return ``{app: AppDeclaration}``. Every tool in ``tool_names`` must be declared once, and no other tool."""
+def load_apps(directory=APPS_DIR):
+    """Return ``{app: AppDeclaration}``. Tool names are unique over all apps."""
     apps, declared = {}, []
     for path in sorted(directory.glob("*.json")):
         try:
@@ -56,8 +65,6 @@ def load_apps(tool_names, directory=APPS_DIR):
         raise ValueError("두 앱의 menuPath가 같습니다. 한 메뉴의 권한으로 두 앱이 열릴 수 있습니다.")
     if len(set(declared)) != len(declared):
         raise ValueError("앱 선언에 같은 도구 이름이 두 번 있습니다.")
-    if set(declared) != set(tool_names):
-        raise ValueError(f"앱 선언과 서버 도구가 다릅니다: {sorted(set(declared) ^ set(tool_names))}")
     return apps
 
 
@@ -70,6 +77,23 @@ def valid_platform_url(url):
         return False
     return (parts.scheme in {"http", "https"} and bool(parts.hostname) and "@" not in parts.netloc
             and parts.path in ("", "/") and not parts.query and not parts.fragment)
+
+
+def valid_input(schema, value):
+    """Whether ``value`` fits a declared ``inputSchema``."""
+    properties = schema["properties"]
+    return (isinstance(value, dict) and set(schema["required"]) <= value.keys() <= properties.keys()
+            and all(_valid_value(properties[name], item) for name, item in value.items()))
+
+
+def _valid_value(field, value):
+    if field["type"] == "integer":
+        return type(value) is int and field.get("minimum", value) <= value <= field.get("maximum", value)
+    if field["type"] == "string":
+        return (isinstance(value, str) and value in field.get("enum", (value,))
+                and field.get("minLength", 0) <= len(value) <= field.get("maxLength", len(value)))
+    return (isinstance(value, list) and field.get("minItems", 0) <= len(value) <= field.get("maxItems", len(value))
+            and all(_valid_value(field["items"], item) for item in value))
 
 
 def _fields(value, required, optional=()):
@@ -108,26 +132,57 @@ def _app(data):
 
 
 def _tool(data):
-    _fields(data, ("name", "description", "inputSchema", "request"))
-    request = _fields(data["request"], ("method", "path"), ("readOnlyReason",))
+    _fields(data, ("name", "description", "inputSchema", "request", "limits", "adapter"))
+    request = _fields(data["request"], ("method", "path", "arguments"), ("constants", "readOnlyReason"))
     if request["method"] not in ("GET", "POST"):
         raise ValueError("request.method는 GET 또는 POST여야 합니다.")
     # A POST usually changes data, so a reading one has to say why it is safe.
     if request["method"] == "POST" or "readOnlyReason" in request:
         _text(request.get("readOnlyReason"), "POST의 readOnlyReason")
-    return AppTool(_text(data["name"], "name"), _text(data["description"], "description"),
-                   _input_schema(data["inputSchema"]), request["method"], _path(request["path"], "request.path"))
+    schema = _input_schema(data["inputSchema"])
+    arguments, constants = request["arguments"], request.get("constants", {})
+    if (not isinstance(arguments, dict) or not isinstance(constants, dict) or arguments.keys() & constants.keys()
+            or any(not FIELD_NAME.fullmatch(field) for field in (*arguments, *constants))
+            or any(not isinstance(value, str) for value in constants.values())
+            # A list has no single form in a query, and an optional input could be missing when the request is built.
+            or any(not isinstance(source, str) or source not in schema["required"]
+                   or schema["properties"][source]["type"] == "array" for source in arguments.values())):
+        raise ValueError("request의 arguments나 constants가 올바르지 않습니다.")
+    limits = _fields(data["limits"], ("timeoutSeconds", "maxResponseBytes"), ("cacheSeconds",))
+    if any(type(value) is not int or not 0 < value <= LIMIT_MAX[name] for name, value in limits.items()):
+        raise ValueError("limits가 올바르지 않습니다.")
+    if not isinstance(data["adapter"], str) or data["adapter"] not in ADAPTERS:
+        raise ValueError("adapter가 서버에 등록된 이름이 아닙니다.")
+    # Without this, the figures of every city could be shown as those of one.
+    if "city" not in arguments.values() and not ADAPTERS[data["adapter"]].filters_city:
+        raise ValueError("request.arguments로 city를 보내거나 도시를 직접 고르는 adapter를 써야 합니다.")
+    # A cached reply is served to every session that may read the city, and free text would grow the cache without end.
+    if "cacheSeconds" in limits and set(arguments.values()) - {"city"}:
+        raise ValueError("cacheSeconds는 city만 보내는 도구에 쓸 수 있습니다.")
+    return AppTool(_text(data["name"], "name"), _text(data["description"], "description"), schema, request["method"],
+                   _path(request["path"], "request.path"), arguments, constants, limits["timeoutSeconds"],
+                   limits["maxResponseBytes"], limits.get("cacheSeconds", 0), data["adapter"])
 
 
 def _input_schema(schema):
-    """Accept the part of JSON Schema the tools use: a closed object whose fields all name a simple type."""
+    """Accept a closed object whose fields use only the keywords ``valid_input`` checks."""
     _fields(schema, ("type", "properties", "required", "additionalProperties"))
     properties, required = schema["properties"], schema["required"]
     if (schema["type"] != "object" or schema["additionalProperties"] is not False or not isinstance(properties, dict)
             or not isinstance(required, list) or any(not isinstance(name, str) or name not in properties for name in required)
-            or any(not isinstance(field, dict) or not isinstance(field.get("type"), str)
-                   or field["type"] not in INPUT_TYPES for field in properties.values())):
+            or not all(_valid_field(field) for field in properties.values())):
         raise ValueError("inputSchema가 올바르지 않습니다.")
-    if "city" not in required:
-        raise ValueError("도구는 도시 권한을 확인하므로 inputSchema에 필수 city가 있어야 합니다.")
+    if "city" not in required or properties["city"]["type"] != "string":
+        raise ValueError("도구는 도시 권한을 확인하므로 inputSchema에 필수 문자열 city가 있어야 합니다.")
     return schema
+
+
+def _valid_field(field, nested=False):
+    kind = field.get("type") if isinstance(field, dict) else None
+    if not isinstance(kind, str) or kind not in INPUT_KEYWORDS or not field.keys() - {"type"} <= INPUT_KEYWORDS[kind]:
+        return False
+    if kind == "array" and (nested or not _valid_field(field.get("items"), nested=True)):
+        return False
+    choices = field.get("enum", ["any"])
+    return (isinstance(choices, list) and bool(choices) and all(isinstance(choice, str) for choice in choices)
+            and all(type(value) is int for name, value in field.items() if name.startswith(("min", "max"))))

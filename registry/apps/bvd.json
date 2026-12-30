@@ -8,11 +8,19 @@
       "description": "Read how many buildings of one city are linked to building licence data, in total and by purpose.",
       "inputSchema": {
         "type": "object",
-        "properties": { "city": { "type": "string" } },
+        "properties": {
+          "city": { "type": "string" }
+        },
         "required": ["city"],
         "additionalProperties": false
       },
-      "request": { "method": "GET", "path": "/api/building/ncbm/get" }
+      "request": {
+        "method": "GET",
+        "path": "/api/building/ncbm/get",
+        "arguments": {}
+      },
+      "limits": { "timeoutSeconds": 5, "maxResponseBytes": 2097152 },
+      "adapter": "license_status"
     }
   ]
 }

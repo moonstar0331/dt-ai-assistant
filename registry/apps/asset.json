@@ -8,22 +8,39 @@
       "description": "Count the parks of one city.",
       "inputSchema": {
         "type": "object",
-        "properties": { "city": { "type": "string" } },
+        "properties": {
+          "city": { "type": "string" }
+        },
         "required": ["city"],
         "additionalProperties": false
       },
-      "request": { "method": "GET", "path": "/api/asset/statistics" }
+      "request": {
+        "method": "GET",
+        "path": "/api/asset/statistics",
+        "arguments": { "amanaCode": "city" },
+        "constants": { "assetType": "park" }
+      },
+      "limits": { "timeoutSeconds": 3, "maxResponseBytes": 524288 },
+      "adapter": "park_count"
     },
     {
       "name": "aggregate_assets",
       "description": "Count the schools, hospitals, parks and mosques of one city.",
       "inputSchema": {
         "type": "object",
-        "properties": { "city": { "type": "string" } },
+        "properties": {
+          "city": { "type": "string" }
+        },
         "required": ["city"],
         "additionalProperties": false
       },
-      "request": { "method": "GET", "path": "/api/asset/statistics" }
+      "request": {
+        "method": "GET",
+        "path": "/api/asset/statistics",
+        "arguments": { "amanaCode": "city" }
+      },
+      "limits": { "timeoutSeconds": 3, "maxResponseBytes": 524288 },
+      "adapter": "assets_by_type"
     },
     {
       "name": "query_assets",
@@ -32,13 +49,22 @@
         "type": "object",
         "properties": {
           "city": { "type": "string" },
-          "assetType": { "type": "string", "enum": ["school", "hospital", "park", "mosque"] },
+          "assetType": {
+            "type": "string",
+            "enum": ["school", "hospital", "park", "mosque"]
+          },
           "limit": { "type": "integer", "minimum": 1, "maximum": 20 }
         },
         "required": ["city", "assetType", "limit"],
         "additionalProperties": false
       },
-      "request": { "method": "GET", "path": "/api/asset/statistics" }
+      "request": {
+        "method": "GET",
+        "path": "/api/asset/statistics",
+        "arguments": { "amanaCode": "city" }
+      },
+      "limits": { "timeoutSeconds": 3, "maxResponseBytes": 524288 },
+      "adapter": "assets_by_municipality"
     },
     {
       "name": "search_parks",
@@ -47,7 +73,12 @@
         "type": "object",
         "properties": {
           "city": { "type": "string" },
-          "tokens": { "type": "array", "items": { "type": "string" } }
+          "tokens": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 2, "maxLength": 64 },
+            "minItems": 1,
+            "maxItems": 8
+          }
         },
         "required": ["city", "tokens"],
         "additionalProperties": false
@@ -55,19 +86,32 @@
       "request": {
         "method": "POST",
         "path": "/api/asset/list",
+        "arguments": { "amanaCode": "city" },
         "readOnlyReason": "The list API takes its search conditions in the request body and changes nothing."
-      }
+      },
+      "limits": { "timeoutSeconds": 15, "maxResponseBytes": 16777216, "cacheSeconds": 1800 },
+      "adapter": "park_names"
     },
     {
       "name": "park_buffer",
       "description": "Read the ready-made surrounding area of one park.",
       "inputSchema": {
         "type": "object",
-        "properties": { "city": { "type": "string" }, "unqId": { "type": "string" } },
+        "properties": {
+          "city": { "type": "string" },
+          "unqId": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
         "required": ["city", "unqId"],
         "additionalProperties": false
       },
-      "request": { "method": "GET", "path": "/api/asset/buffer" }
+      "request": {
+        "method": "GET",
+        "path": "/api/asset/buffer",
+        "arguments": { "amanaCode": "city", "unqId": "unqId" },
+        "constants": { "type": "park" }
+      },
+      "limits": { "timeoutSeconds": 3, "maxResponseBytes": 262144 },
+      "adapter": "park_buffer"
     }
   ]
 }

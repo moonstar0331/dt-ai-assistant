@@ -17,10 +17,10 @@ from app.agent.router import asset_request, license_request, run_legacy
 from app.agent.runner import AgentRunner, ToolNotAllowed
 from app.agent.skills import SkillRegistry
 from app.agent.workflow import create_plan
-from app.api.routes import NoRedirect, create_server, session_verifier
-from app.tools.asset import AssetTools
-from app.tools.bvd import BvdTools
+from app.api.routes import Cities, NoRedirect, create_server, session_verifier
+from app.tools.app_registry import load_apps
 from app.tools.contracts import ToolContract, builtin_tools
+from app.tools.executor import ToolExecutor
 from app.tools.park_statistics import ParkStatistics
 from app.tools.platform_api import ToolError, fetch_data
 
@@ -62,6 +62,11 @@ def ncbm():
             "ncbmLicenseStats": [{"amanaCode": MAKKAH, "count": 1, "createdAt": "2026-12-31T09:09:09"},
                                  {"amanaCode": MADINAH, "count": 1, "createdAt": "2026-12-29T01:00:05.123"},
                                  {"amanaCode": MADINAH, "count": 1, "createdAt": "2026-12-30T01:00:05"}]}
+
+
+def app_urls(base, *, assets=True, bvd=True):
+    return {name: base + prefix for name, prefix, on in (
+        ("asset", ASSET.removesuffix("/api/asset/"), assets), ("bvd", BVD.removesuffix("/api/building/ncbm/get"), bvd)) if on}
 
 
 class AgentApiTest(unittest.TestCase):
@@ -114,16 +119,13 @@ class AgentApiTest(unittest.TestCase):
         return server.server_port
 
     def assistant(self, *, plan=None, assets=True, bvd=True, prepare=None):
-        statistics = ParkStatistics(self.base + ASSET + "statistics", self.base + AUTH,
-                                    opener=build_opener(ProxyHandler({}), NoRedirect())) if assets else None
+        tools = ToolExecutor(load_apps(), app_urls(self.base, assets=assets, bvd=bvd), self.base + AUTH,
+                             opener=build_opener(ProxyHandler({}), NoRedirect()))
         server = create_server(
             ("127.0.0.1", 0), session_verifier(self.base + AUTH, menu_paths={"asset": MENU, "bvd": BVD_MENU}),
-            plan=plan or create_plan(self.model, self.index), park_statistics=statistics,
+            plan=plan or create_plan(self.model, self.index), park_statistics=ParkStatistics(tools) if assets else None,
             agent_runner=AgentRunner(), skills=SkillRegistry.load(builtin_tools()),
-            asset_tools=AssetTools(statistics) if statistics else None,
-            result_store=MemoryResultStore(), action_ledger=self.ledger,
-            bvd_tools=BvdTools(self.base + BVD, self.base + AUTH, opener=build_opener(ProxyHandler({}), NoRedirect()))
-            if bvd else None)
+            app_tools=tools, result_store=MemoryResultStore(), action_ledger=self.ledger)
         if prepare is not None:
             prepare(server)
         return self.start(server)
@@ -672,19 +674,14 @@ class PlatformApiTest(unittest.TestCase):
     def test_real_tools_stop_when_no_time_is_left(self):
         opener = Mock()
         base = "http://127.0.0.1:1"
-        statistics = ParkStatistics(base + ASSET + "statistics", base + AUTH, opener=opener)
-        tools, cities = AssetTools(statistics), {MADINAH}
-        calls = (lambda left: tools.aggregate_assets(MADINAH, cities, "t", timeout=left),
-                 lambda left: tools.query_assets("by_municipality", {"city": MADINAH, "assetType": "school", "limit": 1},
-                                                 cities, "t", timeout=left),
-                 lambda left: tools.search_parks(MADINAH, ["name"], cities, "t", timeout=left),
-                 lambda left: tools.park_buffer(MADINAH, "p-1", cities, "t", timeout=left))
-        for call in calls:
-            with self.assertRaises(TimeoutError):
-                call(0)
-        self.assertEqual(statistics.read(MADINAH, cities, "t", timeout=0).status, "unavailable")
-        with self.assertRaises(TimeoutError):
-            BvdTools(base + BVD, base + AUTH, opener=opener).building_license_status(MADINAH, cities, "t", timeout=0)
+        tools = ToolExecutor(load_apps(), app_urls(base), base + AUTH, opener=opener)
+        session = Cities({MADINAH}, 1, {"asset": {MADINAH}, "bvd": {MADINAH}})
+        for name, extra in (("aggregate_assets", {}), ("query_assets", {"assetType": "school", "limit": 1}),
+                            ("search_parks", {"tokens": ["name"]}), ("park_buffer", {"unqId": "p-1"}),
+                            ("building_license_status", {})):
+            with self.subTest(name), self.assertRaises(TimeoutError):
+                tools.run(name, {"city": MADINAH, **extra}, session, "t", timeout=0)
+        self.assertEqual(ParkStatistics(tools).read(MADINAH, session, "t", timeout=0).status, "unavailable")
         opener.open.assert_not_called()
 
     def test_silent_server_and_spent_time_are_timeouts(self):

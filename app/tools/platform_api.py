@@ -1,9 +1,11 @@
 """Read the standard ``{code, data}`` reply of a platform API within a size and a time limit."""
 
+from dataclasses import dataclass
 from http.client import HTTPException
 import json
 from queue import Empty, Queue
 from threading import Event, Thread
+from typing import Callable
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 
@@ -17,6 +19,19 @@ class ToolError(Exception):
     def __init__(self, code):
         super().__init__(code)
         self.code = code
+
+
+@dataclass(frozen=True)
+class Adapter:
+    """``reduce(data)`` checks a reply and keeps what is needed; ``answer(reduced, arguments)`` makes the figures.
+
+    Only the reduced reply may be cached, so ``reduce`` never sees the arguments. ``filters_city`` marks an adapter
+    that picks the rows of the asked city itself, for an API that returns every city.
+    """
+
+    answer: Callable
+    reduce: Callable = lambda data: data
+    filters_city: bool = False
 
 
 def same_platform(url, auth_url, path):

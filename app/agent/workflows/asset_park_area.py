@@ -57,16 +57,14 @@ def run(ctx, skill, skills, tools, ledger, *, lang, city, query, tokens, cities,
     city_name = CITY_TITLES[city][lang]
     if not tokens:
         return message(NEEDS_NAME, lang, "park_name_required")
-    found = ctx.call_tool("search_parks", lambda timeout: tools.search_parks(
-        city, tokens, cities, session_cookie, timeout=timeout), city=city)
+    found = tools.call(ctx, "search_parks", {"city": city, "tokens": tokens}, cities, session_cookie)
     if found["total"] == 0:
         return message(NOT_FOUND, lang, "park_not_found", city=city_name, query=query)
     if found["total"] > 1:
         names = " · ".join(name for _, name, _ in found["matches"])
         return message(AMBIGUOUS, lang, "park_ambiguous", city=city_name, query=query, total=found["total"], names=names)
     unq_id, name, classification = found["matches"][0]
-    polygon = ctx.call_tool("park_buffer", lambda timeout: tools.park_buffer(
-        city, unq_id, cities, session_cookie, timeout=timeout), city=city)
+    polygon = tools.call(ctx, "park_buffer", {"city": city, "unqId": unq_id}, cities, session_cookie)
     if polygon is None:
         return message(NO_BUFFER, lang, "no_buffer", name=name)
     geojson = json.dumps(polygon, separators=(",", ":"))

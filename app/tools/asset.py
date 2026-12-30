@@ -1,32 +1,19 @@
-"""Asset Analysis tools run by the agent.
+"""Turn Asset Analysis replies into figures. The declaration is ``registry/apps/asset.json``.
 
-``aggregate_assets`` reads the existing ``GET /api/asset/statistics`` (no ``assetType``, so one row per
-municipality and facility type) with the caller's own session cookie and sums ``cnt`` per facility type.
-Every number comes from that response; no model writes or edits a value.
-
-``query_assets`` runs one of the approved parameter templates (``QUERY_TEMPLATES``) over the same response.
-A template names its parameters and their limits; there is no free-form query, so nothing can write, join
-other tables or read more rows than the template allows.
-
-``search_parks`` finds parks of one city by name in ``POST /api/asset/list``. That response is large (several MB), so
-only ``(unqId, name, classification)`` is kept, per city, for a short time; no other field is read or stored.
-``park_buffer`` reads ``GET /api/asset/buffer`` for one park: a ready-made GeoJSON polygon whose radius is fixed
-inside that service. Neither tool takes a radius, a query or a geometry from the caller.
+Every number comes from the reply; no model writes or edits a value. The facility counts read one row per
+municipality and facility type and sum ``cnt``. The park list is large (several MB), so only
+``(unqId, name, classification)`` and the folded name are kept. The park buffer is a ready-made GeoJSON polygon whose
+radius is fixed inside that service.
 """
 
 from datetime import datetime, timezone
 import json
 import math
 import re
-from threading import Lock
-from time import monotonic
 import unicodedata
-from urllib.parse import urlencode
-from urllib.request import Request
 
 from app.retrieval.card_format import unique_object
-from app.tools.park_statistics import CITY_TITLES, MAX_RESPONSE_BYTES, TIMEOUT_SECONDS
-from app.tools.platform_api import ToolError, fetch_data
+from app.tools.platform_api import Adapter, ToolError
 
 # API row value -> (stable key, labels)
 ASSET_TYPES = {
@@ -37,20 +24,9 @@ ASSET_TYPES = {
 }
 
 
-MAX_GROUPS = 20
 MAX_NAME = 64  # the browser rejects longer labels
-QUERY_TEMPLATES = {
-    # Facility count of one type per municipality, largest first.
-    "by_municipality": {"city": "city code", "assetType": "school|hospital|park|mosque", "limit": f"1..{MAX_GROUPS}"},
-}
-
-
-PARK_LIST_MAX_BYTES = 16 * 1024 * 1024  # one city is about 6 MB
-PARK_LIST_TIMEOUT_SECONDS = 15
-PARK_CACHE_TTL_SECONDS = 30 * 60
 MAX_PARK_MATCHES = 5
 MAX_ID = 64
-BUFFER_MAX_BYTES = 256 * 1024
 MAX_POLYGONS = 500  # the browser's GeoJSON limits; larger input would be rejected there
 MAX_POSITIONS = 50_000
 # Radius (m) the asset service applies per park classification (from its mapper SQL; the caller cannot change it).
@@ -77,118 +53,78 @@ def buffer_radius(classification):
     return BUFFER_RADIUS.get(classification, DEFAULT_BUFFER_RADIUS) if type(classification) is int else DEFAULT_BUFFER_RADIUS
 
 
-class AssetTools:
-    def __init__(self, statistics, *, clock=monotonic):
-        # ``statistics`` is the configured ParkStatistics: it already validated the URL and owns the opener.
-        self._url = statistics.url
-        self._opener = statistics.opener
-        # The URL ends with ``/api/asset/statistics`` (checked by ParkStatistics); the sibling endpoints share its prefix.
-        self._base = self._url[: -len("statistics")]
-        self._clock = clock
-        self._parks = {}
-        self._parks_lock = Lock()
+def _rows(data):
+    if not isinstance(data, list):
+        raise ToolError("unavailable")
+    if any(not isinstance(row, dict) or type(row.get("cnt")) is not int or row["cnt"] < 0 for row in data):
+        raise ToolError("unavailable")
+    return data
 
-    def aggregate_assets(self, city, cities, session_cookie, *, timeout=math.inf):
-        """Return ``{"city", "checkedAt", "totals": {key: count}, "ignoredTypes": bool, "empty": bool}``."""
-        rows = self._rows(city, cities, session_cookie, timeout)
-        return {"city": city, "checkedAt": _now(), **_totals(rows), "empty": not rows}
 
-    def query_assets(self, template, params, cities, session_cookie, *, timeout=math.inf):
-        """Run an approved template. Returns the aggregate fields plus ``groups`` (``[(name, count)]``)."""
-        if (template not in QUERY_TEMPLATES or not isinstance(params, dict) or params.keys() != QUERY_TEMPLATES[template].keys()):
-            raise ToolError("invalid_input")
-        kind, limit = params["assetType"], params["limit"]
-        if (not isinstance(params["city"], str) or kind not in {key for key, _ in ASSET_TYPES.values()}
-                or type(limit) is not int or not 1 <= limit <= MAX_GROUPS):
-            raise ToolError("invalid_input")
-        rows = self._rows(params["city"], cities, session_cookie, timeout)
-        grouped = {}
-        for row in rows:
-            known = ASSET_TYPES.get(row.get("assetType")) if isinstance(row.get("assetType"), str) else None
-            if known is None or known[0] != kind:
-                continue
-            # Group on the raw name pair so two different municipalities never merge; only the label is cleaned.
-            pair = (row.get("municipality2"), row.get("municipality1"))
-            grouped[pair] = grouped.get(pair, 0) + row["cnt"]
-        named = [(_name(pair[0]) or _name(pair[1]), count, pair) for pair, count in grouped.items()]
-        ordered = sorted(named, key=lambda item: (-item[1], item[0] or "", str(item[2])))
-        ordered = [(name, count) for name, count, _ in ordered]
-        return {"city": params["city"], "checkedAt": _now(), **_totals(rows), "empty": not rows,
-                "groups": ordered[:limit], "truncated": len(ordered) > limit}
+def _park_count(rows, arguments):
+    """Return ``{"count", "checkedAt"}``; ``count`` is ``None`` when the API has no rows for the city."""
+    return {"count": sum(row["cnt"] for row in rows) if rows else None, "checkedAt": _now()}
 
-    def search_parks(self, city, tokens, cities, session_cookie, *, timeout=math.inf):
-        """Parks of ``city`` whose folded name holds every token. Returns ``{"total", "matches": [(unqId, name, class)]}``."""
-        if (not isinstance(tokens, list) or not 1 <= len(tokens) <= 8
-                or any(not isinstance(token, str) or not 2 <= len(token) <= MAX_NAME for token in tokens)):
-            raise ToolError("invalid_input")
-        parks = self._park_names(city, cities, session_cookie, timeout)
-        found = [park for park in parks if all(token in park[3] for token in tokens)]
-        joined = " ".join(tokens)
-        # A name equal to the query (with or without the word "park") wins over longer names that only contain it.
-        exact = [park for park in found if park[3] in (joined, f"حديقه {joined}")]
-        chosen = sorted(exact or found, key=lambda park: (len(park[3]), park[0]))
-        return {"total": len(chosen), "matches": [park[:3] for park in chosen[:MAX_PARK_MATCHES]]}
 
-    def park_buffer(self, city, unq_id, cities, session_cookie, *, timeout=math.inf):
-        """The GeoJSON polygon (``{"type", "coordinates"}``) of one park's buffer, or ``None`` when there is none."""
-        if city not in cities or city not in CITY_TITLES:
-            raise ToolError("forbidden")
-        if not isinstance(unq_id, str) or not 0 < len(unq_id) <= MAX_ID:
-            raise ToolError("invalid_input")
-        query = urlencode({"type": "park", "amanaCode": city, "unqId": unq_id})
-        data = fetch_data(self._opener, Request(f"{self._base}buffer?{query}", headers=self._headers(session_cookie)),
-                          max_bytes=BUFFER_MAX_BYTES, timeout=min(TIMEOUT_SECONDS, timeout))
-        if not isinstance(data, dict):
-            raise ToolError("unavailable")
-        raw = data.get("assetBuffer")
-        if raw is None:
-            return None
-        try:
-            return _polygon_geometry(json.loads(raw, object_pairs_hook=unique_object) if isinstance(raw, str) else None)
-        except (ValueError, RecursionError):
-            raise ToolError("unavailable") from None
+def _by_type(rows, arguments):
+    """Return ``{"city", "checkedAt", "totals": {key: count}, "ignoredTypes": bool, "empty": bool}``."""
+    return {"city": arguments["city"], "checkedAt": _now(), **_totals(rows), "empty": not rows}
 
-    def _park_names(self, city, cities, session_cookie, timeout):
-        if city not in cities or city not in CITY_TITLES:
-            raise ToolError("forbidden")
-        with self._parks_lock:
-            cached = self._parks.get(city)
-            if cached and cached[0] > self._clock():
-                return cached[1]
-        body = json.dumps({"amanaCode": city}).encode("utf-8")
-        request = Request(f"{self._base}list", data=body, method="POST",
-                          headers={**self._headers(session_cookie), "Content-Type": "application/json"})
-        data = fetch_data(self._opener, request, max_bytes=PARK_LIST_MAX_BYTES,
-                          timeout=min(PARK_LIST_TIMEOUT_SECONDS, timeout))
-        rows = data.get("park") if isinstance(data, dict) else None
-        if not isinstance(rows, list):
-            raise ToolError("unavailable")
-        parks = []
-        for row in rows:
-            if not isinstance(row, dict) or not isinstance(row.get("unqId"), str) or not 0 < len(row["unqId"]) <= MAX_ID:
-                continue
-            name = _name(row.get("parksandrecreationNameAr")) or _name(row.get("parksandrecreationNameEn"))
-            if name:
-                parks.append((row["unqId"], name, row.get("classification") if type(row.get("classification")) is int else None,
-                              fold_arabic(name)))
-        with self._parks_lock:
-            self._parks[city] = (self._clock() + PARK_CACHE_TTL_SECONDS, parks)
-        return parks
 
-    def _headers(self, session_cookie):
-        return {"Cookie": f"JWT-TOKEN={session_cookie}", "Accept": "application/json"}
+def _by_municipality(rows, arguments):
+    """The fields of ``_by_type`` plus ``groups`` (``[(name, count)]``, largest first) and ``truncated``."""
+    grouped = {}
+    for row in rows:
+        known = ASSET_TYPES.get(row.get("assetType")) if isinstance(row.get("assetType"), str) else None
+        if known is None or known[0] != arguments["assetType"]:
+            continue
+        # Group on the raw name pair so two different municipalities never merge; only the label is cleaned.
+        pair = (row.get("municipality2"), row.get("municipality1"))
+        grouped[pair] = grouped.get(pair, 0) + row["cnt"]
+    named = [(_name(pair[0]) or _name(pair[1]), count, pair) for pair, count in grouped.items()]
+    ordered = sorted(named, key=lambda item: (-item[1], item[0] or "", str(item[2])))
+    ordered = [(name, count) for name, count, _ in ordered]
+    return {**_by_type(rows, arguments), "groups": ordered[:arguments["limit"]],
+            "truncated": len(ordered) > arguments["limit"]}
 
-    def _rows(self, city, cities, session_cookie, timeout):
-        if city not in cities or city not in CITY_TITLES:
-            raise ToolError("forbidden")
-        request = Request(f"{self._url}?{urlencode({'amanaCode': city})}",
-                          headers={"Cookie": f"JWT-TOKEN={session_cookie}", "Accept": "application/json"})
-        rows = fetch_data(self._opener, request, max_bytes=MAX_RESPONSE_BYTES, timeout=min(TIMEOUT_SECONDS, timeout))
-        if not isinstance(rows, list):
-            raise ToolError("unavailable")
-        if any(not isinstance(row, dict) or type(row.get("cnt")) is not int or row["cnt"] < 0 for row in rows):
-            raise ToolError("unavailable")
-        return rows
+
+def _park_names(data):
+    rows = data.get("park") if isinstance(data, dict) else None
+    if not isinstance(rows, list):
+        raise ToolError("unavailable")
+    parks = []
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("unqId"), str) or not 0 < len(row["unqId"]) <= MAX_ID:
+            continue
+        name = _name(row.get("parksandrecreationNameAr")) or _name(row.get("parksandrecreationNameEn"))
+        if name:
+            parks.append((row["unqId"], name, row.get("classification") if type(row.get("classification")) is int else None,
+                          fold_arabic(name)))
+    return parks
+
+
+def _matching_parks(parks, arguments):
+    """Parks whose folded name holds every token. Returns ``{"total", "matches": [(unqId, name, class)]}``."""
+    tokens = arguments["tokens"]
+    found = [park for park in parks if all(token in park[3] for token in tokens)]
+    joined = " ".join(tokens)
+    # A name equal to the query (with or without the word "park") wins over longer names that only contain it.
+    exact = [park for park in found if park[3] in (joined, f"حديقه {joined}")]
+    chosen = sorted(exact or found, key=lambda park: (len(park[3]), park[0]))
+    return {"total": len(chosen), "matches": [park[:3] for park in chosen[:MAX_PARK_MATCHES]]}
+
+
+def _buffer_polygon(data, arguments):
+    """The GeoJSON polygon (``{"type", "coordinates"}``) of one park's buffer, or ``None`` when there is none."""
+    if not isinstance(data, dict):
+        raise ToolError("unavailable")
+    raw = data.get("assetBuffer")
+    if raw is None:
+        return None
+    try:
+        return _polygon_geometry(json.loads(raw, object_pairs_hook=unique_object) if isinstance(raw, str) else None)
+    except (ValueError, RecursionError):
+        raise ToolError("unavailable") from None
 
 
 def _position(value):
@@ -239,3 +175,12 @@ def _totals(rows):
             continue
         totals[known[0]] += row["cnt"]
     return {"totals": totals, "ignoredTypes": ignored}
+
+
+ADAPTERS = {
+    "park_count": Adapter(_park_count, _rows),
+    "assets_by_type": Adapter(_by_type, _rows),
+    "assets_by_municipality": Adapter(_by_municipality, _rows),
+    "park_names": Adapter(_matching_parks, _park_names),
+    "park_buffer": Adapter(_buffer_polygon),
+}

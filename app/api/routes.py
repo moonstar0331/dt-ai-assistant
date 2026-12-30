@@ -95,8 +95,7 @@ AGENT_ERROR_STATUS = {"invalid_input": HTTPStatus.BAD_REQUEST, "invalid_reply": 
 
 
 def create_server(address, verify_session, *, plan, park_statistics=None, inspector=None, verify_admin=None,
-                  live_schema=None, agent_runner=None, skills=None, asset_tools=None, result_store=None, action_ledger=None,
-                  bvd_tools=None):
+                  live_schema=None, agent_runner=None, skills=None, app_tools=None, result_store=None, action_ledger=None):
     from app.agent.map_planner import PlanError
 
     inference_slot = BoundedSemaphore(1)
@@ -215,7 +214,8 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                         member_id = getattr(cities, "member_id", None)
                         # Facility counts only need the statistics URL. The park-count checks in ``statistics_ready``
                         # (verified mapper SQL, joins) are about the meaning of one park figure, not these totals.
-                        asset_ready = asset_tools is not None and result_store is not None and member_id is not None
+                        asset_ready = (app_tools is not None and app_tools.enabled("asset") and result_store is not None
+                                       and member_id is not None)
                         follow = followup_request(payload) if action_ledger is not None else None
                         query = None if follow else query_request(payload)
                         intent = None if follow or query else asset_request(payload)
@@ -224,19 +224,20 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                             recognized = follow or query or intent or area
                             handler = lambda ctx: run_unavailable(ctx, skills, recognized)
                         elif follow:
-                            handler = lambda ctx: run_followup(ctx, skills, asset_tools, result_store, action_ledger, payload,
+                            handler = lambda ctx: run_followup(ctx, skills, app_tools, result_store, action_ledger, payload,
                                                                follow, context, cities, member_id, token)
                         elif query:
-                            handler = lambda ctx: run_query(ctx, skills, asset_tools, result_store, payload, query,
+                            handler = lambda ctx: run_query(ctx, skills, app_tools, result_store, payload, query,
                                                             cities, member_id, token, context["revision"])
                         elif area:
-                            handler = lambda ctx: run_park_area(ctx, skills, asset_tools, action_ledger, payload, area,
+                            handler = lambda ctx: run_park_area(ctx, skills, app_tools, action_ledger, payload, area,
                                                                 cities, member_id, token)
                         elif intent:
-                            handler = lambda ctx: run_asset(ctx, skills, asset_tools, result_store, payload, intent,
+                            handler = lambda ctx: run_asset(ctx, skills, app_tools, result_store, payload, intent,
                                                             cities, member_id, token, context["revision"])
                         run_cities = cities
-                        bvd_ready = (bvd_tools is not None and result_store is not None and member_id is not None
+                        bvd_ready = (app_tools is not None and app_tools.enabled("bvd") and result_store is not None
+                                     and member_id is not None
                                      and not (follow or query or intent or area))
                         bvd_cities = cities.for_app("bvd") if isinstance(cities, Cities) else frozenset()
                         screen = (license_screen_request(payload, context, result_store, member_id, bvd_cities)
@@ -244,8 +245,8 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                         license_intent = license_request(payload) if bvd_ready and not screen else None
                         if license_intent:
                             run_cities = bvd_cities
-                            handler = lambda ctx: run_license(ctx, skills, bvd_tools, result_store, payload, license_intent,
-                                                              member_id, token)
+                            handler = lambda ctx: run_license(ctx, skills, app_tools, result_store, payload, license_intent,
+                                                              cities, member_id, token)
                         elif screen:
                             run_cities = bvd_cities
                             handler = lambda ctx: run_license_screen(ctx, skills, action_ledger, payload, screen, member_id)

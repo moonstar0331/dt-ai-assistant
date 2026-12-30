@@ -17,6 +17,8 @@ from urllib.request import ProxyHandler, build_opener
 from app import main as serve_map_assistant
 
 from app.api.routes import ApiError, create_server, session_verifier
+from app.tools.app_registry import load_apps
+from app.tools.executor import ToolExecutor
 from app.tools.park_statistics import ParkStatistics, allowed_cities
 
 
@@ -349,8 +351,9 @@ class ModelApiTest(unittest.TestCase):
         upstream_port = self.start(ThreadingHTTPServer(("127.0.0.1", 0), UpstreamHandler))
         base = f"http://127.0.0.1:{upstream_port}"
         verify = session_verifier(base + auth_path, menu_paths={"asset": menu_path})
-        statistics = ParkStatistics(base + stats_path, base + auth_path,
-                                    opener=build_opener(ProxyHandler({}), serve_map_assistant.NoRedirect()))
+        statistics = ParkStatistics(ToolExecutor(
+            load_apps(), {"asset": base + stats_path.removesuffix("/api/asset/statistics")}, base + auth_path,
+            opener=build_opener(ProxyHandler({}), serve_map_assistant.NoRedirect())))
         model, index = Mock(), Mock()
         handler = serve_map_assistant.create_plan(model, index)
         port = self.start(create_server(("127.0.0.1", 0), verify, plan=handler, park_statistics=statistics))
@@ -388,12 +391,12 @@ class ModelApiTest(unittest.TestCase):
         index.search.assert_not_called()
 
     def test_park_statistics_cannot_use_a_different_origin(self):
-        with self.assertRaisesRegex(ValueError, "--asset-stats-url"):
-            ParkStatistics("http://assets.example:8001/api/asset/statistics",
-                           "http://auth.example:8000/api/get/user-context", opener=Mock())
+        with self.assertRaisesRegex(ValueError, "asset"):
+            ToolExecutor(load_apps(), {"asset": "http://assets.example:8001"},
+                         "http://auth.example:8000/api/get/user-context", opener=Mock())
         # Local development: both on loopback may use different ports.
-        ParkStatistics("http://127.0.0.1:8001/api/asset/statistics",
-                       "http://localhost:8000/api/get/user-context", opener=Mock())
+        ToolExecutor(load_apps(), {"asset": "http://127.0.0.1:8001"},
+                     "http://localhost:8000/api/get/user-context", opener=Mock())
 
     def test_park_access_does_not_treat_missing_city_or_menu_as_global_read(self):
         member = {"primaryType": "USER", "approvalState": 1, "effectiveCity": "003001"}

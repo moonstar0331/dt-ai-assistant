@@ -13,11 +13,12 @@ from app.agent.skills import SkillRegistry
 from app.agent.workflow import create_plan
 from app.api.routes import INFERENCE_TIMEOUT, NoRedirect, create_server, session_verifier
 from app.tools.app_registry import load_apps, valid_platform_url
-from app.tools.contracts import SERVER_TOOLS
 from app.tools.platform_api import same_platform
 
 SERVER_ROOT = Path(__file__).resolve().parents[1]
 SERVER_ENV_FILE = SERVER_ROOT / ".env.local"
+# Old settings that give the full address of one tool: app -> (setting, tool). Removed when roadmap stage 7 ends.
+OLD_APP_URLS = {"asset": ("asset_stats_url", "aggregate_assets"), "bvd": ("bvd_license_url", "building_license_status")}
 
 
 def read_server_env(path):
@@ -56,6 +57,7 @@ def parse_server_args(argv=None, *, env_file=None, environ=None):
     parser.add_argument("--schema-scope", type=Path, help="approved live PostgreSQL tables and domain titles")
     parser.add_argument("--schema-refresh-seconds", type=int, help="live PostgreSQL refresh interval, default: 60")
     parser.add_argument("--platform-url", help="address that serves every app in registry/apps, for example http://127.0.0.1:5100")
+    parser.add_argument("--disabled-apps", help="comma-separated apps of registry/apps to leave off")
     parser.add_argument("--asset-stats-url", help="read-only Asset Analysis statistics URL on the authentication origin")
     parser.add_argument("--asset-stats-source-id", help="bind the statistics API to this PostgreSQL source id")
     parser.add_argument("--asset-menu-path", help="exact authorized Asset Analysis remotePath for non-admin users")
@@ -69,14 +71,13 @@ def parse_server_args(argv=None, *, env_file=None, environ=None):
         parser.error(str(error))
 
     try:
-        apps = load_apps([tool.name for tool in SERVER_TOOLS if tool.kind == "data"])
+        apps = load_apps()
     except ValueError as error:
         parser.error(str(error))
     for name, default, convert in (
         ("host", "127.0.0.1", str), ("port", 8012, int), ("auth_url", None, str),
         ("schema_refresh_seconds", 60, int),
-        ("asset_stats_source_id", None, str), ("asset_menu_path", apps["asset"].menu_path, str),
-        ("bvd_menu_path", apps["bvd"].menu_path, str),
+        ("asset_stats_source_id", None, str), ("platform_url", None, str), ("disabled_apps", "", str),
     ):
         if getattr(args, name) is not None:
             continue
@@ -87,19 +88,32 @@ def parse_server_args(argv=None, *, env_file=None, environ=None):
         except ValueError:
             parser.error(f"Invalid value for {key}")
 
-    if args.platform_url is None:
-        args.platform_url = environ.get("MAP_ASSISTANT_PLATFORM_URL", local.get("MAP_ASSISTANT_PLATFORM_URL")) or None
-    if args.platform_url:
-        if not valid_platform_url(args.platform_url):
-            parser.error("MAP_ASSISTANT_PLATFORM_URL must be only a scheme, host and port")
-        # One address replaces the per-app variables; an address given on the command line still wins.
-        if not same_platform(args.platform_url.rstrip("/"), args.auth_url or "", ""):
-            parser.error("MAP_ASSISTANT_PLATFORM_URL and MAP_ASSISTANT_AUTH_URL must share one origin (localhost ports may differ)")
-        args.asset_stats_url = args.asset_stats_url or apps["asset"].url(args.platform_url, "aggregate_assets")
-        args.bvd_license_url = args.bvd_license_url or apps["bvd"].url(args.platform_url, "building_license_status")
-    for name in ("asset_stats_url", "bvd_license_url"):
-        key = "MAP_ASSISTANT_" + name.upper()
-        setattr(args, name, getattr(args, name) or environ.get(key, local.get(key)) or None)
+    if args.platform_url and not valid_platform_url(args.platform_url):
+        parser.error("MAP_ASSISTANT_PLATFORM_URL must be only a scheme, host and port")
+    if args.platform_url and not same_platform(args.platform_url.rstrip("/"), args.auth_url or "", ""):
+        parser.error("MAP_ASSISTANT_PLATFORM_URL and MAP_ASSISTANT_AUTH_URL must share one origin (localhost ports may differ)")
+    disabled = {name.strip() for name in args.disabled_apps.split(",") if name.strip()}
+    if not disabled <= apps.keys():
+        parser.error(f"MAP_ASSISTANT_DISABLED_APPS has an unknown app; known: {', '.join(apps)}")
+    args.apps, args.disabled_apps, args.app_urls, args.menu_paths = apps, disabled, {}, {}
+    for name, app in apps.items():
+        key = f"MAP_ASSISTANT_{name.upper().replace('-', '_')}_MENU_PATH"
+        args.menu_paths[name] = (getattr(args, f"{name}_menu_path", None) or environ.get(key, local.get(key))
+                                 or app.menu_path)
+        if name in disabled:
+            continue
+        base = args.platform_url.rstrip("/") + app.base_path if args.platform_url else None
+        if name in OLD_APP_URLS:
+            setting, tool = OLD_APP_URLS[name]
+            key = "MAP_ASSISTANT_" + setting.upper()
+            given = getattr(args, setting)
+            old = given or (None if base else environ.get(key, local.get(key)))
+            if old:
+                if not old.endswith(app.tools[tool].path):
+                    parser.error(f"{key} must end with {app.tools[tool].path}")
+                base = old.removesuffix(app.tools[tool].path)
+        if base:
+            args.app_urls[name] = base
 
     if args.schema_ddl is None and args.schema_postgres is None:
         ddl_key, postgres_key = "MAP_ASSISTANT_SCHEMA_DDL", "MAP_ASSISTANT_SCHEMA_POSTGRES"
@@ -117,7 +131,7 @@ def parse_server_args(argv=None, *, env_file=None, environ=None):
         parser.error("Set --auth-url or MAP_ASSISTANT_AUTH_URL")
     if args.schema_refresh_seconds <= 0 or (args.schema_scope is not None and not args.schema_postgres):
         parser.error("A positive refresh interval and a PostgreSQL source are required for live scope")
-    if args.schema_postgres and args.asset_stats_url and args.asset_stats_source_id != args.schema_postgres:
+    if args.schema_postgres and "asset" in args.app_urls and args.asset_stats_source_id != args.schema_postgres:
         parser.error("Set MAP_ASSISTANT_ASSET_STATS_SOURCE_ID to the active PostgreSQL source")
     return args
 
@@ -131,13 +145,12 @@ def main():
     from app.agent.knowledge_answer import create_knowledge_index
     from app.llm.llama_server import LlamaServer
     from app.agent.results import ActionLedger, MemoryResultStore
-    from app.tools.asset import AssetTools
-    from app.tools.bvd import BvdTools
+    from app.tools.executor import ToolExecutor
     from app.tools.park_statistics import ParkStatistics
     from app.retrieval.schema_knowledge import SchemaKnowledge
 
     try:
-        verify = session_verifier(args.auth_url, menu_paths={"asset": args.asset_menu_path, "bvd": args.bvd_menu_path})
+        verify = session_verifier(args.auth_url, menu_paths=args.menu_paths)
         verify_admin = session_verifier(args.auth_url, admin_only=True)
         connector = None
         if args.schema_postgres:
@@ -148,10 +161,8 @@ def main():
             scope = load_scope(args.schema_scope or SCOPE_PATH)
         else:
             schema = SchemaKnowledge.load(ddl_path=args.schema_ddl)
-        statistics = (ParkStatistics(args.asset_stats_url, args.auth_url, opener=build_opener(ProxyHandler({}), NoRedirect()))
-                      if args.asset_stats_url else None)
-        bvd = (BvdTools(args.bvd_license_url, args.auth_url, opener=build_opener(ProxyHandler({}), NoRedirect()))
-               if args.bvd_license_url else None)
+        tools = ToolExecutor(args.apps, args.app_urls, args.auth_url, opener=build_opener(ProxyHandler({}), NoRedirect()))
+        statistics = ParkStatistics(tools) if tools.enabled("asset") else None
         torch.set_num_threads(6)
         try:
             index = create_knowledge_index()
@@ -160,7 +171,7 @@ def main():
             raise ValueError(f"지식 색인 초기화 실패: {detail}") from error
         from app.tools.contracts import builtin_tools
 
-        skills = SkillRegistry.load(builtin_tools())
+        skills = SkillRegistry.load(builtin_tools(apps=args.apps))
         with LlamaServer("A", request_timeout=INFERENCE_TIMEOUT) as llama:
             def make_plan(knowledge):
                 return create_plan(llama, index, schema_knowledge=knowledge)
@@ -177,13 +188,12 @@ def main():
                                                                     statistics_enabled=statistics is not None),
                     verify_admin=verify_admin, live_schema=live,
                     agent_runner=AgentRunner(), skills=skills,
-                    asset_tools=AssetTools(statistics) if statistics else None,
-                    result_store=MemoryResultStore(), action_ledger=ActionLedger(),
-                    bvd_tools=bvd) as server:
-                print("Facility statistics (집계·지자체별·후속 질문): "
-                      + (f"on ({args.asset_stats_url})" if statistics else "OFF - set MAP_ASSISTANT_PLATFORM_URL"), flush=True)
-                print("Building license statistics (NCBM): "
-                      + (f"on ({args.bvd_license_url})" if bvd else "OFF - set MAP_ASSISTANT_PLATFORM_URL"), flush=True)
+                    app_tools=tools, result_store=MemoryResultStore(), action_ledger=ActionLedger()) as server:
+                for name in args.apps:
+                    status = (f"on ({args.app_urls[name]})" if name in args.app_urls else
+                              "OFF - in MAP_ASSISTANT_DISABLED_APPS" if name in args.disabled_apps else
+                              "OFF - set MAP_ASSISTANT_PLATFORM_URL")
+                    print(f"App {name}: {status}", flush=True)
                 print(f"Map assistant ready at http://{args.host}:{server.server_port} (planner + knowledge)", flush=True)
                 server.serve_forever()
     except KeyboardInterrupt:

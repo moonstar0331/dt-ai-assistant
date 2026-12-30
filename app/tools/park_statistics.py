@@ -1,17 +1,12 @@
-"""Read one permitted city-wide park statistic through the existing Asset Analysis API."""
+"""The city-wide park count of the existing /plan answers: recognize the question, read the figure, word the reply."""
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from math import inf
 import re
-from urllib.parse import urlencode
-from urllib.request import Request
 
 from app.agent.map_planner import CITY_ALIASES
-from app.tools.platform_api import ToolError, fetch_data, same_platform
+from app.tools.platform_api import ToolError
 
-MAX_RESPONSE_BYTES = 512 * 1024
-TIMEOUT_SECONDS = 3
 COUNT_PATTERNS = (
     re.compile(r"(?P<city>메카|메디나)(?:시)?(?:에는|에서|에|의|는)?\s*(?:전체\s*)?공원(?:이|은)?\s*"
                r"(?:(?:총\s*)?몇\s*(?:개|곳|건|군데)\s*(?:야|인가요|인가|예요|입니까|있어|있나요|있는지\s*알려\s*줘)?"
@@ -61,32 +56,19 @@ class ParkResult:
 
 
 class ParkStatistics:
-    def __init__(self, url, auth_url, *, opener):
-        if not same_platform(url, auth_url, "/api/asset/statistics"):
-            raise ValueError("--asset-stats-url은 인증 서버와 출처가 같은 자산 statistics 주소여야 합니다"
-                             "(로컬에서는 둘 다 localhost·127.0.0.1이면 포트가 달라도 됩니다).")
-        self.url = url
-        self.opener = opener
+    def __init__(self, tools):
+        self._tools = tools
 
     def read(self, city, cities, session_cookie, *, timeout=inf):
-        if city not in cities or city not in CITY_TITLES:
-            return ParkResult("forbidden")
-        query = urlencode({"amanaCode": city, "assetType": "park"})
-        request = Request(f"{self.url}?{query}", headers={"Cookie": f"JWT-TOKEN={session_cookie}",
-                                                        "Accept": "application/json"})
         try:
-            rows = fetch_data(self.opener, request, max_bytes=MAX_RESPONSE_BYTES, timeout=min(TIMEOUT_SECONDS, timeout))
+            figures = self._tools.run("park_statistics", {"city": city}, cities, session_cookie, timeout=timeout)
         except ToolError as error:
             return ParkResult(error.code)
         except TimeoutError:
             return ParkResult("unavailable")
-        if not isinstance(rows, list):
-            return ParkResult("unavailable")
-        if not rows:
+        if figures["count"] is None:
             return ParkResult("empty")
-        if any(not isinstance(row, dict) or type(row.get("cnt")) is not int or row["cnt"] < 0 for row in rows):
-            return ParkResult("unavailable")
-        return ParkResult("ok", sum(row["cnt"] for row in rows), datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"))
+        return ParkResult("ok", figures["count"], figures["checkedAt"])
 
 
 def format_count(result, city, lang):

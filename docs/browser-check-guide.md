@@ -24,8 +24,8 @@
 시작 로그에 다음 줄이 보여야 합니다.
 
 ```
-Facility statistics (집계·지자체별·후속 질문): on (http://127.0.0.1:5100/dtcloud-partner/asset/api/asset/statistics)
-Building license statistics (NCBM): on (http://127.0.0.1:5100/dtcloud-partner/bvd/api/building/ncbm/get)
+App asset: on (http://127.0.0.1:5100/dtcloud-partner/asset)
+App bvd: on (http://127.0.0.1:5100/dtcloud-partner/bvd)
 ```
 
 `on`은 주소가 설정됐다는 뜻이며 앱 서버가 켜져 있는지는 확인하지 않습니다. 괄호 안의 주소가 다르면 [설정](../README.md#앱-api-연결하기)을 확인합니다. `OFF`이면 주소가 없는 것이므로 시설 집계 시나리오(S, M, F, G)는 설정 안내만 나옵니다(E-1에서 확인).
@@ -184,6 +184,6 @@ S-1(또는 M-1)을 보낸 **직후**에 이어서 입력합니다. 지도 단계
 - 시나리오 ID와 보낸 문장
 - Network의 `agent/run` **상태 코드**, 응답의 `skill`, `warnings`, `trace`(문장이 아닌 단계 이름)
 - 지도 관련이면 콘솔 오류(F12 Console)와 `agent/ack`의 `status`
-- 서버 시작 로그의 `Facility statistics` 줄(`on`/`OFF`)과 서버 콘솔 오류
+- 서버 시작 로그의 `App asset`, `App bvd` 줄(`on`/`OFF`)과 서버 콘솔 오류
 
 `.env.local`의 값(비밀 정보)은 붙여 넣지 마세요. 필요하면 변수 이름만 알려 주세요.
