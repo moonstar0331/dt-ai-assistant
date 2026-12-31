@@ -4,10 +4,10 @@
 
 ## 현재 상태 (2026-12-31)
 
-- **구현된 것.** 지도 명령, 사용법 답변, DB 설명, 공원 통계, 시설 유형별·지자체별 집계, "그중 학교만 표시" 후속 질문, 공원 주변 영역 표시, 건물 인허가 현황(BVD)과 같은 도시의 NCBM 대시보드 열기, 관리 화면, 위치를 고정한 대화창 크기 조절. [기능 목록](README.md#주요-기능)
-- **검증 상태.** 서버 테스트 182개와 정의 검사가 통과한다. `/agent/*`는 가짜 플랫폼으로 고정했다. [성능 기준선](docs/baseline.md)의 네 기준을 충족한다(7-2를 적용한 뒤 2026-12-30에 다시 쟀다). 브라우저 확인은 R-2, R-3, R-4와 S-1, M-1, L-1, L-8(2026-12-31, 답변 정상)이 보고됐다.
+- **구현된 것.** 지도 명령, 사용법 답변, DB 설명, 공원 통계, 시설 유형별·지자체별 집계, "그중 학교만 표시" 후속 질문, 공원 주변 영역 표시, 건물 인허가 현황(BVD)과 같은 도시의 NCBM 대시보드 열기, Red Zone 건물 수(BVD), 선언만으로 조회 기능 추가, 관리 화면, 위치를 고정한 대화창 크기 조절. [기능 목록](README.md#주요-기능)
+- **검증 상태.** 서버 테스트 182개와 정의 검사가 통과한다. `/agent/*`는 가짜 플랫폼으로 고정했다. [성능 기준선](docs/baseline.md)의 네 기준을 충족한다(2026-12-31에 다시 쟀다). 브라우저 확인은 R-2, R-3, R-4와 S-1, M-1, L-1, L-8, V-1, V-3(2026-12-31, 정상)이 보고됐다.
 - **프런트의 기존 실패.** 지도 앱 `503a2e1`에서 `pnpm lint`는 오류 300개·경고 9개로 실패한다. AI 화면 파일에는 오류가 없고, 이 브랜치가 고친 파일의 오류 수는 `develop`과 같다. `pnpm build`, map-sdk 타입 검사, 테스트 4종은 통과한다.
-- **연동한 앱.** 자산 분석(asset)과 BVD의 건물 인허가 현황(NCBM)이다. BVD는 숫자에 답하고 이어서 같은 도시의 대시보드를 연다. 화면 연동은 임시 스크립트로만 확인했다.
+- **연동한 앱.** 자산 분석(asset)과 BVD의 건물 인허가 현황(NCBM), Red Zone 건물 수(위반 통계)다. BVD는 숫자에 답하고 이어서 같은 도시의 대시보드를 연다. 화면 연동은 임시 스크립트로만 확인했다.
 - **하네스.** 도구 관문, Skill별 한도, 제한 시간 전파, ACK 수락 확인까지 적용했다. 프로젝트 권한, 취소 경로, Agent 평가셋은 없다. 개발용 하네스는 문서 규칙만 있다. [자세히](docs/architecture.md#하네스-적용-상태)
 - **지도 앱.** `KSA-MFA/ksa-platform-front-map`의 `feature/ai-poc` 브랜치다. 2026-12-30에 `develop`을 병합했다(`503a2e1`). AI 기능은 `map-sdk` `1.3.20-ai-poc.0`에 있고 아직 게시하지 않아 `VITE_USE_LOCAL_SDK=true`로 실행해야 보인다.
 - **BVD 앱.** `dt-partner-front/ksa-platform-front-bvd`의 `feature/ai-poc` 브랜치다. 2026-12-30에 `develop`(`621783e`)에서 만들었고 원격에는 없다. `pnpm lint`는 원래 오류 21개·경고 2개로 실패하며 이번 변경으로 늘지 않았다.
@@ -17,17 +17,13 @@
 
 단계 8 관리 화면. ERD와 시맨틱 요약을 변경했다. 기능 상태, 검수 현황, 실행 진단, 검색 미리보기는 서버 내부 함수와 화면을 작성했고 [관리 API 연결 방식](docs/roadmap.md#단계-8-ai-assistant-관리-화면) 결정이 남았다.
 
-로드맵 단계 7-4. 구현과 측정을 마쳤다. 로그인한 화면 확인이 남았다. [결과](docs/roadmap.md#7-4-설계와-구현-2026-12-31)
-
 ## 다음 할 일
 
-1. **"가장 많은 지자체" 답변을 화면에서 확인한다.** Assistant를 다시 시작한 뒤 `메디나에서 학교가 제일 많은 지자체 알려줘`를 입력한다. 2026-12-31에 API에서 직접 읽은 값은 Al Aqiq 280건이다.
-2. **새 지식 카드를 감수한다.** [카드](knowledge/cards/building-license-status.md)를 읽고 남은 질문 하나를 확인한 뒤 `reviewed`를 `true`로 바꾼다. 그 전에는 답변에 쓰이지 않는다.
-3. **로드맵 단계 6(실제 환경 확인)을 진행한다.** 실제 서버와 계정이 필요하다. NCBM 화면 열기는 [가이드](docs/browser-check-guide.md)의 L-8부터 본다. [내용](docs/roadmap.md#단계-6-실제-환경-확인)
-4. **로드맵 단계 7-4를 화면에서 확인한다.** [가이드](docs/browser-check-guide.md)의 V-1~V-6을 본 뒤 예전 URL 환경 변수를 지우면 단계 7이 끝난다.
-5. 메디나 공원 목록의 첫 조회가 11초 안에 끝나는지 실제 자산 서버로 확인한다. 전에는 15초까지 기다렸지만 브라우저는 12초에 끊는다.
-6. 서버를 다시 띄워 공원 질문 R-3, R-4를 재확인한다. AST DDL의 테이블 이름이 바뀌어 결과가 달라질 수 있다. [배경](docs/roadmap.md#ast-스키마-상태)
-7. [브라우저 확인 가이드](docs/browser-check-guide.md)의 나머지 항목을 확인한다.
+1. **새 지식 카드를 감수한다.** [카드](knowledge/cards/building-license-status.md)를 읽고 남은 질문 하나를 확인한 뒤 `reviewed`를 `true`로 바꾼다. 그 전에는 답변에 쓰이지 않는다.
+2. **로드맵 단계 6(실제 환경 확인)을 진행한다.** 실제 서버와 계정이 필요하다. NCBM 화면 열기는 [가이드](docs/browser-check-guide.md)의 L-8부터 본다. [내용](docs/roadmap.md#단계-6-실제-환경-확인)
+3. 메디나 공원 목록의 첫 조회가 11초 안에 끝나는지 실제 자산 서버로 확인한다. 전에는 15초까지 기다렸지만 브라우저는 12초에 끊는다.
+4. 서버를 다시 띄워 공원 질문 R-3, R-4를 재확인한다. AST DDL의 테이블 이름이 바뀌어 결과가 달라질 수 있다. [배경](docs/roadmap.md#ast-스키마-상태)
+5. [브라우저 확인 가이드](docs/browser-check-guide.md)의 나머지 항목을 확인한다.
 
 ## 확인하지 못한 것
 
@@ -49,6 +45,16 @@
 - 초기 v3 체크포인트의 `adapter_config.json`에 옛 경로가 남아 있다. 재현 도구가 `--base`를 직접 지정하므로 영향은 없다.
 
 ## 작업 로그 (최신이 위)
+
+### 2026-12-31 · Codex · 관리 화면 로딩 오류와 크기 조절 아이콘
+- 한 일: 지도 앱의 Vite 개발 서버에서 React Flow가 공용 Zustand의 `zustand/traditional`을 불러올 때 `use-sync-external-store/shim/with-selector.js`를 찾지 못했다. 지도 앱의 `package.json`과 `pnpm-lock.yaml`에 `use-sync-external-store` 1.7.0을 추가했다. `AssistantChat.css`에서 크기 조절 아이콘을 대각선 양방향 화살표로 바꿨다.
+- 검증: Edge에서 오류를 재현하고 수정 후 테스트용 스키마로 관리 화면과 ERD 테이블 선택을 확인했다. 영어·아랍어 손잡이 표시와 마우스·터치·키보드 조작을 확인했다. 로컬 SDK 빌드가 통과했고 전체 lint는 기존 오류 300개와 경고 9개다.
+
+### 2026-12-31 · Claude · 단계 7 마무리
+- 한 일: 사용자가 화면을 확인해 단계 7을 끝냈다. 앱 주소는 `MAP_ASSISTANT_PLATFORM_URL` 하나로만 받는다. 예전 변수 `MAP_ASSISTANT_ASSET_STATS_URL`, `MAP_ASSISTANT_BVD_LICENSE_URL`과 인자 `--asset-stats-url`, `--bvd-license-url`을 없앴다.
+- 문서: 로드맵에서 단계 7을 지우고 결정은 `docs/architecture.md`, 측정값은 `docs/baseline.md`로 옮겼다.
+- 바꾼 파일: `app/main.py`, `app/agent/workflows/asset_aggregate.py`(안내 문구), `tests/test_app_registry.py`, 문서.
+- 검증: `unittest` 182개, 정의 검사, 문서 링크 확인 통과. 코드 리뷰 실시. 답변 경로는 바꾸지 않아 기준선은 다시 재지 않았다.
 
 ### 2026-12-31 · Codex · AI Assistant 대화창 크기 조절
 - 한 일: 시간 버튼 쪽 아래 모서리를 고정하고 반대쪽 위 손잡이로 너비와 높이를 조절한다. 방향키는 20px씩 움직이고, 더블 클릭이나 Enter로 기본 크기로 복원한다.
@@ -102,21 +108,6 @@
 - 검증: `unittest` 156개와 정의 검사 통과. E5는 CPU로 돌렸다. 로컬 LLM이 필요한 기준선은 사용자의 Assistant가 GPU를 쓰고 있어 재지 않았다.
 - 찾은 결함(고치지 않음): 병상 수·학생 수를 시설 수로 답하고, 메디나를 선택한 상태에서 리야드를 물으면 메디나의 숫자를 답한다.
 - 결정 필요: 도구를 고르는 방법(7-4 전), 위 결함 수정.
-
-### 2026-12-30 · Claude · 단계 7-2 공통 실행기
-- 한 일: 앱 API 호출을 `app/tools/executor.py`의 `ToolExecutor` 하나로 모았다. 권한은 도구를 가진 앱의 것으로 확인하고, 입력은 선언의 `inputSchema`로 검사한다. 시간·크기 제한, 캐시, 고정값도 선언에서 읽는다. `asset.py`와 `bvd.py`에는 응답 변환만 남았다.
-- 더한 것: `MAP_ASSISTANT_DISABLED_APPS`로 앱을 끌 수 있다. 시작 로그는 `App asset: on (주소)` 모양으로 바뀌었다. 선언에 도구를 적으면 도구 계약에도 자동으로 등록된다.
-- 바꾼 파일: 새 파일 `app/tools/{executor,adapters}.py`. 수정 `app/main.py`, `app/api/routes.py`, `app/agent/`, `app/tools/`, `registry/apps/`, `agent-skills/asset-analysis/SKILL.md`, `tests/`, 문서.
-- 검증: `unittest` 155개와 정의 검사 통과. 코드 리뷰 지적을 반영했다. 옮기기 전 코드와 2,484건을 비교해 답과 보낸 요청이 같았다(깨진 응답 포함, 실제 API 12건 포함). 비교 도구는 임시라 저장소에 없다. 사용자의 Assistant가 GPU를 쓰고 있어 기준선은 재지 않았다. 로그인한 화면도 확인하지 않았다.
-- 결정 필요: 단계 7-3 착수.
-
-### 2026-12-30 · Claude · 단계 7-1 도구 선언과 플랫폼 주소
-- 한 일: 자산·BVD의 API 도구를 `registry/apps/`에 선언하고, 앱별 URL 대신 `MAP_ASSISTANT_PLATFORM_URL` 하나로 주소를 만든다. 메뉴 권한은 앱 이름별로 확인한다. 시작 로그에 호출할 주소를 표시한다.
-- 고친 문제: S-1, M-1의 504. 설정된 주소로 추정되는 `localhost:9090`에는 서버가 없고, Windows가 연결 거부까지 약 4초를 써서 제한 시간 3초를 넘겼다. 같은 호출을 재현했다(`.env.local`은 열지 않았다).
-- 정한 것: 적용 순서는 명령줄, 플랫폼 주소, 예전 변수다. `menuPath`는 사용자가 알려 준 메뉴 DB의 `remote_path`(자산 `asset`, NCBM `ncbm`)다. `ksa_service.remote_url`은 로그인 정보에 없어 쓸 수 없다. `examples`, `limits`, `adapter`는 쓰는 코드가 생길 때 추가한다.
-- 바꾼 파일: 새 파일 `registry/apps/{asset,bvd}.json`, `app/tools/app_registry.py`, `tests/test_app_registry.py`. 수정 `app/main.py`, `app/api/routes.py`, `tests/{test_agent_api,test_serve_map_assistant}.py`, 문서.
-- 검증: `unittest` 148개와 정의 검사 통과. 코드 리뷰 지적을 반영했다. 실제 자산·BVD API를 새 주소로 직접 호출해 숫자를 읽었다(0.2초 이내). 로그인한 화면과 기준선은 확인하지 않았다. 답변 코드는 바꾸지 않았다.
-- 결정 필요: 단계 7-2 착수.
 
 ## 로그 양식
 

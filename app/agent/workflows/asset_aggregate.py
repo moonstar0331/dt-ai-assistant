@@ -26,9 +26,9 @@ EMPTY = {"ko": "{city}에서 조회된 시설 통계 자료가 없습니다.", "
 
 
 NOT_CONFIGURED = {
-    "ko": "이 서버에는 시설 통계 조회가 설정되어 있지 않아 집계할 수 없습니다. 관리자에게 자산 통계 주소(--asset-stats-url) 설정을 요청해 주세요.",
-    "en": "Facility statistics are not configured on this server, so I cannot count them. Ask an administrator to set the asset statistics URL (--asset-stats-url).",
-    "ar": "إحصاءات المنشآت غير مهيأة على هذا الخادم، لذلك لا يمكن إجراء الإحصاء. اطلب من المسؤول ضبط عنوان إحصاءات الأصول (--asset-stats-url).",
+    "ko": "이 서버에는 시설 통계 조회가 설정되어 있지 않아 집계할 수 없습니다. 관리자에게 플랫폼 주소(MAP_ASSISTANT_PLATFORM_URL) 설정을 요청해 주세요.",
+    "en": "Facility statistics are not configured on this server, so I cannot count them. Ask an administrator to set the platform address (MAP_ASSISTANT_PLATFORM_URL).",
+    "ar": "إحصاءات المنشآت غير مهيأة على هذا الخادم، لذلك لا يمكن إجراء الإحصاء. اطلب من المسؤول ضبط عنوان المنصة (MAP_ASSISTANT_PLATFORM_URL).",
 }
 
 

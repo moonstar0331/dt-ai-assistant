@@ -193,20 +193,18 @@ class SettingTests(unittest.TestCase):
         self.assertEqual(URLS, args.app_urls)
         self.assertEqual(MENUS, args.menu_paths)
 
-    def test_address_order_is_command_line_then_platform_then_old_variables(self):
+    def test_only_the_platform_address_turns_an_app_on(self):
         old = {"MAP_ASSISTANT_ASSET_STATS_URL": "http://localhost:9090/api/asset/statistics"}
-        self.assertEqual({"asset": "http://localhost:9090"}, settings({**AUTH, **old}).app_urls)
+        self.assertEqual({}, settings({**AUTH, **old}).app_urls)
         self.assertEqual(URLS, settings({**PLATFORM, **old}).app_urls)
-        args = settings(PLATFORM, "--asset-stats-url", "http://localhost:9090/api/asset/statistics")
-        self.assertEqual({**URLS, "asset": "http://localhost:9090"}, args.app_urls)
+        other = {**AUTH, "MAP_ASSISTANT_PLATFORM_URL": "http://127.0.0.1:9999"}
+        self.assertEqual(URLS, settings(other, "--platform-url", PLATFORM["MAP_ASSISTANT_PLATFORM_URL"]).app_urls)
 
     def test_without_an_address_the_apps_stay_off(self):
         self.assertEqual({}, settings({**AUTH, "MAP_ASSISTANT_PLATFORM_URL": ""}).app_urls)
 
     def test_one_app_can_be_left_off(self):
         self.assertEqual(URLS.keys() - {"asset"}, settings({**PLATFORM, "MAP_ASSISTANT_DISABLED_APPS": "asset"}).app_urls.keys())
-        old = {"MAP_ASSISTANT_ASSET_STATS_URL": "wrong", "MAP_ASSISTANT_DISABLED_APPS": "asset"}
-        self.assertEqual({}, settings({**AUTH, **old}).app_urls)
         # Without the asset app the PostgreSQL source needs no binding.
         settings({**PLATFORM, "MAP_ASSISTANT_DISABLED_APPS": "asset", "MAP_ASSISTANT_SCHEMA_POSTGRES": "ast"})
 
@@ -230,7 +228,6 @@ class SettingTests(unittest.TestCase):
     def test_wrong_settings_stop_the_start(self):
         for environ in ({**AUTH, "MAP_ASSISTANT_PLATFORM_URL": "http://127.0.0.1:5100/dtcloud-partner"},
                         {**AUTH, "MAP_ASSISTANT_PLATFORM_URL": "http://other.example"},
-                        {**AUTH, "MAP_ASSISTANT_BVD_LICENSE_URL": "http://localhost:9090/other"},
                         {**PLATFORM, "MAP_ASSISTANT_DISABLED_APPS": "assets"},
                         {**PLATFORM, "MAP_ASSISTANT_TOOL_CHOICE": "yes"},
                         {**PLATFORM, "MAP_ASSISTANT_MODEL": "C"},

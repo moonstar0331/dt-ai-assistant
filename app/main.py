@@ -18,8 +18,6 @@ from app.tools.platform_api import same_platform
 
 SERVER_ROOT = Path(__file__).resolve().parents[1]
 SERVER_ENV_FILE = SERVER_ROOT / ".env.local"
-# Old settings that give the full address of one tool: app -> (setting, tool). Removed when roadmap stage 7 ends.
-OLD_APP_URLS = {"asset": ("asset_stats_url", "aggregate_assets"), "bvd": ("bvd_license_url", "building_license_status")}
 
 
 def read_server_env(path):
@@ -61,10 +59,8 @@ def parse_server_args(argv=None, *, env_file=None, environ=None):
     parser.add_argument("--disabled-apps", help="comma-separated apps of registry/apps to leave off")
     parser.add_argument("--tool-choice", help="on (default): the local model chooses a tool when the word rules miss; off")
     parser.add_argument("--model", help=f"local model: {', '.join(MODELS)}; default: A")
-    parser.add_argument("--asset-stats-url", help="read-only Asset Analysis statistics URL on the authentication origin")
     parser.add_argument("--asset-stats-source-id", help="bind the statistics API to this PostgreSQL source id")
     parser.add_argument("--asset-menu-path", help="exact authorized Asset Analysis remotePath for non-admin users")
-    parser.add_argument("--bvd-license-url", help="read-only NCBM license URL on the authentication origin")
     parser.add_argument("--bvd-menu-path", help="exact authorized BVD (NCBM) remotePath for non-admin users")
     args = parser.parse_args(argv)
     environ = os.environ if environ is None else environ
@@ -110,18 +106,8 @@ def parse_server_args(argv=None, *, env_file=None, environ=None):
                                  or app.menu_path)
         if name in disabled:
             continue
-        base = args.platform_url.rstrip("/") + app.base_path if args.platform_url else None
-        if name in OLD_APP_URLS:
-            setting, tool = OLD_APP_URLS[name]
-            key = "MAP_ASSISTANT_" + setting.upper()
-            given = getattr(args, setting)
-            old = given or (None if base else environ.get(key, local.get(key)))
-            if old:
-                if not old.endswith(app.tools[tool].path):
-                    parser.error(f"{key} must end with {app.tools[tool].path}")
-                base = old.removesuffix(app.tools[tool].path)
-        if base:
-            args.app_urls[name] = base
+        if args.platform_url:
+            args.app_urls[name] = args.platform_url.rstrip("/") + app.base_path
 
     if args.schema_ddl is None and args.schema_postgres is None:
         ddl_key, postgres_key = "MAP_ASSISTANT_SCHEMA_DDL", "MAP_ASSISTANT_SCHEMA_POSTGRES"

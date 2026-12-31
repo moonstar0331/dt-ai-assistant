@@ -237,7 +237,6 @@ MAP_ASSISTANT_PLATFORM_URL=http://127.0.0.1:5100
 - 주소에는 프로토콜, 호스트, 포트만 적습니다. 로그인 쿠키를 전달하므로 인증 서버와 출처가 같아야 합니다. 둘 다 `localhost`나 `127.0.0.1`이면 포트는 달라도 됩니다.
 - **Windows에서는 `localhost`보다 `127.0.0.1`을 권장합니다.** 로컬 compose는 IPv4만 열어 두어, `localhost`로 적으면 IPv6 연결을 먼저 시도하느라 요청마다 약 2초가 늦어집니다.
 - 특정 앱만 끄려면 `MAP_ASSISTANT_DISABLED_APPS=bvd`처럼 선언의 앱 이름을 쉼표로 적습니다.
-- 적용 순서는 명령줄 인자, 플랫폼 주소, 예전 앱별 변수(`MAP_ASSISTANT_ASSET_STATS_URL`, `MAP_ASSISTANT_BVD_LICENSE_URL`)입니다. 예전 변수는 로드맵 단계 7이 끝나면 없앱니다.
 
 ### 자산 통계 연결하기
 
@@ -285,10 +284,8 @@ MAP_ASSISTANT_PLATFORM_URL=http://127.0.0.1:5100
 | `MAP_ASSISTANT_DISABLED_APPS` | 끌 앱 이름(쉼표로 구분) | 없음 |
 | `MAP_ASSISTANT_TOOL_CHOICE` | 정규식이 놓친 질문에 모델이 도구를 고르는 기능(`on`, `off`) | `on` |
 | `MAP_ASSISTANT_MODEL` | 로컬 모델. `A`는 Qwen3.5-4B, `B`는 gemma-4-E4B. 바꾸면 [기준선](docs/baseline.md)과 도구 선택을 다시 재야 합니다 | `A` |
-| `MAP_ASSISTANT_ASSET_STATS_URL` | 예전 방식의 자산 통계 API 주소 | 플랫폼 주소에서 만듦 |
 | `MAP_ASSISTANT_ASSET_STATS_SOURCE_ID` | 통계 API와 짝이 되는 PostgreSQL 연결 ID | PostgreSQL 모드에서 통계를 쓸 때 필요 |
 | `MAP_ASSISTANT_ASSET_MENU_PATH` | 일반 사용자의 자산 분석 메뉴 `remotePath` | 선언의 `asset` |
-| `MAP_ASSISTANT_BVD_LICENSE_URL` | 예전 방식의 BVD 인허가 API 주소 | 플랫폼 주소에서 만듦 |
 | `MAP_ASSISTANT_BVD_MENU_PATH` | 일반 사용자의 NCBM 메뉴 `remotePath` | 선언의 `ncbm` |
 | `MAP_ASSISTANT_URL` | 지도 Vite 프록시가 사용할 Assistant 주소 | `http://127.0.0.1:8012` |
 | `VITE_USE_LOCAL_SDK` | 지도 앱에서 작업 트리의 Map SDK 사용 | 로컬 SDK 개발 시 `true` 지정 |
@@ -315,7 +312,7 @@ Get-NetTCPConnection -LocalPort 8012 -State Listen -ErrorAction SilentlyContinue
 | `400 invalid_input` 또는 수정 전 동작이 보임 | 브라우저 개발자 도구에서 요청·응답을 확인하고 이전 Assistant 프로세스가 포트를 사용 중인지 확인합니다. |
 | `503 busy` | 서버는 추론 요청을 한 번에 하나 처리합니다. 잠시 후 다시 보냅니다. |
 | 집계 요청에 "어느 도시를 선택할까요?"가 반복됨 | 기존 planner로 넘어간 것입니다. `/agent/run` 응답의 `skill`이 `map-control`인지 확인합니다. |
-| `/agent/run`이 `503 unavailable`로 실패함(집계·공원 주변 영역·건물 인허가) | 자산 또는 BVD 백엔드가 떠 있는지, DB 연결이 정상인지(`/actuator/health`), 통계 주소와 메뉴 경로 설정을 확인합니다. |
+| `/agent/run`이 `503 unavailable`로 실패함(집계·공원 주변 영역·건물 인허가) | 자산 또는 BVD 백엔드가 떠 있는지, DB 연결이 정상인지(`/actuator/health`), 플랫폼 주소와 메뉴 경로 설정을 확인합니다. |
 | `/agent/run`이 `504 timeout`으로 실패함 | 자산 또는 BVD 백엔드가 제때 응답하지 않은 것입니다. 통계와 주변 영역은 3초, 건물 인허가는 5초, 공원 목록은 11초까지 기다립니다. |
 | 공원 주변 영역에서 "일치하는 공원이 없다"거나 "여러 곳"이라고 함 | 공원 이름은 아랍어만 검색하며 이름이 있는 공원은 일부입니다. 이름을 더 구체적으로 입력합니다. |
 | ERD 또는 추천 질문이 비어 있음 | 활성 데이터 소스, `/health`의 스키마 상태, DB 권한, 허용 목록과 재수집 결과를 확인합니다. |
