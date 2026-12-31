@@ -20,7 +20,7 @@
 
 ## 다음 할 일
 
-- **승인 대기: 프록시 경로.** 관리 화면의 업무 정의 검토는 지도 앱 `vite.config.ts`와 `local-stack/front-map.conf`의 허용 경로에 `admin/knowledge/...`를 추가해야 실제 환경에서 열린다. 작업 범위 밖 파일이라 고치지 않았다.
+- **화면 확인: 업무 정의 검토.** 2026-12-31에 지도 앱 `vite.config.ts`와 `local-stack/front-map.conf`에 `admin/knowledge/...` 경로를 추가했다. 로그인 없이 호출하면 401로 막히는 것까지 확인했다. 관리자 계정으로 5100 화면에서 목록, 수정, 반려, 승인을 확인하는 일이 남았다.
 - **그다음.** [Knowledge Layer 6단계](docs/roadmap.md#knowledge-layer-6단계--승인된-정의로-질문-추천--승인-대기)를 검토한다.
 
 1. **새 지식 카드를 감수한다.** [카드](knowledge/cards/building-license-status.md)를 읽고 남은 질문 하나를 확인한 뒤 `reviewed`를 `true`로 바꾼다. 그 전에는 답변에 쓰이지 않는다.
