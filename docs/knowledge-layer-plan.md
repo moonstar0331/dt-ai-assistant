@@ -158,7 +158,7 @@ SQL은 승인된 식별자 목록과 제한된 연산으로 단일 SELECT를 구
 | 2. 수집·검색 | app/infrastructure/{postgres_schema,schema_catalog,schema_scope,live_schema}.py, app/retrieval/{schema_retrieval,schema_knowledge}.py, 신규 schema_repository.py, schema_indexer.py | DDL·로컬 DB 구조 대조, 민감 컬럼 제외, 복합 FK 검색, 기존 이름 검색 회귀 통과 |
 | 3. 생성 | tools/authoring/semantic_draft.py, app/llm/gateway.py, 신규 app/retrieval/semantic_generator.py, app/prompts/semantic.py | 공원·건물의 근거가 있는 초안 작성, 잘못된 참조와 누락된 근거 차단 |
 | 4. 검증·저장 | 신규 app/retrieval/semantic_validator.py, app/infrastructure/semantic_repository.py, tools/semantic_layer.py. [구현한 구조](architecture.md#업무-정의-초안의-검증과-저장) | 재시작 후 이력 복구, 승인 전 격리, 동시 수정 충돌과 자동 덮어쓰기 방지 |
-| 5. 관리자 | app/api/{routes,assistant_inspector}.py, 신규 knowledge_admin.py, app/main.py, 지도 앱 AssistantManagement.tsx, AssistantErd.tsx, assistantManagementMessages.ts, AssistantChat.css | 관리자만 범위 내에서 수정·승인·반려 가능, 이력과 검증 오류 표시 |
+| 5. 관리자 | app/api/routes.py, 신규 knowledge_admin.py, app/main.py, semantic_repository.py, 지도 앱 AssistantManagement.tsx, 신규 AssistantKnowledge.tsx, assistantKnowledgeMessages.ts, AssistantChat.css. [구현한 구조](architecture.md#업무-정의의-관리자-검토) | 관리자만 범위 내에서 수정·승인·반려 가능, 이력과 검증 오류 표시 |
 | 6. 추천 | 신규 app/retrieval/question_generator.py, app/api/assistant_inspector.py, 지도 앱 AssistantChat.tsx, assistantSuggestions.ts | 추천한 모든 질문이 기대 경로에 연결되고 권한·기능 부족 시 숨김 |
 | 7. Text-to-SQL | app/agent/{router,workflow,knowledge_answer}.py, app/tools/{contracts,executor}.py, 신규 query_plan.py, sql_templates.py, 필요 시 agent-skills/data-info/manifest.json | 기존 API 우선, 제한된 SQL의 구문·권한·결과 검증, 미승인 실행 0건 |
 | 8. 공간 | app/agent/runner.py, app/agent/workflows/, app/tools/, 지도 앱 assistantRun.ts와 관련 지도 입력·결과 처리 | 범위·거리 결과를 기준 데이터와 대조하고 좌표계 불명·권한 부족을 차단 |

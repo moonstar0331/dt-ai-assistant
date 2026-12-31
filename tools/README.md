@@ -48,7 +48,7 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 & $py tools\semantic_layer.py revalidate                   # 저장된 정의를 현재 스키마로 다시 검사한다
 ```
 
-이미 저장된 정의의 새 초안은 `import`에 `--expect <최신 개정본 번호>`를 붙인다. 번호가 다르면 저장하지 않고 최신 번호를 알려 준다. 차단 항목이 있으면 종료 코드 1이며 `import`는 `INVALID`로 저장한다. 저장 위치는 `.ai-poc/knowledge/semantic-v1.sqlite3`다. **이력은 다시 만들 수 없으므로 이 파일을 지우지 않는다.** 설명문이 없는 예전 형식(`semantic-v1` 등)의 초안은 거부한다.
+이미 저장된 정의의 새 초안은 `import`에 `--expect <최신 개정본 번호>`를 붙인다. 번호가 다르면 저장하지 않고 최신 번호를 알려 준다. 차단 항목이 있으면 종료 코드 1이며 `import`는 `INVALID`로 저장한다. 저장 위치는 `.ai-poc/knowledge/semantic-v1.sqlite3`다. **이력은 다시 만들 수 없으므로 이 파일을 지우지 않는다.** 승인과 반려는 명령이 아니라 [관리 화면](../docs/architecture.md#업무-정의의-관리자-검토)에서 한다. 설명문이 없는 예전 형식(`semantic-v1` 등)의 초안은 거부한다.
 
 ## 개발 중 먼저 실행할 검사
 

@@ -23,7 +23,7 @@ from app.retrieval.card_format import unique_object
 from app.retrieval.schema_knowledge import SchemaKnowledge
 from app.retrieval.semantic_layer import main as compare_domains
 from app.retrieval.semantic_validator import check_shape, validate
-from tools.authoring.semantic_draft import Vocabulary
+from app.retrieval.vocabulary import Vocabulary
 
 COMMANDS = ("check", "import", "list", "history", "revalidate")
 MAX_BYTES = 1024 * 1024
@@ -62,7 +62,8 @@ def run(args):
     repository = SemanticRepository(args.store)
     if args.command == "list":
         for item in repository.latest():
-            print(f"{item['id']}  {item['domain']:<16} {item['table']:<32} 개정본 {item['revision']}  {item['status']}")
+            active = f"  활성 {item['active']}" if item["active"] else ""
+            print(f"{item['id']}  {item['domain']:<16} {item['table']:<32} 개정본 {item['revision']}  {item['status']}{active}")
         return 0
     if args.command == "history":
         revisions = repository.history(args.id)
@@ -77,8 +78,9 @@ def run(args):
                 print(f"  {check['checked_at']} 검사 {'통과' if check['passed'] else '실패'} · 스키마 {report['schema_version'][:12]}"
                       f" · 차단 {len(report['blocking'])} · 검토 {len(report['review'])}")
         return 0
-    targets = [(item["id"], item["revision"]) for item in repository.latest()
-               if args.id in (None, item["id"])]
+    # An approved revision stays in use while a newer draft waits, so both are checked.
+    targets = [(item["id"], number) for item in repository.latest() if args.id in (None, item["id"])
+               for number in sorted({item["revision"], item["active"] or item["revision"]})]
     if args.id and not targets:
         raise ValueError("저장된 정의가 없습니다.")
     schema, scope, vocabulary, failed = SchemaKnowledge.load(), load_scope(), Vocabulary(), 0

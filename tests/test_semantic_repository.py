@@ -11,16 +11,17 @@ from threading import Barrier, Thread
 import unittest
 from unittest.mock import Mock, patch
 
+from app.api.knowledge_admin import KnowledgeAdmin, KnowledgeError
 from app.infrastructure.schema_catalog import PLATFORM_DDL, ROOT
 from app.infrastructure.schema_repository import digest
 from app.infrastructure.schema_scope import load_scope
-from app.infrastructure.semantic_repository import RevisionConflict, SemanticRepository
+from app.infrastructure.semantic_repository import UPGRADES, NotReviewable, RevisionConflict, SemanticRepository
 from app.llm.llama_server import Completion
 from app.retrieval.schema_indexer import schema_documents, schema_metadata
 from app.retrieval.schema_knowledge import SchemaKnowledge
 from app.retrieval.semantic_generator import SemanticGenerator
 from app.retrieval.semantic_validator import check_shape, validate
-from tools.authoring.semantic_draft import Vocabulary
+from app.retrieval.vocabulary import Vocabulary
 from tools.semantic_layer import main
 
 PARK, BUILDING = "ncdt.asset_park", "ncdt.buBuildingFootPrintS"
@@ -176,6 +177,8 @@ class ValidatorTest(DraftTest):
         for change in ({"approval_status": "APPROVED"}, {"extra": 1}, {"version": True}, {"facts": []}, {"review": [1]},
                        {"proposal": {**self.park["proposal"], "inferred": False}}, {"source": ""}, {"source": {"kind": "postgres"}},
                        {"validation_status": "APPROVED"},
+                       {"facts": {**self.park["facts"], "fields": {"fid": {}}}}, {"proposal": {**proposal, "metrics": [{}]}},
+                       {"proposal": {**proposal, "metrics": [{"id": [], "title": {}}]}},
                        {"proposal": {**proposal, "evidence": {**evidence, "passage_hash": []}}},
                        {"proposal": {**proposal, "evidence": {**evidence, "table": BUILDING}}},
                        {"proposal": {**proposal, "title": {**proposal["title"], "by": []}}}):
@@ -260,7 +263,7 @@ class RepositoryTest(DraftTest):
     def test_a_newer_format_and_another_database_are_refused(self):
         other = self.folder / "other.sqlite3"
         with closing(sqlite3.connect(self.path)) as newer, closing(sqlite3.connect(other)) as db:
-            newer.execute("PRAGMA user_version = 2")
+            newer.execute("PRAGMA user_version = 3")
             db.execute("CREATE TABLE snapshot (source TEXT)")
         before = other.read_bytes()
         for path in (self.path, other):
@@ -283,11 +286,190 @@ class RepositoryTest(DraftTest):
 
     def test_the_assistant_does_not_read_stored_drafts(self):
         for path in (ROOT / "app").rglob("*.py"):
-            if path.name not in ("semantic_repository.py", "semantic_validator.py"):
+            if path.name not in ("semantic_repository.py", "semantic_validator.py", "knowledge_admin.py"):
                 with self.subTest(path.name):
                     text = path.read_text(encoding="utf-8")
                     self.assertNotIn("semantic_repository", text)
                     self.assertNotIn("semantic_validator", text)
+
+
+class ApprovalTest(DraftTest):
+    def reviewed(self, draft=None, expected=0):
+        draft = draft or self.park
+        key, number = self.repository.save(draft, expected)
+        self.repository.record(key, number, self.check(draft))
+        return key, number
+
+    def blocked(self):
+        return {**self.check(self.park), "blocking": [{"code": "x", "path": "x", "message": "x"}]}
+
+    def test_a_newer_approval_replaces_the_active_revision(self):
+        key, _ = self.reviewed()
+        self.assertEqual(self.repository.approve(key, 1, self.check(self.park), 7, "rows, not parks"), "APPROVED")
+        self.reviewed({**self.park, "created_at": "later"}, 1)
+        item = self.repository.latest()[0]
+        self.assertEqual((item["revision"], item["status"], item["active"]), (2, "REVIEW_REQUIRED", 1))
+        self.repository.approve(key, 2, self.check(self.park), 8, "same rule")
+        first, second = SemanticRepository(self.path).history(key)
+        self.assertEqual((first["status"], second["status"], self.repository.latest()[0]["active"]), ("DEPRECATED", "APPROVED", 2))
+        self.assertEqual([(event["to"], event["reason"], event["member"]) for event in first["events"]][-2:],
+                         [("APPROVED", "rows, not parks", 7), ("DEPRECATED", "replaced by 2", None)])
+
+    def test_only_the_latest_checked_revision_can_be_approved(self):
+        key, _ = self.repository.save(self.park)
+        with self.assertRaises(NotReviewable):
+            self.repository.approve(key, 1, self.check(self.park), 7, "ok")
+        self.repository.record(key, 1, self.check(self.park))
+        self.assertEqual(self.repository.approve(key, 1, self.blocked(), 7, "ok"), "INVALID")
+        with self.assertRaises(NotReviewable):
+            self.repository.approve(key, 1, self.check(self.park), 7, "ok")
+        self.repository.save({**self.park, "created_at": "later"}, 1)
+        with self.assertRaises(RevisionConflict):
+            self.repository.approve(key, 1, self.check(self.park), 7, "ok")
+        self.assertIsNone(self.repository.latest()[0]["active"])
+
+    def test_a_rejected_revision_stays_rejected_when_it_is_checked_again(self):
+        key, _ = self.reviewed()
+        self.assertEqual(self.repository.send_back(key, 1, "REVIEW_REQUIRED", 7, "wrong name"), "DRAFT")
+        for report in (self.check(self.park), self.blocked(), self.check(self.park)):
+            self.assertEqual(self.repository.record(key, 1, report), "DRAFT")
+        with self.assertRaises(NotReviewable):
+            self.repository.send_back(key, 1, "REVIEW_REQUIRED", 7, "again")
+
+    def test_a_schema_change_or_a_withdrawal_ends_the_approval(self):
+        key, _ = self.reviewed()
+        self.repository.approve(key, 1, self.check(self.park), 7, "ok")
+        self.assertEqual(self.repository.record(key, 1, self.check(self.park)), "APPROVED")
+        self.repository.save({**self.park, "created_at": "later"}, 1)
+        self.assertEqual(self.repository.record(key, 1, self.blocked()), "INVALID")
+        self.assertIsNone(self.repository.latest()[0]["active"])
+        self.repository.record(key, 2, self.check(self.park))
+        self.repository.approve(key, 2, self.check(self.park), 7, "ok")
+        self.repository.save({**self.park, "created_at": "even later"}, 2)
+        self.assertEqual(self.repository.send_back(key, 2, "APPROVED", 7, "withdrawn"), "DEPRECATED")
+        self.assertIsNone(self.repository.latest()[0]["active"])
+
+    def test_a_late_rejection_does_not_undo_an_approval(self):
+        key, _ = self.reviewed()
+        self.repository.approve(key, 1, self.check(self.park), 7, "ok")
+        with self.assertRaises(NotReviewable):
+            self.repository.send_back(key, 1, "REVIEW_REQUIRED", 8, "decided on an old page")
+        self.assertEqual(self.repository.latest()[0]["active"], 1)
+
+    def test_a_failed_approval_changes_nothing(self):
+        key, _ = self.reviewed()
+        with closing(self.repository.connect()) as db:
+            db.execute("CREATE TRIGGER fail BEFORE INSERT ON active BEGIN SELECT RAISE(ABORT, 'disk'); END")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.repository.approve(key, 1, self.check(self.park), 7, "ok")
+        self.assertEqual(self.repository.history(key)[0]["status"], "REVIEW_REQUIRED")
+        self.assertEqual(len(self.repository.history(key)[0]["validations"]), 1)
+
+    def test_a_file_of_the_first_format_keeps_its_history(self):
+        old = self.folder / "old.sqlite3"
+        with closing(sqlite3.connect(old)) as db, db:
+            for statement in UPGRADES[0]:
+                db.execute(statement)
+            db.execute("PRAGMA user_version = 1")
+            db.execute("INSERT INTO definition VALUES ('a', 's', 'd', 't')")
+            db.execute("INSERT INTO revision VALUES ('a', 1, NULL, 'h', '{}', 'now')")
+            db.execute("INSERT INTO event VALUES (1, 'a', 1, NULL, 'DRAFT', 'saved', NULL, 'now')")
+        for _ in range(2):
+            repository = SemanticRepository(old)
+            self.assertEqual(repository.history("a")[0]["events"],
+                             [{"at": "now", "from": None, "to": "DRAFT", "reason": "saved", "member": None}])
+        with closing(repository.connect()) as db, self.assertRaisesRegex(sqlite3.IntegrityError, "append-only"):
+            db.execute("UPDATE event SET member_id = 1 WHERE id = 1")
+
+
+class AdminTest(DraftTest):
+    def setUp(self):
+        super().setUp()
+        self.key, _ = self.repository.save(self.park)
+        self.repository.record(self.key, 1, self.check(self.park))
+        self.admin = KnowledgeAdmin(self.path)
+
+    def run_action(self, action, member=7, **payload):
+        return self.admin.run(action, {"id": self.key, **payload}, member)
+
+    def assertRefused(self, code, action, **payload):
+        with self.assertRaises(KnowledgeError) as raised:
+            self.run_action(action, **payload)
+        self.assertEqual(raised.exception.code, code)
+
+    def test_edit_review_and_approve(self):
+        title = {"ko": "공원 자료", "en": "Park records", "ar": "سجلات الحدائق"}
+        self.run_action("save", revision=1, changes={
+            "title": title, "fields": {"fid": {"ko": "번호", "en": "Number", "ar": "رقم"}}, "spatialField": None})
+        detail = self.run_action("detail")
+        self.assertEqual((detail["revision"], detail["status"], detail["title"], detail["description"]["en"]),
+                         (2, "REVIEW_REQUIRED", title, "Park records"))
+        field = next(item for item in detail["fields"] if item["name"] == "fid")
+        self.assertEqual((field["source"], field["inferred"]), ("manual", False))
+        self.assertTrue({"title.ko", "fields.fid.en", "spatialField"} <= {item["path"] for item in detail["changes"]})
+        self.assertNotIn("facts", {item["path"] for item in detail["changes"]})
+        self.assertRefused("report_changed", "approve", revision=2, report="old", note="ok")
+        self.assertRefused("revision_conflict", "approve", revision=1, report=detail["report"]["id"], note="ok")
+        self.run_action("approve", revision=2, report=detail["report"]["id"], note="Rows, not distinct parks")
+        self.assertEqual(self.repository.latest()[0]["active"], 2)
+        self.assertRefused("not_reviewable", "approve", revision=2, report=detail["report"]["id"], note="ok")
+        self.assertRefused("not_reviewable", "send-back", revision=2, status="REVIEW_REQUIRED", note="late")
+        self.run_action("send-back", revision=2, status="APPROVED", note="withdrawn\tafter\na talk")
+        self.assertIsNone(self.repository.latest()[0]["active"])
+        self.assertEqual(self.repository.history(self.key)[1]["events"][-1]["member"], 7)
+
+    def test_a_metric_can_be_left_out_and_restored_but_not_changed(self):
+        self.run_action("save", revision=1, changes={"metrics": []})
+        self.assertIn("보류", str(self.run_action("detail")["report"]["review"]))
+        self.run_action("save", revision=2, changes={"metrics": ["park-count-definition"]})
+        self.assertEqual(self.repository.load(self.key, 3)["proposal"]["metrics"], self.park["proposal"]["metrics"])
+        self.assertRefused("invalid_input", "save", revision=3, changes={"metrics": ["distinct-parks"]})
+        self.assertRefused("invalid_input", "save", revision=3, changes={"metrics": self.park["proposal"]["metrics"]})
+
+    def test_bad_requests_store_nothing(self):
+        label = {"ko": "a", "en": "a", "ar": "a"}
+        for changes in ({}, [], {"facts": {}}, {"title": {"ko": "a"}}, {"title": {**label, "ko": " "}},
+                        {"title": {**label, "ko": "\ud800"}}, {"title": {**label, "by": "x"}}, {"aliases": {"fr": "a"}},
+                        {"fields": {"OWNER": label}}, {"fields": {"fid": None}}, {"dimensions": ["missing"]},
+                        {"dimensions": [[]]}, {"dimensions": ["fid"] * 2}, {"spatialField": 1}, {"spatialField": ""},
+                        {"spatialField": []}, {"title": {**label, "ko": "a\nb"}}, {"metrics": [[]]}):
+            with self.subTest(changes=ascii(changes)):
+                self.assertRefused("invalid_input", "save", revision=1, changes=changes)
+        self.assertRefused("unchanged", "save", revision=1, changes={"title": self.park["proposal"]["title"]})
+        self.assertRefused("revision_conflict", "save", revision=9, changes={"title": label})
+        self.assertRefused("invalid_input", "save", revision=True, changes={"title": label})
+        self.assertRefused("invalid_input", "send-back", revision=1, status="REVIEW_REQUIRED", note="  ")
+        self.assertRefused("invalid_input", "send-back", revision=1, status="REVIEW_REQUIRED", note="a" * 501)
+        self.assertRefused("not_found", "delete")
+        with self.assertRaises(KnowledgeError):
+            self.admin.run("detail", {"id": "unknown"}, 7)
+        self.assertEqual(len(self.repository.history(self.key)), 1)
+
+    def test_a_failed_check_is_repeated_on_request_and_saving_is_one_step(self):
+        broken = {**self.check(self.park), "blocking": [{"code": "x", "path": "x", "message": "x"}]}
+        self.repository.record(self.key, 1, broken)
+        self.run_action("check", revision=1)
+        self.assertEqual(self.repository.latest()[0]["status"], "REVIEW_REQUIRED")
+        self.assertRefused("revision_conflict", "check", revision=5)
+        with patch("app.infrastructure.semantic_repository._validation", side_effect=sqlite3.OperationalError):
+            self.assertRefused("unavailable", "save", revision=1, changes={"spatialField": None})
+        self.assertEqual(self.repository.latest()[0]["revision"], 1)
+
+    def test_an_incomplete_stored_draft_is_unavailable(self):
+        self.park["facts"]["fields"]["fid"] = {}
+        self.repository.save(self.park, 1)
+        self.assertRefused("unavailable", "detail")
+        self.park["proposal"]["title"] = {"ko": "a"}
+        self.repository.save(self.park, 2)
+        self.assertRefused("invalid_input", "save", revision=3, changes={"spatialField": None})
+
+    def test_an_unusable_schema_or_store_is_unavailable(self):
+        missing = SchemaKnowledge.load(ddl_path=self.folder / "missing.sql")
+        self.admin.load = lambda: (missing, self.scope, self.vocabulary)
+        self.assertRefused("unavailable", "detail")
+        absent = self.folder / "absent.sqlite3"
+        self.assertEqual(KnowledgeAdmin(absent).run("list", {}, 7), {"definitions": []})
+        self.assertFalse(absent.exists())
 
 
 class CommandTest(DraftTest):

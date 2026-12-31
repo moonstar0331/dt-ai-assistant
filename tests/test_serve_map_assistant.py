@@ -16,6 +16,7 @@ from urllib.request import ProxyHandler, build_opener
 
 from app import main as serve_map_assistant
 
+from app.api.knowledge_admin import KnowledgeError
 from app.api.routes import ApiError, create_server, session_verifier
 from app.tools.app_registry import load_apps
 from app.tools.executor import ToolExecutor
@@ -232,7 +233,9 @@ class ModelApiTest(unittest.TestCase):
         inspector = Mock()
         inspector.inspect.return_value = {"preview": None}
         plan = Mock(return_value=VALID_PLAN)
-        port = self.start(create_server(("127.0.0.1", 0), session_verifier(auth_url), plan=plan,
+        knowledge = Mock()
+        knowledge.run.return_value = {"definitions": []}
+        port = self.start(create_server(("127.0.0.1", 0), session_verifier(auth_url), plan=plan, knowledge_admin=knowledge,
                                        inspector=inspector, verify_admin=session_verifier(auth_url, admin_only=True)))
         path = "/inspect"
         self.assertEqual(self.post(port, {"question": ""}, token=None, path=path)[0], 401)
@@ -246,6 +249,17 @@ class ModelApiTest(unittest.TestCase):
         self.assertEqual(self.post(port, {"question": ""}, token="restricted-admin", path=path)[0], 200)
         inspector.inspect.assert_called_with("", frozenset({"002001"}))
         plan.assert_not_called()
+        path = "/admin/knowledge/list"
+        self.assertEqual(self.post(port, {}, token=None, path=path)[0], 401)
+        for token in ("pending-admin", "user"):
+            self.assertEqual(self.post(port, {}, token=token, path=path), (403, {"error": "admin_required"}))
+        self.assertEqual(self.post(port, {}, token="admin", path=path, **{"Sec-Fetch-Site": "cross-site"})[0], 403)
+        knowledge.run.assert_not_called()
+        self.assertEqual(self.post(port, {}, token="admin", path=path), (200, {"definitions": []}))
+        knowledge.run.assert_called_once_with("list", {}, 1)
+        for code, status in (("invalid_input", 400), ("not_found", 404), ("revision_conflict", 409), ("unavailable", 503)):
+            knowledge.run.side_effect = KnowledgeError(code)
+            self.assertEqual(self.post(port, {}, token="admin", path=path), (status, {"error": code}))
         self.assertEqual(self.post(port, {"text": TEXT}, token="user"), (200, VALID_PLAN))
 
     def test_live_snapshot_is_shared_by_recommendations_and_inspection(self):

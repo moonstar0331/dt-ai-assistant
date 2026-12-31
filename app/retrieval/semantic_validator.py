@@ -50,7 +50,8 @@ def check_shape(draft):
         and all(isinstance(value, str) and value for value in draft["model"].values())
         and (isinstance(draft["source"], str) and draft["source"]
              or strings(draft["source"]) and {"kind", "id"} <= draft["source"].keys()) and texts(draft["review"])
-        and isinstance(facts["fields"], dict) and all(isinstance(item, dict) for item in facts["fields"].values())
+        and isinstance(facts["fields"], dict) and all(isinstance(item, dict) and isinstance(item.get("type"), str)
+                                                    for item in facts["fields"].values())
         and texts(facts["primary_key"]) and isinstance(facts["unique_keys"], list) and all(map(texts, facts["unique_keys"]))
         and objects(facts["relations"]) and proposal["inferred"] is True and isinstance(proposal["aliases"], dict)
         and proposal["aliases"].keys() <= set(LANGUAGES) and texts(list(proposal["aliases"].values()))
@@ -60,7 +61,8 @@ def check_shape(draft):
                 and (item["label"] is None or strings(item["label"]))
                 for item in proposal["fields"].values())
         and texts(proposal["dimensions"]) and (proposal["spatial_field"] is None or isinstance(proposal["spatial_field"], str))
-        and objects(proposal["metrics"]) and strings(proposal["title"]) and strings(proposal["description"])
+        and objects(proposal["metrics"]) and all(isinstance(item.get("id"), str) and strings(item.get("title"))
+                                                 for item in proposal["metrics"]) and strings(proposal["title"]) and strings(proposal["description"])
         and isinstance(proposal["evidence"], dict) and proposal["evidence"].keys() == EVIDENCE_KEYS
         and proposal["evidence"]["table"] == draft["table"] and texts(proposal["evidence"]["candidate_fields"])
         and all(isinstance(proposal["evidence"][key], str) for key in ("passage_hash", "aliases", "title")))
@@ -169,7 +171,7 @@ def _relations(report, stated, schema, name, joins):
 def _metrics(report, stated, evidence):
     seen = set()
     for index, metric in enumerate(stated):
-        path, known = f"proposal.metrics[{index}]", evidence.get(metric["id"]) if isinstance(metric.get("id"), str) else None
+        path, known = f"proposal.metrics[{index}]", evidence.get(metric["id"])
         if known is None:
             report.block("metric_evidence", path, "집계 근거를 확인할 수 없는 지표입니다.")
             continue
@@ -237,8 +239,7 @@ def _proposal(report, draft, table, schema, known_fields, known_title):
     written = {key: proposal[key] for key in ("title", "description", "aliases")}
     written |= {f"fields.{name}.label": field["label"] for name, field in proposal["fields"].items()
                 if field["label"] and field["label"] != known_fields.get(name, {}).get("label")}
-    written |= {f"metrics[{index}].title": metric["title"] for index, metric in enumerate(proposal["metrics"])
-                if isinstance(metric.get("title"), dict)}
+    written |= {f"metrics[{index}].title": metric["title"] for index, metric in enumerate(proposal["metrics"])}
     for path, texts in written.items():
         if any(UNSAFE_COMMENT.search(str(text)) for text in texts.values()):
             report.ask("text", f"proposal.{path}", "주소, 긴 숫자나 지시문으로 보이는 표현이 있습니다.")

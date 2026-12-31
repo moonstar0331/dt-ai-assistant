@@ -200,6 +200,7 @@ pnpm dev
 | `POST /agent/ack` | 지도 단계의 실행 결과 `{runId, actionId, status}`를 기록합니다. | 유효한 플랫폼 세션(요청한 본인) |
 | `POST /suggestions` | 사용자의 도시 범위와 활성 카탈로그에 맞는 데이터 질문을 반환합니다. 요청 본문은 `{}`입니다. | 유효한 플랫폼 세션 |
 | `POST /inspect` | 관리 화면에 필요한 ERD·시멘틱 정의·추천·SQL 미리보기를 반환합니다. `question`으로 미리보기, PostgreSQL 모드의 `refresh`로 재수집을 요청합니다. | 승인 관리자 세션 |
+| `POST /admin/knowledge/*` | 승인된 관리자가 업무 정의 초안을 조회·수정·검사·승인·반려합니다. [구조](docs/architecture.md#업무-정의의-관리자-검토) |
 
 지도 앱은 POST 경로를 `/ksa-msa/map-assistant/` 접두사로 호출합니다. 입력과 응답은 [HTTP 처리 코드](app/api/routes.py)에 정의되어 있습니다. `/agent/run`과 `/agent/ack`는 서버가 Agent 구성(Skill 등록, 라우터)과 함께 시작될 때만 열립니다.
 

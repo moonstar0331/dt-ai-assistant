@@ -96,7 +96,7 @@ AGENT_ERROR_STATUS = {"invalid_input": HTTPStatus.BAD_REQUEST, "invalid_reply": 
 
 def create_server(address, verify_session, *, plan, park_statistics=None, inspector=None, verify_admin=None,
                   live_schema=None, agent_runner=None, skills=None, app_tools=None, result_store=None, action_ledger=None,
-                  tool_chooser=None):
+                  tool_chooser=None, knowledge_admin=None):
     from app.agent.map_planner import PlanError
 
     inference_slot = BoundedSemaphore(1)
@@ -161,6 +161,20 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                         result = {**result, "source": {**result["source"], "status": snapshot.status},
                                   "suggestedQuestions": [], "cities": [],
                                   "preview": {"status": "source_unavailable"} if key else None}
+                    self.send_json(HTTPStatus.OK, result)
+                    return
+                if (self.path.startswith("/admin/knowledge/") and knowledge_admin is not None
+                        and verify_admin is not None):
+                    from app.api.knowledge_admin import ERROR_STATUS, KnowledgeError
+
+                    payload = self.read_json()
+                    member_id = getattr(verify_admin(self.session_token()), "member_id", None)
+                    if member_id is None:
+                        raise ApiError(HTTPStatus.FORBIDDEN, "admin_required")
+                    try:
+                        result = knowledge_admin.run(self.path.removeprefix("/admin/knowledge/"), payload, member_id)
+                    except KnowledgeError as error:
+                        raise ApiError(ERROR_STATUS[error.code], error.code) from error
                     self.send_json(HTTPStatus.OK, result)
                     return
                 if self.path == "/agent/ack" and agent_runner is not None and action_ledger is not None:

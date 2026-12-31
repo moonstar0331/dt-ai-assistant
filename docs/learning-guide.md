@@ -143,6 +143,10 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 
 **확인 질문.** 두 사람이 개정본 1을 보고 각각 고쳐 저장하면 [테스트](../tests/test_semantic_repository.py)에서 무슨 일이 일어나는가? 검사에서 차단이 0건인데도 상태가 승인이 아니라 `REVIEW_REQUIRED`인 이유는 무엇인가? 이력을 색인과 같은 파일에 두면 색인을 다시 만들 때 무엇을 잃는가?
 
+**승인 절차와 오래된 화면.** 관리자가 화면을 연 뒤에도 서버의 상태는 바뀐다. 번호만 비교하면 부족하다. 두 관리자가 같은 개정본 2를 보다가 한 명이 승인하고 다른 한 명이 반려를 누르면 번호는 같지만 뜻은 "승인 취소"가 된다. 그래서 [저장소](../app/infrastructure/semantic_repository.py)의 `send_back`은 관리자가 본 상태를, `approve`는 [관리자 API](../app/api/knowledge_admin.py)에서 관리자가 본 검사 결과의 해시를 함께 확인한다.
+
+**확인 질문.** `test_a_late_rejection_does_not_undo_an_approval`에서 `before != seen` 조건을 빼면 활성 버전은 어떻게 되는가? 승인 기록과 `active` 변경을 두 트랜잭션으로 나누면 중간에 실패했을 때 어떤 모순이 생기는가?
+
 **확인 질문.** 건물 유형은 분석 기준 후보인데 건물 수는 왜 보류될까? [테스트](../tests/test_semantic_generator.py)의 건물 사례에서 식별 기준과 집계 근거를 찾아보자.
 
 ### 6. Agent 하네스와 Skill

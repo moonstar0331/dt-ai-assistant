@@ -137,6 +137,7 @@ def main():
 
     import torch
     from app.api.assistant_inspector import AssistantInspector
+    from app.api.knowledge_admin import KnowledgeAdmin
     from app.agent.knowledge_answer import create_knowledge_index
     from app.agent.tool_choice import ToolChooser
     from app.llm.llama_server import LlamaServer
@@ -196,7 +197,7 @@ def main():
                     verify_admin=verify_admin, live_schema=live,
                     agent_runner=AgentRunner(), skills=skills,
                     app_tools=tools, result_store=MemoryResultStore(), action_ledger=ActionLedger(),
-                    tool_chooser=chooser) as server:
+                    tool_chooser=chooser, knowledge_admin=KnowledgeAdmin()) as server:
                 for name in args.apps:
                     status = (f"on ({args.app_urls[name]})" if name in args.app_urls else
                               "OFF - in MAP_ASSISTANT_DISABLED_APPS" if name in args.disabled_apps else

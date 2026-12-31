@@ -5,8 +5,8 @@
 ## 현재 상태 (2026-12-31)
 
 - **구현된 것.** 지도 명령, 사용법 답변, DB 설명, 공원 통계, 시설 유형별·지자체별 집계, "그중 학교만 표시" 후속 질문, 공원 주변 영역 표시, 건물 인허가 현황(BVD)과 같은 도시의 NCBM 대시보드 열기, Red Zone 건물 수(BVD), 선언만으로 조회 기능 추가, 관리 화면, 위치를 고정한 대화창 크기 조절. [기능 목록](README.md#주요-기능)
-- **Knowledge Layer.** 허용 범위와 민감 컬럼을 필터링하고 SQLite에 구조·변경 요약·색인을 저장한다. 작성 도구에서 로컬 모델로 검토용 JSON 초안을 만든다. [업무 정의 초안 생성](docs/architecture.md#업무-정의-초안-생성) 초안을 검사해 개정본으로 저장한다. 공원과 건물 외곽선 초안이 `REVIEW_REQUIRED` 상태로 저장돼 있고 승인 기능은 없다. [검증과 저장](docs/architecture.md#업무-정의-초안의-검증과-저장)
-- **검증 상태.** 서버 테스트 220개와 정의 검사가 통과한다. `/agent/*`는 가짜 플랫폼으로 고정했다. [성능 기준선](docs/baseline.md)의 네 기준을 충족한다(2026-12-31에 다시 쟀다). 브라우저 확인은 R-2~R-4, S-1, S-2, S-7, M-1, F-1, F-2, G-1, G-2, L-1, L-2, L-7, L-8, V-1~V-3, V-6(2026-12-31, 정상)이 보고됐다.
+- **Knowledge Layer.** 허용 범위와 민감 컬럼을 필터링하고 SQLite에 구조·변경 요약·색인을 저장한다. 작성 도구에서 로컬 모델로 검토용 JSON 초안을 만든다. [업무 정의 초안 생성](docs/architecture.md#업무-정의-초안-생성) 초안을 검사해 개정본으로 저장한다. 공원과 건물 외곽선 초안이 `REVIEW_REQUIRED` 상태로 저장돼 있다. 관리 화면에서 수정·승인·반려하는 기능을 만들었고 답변에는 연결하지 않았다. [관리자 검토](docs/architecture.md#업무-정의의-관리자-검토) [검증과 저장](docs/architecture.md#업무-정의-초안의-검증과-저장)
+- **검증 상태.** 서버 테스트 233개와 정의 검사가 통과한다. `/agent/*`는 가짜 플랫폼으로 고정했다. [성능 기준선](docs/baseline.md)의 네 기준을 충족한다(2026-12-31에 다시 쟀다). 브라우저 확인은 R-2~R-4, S-1, S-2, S-7, M-1, F-1, F-2, G-1, G-2, L-1, L-2, L-7, L-8, V-1~V-3, V-6(2026-12-31, 정상)이 보고됐다.
 - **프런트의 기존 실패.** 지도 앱 `503a2e1`에서 `pnpm lint`는 오류 300개·경고 9개로 실패한다. AI 화면 파일에는 오류가 없고, 이 브랜치가 고친 파일의 오류 수는 `develop`과 같다. `pnpm build`, map-sdk 타입 검사, 테스트 4종은 통과한다.
 - **연동한 앱.** 자산 분석(asset)과 BVD의 건물 인허가 현황(NCBM), Red Zone 건물 수(위반 통계)다. BVD는 숫자에 답하고 이어서 같은 도시의 대시보드를 연다. 화면 연동은 임시 스크립트로만 확인했다.
 - **하네스.** 도구 관문, Skill별 한도, 제한 시간 전파, ACK 수락 확인까지 적용했다. 프로젝트 권한, 취소 경로, Agent 평가셋은 없다. 개발용 하네스는 문서 규칙만 있다. [자세히](docs/architecture.md#하네스-적용-상태)
@@ -20,7 +20,8 @@
 
 ## 다음 할 일
 
-- **승인 대기.** [Knowledge Layer 5단계](docs/roadmap.md#knowledge-layer-5단계--관리자-검토와-승인--승인-대기)의 관리자 API, 검토자 식별자, 승인본 데이터 모델을 정한다.
+- **승인 대기: 프록시 경로.** 관리 화면의 업무 정의 검토는 지도 앱 `vite.config.ts`와 `local-stack/front-map.conf`의 허용 경로에 `admin/knowledge/...`를 추가해야 실제 환경에서 열린다. 작업 범위 밖 파일이라 고치지 않았다.
+- **그다음.** [Knowledge Layer 6단계](docs/roadmap.md#knowledge-layer-6단계--승인된-정의로-질문-추천--승인-대기)를 검토한다.
 
 1. **새 지식 카드를 감수한다.** [카드](knowledge/cards/building-license-status.md)를 읽고 남은 질문 하나를 확인한 뒤 `reviewed`를 `true`로 바꾼다. 그 전에는 답변에 쓰이지 않는다.
 2. **인터넷 차단을 확인하면 로드맵 단계 6이 끝난다.** 로그인한 상태에서 인터넷을 끊고 `일조 분석이 뭐야?`에 답변과 출처가 나오는지 본다. [내용](docs/roadmap.md#단계-6-실제-환경-확인)
@@ -47,6 +48,13 @@
 - 초기 v3 체크포인트의 `adapter_config.json`에 옛 경로가 남아 있다. 재현 도구가 `--base`를 직접 지정하므로 영향은 없다.
 
 ## 작업 로그 (최신이 위)
+
+### 2026-12-31 · Claude · Knowledge Layer 관리자 검토와 승인(5단계)
+- 한 일: 관리자 API `/admin/knowledge/*`와 관리 화면의 업무 정의 검토를 만들었다. 저장소를 형식 2로 올려 검토자 회원 ID와 활성 버전을 추가했다.
+- 바꾼 파일: 신규 `app/api/knowledge_admin.py`, `app/retrieval/vocabulary.py`(`semantic_draft.py`에서 이동). 수정 `semantic_repository.py`, `semantic_validator.py`, `routes.py`, `main.py`, `tools/`, 테스트 2개, 문서. 지도 앱 신규 `AssistantKnowledge.tsx`, `assistantKnowledgeMessages.ts`, 수정 `AssistantManagement.tsx`, `AssistantChat.css`.
+- 검증: `unittest` 233개, 정의 검사, SDK 타입 검사, 지도 앱 빌드 통과. 전체 lint는 기존과 같은 오류 300개·경고 9개이고 바꾼 파일에는 없다. Edge에서 저장소 복사본과 가짜 관리자로 수정, 충돌, 승인, 늦은 반려 거부, 저장 전 수정 보호를 확인했다. 코드 리뷰의 차단 4건과 제안을 고쳤고, 고친 뒤 다시 리뷰하지는 않았다.
+- 실제 저장소를 형식 2로 올렸다. 이전 파일은 `.ai-poc/knowledge/semantic-v1.format1-backup.sqlite3`에 있다. 실제 초안은 승인하지 않았다.
+- 실제 로그인과 local-stack 화면은 확인하지 않았다. 채팅 경로를 바꾸지 않아 기준선은 다시 재지 않았다.
 
 ### 2026-12-31 · Claude · Knowledge Layer 초안 검증과 저장(4단계)
 - 한 일: 초안을 현재 스키마·매퍼·번역 사전과 대조하는 검증기와 개정본·검사·상태 이력 저장소를 추가했다. 이력은 색인과 다른 파일(`semantic-v1.sqlite3`)에 추가만 한다.
@@ -98,8 +106,3 @@
 - 문서: 로드맵에서 단계 7을 지우고 결정은 `docs/architecture.md`, 측정값은 `docs/baseline.md`로 옮겼다.
 - 바꾼 파일: `app/main.py`, `app/agent/workflows/asset_aggregate.py`(안내 문구), `tests/test_app_registry.py`, 문서.
 - 검증: `unittest` 182개, 정의 검사, 문서 링크 확인 통과. 코드 리뷰 실시. 답변 경로는 바꾸지 않아 기준선은 다시 재지 않았다.
-
-### 2026-12-31 · Codex · AI Assistant 대화창 크기 조절
-- 한 일: 시간 버튼 쪽 아래 모서리를 고정하고 반대쪽 위 손잡이로 너비와 높이를 조절한다. 방향키는 20px씩 움직이고, 더블 클릭이나 Enter로 기본 크기로 복원한다.
-- 바꾼 파일: 지도 앱의 `AssistantChat/AssistantChat.tsx`, `AssistantChat.css`, `AssistantResizeHandle.tsx`.
-- 검증: 실제 손잡이와 하단 패널 CSS를 적용한 임시 Edge 화면에서 LTR·RTL 마우스와 터치, 방향키, 복원, 숨김 후 재표시, 작은 화면을 확인했다. 지도 앱 빌드와 SDK 타입 검사, 변경 파일 lint 통과. 전체 lint는 기존 오류 300개와 경고 9개다. 로그인한 지도는 확인하지 않았다.
