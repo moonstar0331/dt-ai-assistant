@@ -20,8 +20,7 @@
 
 ## 다음 할 일
 
-- **화면 확인: 업무 정의 검토.** 2026-12-31에 지도 앱 `vite.config.ts`와 `local-stack/front-map.conf`에 `admin/knowledge/...` 경로를 추가했다. 로그인 없이 호출하면 401로 막히는 것까지 확인했다. 관리자 계정으로 5100 화면에서 목록, 수정, 반려, 승인을 확인하는 일이 남았다.
-- **그다음.** [Knowledge Layer 6단계](docs/roadmap.md#knowledge-layer-6단계--승인된-정의로-질문-추천--승인-대기)를 검토한다.
+- **승인 대기.** [Knowledge Layer 6단계](docs/roadmap.md#knowledge-layer-6단계--승인된-정의로-질문-추천--승인-대기)의 결정 3가지를 정한다.
 
 1. **새 지식 카드를 감수한다.** [카드](knowledge/cards/building-license-status.md)를 읽고 남은 질문 하나를 확인한 뒤 `reviewed`를 `true`로 바꾼다. 그 전에는 답변에 쓰이지 않는다.
 2. **인터넷 차단을 확인하면 로드맵 단계 6이 끝난다.** 로그인한 상태에서 인터넷을 끊고 `일조 분석이 뭐야?`에 답변과 출처가 나오는지 본다. [내용](docs/roadmap.md#단계-6-실제-환경-확인)
@@ -54,7 +53,7 @@
 - 바꾼 파일: 신규 `app/api/knowledge_admin.py`, `app/retrieval/vocabulary.py`(`semantic_draft.py`에서 이동). 수정 `semantic_repository.py`, `semantic_validator.py`, `routes.py`, `main.py`, `tools/`, 테스트 2개, 문서. 지도 앱 신규 `AssistantKnowledge.tsx`, `assistantKnowledgeMessages.ts`, 수정 `AssistantManagement.tsx`, `AssistantChat.css`.
 - 검증: `unittest` 233개, 정의 검사, SDK 타입 검사, 지도 앱 빌드 통과. 전체 lint는 기존과 같은 오류 300개·경고 9개이고 바꾼 파일에는 없다. Edge에서 저장소 복사본과 가짜 관리자로 수정, 충돌, 승인, 늦은 반려 거부, 저장 전 수정 보호를 확인했다. 코드 리뷰의 차단 4건과 제안을 고쳤고, 고친 뒤 다시 리뷰하지는 않았다.
 - 실제 저장소를 형식 2로 올렸다. 이전 파일은 `.ai-poc/knowledge/semantic-v1.format1-backup.sqlite3`에 있다. 실제 초안은 승인하지 않았다.
-- 실제 로그인과 local-stack 화면은 확인하지 않았다. 채팅 경로를 바꾸지 않아 기준선은 다시 재지 않았다.
+- 프록시 경로를 추가한 뒤 사용자가 5100 화면이 정상임을 확인했다. 채팅 경로를 바꾸지 않아 기준선은 다시 재지 않았다.
 
 ### 2026-12-31 · Claude · Knowledge Layer 초안 검증과 저장(4단계)
 - 한 일: 초안을 현재 스키마·매퍼·번역 사전과 대조하는 검증기와 개정본·검사·상태 이력 저장소를 추가했다. 이력은 색인과 다른 파일(`semantic-v1.sqlite3`)에 추가만 한다.
