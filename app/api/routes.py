@@ -96,7 +96,7 @@ AGENT_ERROR_STATUS = {"invalid_input": HTTPStatus.BAD_REQUEST, "invalid_reply": 
 
 def create_server(address, verify_session, *, plan, park_statistics=None, inspector=None, verify_admin=None,
                   live_schema=None, agent_runner=None, skills=None, app_tools=None, result_store=None, action_ledger=None,
-                  tool_chooser=None, knowledge_admin=None):
+                  tool_chooser=None, knowledge_admin=None, card_status=None, menu_paths=None):
     from app.agent.map_planner import PlanError
 
     inference_slot = BoundedSemaphore(1)
@@ -161,6 +161,15 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                         result = {**result, "source": {**result["source"], "status": snapshot.status},
                                   "suggestedQuestions": [], "cities": [],
                                   "preview": {"status": "source_unavailable"} if key else None}
+                    if card_status is not None:
+                        try:
+                            cards = card_status()
+                        except (OSError, ValueError):
+                            cards = None  # an unreadable card must not hide the rest of the page
+                        result = {**result, "diagnostics": view.diagnostics(
+                            key, cities, tools=app_tools, menu_paths=menu_paths or {}, cards=cards, fresh=fresh,
+                            runs=agent_runner.recent_runs() if agent_runner is not None else [],
+                            count_ready=snapshot is None or view.count_ready, model_choice=tool_chooser is not None)}
                     self.send_json(HTTPStatus.OK, result)
                     return
                 if (self.path.startswith("/admin/knowledge/") and knowledge_admin is not None
@@ -207,8 +216,7 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                     run_plan = snapshot.plan if snapshot is not None else plan
                     # Without a verified park definition (table missing, or its columns differ from the definition) there
                     # is no SQL to check. The count comes from the app API either way, like the facility counts.
-                    statistics_ready = (snapshot is None or (snapshot.status == "ready" and (
-                        view.schema.dataset is None or (view.statistics_enabled and view.catalog["joins"]))))
+                    statistics_ready = snapshot is None or (snapshot.status == "ready" and view.count_ready)
                     if self.path == "/agent/run":
                         from app.agent.router import (
                             asked_subjects, asset_request, followup_request, license_request, license_screen_request, park_area_request,

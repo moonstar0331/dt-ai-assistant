@@ -6,7 +6,7 @@
 
 - **구현된 것.** 지도 명령, 사용법 답변, DB 설명, 공원 통계, 시설 유형별·지자체별 집계, "그중 학교만 표시" 후속 질문, 공원 주변 영역 표시, 건물 인허가 현황(BVD)과 같은 도시의 NCBM 대시보드 열기, Red Zone 건물 수(BVD), 선언만으로 조회 기능 추가, 관리 화면, 위치를 고정한 대화창 크기 조절. [기능 목록](README.md#주요-기능)
 - **Knowledge Layer.** 허용 범위와 민감 컬럼을 필터링하고 SQLite에 구조·변경 요약·색인을 저장한다. 작성 도구에서 로컬 모델로 검토용 JSON 초안을 만든다. [업무 정의 초안 생성](docs/architecture.md#업무-정의-초안-생성) 초안을 검사해 개정본으로 저장한다. 공원과 건물 외곽선 초안이 `REVIEW_REQUIRED` 상태로 저장돼 있다. 관리 화면에서 수정·승인·반려하는 기능을 만들었고 답변에는 연결하지 않았다. [관리자 검토](docs/architecture.md#업무-정의의-관리자-검토) [검증과 저장](docs/architecture.md#업무-정의-초안의-검증과-저장)
-- **검증 상태.** 서버 테스트 233개와 정의 검사가 통과한다. `/agent/*`는 가짜 플랫폼으로 고정했다. [성능 기준선](docs/baseline.md)의 네 기준을 충족한다(2026-12-31에 다시 쟀다). 브라우저 확인은 R-2~R-4, S-1, S-2, S-7, M-1, F-1, F-2, G-1, G-2, L-1, L-2, L-7, L-8, V-1~V-3, V-6(2026-12-31, 정상)이 보고됐다.
+- **검증 상태.** 서버 테스트 234개와 정의 검사가 통과한다. `/agent/*`는 가짜 플랫폼으로 고정했다. [성능 기준선](docs/baseline.md)의 네 기준을 충족한다(2026-12-31에 다시 쟀다). 브라우저 확인은 R-2~R-4, S-1, S-2, S-7, M-1, F-1, F-2, G-1, G-2, L-1, L-2, L-7, L-8, V-1~V-3, V-6(2026-12-31, 정상)이 보고됐다.
 - **프런트의 기존 실패.** 지도 앱 `503a2e1`에서 `pnpm lint`는 오류 300개·경고 9개로 실패한다. AI 화면 파일에는 오류가 없고, 이 브랜치가 고친 파일의 오류 수는 `develop`과 같다. `pnpm build`, map-sdk 타입 검사, 테스트 4종은 통과한다.
 - **연동한 앱.** 자산 분석(asset)과 BVD의 건물 인허가 현황(NCBM), Red Zone 건물 수(위반 통계)다. BVD는 숫자에 답하고 이어서 같은 도시의 대시보드를 연다. 화면 연동은 임시 스크립트로만 확인했다.
 - **하네스.** 도구 관문, Skill별 한도, 제한 시간 전파, ACK 수락 확인까지 적용했다. 프로젝트 권한, 취소 경로, Agent 평가셋은 없다. 개발용 하네스는 문서 규칙만 있다. [자세히](docs/architecture.md#하네스-적용-상태)
@@ -16,11 +16,12 @@
 
 ## 진행 중
 
-단계 8 관리 화면. ERD와 시맨틱 요약을 변경했다. 기능 상태, 검수 현황, 실행 진단, 검색 미리보기는 서버 내부 함수와 화면을 작성했고 [관리 API 연결 방식](docs/roadmap.md#단계-8-ai-assistant-관리-화면) 결정이 남았다.
+없음. 단계 8 관리 화면은 코드까지 끝났고 실제 관리자 계정으로 화면을 확인하는 일이 남았다.
 
 ## 다음 할 일
 
-- **승인 대기.** [Knowledge Layer 6단계](docs/roadmap.md#knowledge-layer-6단계--승인된-정의로-질문-추천--승인-대기)의 결정 3가지를 정한다.
+- **승인 대기.** [단계 10 사용 현황과 모니터링](docs/roadmap.md#단계-10-사용-현황과-모니터링)의 결정 3가지를 정한다.
+- **보류.** [Knowledge Layer 6단계 이후](docs/roadmap.md#knowledge-layer-6단계-이후--보류). 다시 시작할 조건을 적어 두었다.
 
 1. **새 지식 카드를 감수한다.** [카드](knowledge/cards/building-license-status.md)를 읽고 남은 질문 하나를 확인한 뒤 `reviewed`를 `true`로 바꾼다. 그 전에는 답변에 쓰이지 않는다.
 2. **인터넷 차단을 확인하면 로드맵 단계 6이 끝난다.** 로그인한 상태에서 인터넷을 끊고 `일조 분석이 뭐야?`에 답변과 출처가 나오는지 본다. [내용](docs/roadmap.md#단계-6-실제-환경-확인)
@@ -47,6 +48,13 @@
 - 초기 v3 체크포인트의 `adapter_config.json`에 옛 경로가 남아 있다. 재현 도구가 `--base`를 직접 지정하므로 영향은 없다.
 
 ## 작업 로그 (최신이 위)
+
+### 2026-12-31 · Claude · 관리 화면 진단 정보 연결(단계 8)
+- 한 일: `/inspect` 응답에 `diagnostics`(기능 상태, 카드 검수, 최근 실행, 검색 미리보기)를 추가해 이미 만든 화면과 연결했다. Knowledge Layer 6단계 이후를 보류로 적었다.
+- 고친 것: 화면용 판단이 옛 조건을 써서 AST의 공원 개수가 "제한됨"으로 나올 상태였다. 채팅과 같은 `count_ready`를 쓰게 했다. Red Zone을 추가했다. 관리자 확인에 메뉴 경로를 넘겨 BVD 도시 권한이 비는 문제를 막았다.
+- 바꾼 파일: `app/api/assistant_inspector.py`, `app/api/routes.py`, `app/agent/router.py`, `app/main.py`, `tests/test_serve_map_assistant.py`, 문서. 지도 앱 `AssistantDiagnostics.tsx`, `AssistantManagement.tsx`, `assistantDiagnosticsMessages.ts`.
+- 검증: `unittest` 234개, SDK 타입 검사, 바꾼 폴더 lint, 지도 앱 빌드 통과. Edge에서 AST DDL과 가짜 관리자로 3개 언어 화면과 검색 미리보기를 확인했다. 코드 리뷰에서 차단은 없었고, 채팅과 다른 이유를 보여 주던 제안 4건을 고쳤다. 고친 뒤 다시 리뷰하지는 않았다.
+- 실제 로그인 화면은 확인하지 않았다. 답변 경로의 조건은 같으므로 기준선은 다시 재지 않았다.
 
 ### 2026-12-31 · Claude · Knowledge Layer 관리자 검토와 승인(5단계)
 - 한 일: 관리자 API `/admin/knowledge/*`와 관리 화면의 업무 정의 검토를 만들었다. 저장소를 형식 2로 올려 검토자 회원 ID와 활성 버전을 추가했다.
@@ -99,9 +107,3 @@
 ### 2026-12-31 · Codex · 관리 화면 로딩 오류와 크기 조절 아이콘
 - 한 일: 지도 앱의 Vite 개발 서버에서 React Flow가 공용 Zustand의 `zustand/traditional`을 불러올 때 `use-sync-external-store/shim/with-selector.js`를 찾지 못했다. 지도 앱의 `package.json`과 `pnpm-lock.yaml`에 `use-sync-external-store` 1.7.0을 추가했다. `AssistantChat.css`에서 크기 조절 아이콘을 대각선 양방향 화살표로 바꿨다.
 - 검증: Edge에서 오류를 재현하고 수정 후 테스트용 스키마로 관리 화면과 ERD 테이블 선택을 확인했다. 영어·아랍어 손잡이 표시와 마우스·터치·키보드 조작을 확인했다. 로컬 SDK 빌드가 통과했고 전체 lint는 기존 오류 300개와 경고 9개다.
-
-### 2026-12-31 · Claude · 단계 7 마무리
-- 한 일: 사용자가 화면을 확인해 단계 7을 끝냈다. 앱 주소는 `MAP_ASSISTANT_PLATFORM_URL` 하나로만 받는다. 예전 변수 `MAP_ASSISTANT_ASSET_STATS_URL`, `MAP_ASSISTANT_BVD_LICENSE_URL`과 인자 `--asset-stats-url`, `--bvd-license-url`을 없앴다.
-- 문서: 로드맵에서 단계 7을 지우고 결정은 `docs/architecture.md`, 측정값은 `docs/baseline.md`로 옮겼다.
-- 바꾼 파일: `app/main.py`, `app/agent/workflows/asset_aggregate.py`(안내 문구), `tests/test_app_registry.py`, 문서.
-- 검증: `unittest` 182개, 정의 검사, 문서 링크 확인 통과. 코드 리뷰 실시. 답변 경로는 바꾸지 않아 기준선은 다시 재지 않았다.

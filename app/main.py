@@ -149,7 +149,7 @@ def main():
 
     try:
         verify = session_verifier(args.auth_url, menu_paths=args.menu_paths)
-        verify_admin = session_verifier(args.auth_url, admin_only=True)
+        verify_admin = session_verifier(args.auth_url, menu_paths=args.menu_paths, admin_only=True)
         connector = None
         if args.schema_postgres:
             from app.infrastructure.postgres_schema import PostgresSchema
@@ -197,7 +197,8 @@ def main():
                     verify_admin=verify_admin, live_schema=live,
                     agent_runner=AgentRunner(), skills=skills,
                     app_tools=tools, result_store=MemoryResultStore(), action_ledger=ActionLedger(),
-                    tool_chooser=chooser, knowledge_admin=KnowledgeAdmin()) as server:
+                    tool_chooser=chooser, knowledge_admin=KnowledgeAdmin(),
+                    card_status=index.review_status, menu_paths=args.menu_paths) as server:
                 for name in args.apps:
                     status = (f"on ({args.app_urls[name]})" if name in args.app_urls else
                               "OFF - in MAP_ASSISTANT_DISABLED_APPS" if name in args.disabled_apps else

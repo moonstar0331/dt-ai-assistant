@@ -308,6 +308,77 @@ class ModelApiTest(unittest.TestCase):
         self.assertTrue(inspection["suggestedQuestions"])
         self.assertEqual(connector.read.call_count, 3)
 
+    def test_diagnostics_follow_the_conditions_that_answers_use(self):
+        from app.agent.runner import AgentRunner
+        from app.api.routes import Cities
+        from app.infrastructure.live_schema import LiveSchema
+        from app.infrastructure.postgres_schema import PostgresUnavailable
+
+        def erd(column):
+            return {"tables": [{"name": "ncdt.asset_park", "comment": None, "primaryKey": [], "uniqueKeys": [],
+                                "columns": [{"name": column, "type": "integer", "pk": False}]}],
+                    "relations": [], "source": {"kind": "postgres", "id": "ast", "version": column, "status": "ready"}}
+
+        scope = {"domains": [{"id": "asset-park", "title": {"ko": "공원", "en": "Parks", "ar": "حدائق"},
+                              "tables": ["ncdt.asset_park"]}]}
+        connector = Mock(source_id="ast")
+        connector.read.side_effect = [erd("classification"), PostgresUnavailable()]
+        live = LiveSchema(connector, scope, lambda _schema: Mock(), statistics_enabled=True, refresh_seconds=60)
+        live.refresh()
+        runner = AgentRunner()
+
+        def fail(ctx):
+            ctx.step("park_statistics", Mock(side_effect=TimeoutError))
+
+        runner.run("asset-insight", fail)
+        tools = Mock()
+        off = {"bvd-statistics"}
+        tools.enabled.side_effect = lambda app: app not in off
+        tools.subjects.return_value = frozenset()
+        cards = Mock(return_value={"reviewed": 3, "pending": []})
+        admin = Mock(return_value=Cities({"003001"}, 1, {"bvd": {"003001"}}))
+        port = self.start(create_server(("127.0.0.1", 0), self.verify, plan=None, verify_admin=admin, live_schema=live,
+                                       agent_runner=runner, app_tools=tools, park_statistics=Mock(), card_status=cards,
+                                       menu_paths={"asset": "asset"}))
+
+        def inspect(question=""):
+            status, body = self.post(port, {"question": question}, path="/inspect")
+            self.assertEqual(status, 200)
+            return body["diagnostics"]
+
+        data = inspect()
+        checks = {name: item["checks"] for name, item in data["capabilities"].items()}
+        # The lower-case column fails the park definition, but the app API still counts the parks.
+        self.assertEqual(checks["parkCount"], {"assetApi": True, "schemaReady": True, "parkTables": True,
+                                               "parkDefinition": True, "cityAccess": True})
+        self.assertEqual(checks["licenses"], {"bvdApi": True, "cityAccess": True})
+        self.assertEqual(checks["redZone"], {"bvdApi": False, "modelChoice": False, "cityAccess": False})
+        self.assertEqual([data["capabilities"][name]["menu"] for name in ("parkCount", "licenses")], [True, False])
+        self.assertEqual((data["runs"][0]["error"], data["runs"][0]["failedStep"]), ("timeout", "park_statistics"))
+        self.assertNotIn("skill", data["runs"][0])
+        self.assertIsNone(data["retrieval"])
+        self.assertEqual(inspect("메디나에 공원이 몇 개 있어?")["retrieval"]["method"], "api")
+        self.assertEqual(inspect("메카에 공원이 몇 개 있어?")["retrieval"]["reason"], "city_forbidden")
+        self.assertEqual(inspect("공원이 몇 개 있어?")["retrieval"]["reason"], "cityRequired")
+        # The word rules of /agent/run come before the schema route.
+        for question, tool in (("메디나 지자체별 공원 개수 보여줘", "query_assets"),
+                               ("메디나 인허가 건물은 몇 개야?", "building_license_status")):
+            self.assertEqual(inspect(question)["retrieval"], {"route": "tool", "tool": tool})
+        off.add("asset")
+        without_app = inspect("공원이 몇 개 있어?")
+        self.assertEqual(without_app["retrieval"]["reason"], "countUnavailable")
+        self.assertEqual([name for name, ok in without_app["capabilities"]["parkCount"]["checks"].items() if not ok], ["assetApi"])
+        off.remove("asset")
+        cards.side_effect = ValueError
+        self.assertIsNone(inspect()["cards"])
+        live.refresh()
+        stale = inspect("메디나에 공원이 몇 개 있어?")
+        self.assertFalse(stale["capabilities"]["parkCount"]["checks"]["schemaReady"])
+        self.assertTrue(all(stale["capabilities"]["facilityCounts"]["checks"].values()))
+        self.assertIsNone(stale["retrieval"])
+        live.current = live.empty  # nothing was collected, so a park question does not reach the count
+        self.assertFalse(inspect()["capabilities"]["parkCount"]["checks"]["parkTables"])
+
     def test_authentication_redirect_does_not_forward_the_session(self):
         requested = []
 

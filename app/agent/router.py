@@ -344,6 +344,22 @@ def asked_subjects(tools, payload):
     return tools.subjects(payload.get("text")) if tools is not None and isinstance(payload, dict) else frozenset()
 
 
+def recognized_tool(tools, text):
+    """The tool that the word rules of /agent/run pick for ``text``, or ``None`` when the model or the planner decides."""
+    payload = {"text": text}
+    if asked_subjects(tools, payload):
+        return None
+    if query_request(payload):
+        return "query_assets"
+    if asset_request(payload):
+        return "aggregate_assets"
+    if park_area_request(payload):
+        return "search_parks"
+    if tools is not None and tools.enabled("bvd") and license_request(payload):
+        return "building_license_status"
+    return None
+
+
 def run_chosen(ctx, skills, tools, store, ledger, payload, chooser, otherwise, *, cities, license_cities, member_id,
                session_cookie, revision):
     """Let the model choose, then run the same workflow as for a recognized question, or ``otherwise(ctx)``."""

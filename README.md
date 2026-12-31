@@ -188,6 +188,8 @@ pnpm dev
 
 승인 관리자는 **AI Assistant → 관리**에서 활성 소스, 수집 시각, 스키마 버전, ERD, 추천 질문, 시멘틱 정의를 볼 수 있습니다. “메카에 공원이 몇 개 있어?”의 **SQL 생성**은 기존 매퍼에 근거한 공원 집계 SQL과 `$1`에 전달할 도시 코드를 보여줍니다. 실제 채팅 수치는 기존 자산 분석 API를 사용합니다.
 
+맨 위의 **답변 가능 기능**은 기능별로 빠진 설정이나 권한을 알려 줍니다. **최근 실행**에서는 실패한 단계와 오류를, **검색 미리보기**에서는 스키마 질문의 답변 근거를 확인합니다. 질문과 답변 내용은 기록하지 않습니다.
+
 **Text-to-SQL 미리보기**는 데이터 소스 바로 아래에 있습니다. 스키마가 최신 상태이고 공원 집계 지표, 매퍼, 조인을 검증했을 때 SQL 생성이 활성화됩니다. 검증이 끝나지 않으면 같은 위치에 제한 사유가 표시됩니다. PostgreSQL에서 컬럼 이름을 큰따옴표로 감싸면 대소문자를 구분하므로 `"DISTRICTBALADI"`와 `districtbaladi`는 서로 다른 이름입니다.
 
 ## API 엔드포인트
@@ -199,7 +201,7 @@ pnpm dev
 | `POST /agent/run` | `/plan`의 요청에 `conversationId`·`mapContext`를 더한 입구입니다. 기존 답변은 `{runId, status, skill, result, actions, warnings, trace}`로 감싸고, 집계·공원 주변 영역은 `answer`·`table`·`chart`·`resultId`·`actions`를 평평하게 반환합니다. | 유효한 플랫폼 세션 |
 | `POST /agent/ack` | 지도 단계의 실행 결과 `{runId, actionId, status}`를 기록합니다. | 유효한 플랫폼 세션(요청한 본인) |
 | `POST /suggestions` | 사용자의 도시 범위와 활성 카탈로그에 맞는 데이터 질문을 반환합니다. 요청 본문은 `{}`입니다. | 유효한 플랫폼 세션 |
-| `POST /inspect` | 관리 화면에 필요한 ERD·시멘틱 정의·추천·SQL 미리보기를 반환합니다. `question`으로 미리보기, PostgreSQL 모드의 `refresh`로 재수집을 요청합니다. | 승인 관리자 세션 |
+| `POST /inspect` | 관리 화면에 필요한 ERD·시멘틱 정의·추천·SQL 미리보기를 반환합니다. `question`으로 미리보기, PostgreSQL 모드의 `refresh`로 재수집을 요청합니다. `diagnostics`에는 기능 상태, 카드 검수, 최근 실행, 검색 미리보기가 들어 있습니다. | 승인 관리자 세션 |
 | `POST /admin/knowledge/*` | 승인된 관리자가 업무 정의 초안을 조회·수정·검사·승인·반려합니다. [구조](docs/architecture.md#업무-정의의-관리자-검토) |
 
 지도 앱은 POST 경로를 `/ksa-msa/map-assistant/` 접두사로 호출합니다. 입력과 응답은 [HTTP 처리 코드](app/api/routes.py)에 정의되어 있습니다. `/agent/run`과 `/agent/ack`는 서버가 Agent 구성(Skill 등록, 라우터)과 함께 시작될 때만 열립니다.

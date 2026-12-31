@@ -5,6 +5,7 @@ from textwrap import dedent, indent
 from xml.etree import ElementTree
 
 from app.agent.knowledge_answer import language, route_normalized, routing_text, safe_text
+from app.agent.router import recognized_tool
 from app.tools.park_statistics import CITY_TITLES, requested_city
 from app.infrastructure.schema_catalog import ROOT
 from app.retrieval.schema_knowledge import ANSWER_DOMAIN, SchemaMatch
@@ -185,29 +186,40 @@ class AssistantInspector:
                          for lang in quantity)]
         return asked + self.questions
 
-    def capabilities(self, cities, tools, menu_paths, cards, *, fresh):
+    @property
+    def count_ready(self):
+        """Without a verified park definition there is nothing to check; the app API counts the parks either way."""
+        return self.schema.dataset is None or (self.statistics_enabled and bool(self.catalog["joins"]))
+
+    def diagnostics(self, question, cities, *, tools, menu_paths, cards, runs, fresh, count_ready, model_choice):
+        """What the management page shows next to the catalog. ``question`` is empty when there is nothing to preview."""
+        asset = bool(tools and tools.enabled("asset"))
+        retrieval = None
+        if question and fresh:
+            tool = recognized_tool(tools, question)
+            retrieval = ({"route": "tool", "tool": tool} if tool else
+                         self.retrieval_preview(question, cities, count_ready=asset and count_ready))
+        # Without the app API the definition is not checked, so it must not look like a second cause.
+        return {"capabilities": self.capabilities(cities, tools, menu_paths, cards, fresh=fresh, model_choice=model_choice,
+                                                  count_ready=count_ready or not asset),
+                "cards": cards, "runs": runs, "index": self.retrieval_index(), "retrieval": retrieval}
+
+    def capabilities(self, cities, tools, menu_paths, cards, *, fresh, count_ready, model_choice):
         """Show configuration and access checks separately from recent tool outcomes."""
-        def available(app):
-            return bool(tools and tools.enabled(app))
+        def feature(app, api, **checks):
+            allowed = cities if app == "asset" else cities.for_app(app)
+            return {"checks": {api: bool(tools and tools.enabled(app)), **checks, "cityAccess": bool(allowed)},
+                    "cities": [title for code, title in CITY_TITLES.items() if code in allowed],
+                    "menu": bool(menu_paths.get(app))}
 
-        def city_names(allowed):
-            return [title for code, title in CITY_TITLES.items() if code in allowed]
+        return {"parkCount": feature("asset", "assetApi", schemaReady=fresh,
+                                     parkTables=ANSWER_DOMAIN in self.schema.layer.domains, parkDefinition=count_ready),
+                "facilityCounts": feature("asset", "assetApi"),
+                "licenses": feature("bvd", "bvdApi"),
+                "redZone": feature("bvd-statistics", "bvdApi", modelChoice=model_choice),
+                "guide": {"checks": {"reviewedCards": bool(cards and cards["reviewed"])}}}
 
-        asset = available("asset")
-        bvd = available("bvd")
-        missing = "ncdt.asset_park" in self.catalog["missingTables"]
-        checks = {
-            "parkCount": {"assetApi": asset, "parkTable": not missing and self.schema.metadata is not None,
-                          "verifiedMetric": fresh and self.schema.metadata_status == "verified",
-                          "mapperJoins": bool(self.catalog["joins"]), "cityAccess": bool(cities)},
-            "facilityCounts": {"assetApi": asset, "cityAccess": bool(cities)},
-            "licenses": {"bvdApi": bvd, "cityAccess": bool(cities.for_app("bvd"))},
-            "guide": {"reviewedCards": bool(cards and cards["reviewed"])},
-        }
-        return {"checks": checks, "cities": {"asset": city_names(cities), "bvd": city_names(cities.for_app("bvd"))},
-                "bvdMenu": bool(menu_paths.get("bvd"))}
-
-    def retrieval_preview(self, question, cities):
+    def retrieval_preview(self, question, cities, *, count_ready):
         """Explain the schema route without calling a model, a database or an app."""
         normalized = routing_text(question)
         match = self.schema.match(normalized)
@@ -217,20 +229,19 @@ class AssistantInspector:
         domain, topic = match
         status = self.schema.status(domain)
         result = {"route": route, "domain": domain, "topic": topic, "status": status}
-        if topic == "quantity":
-            if domain != ANSWER_DOMAIN or not self.schema.dataset:
-                return {**result, "reason": "noMetric"}
+        if topic == "quantity" and domain == ANSWER_DOMAIN:
+            if not count_ready:
+                return {**result, "reason": "countUnavailable"}
             city = requested_city(normalized)
             if not city:
                 return {**result, "reason": "cityRequired"}
             if city not in cities:
                 return {**result, "reason": "city_forbidden"}
-            if not self.statistics_enabled or not self.catalog["joins"]:
-                return {**result, "reason": "countUnavailable"}
-            return {**result, "method": "api", "tables": [self.schema.dataset["table"]],
-                    "metric": self.schema.definition["id"], "city": CITY_TITLES[city]}
+            return {**result, "method": "api", "city": CITY_TITLES[city]}
         if status in {"drift", "unavailable"}:
             return {**result, "reason": status}
+        if topic == "quantity":
+            return {**result, "reason": "noMetric"}
         passages = self.schema.answer_passages(match, normalized)
         if not passages:
             return {**result, "reason": "noDefinition"}
