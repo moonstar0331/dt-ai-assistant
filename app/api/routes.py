@@ -195,7 +195,7 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                                         (snapshot.status == "ready" and view.statistics_enabled and view.catalog["joins"]))
                     if self.path == "/agent/run":
                         from app.agent.router import (
-                            asset_request, followup_request, license_request, license_screen_request, park_area_request,
+                            asked_subjects, asset_request, followup_request, license_request, license_screen_request, park_area_request,
                             query_request, run_asset, run_chosen, run_followup, run_legacy, run_license, run_license_screen, run_park_area,
                             run_query, run_unavailable)
                         from app.agent.runner import InvalidRequest, map_context, strip_agent_fields
@@ -217,10 +217,12 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                         # (verified mapper SQL, joins) are about the meaning of one park figure, not these totals.
                         asset_ready = (app_tools is not None and app_tools.enabled("asset") and result_store is not None
                                        and member_id is not None)
-                        follow = followup_request(payload) if action_ledger is not None else None
-                        query = None if follow else query_request(payload)
-                        intent = None if follow or query else asset_request(payload)
-                        area = None if follow or query or intent or action_ledger is None else park_area_request(payload)
+                        subject = asked_subjects(app_tools, payload)
+                        follow = followup_request(payload) if action_ledger is not None and not subject else None
+                        query = None if follow or subject else query_request(payload)
+                        intent = None if follow or subject or query else asset_request(payload)
+                        area = (None if follow or subject or query or intent or action_ledger is None
+                                else park_area_request(payload))
                         if (follow or query or intent or area) and not asset_ready:
                             recognized = follow or query or intent or area
                             handler = lambda ctx: run_unavailable(ctx, skills, recognized)
@@ -243,7 +245,7 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                         bvd_cities = cities.for_app("bvd") if isinstance(cities, Cities) else frozenset()
                         screen = (license_screen_request(payload, context, result_store, member_id, bvd_cities)
                                   if bvd_ready and action_ledger is not None else None)
-                        license_intent = license_request(payload) if bvd_ready and not screen else None
+                        license_intent = license_request(payload) if bvd_ready and not screen and not subject else None
                         if license_intent:
                             run_cities = bvd_cities
                             handler = lambda ctx: run_license(ctx, skills, app_tools, result_store, payload, license_intent,
@@ -251,7 +253,8 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                         elif screen:
                             run_cities = bvd_cities
                             handler = lambda ctx: run_license_screen(ctx, skills, action_ledger, payload, screen, member_id)
-                        elif tool_chooser is not None and (asset_ready or bvd_ready) and not (follow or query or intent or area):
+                        elif (tool_chooser is not None and app_tools is not None and result_store is not None and member_id is not None
+                              and not (follow or query or intent or area)):
                             existing = handler
                             handler = lambda ctx: run_chosen(
                                 ctx, skills, app_tools, result_store, action_ledger, payload, tool_chooser, existing,

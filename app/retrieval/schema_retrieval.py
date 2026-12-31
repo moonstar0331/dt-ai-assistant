@@ -79,12 +79,18 @@ class SchemaIndex:
         best = max((max(len(term) for term in terms) for terms in found.values()), default=0)
         return sorted(key for key, terms in found.items() if max(len(term) for term in terms) == best)
 
+    def select(self, text, domain):
+        """Report which rule selected the tables, keeping the same cap as the answer path."""
+        names = self.verbatim(text, domain)
+        if names:
+            return "name", names[:MAX_TABLES]
+        columns = self.by_column(text, domain)
+        if columns:
+            return "column", columns[:MAX_TABLES]
+        return "domain", []
+
     def tables(self, text, domain):
-        """Up to MAX_TABLES dataset ids of the domain the question is about; empty when it names none."""
-        for chosen in (self.verbatim(text, domain), self.by_column(text, domain)):
-            if chosen:
-                return chosen[:MAX_TABLES]
-        return []
+        return self.select(text, domain)[1]
 
     def domain_for(self, text):
         """The domain of the only table named verbatim in the question, for questions with no domain alias."""

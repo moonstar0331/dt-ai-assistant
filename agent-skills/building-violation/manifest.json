@@ -1,11 +1,12 @@
 {
   "name": "building-violation",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "routes": [
     "bvd"
   ],
   "allowedTools": [
     "building_license_status",
+    "building_red_zone",
     "service.open",
     "ncbm.selectCity"
   ],

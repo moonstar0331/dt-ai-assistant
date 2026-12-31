@@ -181,6 +181,9 @@ def main():
         from app.tools.contracts import builtin_tools
 
         skills = SkillRegistry.load(builtin_tools(apps=args.apps))
+        if orphans := [name for app in args.apps.values() for name, tool in app.tools.items()
+                       if tool.answer and skills.for_tool(name) is None]:
+            raise ValueError(f"answer를 선언한 도구는 Skill 하나의 allowedTools에 있어야 합니다: {', '.join(orphans)}")
         with LlamaServer(args.model, request_timeout=INFERENCE_TIMEOUT) as llama:
             def make_plan(knowledge):
                 return create_plan(llama, index, schema_knowledge=knowledge)

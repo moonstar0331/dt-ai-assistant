@@ -11,8 +11,8 @@ import re
 from app.agent.knowledge_answer import language, route_normalized, routing_text
 from app.agent.map_planner import CITY_ALIASES, detect_cities, layer_cities
 from app.agent.runner import RunOutput, ToolNotAllowed, strip_agent_fields
-from app.agent.workflows import asset_aggregate, asset_followup, asset_park_area, asset_query, bvd_license
-from app.tools.asset import park_tokens
+from app.agent.workflows import asset_aggregate, asset_followup, asset_park_area, asset_query, bvd_license, declared
+from app.tools.asset import fold_arabic, park_tokens
 
 
 def run_legacy(ctx, skills, plan, read_statistics=None):
@@ -50,12 +50,16 @@ BREAKDOWN = re.compile(
     r"\bby (?:facility|asset) (?:type|category)\b|\bper (?:facility|asset) type\b|"
     r"(?:المنشآت|المرافق|الأصول) حسب")
 AGGREGATE = re.compile(r"집계|통계|현황|건수|개수|몇\s*(?:개|건|곳)|\bcounts?\b|\btotals?\b|\bsummar\w*|\bbreakdown\b|\bstatistics?\b|إحصاء|إحصائيات|عدد")
+# No tool has figures of another time or by district.
+OTHER_TIME_OR_PLACE = (
+    r"(?:구역|지역|동네?|구|연도|년도|월|주|분기)\s*(?:별|마다)|작년|재작년|지난\s*(?:해|달|주|분기)|올해|이번\s*[달주]|(?<!\d)(?:14|19|20)\d\d(?!\d)"
+    r"|\b(?:by|per|each|every) (?:district|zone|area|region|neighbou?rhood|year|month|week)\b|\b(?:last|this|previous) (?:year|month|week)\b"
+    r"|حسب (?:الحي|المنطق[ةه]|السن[ةه]|الشهر)|ال[أا]سبوع الماضي|العام الماضي|السن[ةه] الماضي[ةه]|هذا العام|هذه السن[ةه]")
+OTHER_DIVISION = re.compile(OTHER_TIME_OR_PLACE)
 # The statistics only count the facilities of today by type and municipality. These words ask for another figure, another
 # time or another division, which must not get that count.
 OTHER_FACILITY_FIGURES = re.compile(
-    r"(?:구역|지역|동네?|구|연도|년도|월|분기)\s*(?:별|마다)|작년|재작년|지난\s*(?:해|달|분기)|올해|이번\s*달|(?<!\d)(?:14|19|20)\d\d(?!\d)"
-    r"|\b(?:by|per|each|every) (?:district|zone|area|region|neighbou?rhood|year|month)\b|\b(?:last|this|previous) (?:year|month)\b"
-    r"|حسب (?:الحي|المنطق[ةه]|السن[ةه]|الشهر)|العام الماضي|السن[ةه] الماضي[ةه]|هذا العام|هذه السن[ةه]"
+    OTHER_TIME_OR_PLACE +
     r"|병상|침상|침대|학생|학급|교실|교사|교직원|의사|간호사|환자|직원(?!용)|의료진|인구|예산|인원|신도|방문객|방문자|이용객|이용자|면적|수용"
     r"|\b(?:beds?|students?|pupils?|classrooms?|teachers?|doctors?|nurses?|patients?|staff|employees?|visitors?|worshipp?ers?"
     r"|capacity|enrol?lments?|square|sizes?|surface|budgets?|population|areas? of)\b|(?<!the )(?<!this )(?<!selected )(?<!city )(?<!madinah )(?<!medina )(?<!makkah )(?<!mecca )\barea\b"
@@ -236,7 +240,7 @@ UNLINKED = re.compile(r"없|않|못|안\s*(?:된|되|받|한|나|난|났|떨어)
                       r"|\bun(?:licen[cs]ed|permitted|linked)\b|\bwithout\b|\bno\b|\bnot\b|n['’]t\b|\black(?:s|ing)?\b|\bmissing\b"
                       r"|بدون|بلا|غير|ليس|لا\s|لم\s")
 # Screens, meanings, freshness, data fields and layers belong to the planner, the cards or the database descriptions.
-NOT_LICENSE_FIGURES = re.compile(
+NOT_FIGURES = re.compile(
     r"뭐(?:야|예요|에요)|무엇|무슨\s*뜻|의미|어디서|어떻게\s*(?:보|봐|확인|찾|조회)|메뉴|항목|컬럼|필드|스키마|테이블|레이어"
     r"|열어|화면|사용법|실시간|갱신|언제|왜|불법"
     r"|\b(?:meaning|means?|define|definition|explain|where|why|when|how (?:do|can|should|to)|menu|columns?|fields?|schema"
@@ -265,7 +269,7 @@ def license_request(payload):
     normalized = routing_text(text)
     by_purpose = PURPOSE.search(normalized)
     if (not BUILDING.search(normalized) or not LICENSE.search(normalized)
-            or not (by_purpose or LICENSE_FIGURES.search(normalized)) or NOT_LICENSE_FIGURES.search(normalized)
+            or not (by_purpose or LICENSE_FIGURES.search(normalized)) or NOT_FIGURES.search(normalized)
             or OTHER_LICENSE_FIGURES.search(normalized) or MUNICIPALITY.search(normalized) or route_normalized(normalized) == "api_notice"):
         return None
     cities = sorted(layer_cities(text))
@@ -276,12 +280,30 @@ def license_request(payload):
     return {"lang": language(text) or "ko", "cities": cities, "view": view}
 
 
-def chosen_request(chooser, payload):
+# The code checks the division too: the model can overlook it.
+DIVISION_WORDS = {"municipality": MUNICIPALITY_WORD, "building_purpose": PURPOSE}
+
+
+def _declared_intent(tool, text, normalized, lang):
+    """Refuse what a declared answer cannot give. Its own words (``choice.refuse``) come on top of the shared rules."""
+    cities = asked_cities(text, normalized)
+    # "By red zone" is not a division by zone.
+    rest = tool.choice.words.sub(" ", fold_arabic(normalized))
+    if (OTHER_DIVISION.search(rest) or NOT_FIGURES.search(normalized)
+            or any(words.search(normalized) and group not in tool.choice.group_by for group, words in DIVISION_WORDS.items())
+            or (tool.choice.refuse and tool.choice.refuse.search(fold_arabic(text)))
+            or (not cities and DEFINITION.search(normalized))):
+        return None
+    return "declared", {"lang": lang, "cities": cities, "tool": tool}
+
+
+def chosen_request(chooser, payload, subjects):
     """Ask the local model about a question the word rules missed. Returns ``(kind, intent)`` or ``None``.
 
     The model only names the tool and how the figures are divided. The facility type, the city and the licence group are
     read by the same code as for a recognized question. The exclusions of the word rules apply too, because the model can
-    overlook a year, a district or a word that changes the figure.
+    overlook a year, a district or a word that changes the figure. ``subjects`` are the tools whose subject the question
+    names (``subject_tools``): only they may answer it.
     """
     text = payload.get("text") if isinstance(payload, dict) else None
     if not isinstance(text, str) or not 0 < len(text.strip()) <= 256:
@@ -291,14 +313,16 @@ def chosen_request(chooser, payload):
     # "Among them" needs the earlier result, which the model does not see.
     if path == "api_notice" or REFERENCE.search(normalized):
         return None
-    choice = chooser.choose(text)
+    choice = chooser.choose(text, subjects)
     if choice is None:
         return None
-    tool, group = choice
-    lang = language(text) or "ko"
+    declaration, group = choice
+    tool, lang = declaration.name, language(text) or "ko"
+    if declaration.answer is not None:
+        return _declared_intent(declaration, text, normalized, lang)
     if tool == "building_license_status":
         cities = sorted(layer_cities(text))
-        if (OTHER_LICENSE_FIGURES.search(normalized) or NOT_LICENSE_FIGURES.search(normalized)
+        if (OTHER_LICENSE_FIGURES.search(normalized) or NOT_FIGURES.search(normalized)
                 or MUNICIPALITY_WORD.search(normalized) or (not cities and DEFINITION.search(normalized))):
             return None
         view = "summary" if group == "none" else "unlinked" if UNLINKED.search(normalized) else "linked"
@@ -315,10 +339,17 @@ def chosen_request(chooser, payload):
     return None  # the existing path answers the number of parks
 
 
+def asked_subjects(tools, payload):
+    """The declared tools whose subject the question names. The word rules do not know them, so they must not answer it."""
+    return tools.subjects(payload.get("text")) if tools is not None and isinstance(payload, dict) else frozenset()
+
+
 def run_chosen(ctx, skills, tools, store, ledger, payload, chooser, otherwise, *, cities, license_cities, member_id,
                session_cookie, revision):
     """Let the model choose, then run the same workflow as for a recognized question, or ``otherwise(ctx)``."""
-    kind, intent = ctx.step("choose", lambda: chosen_request(chooser, payload)) or (None, None)
+    kind, intent = ctx.step("choose", lambda: chosen_request(chooser, payload, asked_subjects(tools, payload))) or (None, None)
+    if kind == "declared":
+        return run_declared(ctx, skills, tools, payload, intent, cities, session_cookie)
     if kind == "license":
         ctx.cities = license_cities  # this menu has its own city right
         return run_license(ctx, skills, tools, store, payload, intent, cities, member_id, session_cookie)
@@ -329,6 +360,24 @@ def run_chosen(ctx, skills, tools, store, ledger, payload, chooser, otherwise, *
     if kind == "area" and ledger is not None:
         return run_park_area(ctx, skills, tools, ledger, payload, intent, cities, member_id, session_cookie)
     return otherwise(ctx)
+
+
+def run_declared(ctx, skills, tools, payload, intent, cities, session_cookie):
+    """A tool with a declared answer: validate like /plan, choose the one city the question names, then read it."""
+    from app.agent.map_planner import parse_body
+    from app.tools.park_statistics import CITY_TITLES
+
+    lang, named, tool = intent["lang"], intent["cities"], intent["tool"]
+    ctx.step("validate", lambda: parse_body(strip_agent_fields(payload)))
+    skill = skills.for_tool(tool.name)
+    if skill is None:
+        raise ToolNotAllowed
+    city = named[0] if len(named) == 1 else None
+    if city not in CITY_TITLES:
+        ctx.set_skill(skill)
+        return declared.city_required(lang)
+    ctx.cities = tools.cities(tool.name, cities)  # the menu of the app that owns the tool
+    return declared.run(ctx, skill, tools, tool, lang=lang, city=city, cities=cities, session_cookie=session_cookie)
 
 
 def run_license(ctx, skills, tools, store, payload, intent, cities, member_id, session_cookie):

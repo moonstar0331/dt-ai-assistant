@@ -4,10 +4,11 @@ import re
 from textwrap import dedent, indent
 from xml.etree import ElementTree
 
-from app.agent.knowledge_answer import routing_text
+from app.agent.knowledge_answer import language, route_normalized, routing_text, safe_text
 from app.tools.park_statistics import CITY_TITLES, requested_city
 from app.infrastructure.schema_catalog import ROOT, read_erd
 from app.retrieval.schema_knowledge import ANSWER_DOMAIN, SchemaMatch
+from app.retrieval.schema_retrieval import MAX_COLUMN_TABLES, MAX_TABLES, MIN_TERM_LENGTH
 
 MAPPER_ID = "getStatisticsParkByClassification"
 
@@ -189,6 +190,74 @@ class AssistantInspector:
                  and all(requested_city(routing_text(quantity[lang].format(city=CITY_TITLES[code][lang]))) == code
                          for lang in quantity)]
         return asked + self.questions
+
+    def capabilities(self, cities, tools, menu_paths, cards, *, fresh):
+        """Show configuration and access checks separately from recent tool outcomes."""
+        def available(app):
+            return bool(tools and tools.enabled(app))
+
+        def city_names(allowed):
+            return [title for code, title in CITY_TITLES.items() if code in allowed]
+
+        asset = available("asset")
+        bvd = available("bvd")
+        missing = "ncdt.asset_park" in self.catalog["missingTables"]
+        checks = {
+            "parkCount": {"assetApi": asset, "parkTable": not missing and self.schema.metadata is not None,
+                          "verifiedMetric": fresh and self.schema.metadata_status == "verified",
+                          "mapperJoins": bool(self.catalog["joins"]), "cityAccess": bool(cities)},
+            "facilityCounts": {"assetApi": asset, "cityAccess": bool(cities)},
+            "licenses": {"bvdApi": bvd, "cityAccess": bool(cities.for_app("bvd"))},
+            "guide": {"reviewedCards": bool(cards and cards["reviewed"])},
+        }
+        return {"checks": checks, "cities": {"asset": city_names(cities), "bvd": city_names(cities.for_app("bvd"))},
+                "bvdMenu": bool(menu_paths.get("bvd"))}
+
+    def retrieval_preview(self, question, cities):
+        """Explain the schema route without calling a model, a database or an app."""
+        normalized = routing_text(question)
+        match = self.schema.match(normalized)
+        route = route_normalized(normalized, match.topic if match else None)
+        if route != "schema" or not match:
+            return {"route": route}
+        domain, topic = match
+        status = self.schema.status(domain)
+        result = {"route": route, "domain": domain, "topic": topic, "status": status}
+        if topic == "quantity":
+            if domain != ANSWER_DOMAIN or not self.schema.dataset:
+                return {**result, "reason": "noMetric"}
+            city = requested_city(normalized)
+            if not city:
+                return {**result, "reason": "cityRequired"}
+            if city not in cities:
+                return {**result, "reason": "city_forbidden"}
+            if not self.statistics_enabled or not self.catalog["joins"]:
+                return {**result, "reason": "countUnavailable"}
+            return {**result, "method": "api", "tables": [self.schema.dataset["table"]],
+                    "metric": self.schema.definition["id"], "city": CITY_TITLES[city]}
+        if status in {"drift", "unavailable"}:
+            return {**result, "reason": status}
+        passages = self.schema.answer_passages(match, normalized)
+        if not passages:
+            return {**result, "reason": "noDefinition"}
+        method, keys = self.schema.index.select(normalized, domain)
+        if len(passages) == 1 and passages[0].id in (domain, domain + "-definition"):
+            method, keys = "domain", []
+        lang = language(question) or "en"
+        return {**result, "method": method, "tables": [self.schema.datasets[key]["table"] for key in keys],
+                "passages": [{"id": passage.id, "title": passage.title,
+                              "text": safe_text(passage.text.get(lang) or passage.text["en"])}
+                             for passage in passages]}
+
+    def retrieval_index(self):
+        index = self.schema.index
+        return {"maxTables": MAX_TABLES, "maxColumnTables": MAX_COLUMN_TABLES, "minTermLength": MIN_TERM_LENGTH,
+                "domains": {name: {"aliases": domain["aliases"], "datasets": {
+                    dataset["table"]: {"id": dataset["id"], "names": index.names[dataset["id"]],
+                                       "terms": [term for term, _ in index.columns[dataset["id"]]],
+                                       "limits": dataset["limits"]}
+                    for dataset in domain["datasets"]}}
+                    for name, domain in self.schema.layer.domains.items()}}
 
     def inspect(self, question, cities):
         examples = [CITY_TITLES[city] for city in CITY_TITLES if city in cities and self.catalog["joins"]]

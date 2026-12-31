@@ -61,6 +61,11 @@ class SkillRegistry:
         """The Skill that owns an existing answer route (plan, knowledge, schema, api_notice)."""
         return self._by_route.get(route)
 
+    def for_tool(self, name):
+        """The one Skill that lists a tool, or ``None`` when no Skill or several do."""
+        owners = [skill for skill in self._skills.values() if skill.allows(name)]
+        return owners[0] if len(owners) == 1 else None
+
     def check_steps(self, skill, result):
         """Reject a reply whose map steps use a tool the Skill may not use."""
         steps = result.get("steps") if isinstance(result, dict) else None
@@ -104,8 +109,8 @@ def _load_skill(folder, tools):
                 or len(set(value)) != len(value):
             raise ValueError(f"Skill '{where}': 목록 값이 올바르지 않습니다.")
     unknown = [tool for tool in listed if tool not in tools]
-    if unknown or any(kind not in KINDS for kind in kinds) or not routes:
-        raise ValueError(f"Skill '{where}': 등록되지 않은 Tool/종류 또는 빈 routes 입니다.")
+    if unknown or any(kind not in KINDS for kind in kinds) or not (routes or listed):
+        raise ValueError(f"Skill '{where}': 등록되지 않은 Tool/종류 또는 빈 routes·allowedTools 입니다.")
     limits = manifest["limits"]
     if (not isinstance(limits, dict) or limits.keys() != LIMIT_KEYS
             or any(type(limits[key]) is not int or not 0 < limits[key] <= LIMIT_MAX[key] for key in LIMIT_KEYS)):

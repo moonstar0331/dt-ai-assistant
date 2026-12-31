@@ -5,6 +5,7 @@ the licence group, not the city or the park name.
 
     python tools/evaluation/tool_choice.py fresh asset map-commands
     python tools/evaluation/tool_choice.py --model B fresh
+    python tools/evaluation/tool_choice.py red-zone
 """
 
 import argparse
@@ -21,7 +22,7 @@ if not __package__:
 from app.agent import router  # noqa: E402
 from app.agent.tool_choice import ToolChooser  # noqa: E402
 from app.llm.llama_server import LlamaServer, MODELS  # noqa: E402
-from app.tools.app_registry import load_apps  # noqa: E402
+from app.tools.app_registry import load_apps, subject_tools  # noqa: E402
 
 ROUTING = ROOT / "evaluation/agent-routing"
 # Questions for the map planner and the knowledge cards: no tool may take them.
@@ -41,11 +42,15 @@ def read_rows(name):
 
 
 def label(kind, intent):
+    if kind == "declared":
+        return intent["tool"].name
     return {"asset": "aggregate_assets", "area": "park_area", "query": f"query_assets:{intent.get('type')}",
             "license": f"building_license_status:{intent.get('view')}"}[kind]
 
 
-def by_rules(text):
+def by_rules(text, subjects):
+    if subjects:
+        return None
     payload = {"text": text}
     for kind, recognize in (("query", router.query_request), ("asset", router.asset_request),
                             ("area", router.park_area_request), ("license", router.license_request)):
@@ -74,10 +79,11 @@ def main():
         chooser = ToolChooser(apps, apps, model)
         for name in args.names:
             rows, both, times = read_rows(name), [], []
-            rules = [by_rules(row["text"]) for row in rows]
-            for row, rule in zip(rows, rules, strict=True):
+            subjects = [subject_tools(apps, row["text"]) for row in rows]
+            rules = [by_rules(row["text"], named) for row, named in zip(rows, subjects, strict=True)]
+            for row, rule, named in zip(rows, rules, subjects, strict=True):
                 start = perf_counter()
-                chosen = None if rule else router.chosen_request(chooser, {"text": row["text"]})
+                chosen = None if rule else router.chosen_request(chooser, {"text": row["text"]}, named)
                 if not rule:
                     times.append((perf_counter() - start) * 1000)
                 both.append(rule or (label(*chosen) if chosen else None))

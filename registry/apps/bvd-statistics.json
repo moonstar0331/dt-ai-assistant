@@ -1,0 +1,67 @@
+{
+  "app": "bvd-statistics",
+  "basePath": "/dtcloud-partner/bvd",
+  "menuPath": "statistics",
+  "tools": [
+    {
+      "name": "building_red_zone",
+      "description": "Count the buildings of one city outside the Red Zone and inside it, with and without a licence.",
+      "choice": {
+        "useWhen": "Use it for how many buildings, or what share of the buildings, are inside or outside the Red Zone.",
+        "lacks": "the meaning, border or area of the Red Zone, violations, districts, purposes, floors, map layers",
+        "groupBy": ["none", "red_zone"],
+        "words": ["red zone", "red area", "레드 존", "레드 구역", "적색 구역", "적색 지역", "빨간 구역", "빨간 지역", "المنطقة الحمراء", "للمنطقة الحمراء", "منطقة حمراء", "المناطق الحمراء", "للمناطق الحمراء", "مناطق حمراء"],
+        "refuse": ["면적", "층수", "층별", "위반", "주거", "주택", "상업", "학교", "병원", "공원", "모스크", "square", "hectare", "floor", "violation", "residential", "commercial", "school", "hospital", "park", "mosque", "مساحة", "طوابق", "مخالف", "سكني", "تجاري", "مدرسة", "مدارس", "مستشفى", "مستشفيات", "حديقة", "حدائق", "مسجد", "مساجد"],
+        "examples": [
+          { "question": "메디나 레드존 현황 보여줘", "groupBy": "red_zone", "period": false },
+          { "question": "메카 레드존 안에 허가 없는 건물 수", "groupBy": "none", "period": false },
+          { "question": "작년 레드존 건물 수", "groupBy": "none", "period": true },
+          { "question": "buildings outside the red zone in Makkah", "groupBy": "none", "period": false },
+          { "question": "red zone buildings by district", "groupBy": "other", "period": false },
+          { "question": "كم مبنى داخل المنطقة الحمراء في مكة", "groupBy": "none", "period": false }
+        ]
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": { "type": "string" }
+        },
+        "required": ["city"],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/building/statistics/resource",
+        "arguments": { "amanaCode": "city" }
+      },
+      "limits": { "timeoutSeconds": 5, "maxResponseBytes": 262144 },
+      "read": { "city": "amanaCode", "where": { "resourceType": "3Dtiles" }, "json": "metadata" },
+      "answer": {
+        "source": {
+          "id": "bvd-red-zone-statistics",
+          "title": { "ko": "BVD 위반 통계(Red Zone 분석)", "en": "BVD violation statistics (Red Zone analysis)", "ar": "إحصاءات المخالفات في BVD (تحليل المنطقة الحمراء)" }
+        },
+        "columns": {
+          "label": { "ko": "구분", "en": "Location", "ar": "الموقع" },
+          "count": { "ko": "건물 수", "en": "Buildings", "ar": "عدد المباني" }
+        },
+        "total": { "ko": "전체 건물", "en": "All buildings", "ar": "جميع المباني" },
+        "figures": [
+          { "field": "red_out", "label": { "ko": "Red Zone 밖", "en": "Outside the Red Zone", "ar": "خارج المنطقة الحمراء" } },
+          { "field": "red_in_licensed", "label": { "ko": "Red Zone 안(인허가 있음)", "en": "Inside the Red Zone (licensed)", "ar": "داخل المنطقة الحمراء (مرخّص)" } },
+          { "field": "red_in_unlicensed", "label": { "ko": "Red Zone 안(인허가 없음)", "en": "Inside the Red Zone (unlicensed)", "ar": "داخل المنطقة الحمراء (غير مرخّص)" } }
+        ],
+        "text": {
+          "ko": "{city}의 건물 {total}채 중 Red Zone 밖은 {red_out}채이고, 안은 인허가가 있는 건물 {red_in_licensed}채와 없는 건물 {red_in_unlicensed}채입니다.",
+          "en": "Of {total} buildings in {city}, {red_out} are outside the Red Zone. Inside it, {red_in_licensed} are licensed and {red_in_unlicensed} are not.",
+          "ar": "من أصل {total} مبنى في {city}، يوجد {red_out} مبنى خارج المنطقة الحمراء، أما داخلها فعدد المباني المرخّصة {red_in_licensed} وعدد المباني غير المرخّصة {red_in_unlicensed}."
+        },
+        "note": {
+          "ko": "BVD에 저장된 분석 결과로 실시간 값이 아니며, 기준 시각은 확인되지 않았습니다. NCBM 인허가 현황과는 전체 건물 수가 달라 서로 비교할 수 없습니다.",
+          "en": "This is a stored BVD analysis, not live data, and its date is not available. Its building total differs from the total in the NCBM license status, so the two cannot be compared.",
+          "ar": "هذه نتيجة تحليل محفوظة في BVD وليست بيانات مباشرة، وتاريخها غير متاح. يختلف إجمالي المباني فيها عن إجماليها في حالة الرخص في NCBM، لذلك لا يمكن المقارنة بينهما."
+        }
+      }
+    }
+  ]
+}

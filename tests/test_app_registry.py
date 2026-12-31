@@ -15,14 +15,18 @@ sys.path.insert(0, str(ROOT))
 
 from app.api.routes import Cities
 from app.main import main, parse_server_args
-from app.tools.app_registry import APPS_DIR, load_apps, valid_input, valid_platform_url
+from app.tools.app_registry import APPS_DIR, load_apps, subject_tools, valid_input, valid_platform_url
 from app.tools.executor import ToolExecutor
 from app.tools.platform_api import ToolError
+from tests.test_agent_api import wells_app
 
 AUTH = {"MAP_ASSISTANT_AUTH_URL": "http://localhost:8000/dt-back-auth/api/get/user-context"}
 PLATFORM = {**AUTH, "MAP_ASSISTANT_PLATFORM_URL": "http://127.0.0.1:5100"}
 ASSET = "http://127.0.0.1:5100/dtcloud-partner/asset"
 BVD = "http://127.0.0.1:5100/dtcloud-partner/bvd"
+# Every app of registry/apps. A new app is added here and to the list of known APIs below.
+URLS = {"asset": ASSET, "bvd": BVD, "bvd-statistics": BVD}
+MENUS = {"asset": "asset", "bvd": "ncbm", "bvd-statistics": "statistics"}
 NO_FILE = Path("does-not-exist.env")
 
 
@@ -48,12 +52,13 @@ class DeclarationTests(unittest.TestCase):
 
     def test_shipped_declarations_name_the_known_apis(self):
         apps = load_apps()
-        self.assertEqual({"asset", "bvd"}, set(apps))
+        self.assertEqual(set(URLS), set(apps))
         paths = {name: (tool.method, tool.path) for app in apps.values() for name, tool in app.tools.items()}
         statistics = ("GET", "/api/asset/statistics")
         self.assertEqual({"park_statistics": statistics, "aggregate_assets": statistics, "query_assets": statistics,
                           "search_parks": ("POST", "/api/asset/list"), "park_buffer": ("GET", "/api/asset/buffer"),
-                          "building_license_status": ("GET", "/api/building/ncbm/get")}, paths)
+                          "building_license_status": ("GET", "/api/building/ncbm/get"),
+                          "building_red_zone": ("GET", "/api/building/statistics/resource")}, paths)
 
     def test_wrong_declarations_are_refused(self):
         self.load(self.bvd)
@@ -117,6 +122,54 @@ class DeclarationTests(unittest.TestCase):
             with self.subTest(text), self.assertRaisesRegex(ValueError, "bvd.json"):
                 self.load(text)
 
+    def test_wrong_declared_answers_are_refused(self):
+        app = wells_app()
+        self.load(app, "water.json")
+        long = {language: "x" * 65 for language in ("ko", "en", "ar")}
+        changes = {
+            "adapter as well": lambda tool: tool.update(adapter="license_status"),
+            "no answer": lambda tool: tool.pop("answer"),
+            "no read": lambda tool: tool.pop("read"),
+            "no choice": lambda tool: tool.pop("choice"),
+            "more input": lambda tool: tool["inputSchema"]["properties"].update(kind={"type": "string"}),
+            "no city field": lambda tool: tool["read"].pop("city"),
+            "condition is not text": lambda tool: tool["read"].update(where={"kind": 1}),
+            "blank json field": lambda tool: tool["read"].update(json=""),
+            "a language is missing": lambda tool: tool["answer"]["text"].pop("ar"),
+            "number in the note": lambda tool: tool["answer"]["note"].update(ko="{open}"),
+            "no subject": lambda tool: tool["choice"].pop("words"),
+            "blank note": lambda tool: tool["answer"]["note"].update(ko=" "),
+            "unknown figure": lambda tool: tool["answer"]["text"].update(ko="{city} {closed}"),
+            "city not shown": lambda tool: tool["answer"]["text"].update(ko="{open}"),
+            "attribute": lambda tool: tool["answer"]["text"].update(ko="{city.__class__}"),
+            "own number form": lambda tool: tool["answer"]["text"].update(ko="{city} {open:.1f}"),
+            "conversion": lambda tool: tool["answer"]["text"].update(ko="{city!r}"),
+            "open brace": lambda tool: tool["answer"]["text"].update(ko="{city} {"),
+            "undeclared total": lambda tool: tool["answer"].pop("total"),
+            "no figures": lambda tool: tool["answer"].update(figures=[]),
+            "same figure twice": lambda tool: tool["answer"]["figures"].append(tool["answer"]["figures"][0]),
+            "reserved figure": lambda tool: tool["answer"]["figures"][0].update(field="total"),
+            "long label": lambda tool: tool["answer"]["figures"][0].update(label=long),
+            "no words": lambda tool: tool["choice"].update(words=[]),
+            "blank word": lambda tool: tool["choice"].update(refuse=[" "]),
+        }
+        for name, change in changes.items():
+            with self.subTest(name), self.assertRaises(ValueError):
+                wrong = copy.deepcopy(app)
+                change(wrong["tools"][0])
+                self.load(wrong, "water.json")
+
+    def test_subject_words_ignore_spaces_but_not_word_starts(self):
+        app = wells_app()
+        app["tools"][0]["choice"]["words"] = ["red zone", "레드 존", "المنطقة الحمراء"]
+        with TemporaryDirectory() as folder:
+            (Path(folder) / "water.json").write_text(json.dumps(app), encoding="utf-8")
+            apps = load_apps(Path(folder))
+        for text in ("Red-Zone buildings", "red\u2011zone", "REDZONE?", "메디나 레드존", "레드  존은", "داخل المنطقه الحمراء"):
+            self.assertEqual(subject_tools(apps, text), {"well_status"}, text)
+        for text in ("covered zone", "red buildings in the zone", "빨간 구역", "", None, 3):
+            self.assertEqual(subject_tools(apps, text), frozenset(), text)
+
     def test_two_apps_cannot_share_a_menu(self):
         other = copy.deepcopy(self.bvd)
         other["app"], other["tools"][0]["name"] = "other", "other_tool"
@@ -137,21 +190,21 @@ class DeclarationTests(unittest.TestCase):
 class SettingTests(unittest.TestCase):
     def test_one_address_configures_every_app(self):
         args = settings(PLATFORM)
-        self.assertEqual({"asset": ASSET, "bvd": BVD}, args.app_urls)
-        self.assertEqual({"asset": "asset", "bvd": "ncbm"}, args.menu_paths)
+        self.assertEqual(URLS, args.app_urls)
+        self.assertEqual(MENUS, args.menu_paths)
 
     def test_address_order_is_command_line_then_platform_then_old_variables(self):
         old = {"MAP_ASSISTANT_ASSET_STATS_URL": "http://localhost:9090/api/asset/statistics"}
         self.assertEqual({"asset": "http://localhost:9090"}, settings({**AUTH, **old}).app_urls)
-        self.assertEqual({"asset": ASSET, "bvd": BVD}, settings({**PLATFORM, **old}).app_urls)
+        self.assertEqual(URLS, settings({**PLATFORM, **old}).app_urls)
         args = settings(PLATFORM, "--asset-stats-url", "http://localhost:9090/api/asset/statistics")
-        self.assertEqual({"asset": "http://localhost:9090", "bvd": BVD}, args.app_urls)
+        self.assertEqual({**URLS, "asset": "http://localhost:9090"}, args.app_urls)
 
     def test_without_an_address_the_apps_stay_off(self):
         self.assertEqual({}, settings({**AUTH, "MAP_ASSISTANT_PLATFORM_URL": ""}).app_urls)
 
     def test_one_app_can_be_left_off(self):
-        self.assertEqual({"bvd": BVD}, settings({**PLATFORM, "MAP_ASSISTANT_DISABLED_APPS": "asset"}).app_urls)
+        self.assertEqual(URLS.keys() - {"asset"}, settings({**PLATFORM, "MAP_ASSISTANT_DISABLED_APPS": "asset"}).app_urls.keys())
         old = {"MAP_ASSISTANT_ASSET_STATS_URL": "wrong", "MAP_ASSISTANT_DISABLED_APPS": "asset"}
         self.assertEqual({}, settings({**AUTH, **old}).app_urls)
         # Without the asset app the PostgreSQL source needs no binding.
@@ -159,7 +212,7 @@ class SettingTests(unittest.TestCase):
 
     def test_menu_path_can_still_be_set_per_environment(self):
         args = settings({**PLATFORM, "MAP_ASSISTANT_BVD_MENU_PATH": "/other"})
-        self.assertEqual({"asset": "asset", "bvd": "/other"}, args.menu_paths)
+        self.assertEqual({**MENUS, "bvd": "/other"}, args.menu_paths)
 
     def test_model_and_tool_choice_settings(self):
         args = settings(PLATFORM)
@@ -172,7 +225,7 @@ class SettingTests(unittest.TestCase):
         with patch("app.main.parse_server_args", return_value=args), \
                 patch("app.main.session_verifier", side_effect=KeyboardInterrupt) as verifier:
             main()
-        verifier.assert_called_once_with(args.auth_url, menu_paths={"asset": "asset", "bvd": "ncbm"})
+        verifier.assert_called_once_with(args.auth_url, menu_paths=MENUS)
 
     def test_wrong_settings_stop_the_start(self):
         for environ in ({**AUTH, "MAP_ASSISTANT_PLATFORM_URL": "http://127.0.0.1:5100/dtcloud-partner"},

@@ -4,6 +4,8 @@ import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+from shutil import copytree
+from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from time import monotonic, sleep
 from types import SimpleNamespace
@@ -13,13 +15,13 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
 from app.agent.results import ActionLedger, MemoryResultStore
-from app.agent.router import asset_request, license_request, park_area_request, query_request, run_legacy
+from app.agent.router import asset_request, chosen_request, license_request, park_area_request, query_request, run_legacy
 from app.agent.runner import AgentRunner, ToolNotAllowed
-from app.agent.skills import SkillRegistry
+from app.agent.skills import SKILLS_DIR, SkillRegistry
 from app.agent.workflow import create_plan
 from app.api.routes import Cities, NoRedirect, create_server, session_verifier
 from app.agent.tool_choice import ToolChooser
-from app.tools.app_registry import load_apps
+from app.tools.app_registry import APPS_DIR, load_apps, subject_tools
 from app.tools.contracts import ToolContract, builtin_tools
 from app.tools.executor import ToolExecutor
 from app.tools.park_statistics import ParkStatistics
@@ -68,6 +70,38 @@ def ncbm():
 def app_urls(base, *, assets=True, bvd=True):
     return {name: base + prefix for name, prefix, on in (
         ("asset", ASSET.removesuffix("/api/asset/"), assets), ("bvd", BVD.removesuffix("/api/building/ncbm/get"), bvd)) if on}
+
+
+WELLS = "/partner/water/api/wells"
+WELLS_MENU = "/water/preview"
+
+
+def texts(ko, en, ar="نص"):
+    return {"ko": ko, "en": en, "ar": ar}
+
+
+def wells_app():
+    """An app that exists only here: what a new declaration can do without any Python."""
+    return {"app": "water", "basePath": "/partner/water", "menuPath": WELLS_MENU, "tools": [{
+        "name": "well_status", "description": "Count the wells of one city.",
+        "choice": {"useWhen": "Use it for wells.", "lacks": "depth", "groupBy": ["none"], "words": ["우물", "deep well", "الآبار"],
+                   "refuse": ["깊이", "depth"], "examples": [{"question": "우물 수", "groupBy": "none", "period": False}]},
+        "inputSchema": {"type": "object", "properties": {"city": {"type": "string"}}, "required": ["city"],
+                        "additionalProperties": False},
+        "request": {"method": "GET", "path": "/api/wells", "arguments": {"amanaCode": "city"}},
+        "limits": {"timeoutSeconds": 3, "maxResponseBytes": 65536},
+        "read": {"city": "amana", "where": {"kind": "well"}, "json": "meta"},
+        "answer": {"source": {"id": "wells", "title": texts("우물 통계", "Well statistics")},
+                   "columns": {"label": texts("상태", "Status"), "count": texts("수", "Count")},
+                   "total": texts("전체", "All"),
+                   "figures": [{"field": "open", "label": texts("사용", "In use")}, {"field": "shut", "label": texts("폐쇄", "Shut")}],
+                   "text": {"ko": "{city} 우물 {total}개 중 {open}개를 씁니다.", "en": "{open} of {total} wells in {city} are in use.",
+                            "ar": "{city} {open}"},
+                   "note": texts("실시간 값이 아닙니다.", "Not live.")}}]}
+
+
+def wells(city, used, **extra):
+    return {"amana": city, "kind": "well", "meta": json.dumps({"open": used, "shut": 5}), **extra}
 
 
 class AgentApiTest(unittest.TestCase):
@@ -119,13 +153,18 @@ class AgentApiTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         return server.server_port
 
-    def assistant(self, *, plan=None, assets=True, bvd=True, prepare=None, chooser=None):
-        tools = ToolExecutor(load_apps(), app_urls(self.base, assets=assets, bvd=bvd), self.base + AUTH,
+    def assistant(self, *, plan=None, assets=True, bvd=True, prepare=None, chooser=None, apps=None, skills=None):
+        urls = app_urls(self.base, assets=assets, bvd=bvd)
+        if apps:
+            urls |= {name: self.base + app.base_path for name, app in apps.items()}
+        tools = ToolExecutor(apps or load_apps(), urls, self.base + AUTH,
                              opener=build_opener(ProxyHandler({}), NoRedirect()))
         server = create_server(
-            ("127.0.0.1", 0), session_verifier(self.base + AUTH, menu_paths={"asset": MENU, "bvd": BVD_MENU}),
+            ("127.0.0.1", 0), session_verifier(self.base + AUTH, menu_paths={
+                "asset": MENU, "bvd": BVD_MENU,
+                **{name: app.menu_path for name, app in (apps or {}).items() if name not in ("asset", "bvd")}}),
             plan=plan or create_plan(self.model, self.index), park_statistics=ParkStatistics(tools) if assets else None,
-            agent_runner=AgentRunner(), skills=SkillRegistry.load(builtin_tools()),
+            agent_runner=AgentRunner(), skills=skills or SkillRegistry.load(builtin_tools()),
             app_tools=tools, result_store=MemoryResultStore(), action_ledger=self.ledger, tool_chooser=chooser)
         if prepare is not None:
             prepare(server)
@@ -192,6 +231,154 @@ class AgentApiTest(unittest.TestCase):
                 self.assertIn(expected, envelope["answer"])
                 self.assertEqual(model.complete.call_count, 1)
 
+    # A tool that exists only as a declaration
+
+    def declared(self, wells_rows, *, app=None):
+        """Start an assistant that also has the water app: one declaration and one Skill, no Python."""
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        copytree(APPS_DIR, Path(folder.name) / "apps")
+        copytree(SKILLS_DIR, Path(folder.name) / "skills")
+        (Path(folder.name) / "apps/water.json").write_text(json.dumps(app or wells_app()), encoding="utf-8")
+        skill = Path(folder.name) / "skills/water"
+        skill.mkdir()
+        (skill / "SKILL.md").write_text("---\nname: water\ndescription: wells\n---\n", encoding="utf-8")
+        (skill / "manifest.json").write_text(json.dumps({
+            "name": "water", "version": "0.1.0", "routes": [], "allowedTools": ["well_status"], "allowedKinds": [],
+            "limits": {"maxSteps": 3, "maxToolCalls": 1, "timeoutSeconds": 8}}), encoding="utf-8")
+        self.upstream[WELLS] = {"code": 200, "data": wells_rows}
+        self.menus = [MENU, BVD_MENU, WELLS_MENU]
+        apps, model = load_apps(Path(folder.name) / "apps"), Mock()
+        self.reply(model, "well_status")
+        return self.assistant(
+            apps=apps, skills=SkillRegistry.load(builtin_tools(apps=apps), Path(folder.name) / "skills"),
+            chooser=ToolChooser(apps, apps, model),
+            plan=lambda body, *, on_route=None, **_: on_route("plan") or {"steps": []}), model
+
+    def test_a_declaration_alone_answers_a_question(self):
+        port, _ = self.declared([wells(MAKKAH, 987654), wells(MADINAH, 1234), wells(MADINAH, 7, kind="pump"),
+                                 wells(MADINAH, 7, meta=None)])
+        for text, expected, labels in (("메디나 우물 몇 개야?", "메디나 우물 1,239개 중 1,234개를 씁니다. 실시간 값이 아닙니다.", ["전체", "사용", "폐쇄"]),
+                                       ("How many deep-wells does Madinah have?",
+                                        "1,234 of 1,239 wells in Madinah are in use. Not live.", ["All", "In use", "Shut"])):
+            with self.subTest(text):
+                self.upstream_requests.clear()
+                status, envelope = self.run_agent(text, port=port, city=MAKKAH)
+                self.assertEqual((status, envelope["answer"], envelope["skill"]), (200, expected, "water"))
+                self.assertEqual([(row["label"], row["count"]) for row in envelope["table"]["rows"]],
+                                 list(zip(labels, (1239, 1234, 5))))
+                self.assertEqual(self.upstream_requests, [(WELLS, "madinah", {"amanaCode": [MADINAH]})])
+                self.assertNotIn("987", json.dumps(envelope))
+
+    def test_a_declared_tool_keeps_the_rights_of_its_own_menu(self):
+        port, _ = self.declared([wells(MADINAH, 1)])
+        self.assertEqual(self.run_agent("메카 우물 몇 개야?", port=port)[0], 403)
+        self.menus = [MENU, BVD_MENU]
+        self.assertEqual(self.run_agent("메디나 우물 몇 개야?", port=port)[0], 403)
+        self.assertEqual(self.upstream_requests, [])
+        for text in ("우물 몇 개야?", "메카와 메디나 우물 몇 개야?", "제다 우물 몇 개야?"):
+            self.assertEqual(self.run_agent(text, port=port, city=MADINAH)[1]["warnings"], ["city_required"])
+
+    def test_a_declared_tool_refuses_what_it_does_not_have(self):
+        port, model = self.declared([wells(MADINAH, 1)])
+        for text in ("메디나 우물 깊이", "메디나 우물이 작년에 몇 개였어?", "메디나 구역별 우물 수", "메디나 지자체마다 우물이 몇 개야?",
+                     "메디나 우물을 용도별로", "우물 레이어 보여줘", "메디나 샘은 몇 개야?", "deepwells depth in Madinah"):
+            with self.subTest(text):
+                self.assertEqual(self.run_agent(text, port=port)[1]["skill"], "map-control")
+        # Another tool must not answer it either, whether the model or a word rule would take it.
+        for text, tool in (("메디나 우물 있는 건물 허가 현황 알려줘", "building_license_status"), ("메디나 우물 있는 시설 유형별로 집계해 줘", "aggregate_assets"),
+                           ("메디나 우물 있는 학교를 지자체별로 집계해 줘", "query_assets")):
+            with self.subTest(text):
+                self.reply(model, tool, "municipality" if tool == "query_assets" else "none")
+                self.assertEqual(self.run_agent(text, port=port)[1]["skill"], "map-control")
+        self.assertEqual(self.upstream_requests, [])
+
+    def test_bad_declared_replies_never_become_a_number(self):
+        port, _ = self.declared([])
+        self.assertEqual(self.run_agent("메디나 우물 몇 개야?", port=port)[1]["warnings"], ["empty"])
+        good = wells(MADINAH, 1)
+        for rows in ([good, good], {"rows": []}, [1], [{**good, "meta": "{"}], [{**good, "meta": "[]"}], [{**good, "meta": {"open": 1}}],
+                     [{**good, "meta": '{"open": 1}'}], [{**good, "meta": '{"open": -1, "shut": 5}'}],
+                     [{**good, "meta": '{"open": 1.5, "shut": 5}'}], [{**good, "meta": '{"open": true, "shut": 5}'}],
+                     [{**good, "meta": '{"open": 1, "open": 2, "shut": 5}'}]):
+            with self.subTest(rows):
+                self.upstream[WELLS] = {"code": 200, "data": rows}
+                status, envelope = self.run_agent("메디나 우물 몇 개야?", port=port)
+                self.assertEqual((status, envelope["error"]), (503, "unavailable"))
+
+    def test_figures_can_be_plain_fields_of_the_row(self):
+        app = wells_app()
+        app["tools"][0]["read"] = {"city": "amana"}
+        del app["tools"][0]["answer"]["total"]
+        app["tools"][0]["answer"]["text"] = texts("{city} {open}", "{city} {open}", "{city} {open}")
+        port, _ = self.declared([{"amana": MADINAH, "open": 3, "shut": 4}], app=app)
+        self.assertEqual(self.run_agent("메디나 우물 몇 개야?", port=port)[1]["answer"], "메디나 3 실시간 값이 아닙니다.")
+
+    def test_red_zone_buildings_come_from_the_declaration(self):
+        def row(name, city, kind="3Dtiles", **figures):
+            return {"name": name, "amanaCode": city, "resourceType": kind, "metadata": json.dumps(figures) if figures else None}
+
+        figures = {"red_out": 1000, "red_in_licensed": 25, "red_in_unlicensed": 300, "licensed_count": 77777, "unlicensed_count": 88888}
+        api = "/dtcloud-partner/bvd/api/building/statistics/resource"
+        self.upstream[api] = {"code": 200, "data": [row("A_1", MADINAH, **figures), row("A_2", MADINAH),
+                                                    row("T_1", MADINAH, "WMSImagery")]}
+        apps, model = load_apps(), Mock()
+        self.reply(model, "building_red_zone")
+        port = self.assistant(apps=apps, chooser=ToolChooser(apps, apps, model))
+        self.menus = ["statistics"]
+        for text, part in (("메디나 레드존 안에 인허가 없는 건물 수", "건물 1,325채 중 Red Zone 밖은 1,000채"),
+                           ("How many licensed buildings are inside the red zone in Madinah?", "Of 1,325 buildings in Madinah"),
+                           ("كم عدد المباني بدون رخصة داخل المنطقة الحمراء في المدينة المنورة؟", "1,325")):
+            with self.subTest(text):
+                self.upstream_requests.clear()
+                status, envelope = self.run_agent(text, port=port)
+                self.assertEqual((status, envelope["skill"], envelope["warnings"]), (200, "building-violation", []))
+                self.assertIn(part, envelope["answer"])
+                self.assertEqual([row["count"] for row in envelope["table"]["rows"]], [1325, 1000, 25, 300])
+                self.assertNotIn("77777", json.dumps(envelope))  # the licence figures differ from those of NCBM
+                self.assertEqual(self.upstream_requests, [(api, "madinah", {"amanaCode": [MADINAH]})])
+        self.menus = [BVD_MENU]  # the NCBM menu alone does not open the statistics
+        self.assertEqual(self.run_agent("메디나 레드존 건물 수", port=port)[0], 403)
+
+    def test_red_zone_conditions_the_model_may_overlook(self):
+        apps = load_apps()
+
+        def chosen(text, group="none"):
+            model = Mock()
+            self.reply(model, "building_red_zone", group)
+            return chosen_request(ToolChooser(apps, apps, model), {"text": text}, subject_tools(apps, text))
+
+        for text in ("메디나 적색 구역별 건물 수", "عدد المباني حسب المنطقة الحمراء في مكة", "عدد المباني بدون رخصة في المناطق الحمراء في مكة",
+                     "메디나 빨간 구역 안 허가 없는 건물 수", "Unlicensed buildings in the red area of Makkah"):
+            with self.subTest(text):
+                self.assertEqual(chosen(text)[0], "declared")
+        for text in ("메디나 레드존 위반 건수", "메디나 레드존 주거용 건물 수", "메디나 레드존 안 학교 수", "메디나 레드존 건물 면적", "레드존이 뭐야?",
+                     "Buildings in the red zone of Madinah last week", "메디나 레드존 건물 수 지난주", "المباني في المنطقة الحمراء في مكة الأسبوع الماضي", "메디나 레드존 동별 건물 수",
+                     "메디나 레드존 건물 용도별", "What is the red zone?", "메디나 레드존 레이어 켜줘", "메디나 인허가 없는 건물 수"):
+            with self.subTest(text):
+                self.assertIsNone(chosen(text))
+
+    def test_every_declared_answer_has_one_skill(self):
+        skills = SkillRegistry.load(builtin_tools())
+        for app in load_apps().values():
+            for name, tool in app.tools.items():
+                self.assertTrue(tool.answer is None or skills.for_tool(name), name)
+
+    def test_the_red_zone_is_never_ignored(self):
+        # Without the model the question takes the existing path; it must not get the licence figures of the whole city.
+        self.model.complete.side_effect = RuntimeError
+        previous = self.aggregate()["resultId"]
+        self.upstream_requests.clear()
+        for text in ("메디나 레드존 안에 인허가 없는 건물 수", "그중 레드존 안에 있는 학교만 보여줘", "메디나 빨간 구역 안 허가 없는 건물 수"):
+            self.assertFalse(self.run_agent(text, previous=previous)[1].get("actions"), text)
+        self.assertEqual(self.upstream_requests, [])
+
+    def test_a_malformed_body_reaches_the_check_of_the_plan(self):
+        port, model = self.declared([])
+        for body in ([], "x", {"text": 1}):
+            self.assertEqual(self.post("/agent/run", body, port=port)[1]["skill"], "map-control")
+        model.complete.assert_not_called()
+
     def test_a_recognized_question_does_not_wait_for_the_model(self):
         port, model = self.choosing()
         for text in ("메디나 시설 유형별로 집계해 줘", "메디나 건물 인허가 현황 알려줘"):
@@ -251,6 +438,21 @@ class AgentApiTest(unittest.TestCase):
         messages, schema = model.complete.call_args.args
         self.assertNotIn("building_license_status", str(messages) + str(schema))
         self.assertFalse(ToolChooser(load_apps(), (), model).ready)
+
+    def test_a_tool_with_a_subject_does_not_change_the_other_prompts(self):
+        def asked(enabled, text):
+            model = Mock()
+            self.reply(model)
+            apps = load_apps()
+            ToolChooser(apps, enabled, model).choose(text, subject_tools(apps, text))
+            return model.complete.call_args and str(model.complete.call_args.args)
+
+        text = "메디나 학교 수"
+        self.assertEqual(asked(("asset", "bvd"), text), asked(("asset", "bvd", "bvd-statistics"), text))
+        red_zone = asked(("asset", "bvd", "bvd-statistics"), "메디나 레드존 건물 수")
+        self.assertIn("building_red_zone", red_zone)
+        self.assertNotIn("building_license_status", red_zone)
+        self.assertIsNone(asked(("asset", "bvd"), "메디나 레드존 건물 수"))  # the app is off: no tool, no waiting
 
     def test_a_chosen_park_area_finds_the_named_park(self):
         port, model = self.choosing()

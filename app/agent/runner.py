@@ -6,11 +6,12 @@ data tool needs a city the session may read, and the tool is told how much time 
 step names, durations and error types only: never user text, coordinates or model output (D6).
 """
 
+from collections import deque
 from dataclasses import dataclass, field
 from secrets import token_hex
 import sys
 from threading import Event, Lock
-from time import monotonic
+from time import monotonic, time
 
 QUEUED, RUNNING, SUCCEEDED, PARTIAL, FAILED, CANCELED = (
     "QUEUED", "RUNNING", "SUCCEEDED", "PARTIAL", "FAILED", "CANCELED")
@@ -143,6 +144,7 @@ class AgentRunner:
     def __init__(self, *, max_steps=MAX_STEPS, max_tool_calls=MAX_TOOL_CALLS, timeout=RUN_TIMEOUT):
         self._limits = {"max_steps": max_steps, "max_tool_calls": max_tool_calls, "timeout": timeout}
         self._active = {}
+        self._recent = deque(maxlen=20)
         self._lock = Lock()
 
     def run(self, skill, handler, *, cities=()):
@@ -178,8 +180,18 @@ class AgentRunner:
         finally:
             with self._lock:
                 self._active.pop(state.run_id, None)
+                # Keep only diagnostic metadata, independent of the response and its lifetime.
+                self._recent.appendleft({
+                    "finishedAt": int(time() * 1000), "status": state.status,
+                    "error": envelope.get("error"), "failedStep": envelope.get("failedStep"),
+                    "steps": [dict(step) for step in state.trace],
+                })
         envelope.update(status=state.status, skill=state.skill, trace=state.trace)
         return envelope
+
+    def recent_runs(self):
+        with self._lock:
+            return list(self._recent)
 
     def cancel(self, run_id):
         """Ask an active run to stop before its next step. Returns False for an unknown or finished run."""

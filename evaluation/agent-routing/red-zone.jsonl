@@ -1,0 +1,50 @@
+{"id": "rz-01", "lang": "ko", "text": "메카 레드존 안에 건물 몇 개야?", "expected": "building_red_zone"}
+{"id": "rz-02", "lang": "ko", "text": "메디나 레드 존에 무허가 건물이 얼마나 있어?", "expected": "building_red_zone"}
+{"id": "rz-03", "lang": "ko", "text": "Red Zone 밖에 있는 메카 건물 수 알려줘", "expected": "building_red_zone"}
+{"id": "rz-04", "lang": "ko", "text": "메디나 적색 구역에서 허가받은 건물은 몇 채?", "expected": "building_red_zone"}
+{"id": "rz-05", "lang": "ko", "text": "메카는 레드존 건물 중에 인허가 없는 게 몇 퍼센트야", "expected": "building_red_zone"}
+{"id": "rz-06", "lang": "ko", "text": "메디나 레드존 안팎 건물 수 비교해줘", "expected": "building_red_zone"}
+{"id": "rz-07", "lang": "ko", "text": "메카 Red Zone 건물 현황 좀 보여줘", "expected": "building_red_zone"}
+{"id": "rz-08", "lang": "ko", "text": "적색구역에 걸리는 건물, 메카 기준으로 총 몇 동인지 궁금해", "expected": "building_red_zone"}
+{"id": "rz-09", "lang": "ko", "text": "메디나 전체 건물에서 레드존에 들어가는 비율은?", "expected": "building_red_zone"}
+{"id": "rz-10", "lang": "ko", "text": "메디나에서 레드 존에 안 들어가는 건물은 몇 개나 돼?", "expected": "building_red_zone"}
+{"id": "rz-11", "lang": "ko", "text": "메카 레드존은 허가 있는 건물이 많아, 없는 건물이 많아?", "expected": "building_red_zone"}
+{"id": "rz-12", "lang": "ko", "text": "메디나 redzone 인허가 유무별 건물 통계 뽑아줘", "expected": "building_red_zone"}
+{"id": "rz-13", "lang": "en", "text": "How many buildings are in the Red Zone in Makkah?", "expected": "building_red_zone"}
+{"id": "rz-14", "lang": "en", "text": "Madinah red zone buildings without a permit", "expected": "building_red_zone"}
+{"id": "rz-15", "lang": "en", "text": "what share of Mecca's buildings fall inside the redzone?", "expected": "building_red_zone"}
+{"id": "rz-16", "lang": "en", "text": "Count of buildings outside the red zone, Medina please", "expected": "building_red_zone"}
+{"id": "rz-17", "lang": "en", "text": "Give me the permitted vs unpermitted split for Makkah's Red Zone", "expected": "building_red_zone"}
+{"id": "rz-18", "lang": "en", "text": "Do most red-zone buildings in Medina have permits?", "expected": "building_red_zone"}
+{"id": "rz-19", "lang": "en", "text": "Mecca red zone building stats", "expected": "building_red_zone"}
+{"id": "rz-20", "lang": "ar", "text": "كم عدد المباني داخل المنطقة الحمراء في مكة؟", "expected": "building_red_zone"}
+{"id": "rz-21", "lang": "ar", "text": "المباني غير المرخصة في المنطقة الحمراء بالمدينة المنورة كم عددها؟", "expected": "building_red_zone"}
+{"id": "rz-22", "lang": "ar", "text": "أعطني عدد مباني مكة المكرمة الواقعة خارج المنطقة الحمراء", "expected": "building_red_zone"}
+{"id": "rz-23", "lang": "ar", "text": "ما نسبة المباني المرخصة في الـ Red Zone بالمدينة؟", "expected": "building_red_zone"}
+{"id": "rz-24", "lang": "ar", "text": "أبغى إحصائية مباني المنطقة الحمراء في مكة حسب وجود الرخصة", "expected": "building_red_zone"}
+{"id": "rz-25", "lang": "ar", "text": "هل المباني داخل المنطقة الحمراء في المدينة المنورة أكثر من اللي خارجها؟", "expected": "building_red_zone"}
+{"id": "rz-26", "lang": "ko", "text": "메카 레드존 건물 수 연도별로 어떻게 변했어?", "expected": null}
+{"id": "rz-27", "lang": "ko", "text": "레드 존이 정확히 무슨 뜻이야?", "expected": null}
+{"id": "rz-28", "lang": "ko", "text": "메디나 레드존 건물이 제일 많은 지자체는 어디야", "expected": null}
+{"id": "rz-29", "lang": "ko", "text": "지도에 Red Zone 레이어 켜줘", "expected": null}
+{"id": "rz-30", "lang": "ko", "text": "메카 적색 구역 면적이 몇 제곱킬로미터야?", "expected": null}
+{"id": "rz-31", "lang": "ko", "text": "메디나 레드존 안에 5층 넘는 건물 몇 개 있어?", "expected": null}
+{"id": "rz-32", "lang": "ko", "text": "레드존 분석 화면은 어디서 열어?", "expected": null}
+{"id": "rz-33", "lang": "en", "text": "Where exactly is the red zone in Makkah?", "expected": null}
+{"id": "rz-34", "lang": "en", "text": "Break down Madinah Red Zone buildings by residential and commercial use", "expected": null}
+{"id": "rz-35", "lang": "en", "text": "monthly trend of unpermitted redzone buildings in Mecca", "expected": null}
+{"id": "rz-36", "lang": "en", "text": "Why was this area designated as a Red Zone?", "expected": null}
+{"id": "rz-37", "lang": "ar", "text": "وش المقصود بالمنطقة الحمراء؟", "expected": null}
+{"id": "rz-38", "lang": "ar", "text": "اعرض حدود المنطقة الحمراء في مكة على الخريطة", "expected": null}
+{"id": "rz-39", "lang": "ar", "text": "كم مبنى في المنطقة الحمراء بالمدينة المنورة لكل حي؟", "expected": null}
+{"id": "rz-40", "lang": "ar", "text": "كم مدرسة تقع داخل المنطقة الحمراء في مكة؟", "expected": null}
+{"id": "rz-41", "lang": "ko", "text": "메카에 병원 몇 군데 있어?", "expected": "aggregate_assets"}
+{"id": "rz-42", "lang": "ko", "text": "메디나 건축 위반 건수 알려줘", "expected": null}
+{"id": "rz-43", "lang": "ko", "text": "메카에서 인허가 없는 건물은 총 몇 개야?", "expected": "building_license_status:summary"}
+{"id": "rz-44", "lang": "ko", "text": "일조 분석은 어떻게 쓰는 거야?", "expected": null}
+{"id": "rz-45", "lang": "ko", "text": "메디나 공원 수를 지자체별로 정리해줘", "expected": "query_assets:park"}
+{"id": "rz-46", "lang": "en", "text": "How many schools does Medina have?", "expected": "aggregate_assets"}
+{"id": "rz-47", "lang": "en", "text": "Show building violations in Makkah for 2025", "expected": null}
+{"id": "rz-48", "lang": "en", "text": "what's the weather like in Mecca today", "expected": null}
+{"id": "rz-49", "lang": "ar", "text": "كم عدد المساجد في المدينة المنورة؟", "expected": "aggregate_assets"}
+{"id": "rz-50", "lang": "ar", "text": "ما وضع رخص البناء في مكة المكرمة؟", "expected": "building_license_status:summary"}

@@ -25,6 +25,7 @@ class CardParseError(ValueError):
 class KnowledgeCard:
     id: str
     reviewed: bool
+    title: dict[str, str]
     parts: tuple[str, ...]
     examples: tuple[tuple[str, str], ...]
 
@@ -89,7 +90,7 @@ def parse_card(path: Path, raw: bytes) -> KnowledgeCard:
         parts = tuple(value for lang in SECTIONS
                       for value in (title[lang].strip(), *sections[lang, 1], *sections[lang, 2]))
         examples = tuple((lang, example) for lang in SECTIONS for example in sections[lang, 7])
-        return KnowledgeCard(card_id, reviewed, parts, examples)
+        return KnowledgeCard(card_id, reviewed, title, parts, examples)
     except ValueError as error:
         raise CardParseError(f"{path.name} — {error}") from error
 
@@ -134,6 +135,12 @@ class KnowledgeIndex:
         self._lexical = lexical
         self._passages = passages
         self._signature = signature
+
+    def review_status(self):
+        """Read card headers without rebuilding embeddings or exposing the searchable text."""
+        cards = [parse_card(path, raw) for path, raw in card_payloads(self.cards_dir)]
+        return {"reviewed": sum(card.reviewed for card in cards),
+                "pending": [{"id": card.id, "title": card.title} for card in cards if not card.reviewed]}
 
     def search(self, query: str, k: int = 3) -> list[tuple[str, float, dict[str, float]]]:
         """Return (card ID, combined score, lexical/E5/cosine scores) for the top k cards."""

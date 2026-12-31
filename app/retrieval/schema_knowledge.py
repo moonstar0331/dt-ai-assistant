@@ -288,6 +288,21 @@ class SchemaKnowledge:
             return []
         return [table_passage(self.datasets[key]) for key in keys]
 
+    def answer_passages(self, match, normalized):
+        """Resolve the sources shared by chat and the administrator's retrieval preview."""
+        domain, topic = match
+        if topic == "definition":
+            tables = self.definition_passages(domain, normalized)
+            if tables == []:
+                return []
+        else:
+            tables = self.table_passages(domain, normalized) if topic == "metadata" else []
+        if tables:
+            return tables
+        if domain == ANSWER_DOMAIN and self.dataset:
+            return [self.passages[topic]]
+        return [self.others[domain].passage]
+
     def status(self, domain):
         return self.metadata_status if domain == ANSWER_DOMAIN and self.dataset else self.others[domain].status
 

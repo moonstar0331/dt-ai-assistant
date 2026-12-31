@@ -413,30 +413,18 @@ class KnowledgeAnswer:
         if status in {"drift", "unavailable"}:
             trace["cause"] = "schema_" + status
             return self.no_answer("no_source")
-        if topic == "definition":
-            tables = self.schema_knowledge.definition_passages(domain, routing_text(text))
-            if tables == []:
-                trace["cause"] = "no_definition"
-                return self.no_answer("no_source")
-        else:
-            tables = self.schema_knowledge.table_passages(domain, routing_text(text)) if topic == "metadata" else []
-        if tables:
-            sources = {passage.id: Source(passage.id, passage.title, safe_text(passage.text.get(lang) or passage.text["en"]),
-                                          passage.identifiers) for passage in tables}
-            trace["schema_source"] = ",".join(sources)
-            return self.generate(text, sources, lang, trace)
-        if domain == ANSWER_DOMAIN and self.schema_knowledge.dataset:
-            passage = self.schema_knowledge.passages[topic]
-        else:
-            passage = self.schema_knowledge.others[domain].passage
-            if topic == "quantity":
-                answer = DOMAIN_COUNT_UNAVAILABLE[lang].format(title=self.schema_knowledge.others[domain].title[lang])
-                return {"decision": "answer", "steps": [], "candidates": [], "answer": answer,
-                        "sources": [{"id": passage.id, "title": passage.title}]}
-        source = Source(passage.id, passage.title, safe_text(passage.text.get(lang) or passage.text["en"]),
-                        passage.identifiers)
-        trace["schema_source"] = source.id
-        return self.generate(text, {source.id: source}, lang, trace)
+        passages = self.schema_knowledge.answer_passages(match, routing_text(text))
+        if not passages:
+            trace["cause"] = "no_definition"
+            return self.no_answer("no_source")
+        if topic == "quantity":
+            answer = DOMAIN_COUNT_UNAVAILABLE[lang].format(title=self.schema_knowledge.others[domain].title[lang])
+            return {"decision": "answer", "steps": [], "candidates": [], "answer": answer,
+                    "sources": [{"id": passages[0].id, "title": passages[0].title}]}
+        sources = {passage.id: Source(passage.id, passage.title, safe_text(passage.text.get(lang) or passage.text["en"]),
+                                      passage.identifiers) for passage in passages}
+        trace["schema_source"] = ",".join(sources)
+        return self.generate(text, sources, lang, trace)
 
     def park_count_answer(self, text, lang, trace, read_park_count):
         if read_park_count is None:

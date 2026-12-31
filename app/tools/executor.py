@@ -13,27 +13,37 @@ from urllib.parse import urlencode
 from urllib.request import Request
 
 from app.tools.adapters import ADAPTERS
-from app.tools.app_registry import valid_input
+from app.tools.app_registry import subject_tools, valid_input
 from app.tools.platform_api import ToolError, fetch_data, same_platform
+from app.tools.record import record_adapter
 
 
 class ToolExecutor:
     def __init__(self, apps, app_urls, auth_url, *, opener, clock=monotonic):
         """``app_urls`` is ``{app: address before the tool paths}``; an app without one is off."""
-        self._tools = {}
+        self._all_apps, self._tools = apps, {}
         for app, base in app_urls.items():
             for tool in apps[app].tools.values():
                 url = base + tool.path
                 if not same_platform(url, auth_url, tool.path):
                     raise ValueError(f"{app} 앱의 주소는 인증 서버와 출처가 같아야 합니다"
                                      "(로컬에서는 둘 다 localhost·127.0.0.1이면 포트가 달라도 됩니다).")
-                self._tools[tool.name] = (app, tool, url)
+                adapter = ADAPTERS[tool.adapter] if tool.adapter else record_adapter(tool.read, tuple(tool.answer.figures))
+                self._tools[tool.name] = (app, tool, url, adapter)
         self._apps = frozenset(app_urls)
         self._opener, self._clock = opener, clock
         self._cache, self._cache_lock = {}, Lock()
 
     def enabled(self, app):
         return app in self._apps
+
+    def subjects(self, text):
+        """The declared tools whose subject the question names; the other tools must leave it alone."""
+        return subject_tools(self._all_apps, text)
+
+    def cities(self, name, session):
+        """The cities the session may read with this tool, by the menu of the app that owns it."""
+        return session.for_app(self._tools[name][0]) if name in self._tools and hasattr(session, "for_app") else frozenset()
 
     def call(self, ctx, name, arguments, session, session_cookie):
         """Run a tool as a step of an agent run, within the Skill's rights and the time that is left."""
@@ -47,13 +57,12 @@ class ToolExecutor:
         """
         if name not in self._tools:
             raise ToolError("unavailable")
-        app, tool, url = self._tools[name]
+        _, tool, url, adapter = self._tools[name]
         city = arguments.get("city") if isinstance(arguments, dict) else None
-        if not hasattr(session, "for_app") or not isinstance(city, str) or city not in session.for_app(app):
+        if not isinstance(city, str) or city not in self.cities(name, session):
             raise ToolError("forbidden")
         if not valid_input(tool.input_schema, arguments):
             raise ToolError("invalid_input")
-        adapter = ADAPTERS[tool.adapter]
         sent = {**tool.constants, **{field: arguments[source] for field, source in tool.arguments.items()}}
         # The city is part of the key even when the API does not take it: an entry never serves another city.
         key = (name, city, json.dumps(sent, sort_keys=True))
