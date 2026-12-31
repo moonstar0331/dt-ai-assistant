@@ -9,13 +9,33 @@ LIMIT = 10
 HEADERS = {"ko": ("지자체", "건수"), "en": ("Municipality", "Count"), "ar": ("البلدية", "العدد")}
 UNSPECIFIED = {"ko": "(지자체 미지정)", "en": "(No municipality)", "ar": "(بلا بلدية)"}
 ANSWER = {
-    "ko": "{city}의 {type} 지자체별 건수입니다(상위 {shown}곳{more}, {type} 합계 {total:,}건). 자산 분석 통계 행의 합계이며 계획 공원을 포함할 수 있고 고유 시설 수와 다를 수 있습니다. 조회 시각은 {at}입니다.",
-    "en": "{type} counts by municipality for {city} (top {shown}{more}; {type} total {total:,}). These sum Asset Analysis statistics rows, may include planned parks and can differ from the number of distinct facilities. Retrieved at {at}.",
-    "ar": "عدد {type} حسب البلدية في {city} (أعلى {shown}{more}؛ مجموع {type} {total:,}). هذا مجموع صفوف إحصاءات تحليل الأصول وقد يشمل الحدائق المخططة وقد يختلف عن عدد المنشآت الفريدة. وقت الاستعلام {at}.",
+    "ko": "{city}의 {type} 지자체별 건수입니다(상위 {shown}곳{more}, {type} 합계 {total:,}건).{most} 자산 분석 통계 행의 합계이며 {planned}고유 시설 수와 다를 수 있습니다. 조회 시각은 {at}입니다.",
+    "en": "{type} counts by municipality for {city} (top {shown}{more}; {type} total {total:,}).{most} These sum Asset Analysis statistics rows{planned} and can differ from the number of distinct facilities. Retrieved at {at}.",
+    "ar": "عدد {type} حسب البلدية في {city} (أعلى {shown}{more}؛ مجموع {type} {total:,}).{most} هذا مجموع صفوف إحصاءات تحليل الأصول {planned}وقد يختلف عن عدد المنشآت الفريدة. وقت الاستعلام {at}.",
 }
+MOST = {"ko": " {scope}가장 많은 지자체는 {names}({each}{count:,}건)입니다.", "en": " {scope}he most are in {names} ({count:,}{each}).",
+        "ar": " {scope}العدد الأكبر في {names} ({count:,}{each})."}
+NAMED_ONLY = {"ko": "이름이 확인된 지자체 중 ", "en": "Among named municipalities, t", "ar": "من بين البلديات المعروفة الاسم، "}
+EACH = {"ko": "각 ", "en": " each", "ar": " لكل منها"}
+PLANNED = {"ko": "계획 공원을 포함할 수 있고 ", "en": ", may include planned parks", "ar": "وقد يشمل الحدائق المخططة "}
+MAX_TIED = 3
 MORE = {"ko": ", 나머지는 생략", "en": ", the rest omitted", "ar": "، مع حذف الباقي"}
 EMPTY = {"ko": "{city}에서 {type} 통계 자료가 없습니다.", "en": "Asset Analysis returned no {type} statistics for {city}.",
          "ar": "لم يرجع تحليل الأصول إحصاءات {type} في {city}."}
+
+
+def _most(groups, lang):
+    """Name the municipality with the most, which the table alone leaves to the reader.
+
+    Nothing is named after a long tie, or when two rows share a name: their sum could change the order.
+    """
+    named = [(group, count) for group, count in groups if group and count]
+    names = [group for group, count in named if count == named[0][1]]
+    if not 0 < len(names) <= MAX_TIED or len({group for group, _ in named}) < len(named):
+        return ""
+    scope = NAMED_ONLY[lang] if not groups[0][0] else "T" if lang == "en" else ""
+    return MOST[lang].format(scope=scope, names=("، " if lang == "ar" else ", ").join(names), count=named[0][1],
+                             each=EACH[lang] if len(names) > 1 else "")
 
 
 def run(ctx, skill, tools, store, *, lang, city, kind, cities, member_id, session_cookie, revision=0):
@@ -33,7 +53,8 @@ def run(ctx, skill, tools, store, *, lang, city, kind, cities, member_id, sessio
         warnings.append("truncated")
     return RunOutput(
         answer=ANSWER[lang].format(city=name, type=type_name, shown=len(rows), more=MORE[lang] if data["truncated"] else "",
-                                   total=data["totals"][kind], at=data["checkedAt"]),
+                                   total=data["totals"][kind], at=data["checkedAt"], most=_most(data["groups"], lang),
+                                   planned=PLANNED[lang] if kind == "park" else ""),
         sources=[SOURCE],
         table={"columns": [{"key": "label", "title": header}, {"key": "count", "title": count_header}], "rows": rows},
         chart={"kind": "bar", "x": "label", "y": "count"}, resultId=result_id, warnings=warnings)

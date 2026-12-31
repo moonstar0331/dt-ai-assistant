@@ -182,7 +182,7 @@ class AgentApiTest(unittest.TestCase):
         port, model = self.choosing()
         for text, tool, group, expected in (
                 ("메디나에 어떤 시설이 얼마나 있는지 숫자로 알려줘", "aggregate_assets", "facility_type", "합계 17건"),
-                ("메디나에서 학교가 제일 많은 지자체 알려줘", "query_assets", "municipality", "학교 합계 12건"),
+                ("메디나에서 학교가 제일 많은 지자체 알려줘", "query_assets", "municipality", "가장 많은 지자체는 A(7건)"),
                 ("메디나 건물 허가 보유율이 어떻게 돼?", "building_license_status", "none", "메디나")):
             with self.subTest(text):
                 model.complete.reset_mock()
@@ -463,6 +463,29 @@ class AgentApiTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual([(row["label"], row["count"]) for row in envelope["table"]["rows"]], [("A", 7), ("B", 5)])
         self.assertEqual([entry["step"] for entry in envelope["trace"]], ["validate", "query_assets", "store_result"])
+
+    def test_municipality_answer_names_the_one_with_the_most(self):
+        for text, expected in (("메디나 학교를 지자체별로 집계해 줘", "가장 많은 지자체는 A(7건)입니다."),
+                               ("School counts by municipality in Madinah", "The most are in A (7)."),
+                               ("عدد المدارس حسب البلدية في المدينة المنورة", "العدد الأكبر في A (7).")):
+            with self.subTest(text):
+                answer = self.run_agent(text)[1]["answer"]
+                self.assertIn(expected, answer)
+                for planned in ("계획 공원", "planned parks", "المخططة"):
+                    self.assertNotIn(planned, answer)
+        self.assertIn("계획 공원", self.run_agent("메디나 공원을 지자체별로 집계해 줘")[1]["answer"])
+
+    def test_the_most_is_named_only_when_it_is_clear(self):
+        from app.agent.workflows.asset_query import _most
+
+        tied = [("A", 7), ("B", 7), ("C", 1)]
+        self.assertEqual(_most(tied, "ko"), " 가장 많은 지자체는 A, B(각 7건)입니다.")
+        self.assertEqual(_most(tied, "en"), " The most are in A, B (7 each).")
+        self.assertEqual(_most(tied, "ar"), " العدد الأكبر في A، B (7 لكل منها).")
+        self.assertEqual(_most([(None, 9), ("A", 7)], "ko"), " 이름이 확인된 지자체 중 가장 많은 지자체는 A(7건)입니다.")
+        self.assertEqual(_most([(None, 9), ("A", 7)], "en"), " Among named municipalities, the most are in A (7).")
+        for groups in ([], [(None, 9)], [("A", 0)], [(name, 3) for name in "ABCD"], [("B", 7), ("A", 5), ("A", 5)]):
+            self.assertEqual(_most(groups, "ko"), "")
 
     def test_city_outside_the_session_is_refused_before_any_data_request(self):
         for text in ("메카 시설 유형별로 집계해 줘", "메카 학교를 지자체별로 집계해 줘", "메카 حديقة إدمان 주변 영역 보여줘"):
