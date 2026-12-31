@@ -6,7 +6,7 @@ from xml.etree import ElementTree
 
 from app.agent.knowledge_answer import language, route_normalized, routing_text, safe_text
 from app.tools.park_statistics import CITY_TITLES, requested_city
-from app.infrastructure.schema_catalog import ROOT, read_erd
+from app.infrastructure.schema_catalog import ROOT
 from app.retrieval.schema_knowledge import ANSWER_DOMAIN, SchemaMatch
 from app.retrieval.schema_retrieval import MAX_COLUMN_TABLES, MAX_TABLES, MIN_TERM_LENGTH
 
@@ -94,13 +94,8 @@ class AssistantInspector:
             "erd": None,
         }
         self.questions = (self.semantic_questions(schema) if dataset else []) + self.domain_questions(schema)
-        erd = live_erd
-        if live_erd is None and dataset:
-            source = ddl_path if ddl_path is not None else ROOT.parent / dataset["source"]
-            try:
-                erd = read_erd(source)
-            except (OSError, ValueError):
-                erd = None
+        catalog = schema.layer.catalog
+        erd = {"tables": list(schema.keys.values()), "relations": catalog["relations"]} if catalog else None
         if erd is not None and erd["tables"]:
             erd = dict(erd)
             tables = {table["name"] for table in erd["tables"]}
@@ -110,7 +105,6 @@ class AssistantInspector:
                                   "to": join["right"], "toColumns": [join["rightColumn"]]}
                                  for join in joins if {join["left"], join["right"]} <= tables]
             # The diagram does not use comments, so they stay out of the response.
-            # Tables with a dataset in the semantic layer are the approved scope; the rest is shown dimmed.
             domain_of = {dataset["table"]: name for name, domain in schema.layer.domains.items() for dataset in domain["datasets"]}
             erd["tables"] = [{"name": table["name"], "primaryKey": table["primaryKey"], "domain": domain_of.get(table["name"]),
                               "columns": [{key: column[key] for key in ("name", "type", "pk")} for column in table["columns"]]}

@@ -1,6 +1,7 @@
 """Local E5 embeddings for multilingual retrieval."""
 
 import os
+from hashlib import sha256
 from pathlib import Path
 
 MODEL = Path(__file__).resolve().parents[2] / ".ai-poc" / "pretrained" / "multilingual-e5-small"
@@ -21,6 +22,17 @@ class E5Encoder:
             torch.cuda.reset_peak_memory_stats()
         self.tokenizer = AutoTokenizer.from_pretrained(MODEL, local_files_only=True)
         self.model = AutoModel.from_pretrained(MODEL, local_files_only=True).eval().to(device)
+        files = sorted(path for path in MODEL.iterdir() if path.is_file())
+        identity = [(path.name, path.stat().st_size, path.stat().st_mtime_ns) for path in files]
+        self.version = MODEL.name + ":" + sha256(repr(identity).encode()).hexdigest()
+
+    def restore(self, vectors):
+        """Read only fixed-size float32 embeddings from the local cache."""
+        size = self.model.config.hidden_size
+        if any(len(vector) != size * 4 for vector in vectors):
+            raise ValueError("저장된 임베딩의 크기가 모델과 다릅니다.")
+        values = self.torch.frombuffer(bytearray(b"".join(vectors)), dtype=self.torch.float32)
+        return values.reshape(-1, size).to(self.device)
 
     def encode(self, values, prefix):
         torch = self.torch

@@ -159,6 +159,11 @@ def collect_erd(sql):
     """Collect every table with its columns, primary keys and foreign keys from a schema snapshot."""
     tables, relations, column_comments = {}, [], {}
 
+    def reference(table, local, item, offset, name=None):
+        target, after = qualified_name(item, offset, table.split(".")[0])
+        remote = column_list(item, after) if after < len(item) and item[after].group() == "(" else None
+        relations.append({"name": name, "from": table, "fromColumns": local, "to": target, "toColumns": remote})
+
     def constraint(table, item):
         words = [token.group().upper() for token in item]
         name = identifier(item[1]) if words[:1] == ["CONSTRAINT"] else None
@@ -171,10 +176,7 @@ def collect_erd(sql):
             local = column_list(item, offset + 2)
             close = next(index for index in range(offset + 3, len(item)) if item[index].group() == ")")
             if local and words[close + 1:close + 2] == ["REFERENCES"]:
-                target, after = qualified_name(item, close + 2, table.split(".")[0])
-                remote = column_list(item, after) if words[after:after + 1] == ["("] else None
-                if remote:
-                    relations.append({"name": name, "from": table, "fromColumns": local, "to": target, "toColumns": remote})
+                reference(table, local, item, close + 2, name)
 
     for tokens in statements(sql):
         words = [token.group().upper() for token in tokens[:10]]
@@ -183,34 +185,75 @@ def collect_erd(sql):
             table, after = qualified_name(tokens, offset, "public")
             if tokens[after].group() != "(":
                 continue
-            tables[table] = {"name": table, "columns": [], "primaryKey": [], "uniqueKeys": []}
+            tables[table] = {"name": table, "kind": "table", "columns": [], "primaryKey": [], "uniqueKeys": []}
             for item in item_list(tokens, after):
                 if item[0].group().upper() in TABLE_CONSTRAINT:
                     constraint(table, item)
                 elif column := identifier(item[0]):
                     end = next((index for index in range(1, len(item)) if item[index].group().upper() in TYPE_END), len(item))
                     kind = sql[item[1].start():item[end - 1].end()] if end > 1 else ""
-                    tables[table]["columns"].append({"name": column, "type": kind})
+                    flags = []
+                    depth = 0
+                    for token in item[end:]:
+                        word = token.group().upper()
+                        if depth == 0:
+                            flags.append(word)
+                        depth += (word == "(") - (word == ")")
+                    pairs = list(zip(flags, flags[1:]))
+                    tables[table]["columns"].append({"name": column, "type": kind,
+                                                     "nullable": ("NOT", "NULL") not in pairs})
+                    if ("PRIMARY", "KEY") in pairs:
+                        tables[table]["primaryKey"] = [column]
+                    if "UNIQUE" in flags:
+                        tables[table]["uniqueKeys"].append([column])
+                    if "REFERENCES" in flags:
+                        reference(table, [column], item, end + flags.index("REFERENCES") + 1)
+        elif words[:2] == ["CREATE", "VIEW"] or words[:3] == ["CREATE", "MATERIALIZED", "VIEW"] \
+                or words[:4] == ["CREATE", "OR", "REPLACE", "VIEW"]:
+            offset = words.index("VIEW") + 1
+            table, after = qualified_name(tokens, offset, "public")
+            # Only explicitly declared names are reliable without evaluating a view query.
+            names = column_list(tokens, after) if tokens[after].group() == "(" else []
+            tables[table] = {"name": table, "kind": "materialized_view" if offset == 3 else "view",
+                             "columns": [{"name": name, "type": "unknown", "nullable": None} for name in names or []],
+                             "primaryKey": [], "uniqueKeys": []}
         elif words[:2] == ["ALTER", "TABLE"]:
             offset = 3 if words[2:3] == ["ONLY"] else 2
             table, after = qualified_name(tokens, offset, "public")
-            if table in tables and tokens[after].group().upper() == "ADD" and tokens[after + 1].group().upper() == "CONSTRAINT":
+            if table not in tables:
+                continue
+            if words[after:after + 1] == ["ADD"]:
                 constraint(table, tokens[after + 1:])
-        elif words[:3] == ["COMMENT", "ON", "TABLE"]:
-            table, after = qualified_name(tokens, 3, "public")
+            if words[after:after + 1] == ["ALTER"]:
+                offset = after + 2 if words[after + 1:after + 2] == ["COLUMN"] else after + 1
+                name = identifier(tokens[offset])
+                action = words[offset + 1:offset + 4]
+                if action in (["SET", "NOT", "NULL"], ["DROP", "NOT", "NULL"]):
+                    for column in tables[table]["columns"]:
+                        if column["name"] == name:
+                            column["nullable"] = action[0] == "DROP"
+        elif words[:3] in (["COMMENT", "ON", "TABLE"], ["COMMENT", "ON", "VIEW"]) \
+                or words[:4] == ["COMMENT", "ON", "MATERIALIZED", "VIEW"]:
+            table, after = qualified_name(tokens, words.index("VIEW") + 1 if "VIEW" in words[:4] else 3, "public")
             if table in tables and words[after:after + 1] == ["IS"]:
                 tables[table]["comment"] = comment_value(tokens[after + 1])
-        elif words[:3] == ["COMMENT", "ON", "COLUMN"] and words[6:7] == ["."] and words[8:9] == ["IS"]:
-            # COMMENT ON COLUMN schema.table.column IS '...'
-            table, _ = qualified_name(tokens, 3, "public")
-            if table in tables and (column := identifier(tokens[7])):
-                column_comments[(table, column)] = comment_value(tokens[9])
+        elif words[:3] == ["COMMENT", "ON", "COLUMN"]:
+            table, after = qualified_name(tokens, 3, "public")
+            if words[after:after + 1] == ["."] and words[after + 2:after + 3] == ["IS"]:
+                column_comments[(table, identifier(tokens[after + 1]))] = comment_value(tokens[after + 3])
     keys = {table: set(entry["primaryKey"]) for table, entry in tables.items()}
     for entry in tables.values():
         entry["columns"] = [{**column, "pk": column["name"] in keys[entry["name"]],
+                             "nullable": False if column["name"] in keys[entry["name"]] else column["nullable"],
                              **({"comment": comment} if (comment := column_comments.get((entry["name"], column["name"]))) else {})}
                             for column in entry["columns"]]
-    known = [relation for relation in relations if relation["to"] in tables]
+    known = []
+    for relation in relations:
+        if relation["to"] in tables:
+            if relation["toColumns"] is None:
+                relation["toColumns"] = tables[relation["to"]]["primaryKey"]
+            if len(relation["toColumns"]) == len(relation["fromColumns"]):
+                known.append(relation)
     return {"tables": list(tables.values()), "relations": known}
 
 

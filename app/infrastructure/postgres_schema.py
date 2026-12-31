@@ -5,10 +5,13 @@ from hashlib import sha256
 import json
 import re
 
+from app.infrastructure.schema_policy import scoped_erd
+
+KINDS = {"r": "table", "p": "partitioned_table", "v": "view", "m": "materialized_view", "f": "foreign_table"}
 
 APPROVED = """
 WITH approved AS (
-    SELECT c.oid, n.nspname || '.' || c.relname AS name
+    SELECT c.oid, c.relkind, n.nspname || '.' || c.relname AS name
     FROM pg_catalog.json_to_recordset(%s::json) AS wanted(schema_name text, table_name text)
     JOIN pg_catalog.pg_namespace n ON n.nspname = wanted.schema_name
     JOIN pg_catalog.pg_class c ON c.relnamespace = n.oid AND c.relname = wanted.table_name
@@ -19,10 +22,13 @@ WITH approved AS (
 """
 
 COLUMNS = APPROVED + """
-SELECT t.name, pg_catalog.obj_description(t.oid, 'pg_class'), a.attname,
-       pg_catalog.format_type(a.atttypid, a.atttypmod), pg_catalog.col_description(t.oid, a.attnum)
+SELECT t.name, t.relkind, pg_catalog.obj_description(t.oid, 'pg_class'), a.attname,
+       pg_catalog.format_type(a.atttypid, a.atttypmod), pg_catalog.col_description(t.oid, a.attnum),
+       NOT (a.attnotnull OR typ.typnotnull)
 FROM approved t
-LEFT JOIN pg_catalog.pg_attribute a ON a.attrelid = t.oid AND a.attnum > 0 AND NOT a.attisdropped
+JOIN pg_catalog.pg_attribute a ON a.attrelid = t.oid AND a.attnum > 0 AND NOT a.attisdropped
+JOIN pg_catalog.pg_type typ ON typ.oid = a.atttypid
+WHERE pg_catalog.has_column_privilege(t.oid, a.attnum, 'SELECT')
 ORDER BY t.name, a.attnum
 """
 
@@ -36,7 +42,7 @@ SELECT t.name, k.conname, k.contype,
 FROM approved t
 JOIN pg_catalog.pg_constraint k ON k.conrelid = t.oid
 LEFT JOIN approved target ON target.oid = k.confrelid
-WHERE k.contype IN ('p', 'u') OR (k.contype = 'f' AND target.oid IS NOT NULL)
+WHERE k.convalidated AND (k.contype IN ('p', 'u') OR (k.contype = 'f' AND target.oid IS NOT NULL))
 ORDER BY t.name, k.conname
 """
 
@@ -50,15 +56,15 @@ def collect_postgres(cursor, scope):
     approved = json.dumps([dict(zip(("schema_name", "table_name"), name.split(".", 1))) for name in names])
     cursor.execute(COLUMNS, (approved,))
     tables = {}
-    for name, comment, column, data_type, description in cursor.fetchall():
-        table = tables.setdefault(name, {"name": name, "columns": [], "primaryKey": [], "uniqueKeys": []})
+    for name, kind, comment, column, data_type, description, nullable in cursor.fetchall():
+        table = tables.setdefault(name, {"name": name, "kind": KINDS[kind], "columns": [],
+                                         "primaryKey": [], "uniqueKeys": []})
         if comment is not None:
             table["comment"] = comment
-        if column is not None:
-            field = {"name": column, "type": data_type}
-            if description is not None:
-                field["comment"] = description
-            table["columns"].append(field)
+        field = {"name": column, "type": data_type, "nullable": nullable}
+        if description is not None:
+            field["comment"] = description
+        table["columns"].append(field)
     cursor.execute(KEYS, (approved,))
     relations = []
     for table, name, kind, source_columns, target, target_columns in cursor.fetchall():
@@ -66,13 +72,10 @@ def collect_postgres(cursor, scope):
             tables[table]["primaryKey"] = source_columns
         elif kind == "u":
             tables[table]["uniqueKeys"].append(source_columns)
-        elif table in tables and target in tables:
+        elif target in tables:
             relations.append({"name": name, "from": table, "fromColumns": source_columns,
                               "to": target, "toColumns": target_columns})
-    for table in tables.values():
-        for column in table["columns"]:
-            column["pk"] = column["name"] in table["primaryKey"]
-    return {"tables": list(tables.values()), "relations": relations}
+    return scoped_erd(scope, {"tables": list(tables.values()), "relations": relations})
 
 
 class PostgresSchema:

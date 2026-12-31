@@ -5,6 +5,7 @@ from contextlib import nullcontext
 import os
 from pathlib import Path
 import re
+from sqlite3 import Error as StorageError
 import sys
 from urllib.request import ProxyHandler, build_opener
 
@@ -143,6 +144,7 @@ def main():
     from app.tools.executor import ToolExecutor
     from app.tools.park_statistics import ParkStatistics
     from app.retrieval.schema_knowledge import SchemaKnowledge
+    from app.infrastructure.schema_repository import SchemaRepository, digest
 
     try:
         verify = session_verifier(args.auth_url, menu_paths=args.menu_paths)
@@ -164,6 +166,10 @@ def main():
         except ValueError as error:
             detail = str(error).removeprefix("--knowledge를 시작하려면 ")
             raise ValueError(f"지식 색인 초기화 실패: {detail}") from error
+        repository = SchemaRepository()
+        if connector is None and schema.layer.catalog:
+            source = args.schema_ddl or SERVER_ROOT.parent / schema.layer.catalog["source"]
+            schema.build_index(repository, index.encoder, "ddl:" + digest(str(source.resolve())))
         from app.tools.contracts import builtin_tools
 
         skills = SkillRegistry.load(builtin_tools(apps=args.apps))
@@ -182,7 +188,7 @@ def main():
                 from app.infrastructure.live_schema import LiveSchema
 
                 live = LiveSchema(connector, scope, make_plan, statistics_enabled=statistics is not None,
-                                  refresh_seconds=args.schema_refresh_seconds)
+                                  refresh_seconds=args.schema_refresh_seconds, repository=repository, encoder=index.encoder)
             with (live or nullcontext()), create_server(
                     address, verify, plan=None if live else make_plan(schema), park_statistics=statistics,
                     inspector=None if live else AssistantInspector(schema, ddl_path=args.schema_ddl,
@@ -202,7 +208,7 @@ def main():
                 server.serve_forever()
     except KeyboardInterrupt:
         pass
-    except (OSError, ValueError, KeyError, RuntimeError) as error:
+    except (OSError, ValueError, KeyError, RuntimeError, StorageError) as error:
         print(error, file=sys.stderr)
         raise SystemExit(1) from None
 

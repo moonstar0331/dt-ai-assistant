@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 
 from app.retrieval.card_format import unique_object
+from app.infrastructure.schema_policy import scoped_erd
 from app.infrastructure.schema_catalog import PLATFORM_DDL, ROOT, read_erd
 
 SCOPE_PATH = ROOT / "knowledge/schema/scope.json"
@@ -47,13 +48,19 @@ def load_scope(path=SCOPE_PATH):
             if table in seen_tables:
                 raise ScopeError(f"{table} 이(가) {seen_tables[table]}와 {domain['id']}에 중복됩니다.")
             seen_tables[table] = domain["id"]
+    excluded = scope.get("excludedColumns", {})
+    if (not isinstance(excluded, dict) or any(
+            table not in seen_tables or not isinstance(columns, list)
+            or not all(isinstance(name, str) and name.strip() for name in columns)
+            for table, columns in excluded.items())):
+        raise ScopeError("excludedColumns에는 허용 테이블과 제외할 컬럼 이름 목록이 필요합니다.")
     return scope
 
 
 def column_role(column, primary_key, foreign_columns):
     """Classify a column from its type and name. These are candidates for the semantic layer, not decisions."""
     kind = column["type"].lower()
-    if "geometry" in kind or "geography" in kind or column["name"].lower() == "geom":
+    if column.get("spatial"):
         return "spatial"
     if column["name"] in primary_key or column["name"] in foreign_columns or IDENTIFIER_NAME.search(column["name"]):
         return "identifier"
@@ -74,14 +81,16 @@ def build_catalog(scope, ddl_path=PLATFORM_DDL, *, strict=True):
 
 
 def catalog_from_erd(scope, erd, *, strict=False):
+    raw = erd
+    erd = scoped_erd(scope, raw)
     tables = {table["name"]: table for table in erd["tables"]}
     missing = sorted(name for domain in scope["domains"] for name in domain["tables"] if name not in tables)
     if missing and strict:
         raise ScopeError("스키마에 없는 테이블이 범위에 있습니다: " + ", ".join(missing))
     allowed = {name: domain["id"] for domain in scope["domains"] for name in domain["tables"] if name in tables}
-    relations = [relation for relation in erd["relations"] if relation["from"] in allowed and relation["to"] in allowed]
+    relations = erd["relations"]
     # An in-scope table must not expose a link to an out-of-scope table, so those foreign keys are only counted.
-    hidden = sum(1 for relation in erd["relations"] if (relation["from"] in allowed) != (relation["to"] in allowed))
+    hidden = sum(1 for relation in raw["relations"] if (relation["from"] in allowed) != (relation["to"] in allowed))
     foreign = {}
     for relation in relations:
         foreign.setdefault(relation["from"], set()).update(relation["fromColumns"])
@@ -92,10 +101,11 @@ def catalog_from_erd(scope, erd, *, strict=False):
             table = tables[name]
             columns = [{**column, "role": column_role(column, table["primaryKey"], foreign.get(name, set()))}
                        for column in table["columns"]]
-            entries.append({"name": name, "comment": table.get("comment"), "primaryKey": table["primaryKey"],
+            entries.append({"name": name, "kind": table["kind"], "comment": table.get("comment"), "primaryKey": table["primaryKey"],
                             "uniqueKeys": table["uniqueKeys"], "columns": columns})
         domains.append({"id": domain["id"], "title": domain["title"], "tables": entries})
-    return {"source": erd.get("source", scope.get("source")), "ddl_sha256": erd.get("ddl_sha256"), "domains": domains,
+    return {"source": raw.get("source", scope.get("source")), "ddl_sha256": raw.get("ddl_sha256"),
+            "schemas": erd["schemas"], "domains": domains,
             "relations": relations, "hiddenRelations": hidden, "missing": missing}
 
 

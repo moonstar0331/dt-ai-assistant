@@ -35,6 +35,8 @@ class ServerEngineTest(unittest.TestCase):
                 patch.dict(serve_map_assistant.os.environ, server_vars), \
                 patch.object(serve_map_assistant, "read_server_env", return_value={}), \
                 patch.object(serve_map_assistant, "create_server") as server, \
+                patch("app.infrastructure.schema_repository.SchemaRepository"), \
+                patch("app.retrieval.schema_knowledge.SchemaKnowledge.build_index"), \
                 patch("app.agent.knowledge_answer.create_knowledge_index") as index, \
                 patch("app.llm.llama_server.LlamaServer") as llama:
             index.return_value.search.return_value = []

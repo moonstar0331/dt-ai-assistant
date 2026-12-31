@@ -119,7 +119,13 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 
 **확인 질문.** 공원 테이블이 있어도 SQL 미리보기가 비활성화되는 이유는 무엇일까? [집계 정의](../knowledge/semantics/domains/asset-park.json)의 `DISTRICTBALADI`와 실제 스키마의 `districtbaladi`를 비교해 보자. PostgreSQL은 큰따옴표로 감싼 이름의 대소문자를 구분한다. [검증 코드](../app/retrieval/semantic_layer.py)는 조인 컬럼과 집계 차원, 키 제약을 확인한다.
 
-**확인 질문.** DB에 컬럼이 추가되면 모델을 다시 학습시켜야 할까? (아니다. 무엇을 다시 해야 하는지 설명해 본다.)
+**직접 해 보기.** [스키마 검색 테스트](../tests/test_schema_rag.py)는 임시 SQLite와 고정 벡터로 재색인 범위를 확인한다. 로컬 모델 실행은 필요 없다.
+
+```powershell
+& $py -m unittest discover -s tests -p test_schema_rag.py
+```
+
+**확인 질문.** 공원 컬럼의 COMMENT 한 줄을 바꿨을 때 [색인 작성기](../app/retrieval/schema_indexer.py)가 어떤 문서만 다시 임베딩하는지 설명해 보자. 복합 FK의 컬럼 하나를 제외하면 왜 [조인 경로](../app/retrieval/schema_retrieval.py) 전체를 빼야 할까?
 
 **설계 연습.** [Knowledge Layer 계획](knowledge-layer-plan.md)에서 검증은 DB 구조와 정의의 일치 여부를 확인하는 절차이고, 승인은 사람이 업무 기준을 결정하는 절차다. [공원 정의](../knowledge/semantics/domains/asset-park.json)에서 `entity_key_candidate`와 `definition`을 비교해 보자. 공원 한 곳이 두 구역에 걸치면 행 수와 고유 공원 수는 각각 몇 개일까? 어느 값을 화면에 표시할지는 누가 정해야 할까?
 

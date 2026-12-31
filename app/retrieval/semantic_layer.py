@@ -13,6 +13,7 @@ from pathlib import Path
 
 from app.retrieval.card_format import CARD_ID, unique_object
 from app.infrastructure.schema_catalog import ROOT
+from app.infrastructure.schema_policy import blocked_column
 from app.infrastructure.schema_scope import SCOPE_PATH, ScopeError, build_catalog, catalog_from_erd, load_scope
 
 DOMAINS = ROOT / "knowledge/semantics/domains"
@@ -67,6 +68,24 @@ def check_domain(domain, scope_domain, scope_tables):
                 or not set(metric["entity_key_candidate"]) <= fields.keys() or not set(metric.get("dimensions", [])) <= fields.keys()):
             return f"지표 {metric.get('id')!r} 정의가 데이터셋 항목과 맞지 않습니다."
     return None
+
+
+def visible_definitions(domains, scope):
+    """Keep excluded fields out of labels, definitions and mapper previews as well."""
+    for domain in domains.values():
+        fields = {}
+        for dataset in domain["datasets"]:
+            table = dataset["table"]
+            dataset["fields"] = {key: value for key, value in dataset["fields"].items()
+                                 if not blocked_column(scope, table, key)}
+            fields[dataset["id"]] = dataset["fields"]
+        joins = domain.get("joins", [])
+        domain["joins"] = [join for join in joins if all(
+            not blocked_column(scope, join[side], join[side + "Column"]) for side in ("left", "right"))]
+        domain["metrics"] = [metric for metric in domain.get("metrics", [])
+                             if len(joins) == len(domain["joins"])
+                             and set(metric["entity_key_candidate"] + metric["dimensions"]) <= fields[metric["dataset"]].keys()]
+    return domains
 
 
 def check_against_ddl(domain, tables):
@@ -128,6 +147,7 @@ class SemanticLayer:
         if len(ids) != len(set(ids)):
             raise ScopeError("데이터셋·지표 식별자가 도메인 사이에서 중복됩니다.")
 
+        domains = visible_definitions(domains, live_scope or scope)
         if live_erd is not None:
             return cls.from_live(domains, live_scope or scope, live_erd)
 
@@ -144,6 +164,10 @@ class SemanticLayer:
         for name, domain in domains.items():
             problems[name] = check_against_ddl(domain, tables)
             status[name] = "drift" if problems[name] else "verified"
+            for dataset in domain["datasets"]:
+                if table := tables.get(dataset["table"]):
+                    dataset["comments"] = {field["name"]: field["comment"] for field in table["columns"]
+                                           if field.get("comment")}
         return cls(domains, status, problems, catalog, titles)
 
     @classmethod

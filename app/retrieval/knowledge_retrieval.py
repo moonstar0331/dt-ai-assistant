@@ -136,6 +136,10 @@ class KnowledgeIndex:
         self._passages = passages
         self._signature = signature
 
+    @property
+    def encoder(self):
+        return self._encoder
+
     def review_status(self):
         """Read card headers without rebuilding embeddings or exposing the searchable text."""
         cards = [parse_card(path, raw) for path, raw in card_payloads(self.cards_dir)]

@@ -6,7 +6,6 @@ from typing import NamedTuple
 import re
 
 from app.retrieval.card_format import CARD_ID
-from app.infrastructure.schema_catalog import read_table
 from app.retrieval.schema_definitions import domain_definition, table_definition
 from app.retrieval.schema_retrieval import SchemaIndex
 from app.retrieval.semantic_layer import SemanticLayer, localized
@@ -148,6 +147,7 @@ class SchemaKnowledge:
         self.layer = layer
         self.others = {other.id: other for other in others}
         self.index = index
+        self.retriever = None
         self.keys = ({table["name"]: table for domain in layer.catalog["domains"] for table in domain["tables"]}
                      if layer is not None and layer.catalog is not None else {})
         self.datasets = ({item["id"]: item for domain in layer.domains.values() for item in domain["datasets"]}
@@ -194,18 +194,14 @@ class SchemaKnowledge:
         dataset = (next(({**item, "aliases": domain["aliases"]} for item in domain["datasets"]
                          if item["id"] == definition["dataset"]), None) if definition else None)
         metadata = None
-        if dataset and live_erd is not None:
-            table = next((item for item in live_erd["tables"] if item["name"] == dataset["table"]), None)
+        if dataset and layer.catalog:
+            table = next((item for domain in layer.catalog["domains"] for item in domain["tables"]
+                          if item["name"] == dataset["table"]), None)
             if table:
+                version = live_erd["source"].get("version") if live_erd is not None else layer.catalog["ddl_sha256"]
                 metadata = {"table": table["name"], "comment": table.get("comment"), "unique_keys": table["uniqueKeys"],
                             "columns": {column["name"]: {"ddl": column["type"], "comment": column.get("comment")}
-                                        for column in table["columns"]}, "ddl_sha256": live_erd["source"]["version"]}
-        elif dataset and layer.status[ANSWER_DOMAIN] in {"verified", "drift"}:
-            source = ddl_path if ddl_path is not None else KNOWLEDGE.parents[1] / dataset["source"]
-            try:
-                metadata = read_table(source, dataset["table"])
-            except (OSError, ValueError):
-                pass
+                                        for column in table["columns"]}, "ddl_sha256": version}
         others = []
         for name, other in layer.domains.items():
             if name == ANSWER_DOMAIN and dataset:
@@ -219,6 +215,11 @@ class SchemaKnowledge:
                                           SchemaPassage(name, source_title(title), text, frozenset(identifiers))))
         return cls(dataset, definition, metadata_status=layer.status.get(ANSWER_DOMAIN, "unavailable"), metadata=metadata, layer=layer,
                    others=others, index=SchemaIndex(layer))
+
+    def build_index(self, repository, encoder, source):
+        from app.retrieval.schema_indexer import build_schema_index
+
+        self.retriever = build_schema_index(self, repository, encoder, source)
 
     def match(self, normalized):
         """The domain and topic a question is about, or None. The park domain wins whenever it has a topic."""

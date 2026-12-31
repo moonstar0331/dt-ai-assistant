@@ -74,6 +74,16 @@
 | **NCBM 단계는 서버만 만든다** | `ncbm.selectCity`를 `registry/features.json`에 넣으면 모델이 고를 수 있게 되고 지도 명령 전체의 기준선이 흔들린다. 도시는 문장이 아니라 저장된 결과에서 가져온다 | 인허가 답변 다음에만 도시까지 골라 준다. 바로 "NCBM 열어줘"라고 하면 화면만 열린다 |
 | **모델은 Qwen3.5-4B 유지** | 8GB GPU에 들어가고 비교한 Gemma 4 E4B보다 개발셋 점수와 지연이 나았다 | 아랍어 구어체에 약하다. 아랍어 평가는 원어민 검수가 없어 참고용이다 |
 
+## 스키마 수집과 검색
+
+서버가 시작되면 [DDL](../app/infrastructure/schema_catalog.py) 또는 [PostgreSQL](../app/infrastructure/postgres_schema.py)에서 구조를 읽는다. 실시간 모드는 허용 목록과 DB의 스키마·테이블·컬럼 권한을 확인한다. [공통 정책](../app/infrastructure/schema_policy.py)이 제외 컬럼과 연결된 키·관계를 걸러 낸다. 관리 화면과 검색은 같은 범위의 카탈로그를 읽는다. 원본 행은 수집하지 않는다.
+
+[색인 작성기](../app/retrieval/schema_indexer.py)는 테이블을 8개 컬럼씩 나누고 도메인별 요약을 만든다. 감수 카드와 같은 로컬 E5 모델을 사용한다. 문서 내용과 모델 파일 정보가 같으면 저장된 벡터를 다시 쓴다. [SQLite 저장소](../app/infrastructure/schema_repository.py)는 소스별 현재 구조와 색인을 한 트랜잭션으로 바꾸고 변경 요약을 남긴다. 기본 파일은 `.ai-poc/knowledge/schema-v1.sqlite3`이다.
+
+[검색](../app/retrieval/schema_retrieval.py)에는 두 경로가 있다. 채팅은 정확한 이름과 드문 컬럼을 우선하는 `SchemaIndex`를 사용한다. 업무 정의 작성용 `SchemaRetriever.search`는 허용 테이블을 명시적으로 받아 이름·컬럼 일치를 우선하고 E5로 후보를 정렬한다. `path`는 양방향 FK를 최대 세 단계 탐색하며 복합 키의 순서를 지킨다. 길이가 같은 후보 경로가 둘 이상이면 선택을 보류한다.
+
+PostGIS 타입과 SRID는 선언된 타입 문자열에서 추출한다. 선언이 없으면 미정으로 둔다. 정적 DDL에 뷰 컬럼 목록이 없으면 이름과 종류만 확인한다. 실시간 수집은 [LiveSchema](../app/infrastructure/live_schema.py)가 관리하며 같은 버전이면 기존 계획과 색인을 재사용한다.
+
 ## 하네스 적용 상태
 
 하네스는 모델을 둘러싸고 무엇을, 얼마나, 어떤 권한으로 실행할지 통제하는 코드다. **제품 하네스는 부분적으로 적용되어 있고, 개발용 하네스는 문서 규칙만 있다.** (2026-12-30, 코드 기준)

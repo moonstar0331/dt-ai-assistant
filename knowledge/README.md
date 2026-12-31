@@ -30,4 +30,6 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 
 [범위 허용 목록](schema/scope.json)이 설명 대상 테이블을 정한다. 여기에 없는 테이블은 어떤 답변에도 나오지 않고, 회원·토큰 같은 플랫폼 운영 테이블은 넣을 수 없다. 도메인마다 [`semantics/domains/`](semantics/domains/)에 파일 하나를 둔다. 파일에는 검색 별칭, 데이터셋 항목의 한·영 설명, DDL에 FK가 없는 조인(`sql`은 매퍼에 그대로 있어야 하는 문장), 지표 정의를 적는다.
 
-서버 시작 시 `tools/semantic_layer.py`가 도메인 파일을 DDL과 대조한다. 항목·조인 컬럼이 없거나 지표의 고유 키가 DDL의 기본 키·유니크 제약과 다르면 `drift`가 되어 그 도메인의 설명 답변이 막힌다. 확인은 `& $py tools\semantic_layer.py`.
+서버 시작 시 도메인 파일을 DDL 또는 PostgreSQL 카탈로그와 대조한다. DDL 모드에서 항목·조인 컬럼이 없거나 지표의 고유 키가 기본 키·유니크 제약과 다르면 `drift`가 되어 그 도메인의 설명 답변이 막힌다. 확인은 `& $py tools\semantic_layer.py`.
+
+컬럼을 추가로 제외하려면 허용 목록의 최상위에 `"excludedColumns": {"ncdt.asset_park": ["내부_컬럼명"]}`처럼 테이블별 목록을 둔다. 실제 대소문자를 그대로 쓰고 서버를 다시 시작한다. [공통 정책](../app/infrastructure/schema_policy.py)은 이름 패턴으로 민감 컬럼을 추가 차단한다. 이름만으로 식별하기 어려운 컬럼은 관리자가 목록에 명시해야 한다.
