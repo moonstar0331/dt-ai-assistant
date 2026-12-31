@@ -191,8 +191,10 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                 status = HTTPStatus.OK
                 try:
                     run_plan = snapshot.plan if snapshot is not None else plan
-                    statistics_ready = (snapshot is None or
-                                        (snapshot.status == "ready" and view.statistics_enabled and view.catalog["joins"]))
+                    # Without a verified park definition (table missing, or its columns differ from the definition) there
+                    # is no SQL to check. The count comes from the app API either way, like the facility counts.
+                    statistics_ready = (snapshot is None or (snapshot.status == "ready" and (
+                        view.schema.dataset is None or (view.statistics_enabled and view.catalog["joins"]))))
                     if self.path == "/agent/run":
                         from app.agent.router import (
                             asked_subjects, asset_request, followup_request, license_request, license_screen_request, park_area_request,

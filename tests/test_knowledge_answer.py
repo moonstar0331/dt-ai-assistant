@@ -14,8 +14,9 @@ from app.agent.knowledge_answer import (E5_FLOOR, CardBudgetError, KnowledgeAnsw
 from tools.evaluation.knowledge_answer_eval import DEV, FIXTURE, REGRESSION, ROUTES, body_for, loopback, post
 from app.agent.map_planner import Planner
 from app.retrieval.knowledge_retrieval import card_payloads
-from app.infrastructure.schema_catalog import PLATFORM_DDL, collect_table, read_table
+from app.infrastructure.schema_catalog import PLATFORM_DDL, collect_table, read_erd, read_table
 from app.retrieval.schema_knowledge import SchemaKnowledge
+from app.tools.park_statistics import CITY_REQUIRED, ParkResult
 from tools.serve_map_assistant import create_plan, main
 
 
@@ -91,6 +92,29 @@ class KnowledgeAnswerTest(unittest.TestCase):
                 self.assertNotIn("ncdt.asset_park", messages[1]["content"])
                 self.assertNotIn("park_unq_ID", messages[1]["content"])
         self.index.search.assert_not_called()
+        self.plan.assert_not_called()
+
+    def test_park_count_comes_from_the_app_api_when_the_database_has_no_park_table(self):
+        erd = read_erd(PLATFORM_DDL)
+        erd["tables"] = [table for table in erd["tables"] if table["name"] != "ncdt.asset_park"]
+        erd["source"] = {"kind": "postgres", "id": "test", "version": "0" * 64, "status": "ready"}
+        schema = SchemaKnowledge.load(live_erd=erd)
+        self.assertIsNone(schema.dataset)
+        handler = KnowledgeAnswer(self.plan, self.model, self.index, schema_knowledge=schema)
+        read = Mock(return_value=ParkResult("ok", 2459, "2026-12-31 10:00 UTC"))
+        for text in ("메디나에 공원이 몇 개야?", "메디나 공원 수 알려줘", "How many parks are in Madinah?",
+                     "كم حديقة في المدينة المنورة؟"):
+            with self.subTest(text=text):
+                result = handler.handle({**self.body, "text": text}, read_park_count=read)
+                self.assertIn("2,459", result["answer"])
+                read.assert_called_with("003001")
+        read.reset_mock()
+        result = handler.handle({**self.body, "text": "공원이 몇 개야?"}, read_park_count=read)
+        self.assertEqual(result["answer"], CITY_REQUIRED["ko"])
+        read.assert_not_called()
+        # Without the app API there is still no figure to give.
+        result = handler.handle({**self.body, "text": "메디나에 공원이 몇 개야?"})
+        self.assertIn("조회할 수 없습니다", result["answer"])
         self.plan.assert_not_called()
 
     def test_verified_domains_offer_existing_service_buttons_for_explicit_guidance(self):

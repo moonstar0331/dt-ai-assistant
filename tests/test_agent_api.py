@@ -153,7 +153,7 @@ class AgentApiTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         return server.server_port
 
-    def assistant(self, *, plan=None, assets=True, bvd=True, prepare=None, chooser=None, apps=None, skills=None):
+    def assistant(self, *, plan=None, assets=True, bvd=True, prepare=None, chooser=None, apps=None, skills=None, live=None):
         urls = app_urls(self.base, assets=assets, bvd=bvd)
         if apps:
             urls |= {name: self.base + app.base_path for name, app in apps.items()}
@@ -165,7 +165,8 @@ class AgentApiTest(unittest.TestCase):
                 **{name: app.menu_path for name, app in (apps or {}).items() if name not in ("asset", "bvd")}}),
             plan=plan or create_plan(self.model, self.index), park_statistics=ParkStatistics(tools) if assets else None,
             agent_runner=AgentRunner(), skills=skills or SkillRegistry.load(builtin_tools()),
-            app_tools=tools, result_store=MemoryResultStore(), action_ledger=self.ledger, tool_chooser=chooser)
+            app_tools=tools, result_store=MemoryResultStore(), action_ledger=self.ledger, tool_chooser=chooser,
+            live_schema=live)
         if prepare is not None:
             prepare(server)
         return self.start(server)
@@ -181,6 +182,33 @@ class AgentApiTest(unittest.TestCase):
             return response.status, json.loads(response.read())
         finally:
             connection.close()
+
+    def test_park_count_does_not_need_a_verified_park_definition(self):
+        from app.infrastructure.live_schema import LiveSchema
+        from app.infrastructure.schema_catalog import PLATFORM_DDL, read_erd
+
+        scope = json.loads((ROUTING.parents[2] / "knowledge/schema/scope.json").read_bytes())
+        source = {"kind": "postgres", "id": "test", "version": "0" * 64, "status": "ready"}
+        erd = {**read_erd(PLATFORM_DDL), "source": source}
+        parks = {table["name"]: table for table in erd["tables"]}["ncdt.asset_park"]
+        others = [table for table in erd["tables"] if table is not parks]
+        # AST has the same columns in lower case.
+        renamed = {**parks, "columns": [{**column, "name": column["name"].lower()} for column in parks["columns"]]}
+        body = {key: value for key, value in self.body("메디나에 공원이 몇 개야?").items()
+                if key in ("text", "surface", "state", "catalog")}
+        for name, tables in (("complete", erd["tables"]), ("no park table", others), ("other column names", [*others, renamed])):
+            with self.subTest(name):
+                live = LiveSchema(Mock(source_id="test", read=Mock(return_value={**erd, "tables": tables})), scope,
+                                  lambda schema: create_plan(self.model, self.index, schema_knowledge=schema),
+                                  statistics_enabled=True, refresh_seconds=60)
+                live.refresh()
+                port = self.assistant(live=live)
+                self.upstream_requests.clear()
+                for path in ("/plan", "/agent/run"):
+                    status, reply = self.post(path, body, port=port)
+                    answer = reply.get("result", reply).get("answer") or ""
+                    self.assertEqual((status, "자산 분석 통계에서 공원은" in answer), (200, True), (path, reply))
+                self.assertEqual(len(self.upstream_requests), 2)
 
     @staticmethod
     def body(text, *, previous=None, revision=0, opened=False, city=None, ncbm_names=("NCBM Dashboard",), **extra):

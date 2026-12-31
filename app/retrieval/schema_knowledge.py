@@ -230,7 +230,9 @@ class SchemaKnowledge:
             return SchemaMatch(named, topic)
         found = [(other.alias_length(normalized), other) for other in self.others.values()]
         length, other = max(found, key=lambda item: item[0], default=(0, None))
-        topic = self.other_topic(normalized) if length else None
+        # Without a verified definition the park domain is one of the others, but its count still comes from the app API.
+        quantity = QUANTITY if other is not None and other.id == ANSWER_DOMAIN else OTHER_QUANTITY
+        topic = self.other_topic(normalized, quantity) if length else None
         return SchemaMatch(other.id, topic) if topic else None
 
     def verified_domain_for_service(self, normalized):
@@ -247,13 +249,13 @@ class SchemaKnowledge:
         return name if self.layer.status[name] == "verified" else None
 
     @staticmethod
-    def other_topic(normalized):
+    def other_topic(normalized, quantity=OTHER_QUANTITY):
         """The topic of a question about a domain whose statistic is not executable."""
         if DEFINITION.search(normalized):
             return "definition"
         if FIELD_QUANTITY.search(normalized):
             return "metadata"
-        if OTHER_QUANTITY.search(normalized):
+        if quantity.search(normalized):
             return "quantity"
         if METADATA.search(normalized) and not USAGE.search(normalized):
             return "metadata"

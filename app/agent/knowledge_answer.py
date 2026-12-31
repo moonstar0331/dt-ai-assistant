@@ -407,7 +407,8 @@ class KnowledgeAnswer:
         trace["schema_domain"] = domain
         if lang is None:
             return self.no_answer("no_source")
-        if domain == ANSWER_DOMAIN and self.schema_knowledge.dataset and topic == "quantity":
+        # The app API gives the count, so it does not need a verified park definition.
+        if domain == ANSWER_DOMAIN and topic == "quantity" and (self.schema_knowledge.dataset or read_park_count):
             return self.park_count_answer(text, lang, trace, read_park_count)
         status = self.schema_knowledge.status(domain)
         if status in {"drift", "unavailable"}:
