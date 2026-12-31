@@ -94,6 +94,53 @@ def park_evidence(schema, table):
     return relationships, {metric["id"]: metric}
 
 
+def labelled_fields(vocabulary, table, dataset, domain):
+    """Every published column with its label and the file or rule that the label comes from."""
+    fields = {}
+    for column in table["columns"]:
+        key = column["name"]
+        comment = column.get("comment")
+        label = vocabulary.label(key, comment if comment in vocabulary.comments else None)
+        if label:
+            source = "comments.tsv" if label["by"] == "comment" else "name-rule"
+        else:
+            label = dataset["fields"].get(key)
+            source = f"knowledge/semantics/domains/{domain}.json" if label else "schema"
+        if not trilingual(label):
+            label = None
+        fields[key] = {"label": label, "source": source,
+                       "inferred": bool(label and label.get("by") in {"name-rule", "comment-of-same-name"}),
+                       "type": column["type"], "role": column["role"], "nullable": column["nullable"]}
+        if comment:
+            fields[key]["comment"] = comment
+        if column.get("spatial"):
+            fields[key]["spatial"] = column["spatial"]
+    return fields
+
+
+def table_title(vocabulary, table_name, dataset):
+    if table_name in vocabulary.tables:
+        return dict(zip(LANGUAGES, vocabulary.tables[table_name], strict=True))
+    return dataset["title"]
+
+
+def review_questions(domain, metrics, metric, fields, spatial):
+    """What a person has to decide. The checks ask again, so a draft cannot drop a question."""
+    review = ["집계 대상의 중복 제거와 삭제 데이터 포함 기준을 확인하세요.",
+              "도메인 용어가 이 테이블의 의미와 일치하는지 확인하세요."]
+    if domain == "building":
+        review.append("건물 유형의 분류 기준과 건물 한 채를 구분하는 식별 기준을 확인하세요.")
+    if not metrics:
+        review.append("검증된 집계 근거가 없어 지표를 보류했습니다.")
+    elif not metric:
+        review.append("모델이 집계 후보 선택을 보류했습니다.")
+    if any(not field["label"] for field in fields.values()):
+        review.append("설명이 없는 컬럼의 업무 의미를 확인하세요.")
+    if spatial:
+        review.append("공간 컬럼의 표현 대상과 좌표계, 분석 도구 지원 여부를 확인하세요.")
+    return review
+
+
 class SemanticGenerator:
     def __init__(self, schema, vocabulary, model: ModelGateway, *, model_id, model_version):
         if schema.retriever is None:
@@ -102,28 +149,6 @@ class SemanticGenerator:
         self.vocabulary = vocabulary
         self.model = model
         self.model_info = {"id": model_id, "version": model_version}
-
-    def fields(self, table, dataset):
-        fields = {}
-        for column in table["columns"]:
-            key = column["name"]
-            comment = column.get("comment")
-            label = self.vocabulary.label(key, comment if comment in self.vocabulary.comments else None)
-            if label:
-                source = "comments.tsv" if label["by"] == "comment" else "name-rule"
-            else:
-                label = dataset["fields"].get(key)
-                source = f"knowledge/semantics/domains/{dataset['domain']}.json" if label else "schema"
-            if not trilingual(label):
-                label = None
-            fields[key] = {"label": label, "source": source,
-                           "inferred": bool(label and label.get("by") in {"name-rule", "comment-of-same-name"}),
-                           "type": column["type"], "role": column["role"], "nullable": column["nullable"]}
-            if comment:
-                fields[key]["comment"] = comment
-            if column.get("spatial"):
-                fields[key]["spatial"] = column["spatial"]
-        return fields
 
     def generate(self, domain, table_name):
         schema = self.schema
@@ -134,9 +159,8 @@ class SemanticGenerator:
         if dataset is None or table_name not in schema.keys:
             raise ValueError("선택한 테이블이 도메인의 허용 범위에 없습니다.")
         table = schema.keys[table_name]
-        title = dict(zip(LANGUAGES, self.vocabulary.tables[table_name], strict=True)) \
-            if table_name in self.vocabulary.tables else dataset["title"]
-        fields = self.fields(table, {**dataset, "domain": domain})
+        title = table_title(self.vocabulary, table_name, dataset)
+        fields = labelled_fields(self.vocabulary, table, dataset, domain)
         hits = schema.retriever.search(table_name, allowed_tables=schema.keys, domain=domain, limit=1)
         if not hits or hits[0]["table"] != table_name:
             raise ValueError("선택한 테이블의 검색 근거를 찾지 못했습니다.")
@@ -172,18 +196,7 @@ class SemanticGenerator:
         dimensions = [refs[key] for key in selection["dimensions"]]
         spatial = refs.get(selection["spatial"])
         metric = metrics.get(selection["metric"])
-        review = ["집계 대상의 중복 제거와 삭제 데이터 포함 기준을 확인하세요.",
-                  "도메인 용어가 이 테이블의 의미와 일치하는지 확인하세요."]
-        if domain == "building":
-            review.append("건물 유형의 분류 기준과 건물 한 채를 구분하는 식별 기준을 확인하세요.")
-        if not metrics:
-            review.append("검증된 집계 근거가 없어 지표를 보류했습니다.")
-        elif not metric:
-            review.append("모델이 집계 후보 선택을 보류했습니다.")
-        if any(not field["label"] for field in fields.values()):
-            review.append("설명이 없는 컬럼의 업무 의미를 확인하세요.")
-        if spatial:
-            review.append("공간 컬럼의 표현 대상과 좌표계, 분석 도구 지원 여부를 확인하세요.")
+        review = review_questions(domain, metrics, metric, fields, spatial)
         return {
             "version": 1, "domain": domain, "table": table_name, "dataset": dataset["id"],
             "created_at": datetime.now(timezone.utc).isoformat(), "model": self.model_info,

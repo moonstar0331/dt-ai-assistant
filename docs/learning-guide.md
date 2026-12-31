@@ -135,6 +135,14 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 & $py -m unittest discover -s tests -p test_semantic_generator.py
 ```
 
+**검증과 변경 이력.** [검증기](../app/retrieval/semantic_validator.py)는 초안에 적힌 값을 믿지 않고 원본에서 다시 계산한다. [저장소](../app/infrastructure/semantic_repository.py)는 상태를 고쳐 쓰지 않고 바뀐 기록을 한 줄씩 추가하며, 현재 상태는 마지막 기록에서 읽는다. 저장할 때 "내가 본 최신 번호"를 함께 보내 다른 사람의 수정을 덮어쓰지 않게 하는 방법을 **낙관적 동시성 제어**라고 한다. 편집하는 동안 잠그지 않고 저장하는 순간에만 확인한다.
+
+```powershell
+& $py -m unittest discover -s tests -p test_semantic_repository.py
+```
+
+**확인 질문.** 두 사람이 개정본 1을 보고 각각 고쳐 저장하면 [테스트](../tests/test_semantic_repository.py)에서 무슨 일이 일어나는가? 검사에서 차단이 0건인데도 상태가 승인이 아니라 `REVIEW_REQUIRED`인 이유는 무엇인가? 이력을 색인과 같은 파일에 두면 색인을 다시 만들 때 무엇을 잃는가?
+
 **확인 질문.** 건물 유형은 분석 기준 후보인데 건물 수는 왜 보류될까? [테스트](../tests/test_semantic_generator.py)의 건물 사례에서 식별 기준과 집계 근거를 찾아보자.
 
 ### 6. Agent 하네스와 Skill

@@ -30,14 +30,19 @@ def schema_documents(layer):
             yield f"domain:{domain_id}", domain_id, None, "\n".join([*labels, *titles])
 
 
+def schema_metadata(catalog):
+    """The published facts. Their digest is the schema version that drafts and checks refer to."""
+    return {"schemas": catalog["schemas"], "relations": catalog["relations"],
+            "tables": {table["name"]: {**table, "domain": domain["id"]}
+                       for domain in catalog["domains"] for table in domain["tables"]}}
+
+
 def build_schema_index(schema, repository, encoder, source):
     """Encode only changed passages and publish a complete, source-specific snapshot."""
     catalog = schema.layer.catalog
     if catalog is None:
         return None
-    metadata = {"schemas": catalog["schemas"], "relations": catalog["relations"],
-                "tables": {table["name"]: {**table, "domain": domain["id"]}
-                           for domain in catalog["domains"] for table in domain["tables"]}}
+    metadata = schema_metadata(catalog)
     model = encoder.version
     cached = repository.vectors(source, model)
     entries = list(schema_documents(schema.layer))

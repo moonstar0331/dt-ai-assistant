@@ -12,7 +12,7 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 | --- | --- |
 | [serve_map_assistant.py](serve_map_assistant.py) | 이전 실행 명령을 위한 진입점. 실제 조립과 시작은 [app/main.py](../app/main.py)에서 담당한다. |
 | [schema_catalog.py](schema_catalog.py), [schema_scope.py](schema_scope.py) | 개발 DDL에서 수집한 테이블·컬럼·코멘트·키와 설명 대상 범위를 확인한다. |
-| [semantic_layer.py](semantic_layer.py) | 도메인 정의를 DDL과 대조해 검증 상태를 표시한다. |
+| [semantic_layer.py](semantic_layer.py) | 도메인 정의를 DDL과 대조해 검증 상태를 표시한다. 하위 명령으로 [초안을 검사하고 저장한다](#초안-검증과-저장). |
 | [build_knowledge_cards.py](build_knowledge_cards.py) | 레지스트리 기반 카드 설명 블록을 검사하고 갱신한다. |
 | [evaluation/baseline.py](evaluation/baseline.py) | 로컬 모델로 [성능 기준선](../docs/baseline.md)을 다시 재고 네 합격 기준을 판정한다. |
 | [validate_p4_set.py](validate_p4_set.py) | 지도 플래너 평가의 형식과 잠금 해시를 검증한다. |
@@ -35,6 +35,20 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 ```
 
 결과는 실행마다 `.ai-poc/knowledge/drafts/` 아래 새 폴더에 테이블별 JSON으로 저장한다. 실패한 테이블은 건너뛰고 종료 코드 1을 반환한다. `--generate`와 `--force`는 함께 쓸 수 없다. 모델 없이 기존 번역 절차를 실행하려면 `--generate`를 생략한다.
+
+### 초안 검증과 저장
+
+모델 없이 실행한다. 초안 파일은 바꾸지 않는다.
+
+```powershell
+& $py tools\semantic_layer.py check <초안.json>            # 검사만 한다
+& $py tools\semantic_layer.py import <초안.json>           # 검사하고 개정본으로 저장한다
+& $py tools\semantic_layer.py list                         # 정의별 최신 개정본과 상태
+& $py tools\semantic_layer.py history <정의 ID>            # 개정본, 검사, 상태 변경 이력
+& $py tools\semantic_layer.py revalidate                   # 저장된 정의를 현재 스키마로 다시 검사한다
+```
+
+이미 저장된 정의의 새 초안은 `import`에 `--expect <최신 개정본 번호>`를 붙인다. 번호가 다르면 저장하지 않고 최신 번호를 알려 준다. 차단 항목이 있으면 종료 코드 1이며 `import`는 `INVALID`로 저장한다. 저장 위치는 `.ai-poc/knowledge/semantic-v1.sqlite3`다. **이력은 다시 만들 수 없으므로 이 파일을 지우지 않는다.** 설명문이 없는 예전 형식(`semantic-v1` 등)의 초안은 거부한다.
 
 ## 개발 중 먼저 실행할 검사
 
