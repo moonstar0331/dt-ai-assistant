@@ -117,6 +117,8 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 & $py tools\semantic_layer.py
 ```
 
+**확인 질문.** 공원 테이블이 있어도 SQL 미리보기가 비활성화되는 이유는 무엇일까? [집계 정의](../knowledge/semantics/domains/asset-park.json)의 `DISTRICTBALADI`와 실제 스키마의 `districtbaladi`를 비교해 보자. PostgreSQL은 큰따옴표로 감싼 이름의 대소문자를 구분한다. [검증 코드](../app/retrieval/semantic_layer.py)는 조인 컬럼과 집계 차원, 키 제약을 확인한다.
+
 **확인 질문.** DB에 컬럼이 추가되면 모델을 다시 학습시켜야 할까? (아니다. 무엇을 다시 해야 하는지 설명해 본다.)
 
 ### 6. Agent 하네스와 Skill
