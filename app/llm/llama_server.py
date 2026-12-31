@@ -133,6 +133,23 @@ class LlamaServer:
         finally:
             conn.close()
 
+    def count_tokens(self, messages):
+        """Count the prompt with the running model's tokenizer and chat template."""
+        def post(path, body):
+            conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=self.request_timeout)
+            try:
+                conn.request("POST", path, json.dumps(body, ensure_ascii=False).encode("utf-8"),
+                             {"Content-Type": "application/json"})
+                response = conn.getresponse()
+                if response.status != 200:
+                    raise RuntimeError("로컬 모델의 토큰 수를 확인할 수 없습니다.")
+                return json.loads(response.read())
+            finally:
+                conn.close()
+
+        prompt = post("/apply-template", {"messages": messages, "enable_thinking": False})["prompt"]
+        return len(post("/tokenize", {"content": prompt, "add_special": True, "parse_special": True})["tokens"])
+
     def complete(self, messages, schema, *, max_tokens=OUTPUT_TOKENS, timeout=None):
         limit = self.request_timeout if timeout is None else min(timeout, self.request_timeout)
         body = {"messages": messages, "stream": True, "stream_options": {"include_usage": True},

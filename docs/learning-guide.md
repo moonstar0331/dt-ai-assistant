@@ -129,6 +129,14 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 
 **설계 연습.** [Knowledge Layer 계획](knowledge-layer-plan.md)에서 검증은 DB 구조와 정의의 일치 여부를 확인하는 절차이고, 승인은 사람이 업무 기준을 결정하는 절차다. [공원 정의](../knowledge/semantics/domains/asset-park.json)에서 `entity_key_candidate`와 `definition`을 비교해 보자. 공원 한 곳이 두 구역에 걸치면 행 수와 고유 공원 수는 각각 몇 개일까? 어느 값을 화면에 표시할지는 누가 정해야 할까?
 
+**구조화 출력과 근거 추적.** [생성기](../app/retrieval/semantic_generator.py)는 모델이 고를 수 있는 컬럼과 지표를 미리 정한다. JSON Schema는 응답 구조와 선택 범위를 제한한다. 코드도 응답에서 같은 제한을 확인한다. 이 과정을 통해 실제 DB에 없는 키를 모델이 만들어도 초안에 들어가지 않게 한다.
+
+```powershell
+& $py -m unittest discover -s tests -p test_semantic_generator.py
+```
+
+**확인 질문.** 건물 유형은 분석 기준 후보인데 건물 수는 왜 보류될까? [테스트](../tests/test_semantic_generator.py)의 건물 사례에서 식별 기준과 집계 근거를 찾아보자.
+
 ### 6. Agent 하네스와 Skill
 
 **무엇인가.** `AgentRunner`가 요청을 단계로 나누어 실행하면서 단계 6개, 도구 4회, 30초를 넘지 못하게 한다. Skill은 "이 종류의 일에는 이 도구만 쓴다"는 선언이다.

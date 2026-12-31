@@ -1,4 +1,4 @@
-"""Draft the semantic domain files for the in-scope tables from DDL comments and name rules (E-32.3).
+"""Draft semantic domain files from the vocabulary or run isolated local authoring with --generate.
 
 Inputs (tools/authoring/translations/):
   comments.tsv  DDL comment -> en, ar (and an optional ko replacement); comments are Korean, so they are the ko source.
@@ -9,19 +9,23 @@ Inputs (tools/authoring/translations/):
 
 A label comes from the column comment when there is one, otherwise from the name rules. Each label records which one
 produced it in `by`. Existing domain files are never overwritten unless --force is given.
+The local model mode only writes review drafts under .ai-poc/knowledge/drafts.
 """
 
 import argparse
+from hashlib import file_digest
 import json
 import re
 import sys
 from functools import lru_cache
 from pathlib import Path
+from uuid import uuid4
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from app.infrastructure.schema_catalog import ROOT  # noqa: E402
 from app.infrastructure.schema_scope import SCOPE_PATH, build_catalog, load_scope  # noqa: E402
+from app.llm.llama_server import MODELS  # noqa: E402
 from app.retrieval.semantic_layer import DOMAINS  # noqa: E402
 
 TRANSLATIONS = Path(__file__).resolve().with_name("translations")
@@ -148,12 +152,74 @@ def draft_domain(scope, scope_domain, catalog_tables, vocabulary):
     return datasets, missing
 
 
+def generate_drafts(args):
+    """Run local authoring separately from the chat server and curated domain files."""
+    scope = load_scope(SCOPE_PATH)
+    domains = {domain["id"]: domain["tables"] for domain in scope["domains"]}
+    if args.domain not in domains:
+        raise ValueError("--generate에는 허용된 --domain이 필요합니다.")
+    tables = args.table or domains[args.domain]
+    if len(set(tables)) != len(tables) or not set(tables) <= set(domains[args.domain]):
+        raise ValueError("선택한 테이블이 중복되거나 허용 범위를 벗어났습니다.")
+
+    import torch
+    from app.infrastructure.schema_repository import SchemaRepository, digest
+    from app.llm.embeddings import E5Encoder
+    from app.llm.llama_server import LlamaServer
+    from app.retrieval.schema_knowledge import SchemaKnowledge
+    from app.retrieval.semantic_generator import SemanticGenerator
+
+    source = (args.ddl or ROOT.parent / scope["source"]).resolve()
+    schema = SchemaKnowledge.load(ddl_path=source)
+    if schema.layer.status[args.domain] != "verified":
+        raise ValueError("도메인과 DDL의 일치 여부를 먼저 확인해 주세요.")
+    torch.set_num_threads(6)
+    schema.build_index(SchemaRepository(), E5Encoder("cpu"), "ddl:" + digest(str(source)))
+    model_path = MODELS[args.model]
+    with model_path.open("rb") as stream:
+        model_version = file_digest(stream, "sha256").hexdigest()
+    output = ROOT / ".ai-poc/knowledge/drafts" / uuid4().hex
+    output.mkdir(parents=True)
+    print(f"초안 폴더 {output}", flush=True)
+    failures = 0
+    with LlamaServer(args.model) as model:
+        generator = SemanticGenerator(schema, Vocabulary(), model, model_id=model_path.name, model_version=model_version)
+        for number, name in enumerate(tables, 1):
+            try:
+                draft = generator.generate(args.domain, name)
+            except (ValueError, RuntimeError, TimeoutError, OSError) as error:
+                failures += 1
+                reason = str(error) if str(error) in {"context_limit", "invalid_reference", "invalid_output",
+                                                      "incomplete_output"} else type(error).__name__
+                print(f"{name} 검토 필요 ({reason})", file=sys.stderr)
+                continue
+            path = output / f"{number:03d}-{dataset_id(name)}.json"
+            with path.open("x", encoding="utf-8") as stream:
+                json.dump(draft, stream, ensure_ascii=False, indent=2)
+            print(f"{name} · {len(draft['facts']['fields'])}개 컬럼 · {len(draft['proposal']['metrics'])}개 지표", flush=True)
+    return int(failures > 0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--domain", help="only this domain id")
     parser.add_argument("--missing", action="store_true", help="list names without a translation and exit")
     parser.add_argument("--force", action="store_true", help="overwrite an existing domain file")
+    parser.add_argument("--generate", action="store_true", help="use the local model to write isolated review drafts")
+    parser.add_argument("--table", action="append", help="qualified table in the selected domain (repeatable)")
+    parser.add_argument("--ddl", type=Path, help="local DDL for --generate")
+    parser.add_argument("--model", choices=MODELS, help="local model for --generate (default: A)")
     args = parser.parse_args()
+    if args.generate:
+        args.model = args.model or "A"
+        if args.force or args.missing:
+            parser.error("--generate cannot be combined with --force or --missing")
+        try:
+            return generate_drafts(args)
+        except (ValueError, RuntimeError, OSError) as error:
+            parser.exit(1, f"초안 생성 실패 ({type(error).__name__})\n")
+    if args.table or args.ddl or args.model:
+        parser.error("--table, --ddl and --model require --generate")
     scope = load_scope(SCOPE_PATH)
     catalog = build_catalog(scope, ROOT.parent / scope["source"])
     tables = {table["name"]: table for domain in catalog["domains"] for table in domain["tables"]}
@@ -183,4 +249,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

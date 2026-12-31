@@ -8,6 +8,10 @@ from typing import Any, Protocol
 
 
 class ModelGateway(Protocol):
+    def count_tokens(self, messages: list[dict[str, Any]]) -> int:
+        """Count the local model's input tokens before a bounded authoring request."""
+        ...
+
     def complete(self, messages: list[dict[str, Any]], schema: dict[str, Any], *, max_tokens: int = ...,
                  timeout: float | None = ...) -> Any:
         """Return a completion whose ``reply`` is JSON text that matches ``schema``.

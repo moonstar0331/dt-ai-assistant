@@ -27,6 +27,15 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 & $py tools\authoring\semantic_draft.py --help
 ```
 
+로컬 모델을 사용하는 검토용 초안은 아래처럼 만든다. 기본 모델은 Qwen3.5 4B이고 `--model B`로 Gemma 4 E4B를 선택할 수 있다. 도구가 로컬 모델을 별도로 띄우므로 GPU 여유가 필요하다. `--table`은 반복 지정할 수 있으며 생략하면 그 도메인의 모든 테이블을 처리한다.
+
+```powershell
+& $py tools\authoring\semantic_draft.py --generate --domain asset-park --table ncdt.asset_park
+& $py tools\authoring\semantic_draft.py --generate --domain building --table ncdt.buBuildingFootPrintS
+```
+
+결과는 실행마다 `.ai-poc/knowledge/drafts/` 아래 새 폴더에 테이블별 JSON으로 저장한다. 실패한 테이블은 건너뛰고 종료 코드 1을 반환한다. `--generate`와 `--force`는 함께 쓸 수 없다. 모델 없이 기존 번역 절차를 실행하려면 `--generate`를 생략한다.
+
 ## 개발 중 먼저 실행할 검사
 
 아래 검사는 로컬 LLM 서버를 띄우지 않아도 된다.
