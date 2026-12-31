@@ -121,6 +121,8 @@ $py = ".\.ai-poc\llm-venv\Scripts\python.exe"
 
 **확인 질문.** DB에 컬럼이 추가되면 모델을 다시 학습시켜야 할까? (아니다. 무엇을 다시 해야 하는지 설명해 본다.)
 
+**설계 연습.** [Knowledge Layer 계획](knowledge-layer-plan.md)에서 검증은 DB 구조와 정의의 일치 여부를 확인하는 절차이고, 승인은 사람이 업무 기준을 결정하는 절차다. [공원 정의](../knowledge/semantics/domains/asset-park.json)에서 `entity_key_candidate`와 `definition`을 비교해 보자. 공원 한 곳이 두 구역에 걸치면 행 수와 고유 공원 수는 각각 몇 개일까? 어느 값을 화면에 표시할지는 누가 정해야 할까?
+
 ### 6. Agent 하네스와 Skill
 
 **무엇인가.** `AgentRunner`가 요청을 단계로 나누어 실행하면서 단계 6개, 도구 4회, 30초를 넘지 못하게 한다. Skill은 "이 종류의 일에는 이 도구만 쓴다"는 선언이다.

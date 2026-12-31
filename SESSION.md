@@ -19,6 +19,8 @@
 
 ## 다음 할 일
 
+- **승인 대기.** [Knowledge Layer 계획](docs/knowledge-layer-plan.md)의 수집·검색 단계, 로컬 SQLite 저장 방식과 신규 테스트 파일을 검토한다.
+
 1. **새 지식 카드를 감수한다.** [카드](knowledge/cards/building-license-status.md)를 읽고 남은 질문 하나를 확인한 뒤 `reviewed`를 `true`로 바꾼다. 그 전에는 답변에 쓰이지 않는다.
 2. **인터넷 차단을 확인하면 로드맵 단계 6이 끝난다.** 로그인한 상태에서 인터넷을 끊고 `일조 분석이 뭐야?`에 답변과 출처가 나오는지 본다. [내용](docs/roadmap.md#단계-6-실제-환경-확인)
 3. 메디나 공원 목록의 첫 조회가 11초 안에 끝나는지 실제 자산 서버로 확인한다. 전에는 15초까지 기다렸지만 브라우저는 12초에 끊는다.
@@ -42,6 +44,10 @@
 - 초기 v3 체크포인트의 `adapter_config.json`에 옛 경로가 남아 있다. 재현 도구가 `--base`를 직접 지정하므로 영향은 없다.
 
 ## 작업 로그 (최신이 위)
+
+### 2026-12-31 · Codex · Knowledge Layer 개발 계획
+- 수집, 검색, 시멘틱 정의, 관리자 화면, 추천과 SQL 미리보기의 소스를 확인했다. 허용 목록 11개 도메인과 데이터셋 89개를 대조했다.
+- 문서에 설계 선택지와 단계별 통과 조건을 기록했다. DB 접속, 모델 추론, 테스트와 평가는 수행하지 않았다.
 
 ### 2026-12-31 · Claude · 단계 6 확인과 결함 2건 수정
 - 사용자 확인: S-2, L-2, V-2, F-1, F-2, L-8, R-4 정상.
@@ -95,10 +101,3 @@
 - 바꾼 파일: `app/agent/workflows/asset_query.py`, `tests/test_agent_api.py`, 문서.
 - 검증: `unittest` 169개와 정의 검사 통과. 코드 리뷰 지적 반영. 실제 자산 API 값으로 만든 문장은 "가장 많은 지자체는 Al Aqiq(280건)입니다."이다. 문장만 바꿔 기준선은 다시 재지 않았다.
 - 결정 필요: 7-4의 답변 방법과 답할 숫자의 범위.
-
-### 2026-12-30 · Claude · 단계 7-3 로컬 LLM 도구 선택 서버 적용
-- 한 일: 정규식이 놓친 질문은 로컬 모델이 도구를 고르고, 코드가 조건을 확인한 뒤 기존 워크플로로 답한다. 실패하거나 3초를 넘으면 기존 경로로 간다. "허가 안 난 건물"을 허가받은 건물로 답하던 결함도 고쳤다.
-- 더한 설정: `MAP_ASSISTANT_TOOL_CHOICE`, `MAP_ASSISTANT_MODEL`. `building-violation` Skill의 단계 한도를 3에서 4로 늘렸다.
-- 바꾼 파일: 새 파일 `app/agent/tool_choice.py`. `tools/experiments/tool_choice_llm.py`는 `tools/evaluation/tool_choice.py`로 옮겨 서버 코드를 쓰게 했다. 수정 `app/`, `registry/apps/`, `agent-skills/building-violation/manifest.json`, `tests/`, 문서.
-- 검증: `unittest` 167개와 정의 검사 통과. 코드 리뷰 지적 반영. 도구 선택은 `fresh` 31/32, `unseen` 33/33, `asset` 27/27, 인허가 25/25이고 지도 명령 61건과 사용법 질문 30건은 가로채지 않았다. 기준선 네 항목 충족(지도 명령 차이 0/61, 지식 답변 P95 1,568ms).
-- 확인하지 않은 것: 로그인한 화면, 실제 사용자 문장.
