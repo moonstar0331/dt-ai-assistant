@@ -1,6 +1,7 @@
 """Choose a Skill for each request.
 
-Facility and building-licence questions are recognized here. Every other question keeps its routing in ``KnowledgeAnswer.handle``
+Facility and building-licence questions are recognized here by word rules, and a question they miss can be given to the
+local model (``chosen_request``). Every other question keeps its routing in ``KnowledgeAnswer.handle``
 (regex and semantic match, unchanged), which reports the route it takes before doing any work; that route binds
 the run to the Skill that owns it.
 """
@@ -49,9 +50,13 @@ BREAKDOWN = re.compile(
     r"\bby (?:facility|asset) (?:type|category)\b|\bper (?:facility|asset) type\b|"
     r"(?:المنشآت|المرافق|الأصول) حسب")
 AGGREGATE = re.compile(r"집계|통계|현황|건수|개수|몇\s*(?:개|건|곳)|\bcounts?\b|\btotals?\b|\bsummar\w*|\bbreakdown\b|\bstatistics?\b|إحصاء|إحصائيات|عدد")
-# The statistics only count facilities. These words ask for another figure about them, which must not get that count.
+# The statistics only count the facilities of today by type and municipality. These words ask for another figure, another
+# time or another division, which must not get that count.
 OTHER_FACILITY_FIGURES = re.compile(
-    r"병상|침상|침대|학생|학급|교실|교사|교직원|의사|간호사|환자|직원(?!용)|의료진|인구|예산|인원|신도|방문객|방문자|이용객|이용자|면적|수용"
+    r"(?:구역|지역|동네?|구|연도|년도|월|분기)\s*(?:별|마다)|작년|재작년|지난\s*(?:해|달|분기)|올해|이번\s*달|(?<!\d)(?:14|19|20)\d\d(?!\d)"
+    r"|\b(?:by|per|each|every) (?:district|zone|area|region|neighbou?rhood|year|month)\b|\b(?:last|this|previous) (?:year|month)\b"
+    r"|حسب (?:الحي|المنطق[ةه]|السن[ةه]|الشهر)|العام الماضي|السن[ةه] الماضي[ةه]|هذا العام|هذه السن[ةه]"
+    r"|병상|침상|침대|학생|학급|교실|교사|교직원|의사|간호사|환자|직원(?!용)|의료진|인구|예산|인원|신도|방문객|방문자|이용객|이용자|면적|수용"
     r"|\b(?:beds?|students?|pupils?|classrooms?|teachers?|doctors?|nurses?|patients?|staff|employees?|visitors?|worshipp?ers?"
     r"|capacity|enrol?lments?|square|sizes?|surface|budgets?|population|areas? of)\b|(?<!the )(?<!this )(?<!selected )(?<!city )(?<!madinah )(?<!medina )(?<!makkah )(?<!mecca )\barea\b"
     r"|(?:^|\s)(?:و|ب|ل)?(?:ال|ل)?(?:سرير|[أا]سر[ةه]|طلاب|طلب[ةه]|طالب|فصول|معلم|[أا]طباء|طبيب|مرضى|ممرض|موظف|زوار|سكان|ميزاني|مصلين|مساح[ةه]|سع[ةه])")
@@ -156,6 +161,10 @@ def park_area_request(payload):
     if (route_normalized(normalized) != "plan" or others or not TYPE_WORDS["park"].search(normalized)
             or not AREA.search(normalized) or not DISPLAY.search(normalized)):
         return None
+    return _park_area_intent(text, normalized)
+
+
+def _park_area_intent(text, normalized):
     rest = text
     for name in CITY_ARABIC_NAMES:
         rest = rest.replace(name, " ")
@@ -183,6 +192,7 @@ def run_park_area(ctx, skills, tools, ledger, payload, intent, cities, member_id
                                session_cookie=session_cookie)
 
 
+MUNICIPALITY_WORD = re.compile(r"지자체|municipalit|بلدي")
 MUNICIPALITY = re.compile(r"지자체\s*별|\bby municipalit(?:y|ies)\b|\bper municipalit(?:y|ies)\b|حسب البلدية")
 
 
@@ -222,7 +232,7 @@ LICENSE_FIGURES = re.compile(
     r"|حالة|[إا]حصاء|[إا]حصائيات|عدد|نسبة|(?:^|\s)كم\s")
 PURPOSE = re.compile(r"용도\s*별|목적\s*별|\bby (?:building )?(?:purpose|use)\b|\bby building type\b|حسب (?:الغرض|الاستخدام)")
 # Any negation asks for the other group. A missed one would show the opposite figures, so the list is broad.
-UNLINKED = re.compile(r"없|않|못|안\s*(?:된|되|받|한|나온)|미\s*(?:인허가|허가|연결|등록|발급)|무허가"
+UNLINKED = re.compile(r"없|않|못|안\s*(?:된|되|받|한|나|난|났|떨어)|미\s*(?:인허가|허가|연결|등록|발급)|무허가"
                       r"|\bun(?:licen[cs]ed|permitted|linked)\b|\bwithout\b|\bno\b|\bnot\b|n['’]t\b|\black(?:s|ing)?\b|\bmissing\b"
                       r"|بدون|بلا|غير|ليس|لا\s|لم\s")
 # Screens, meanings, freshness, data fields and layers belong to the planner, the cards or the database descriptions.
@@ -264,6 +274,61 @@ def license_request(payload):
     view = "summary" if not by_purpose else "unlinked" if UNLINKED.search(normalized) else "linked"
     # ``layer_cities`` also knows places without figures (Jeddah, Riyadh), so they are not answered with another city.
     return {"lang": language(text) or "ko", "cities": cities, "view": view}
+
+
+def chosen_request(chooser, payload):
+    """Ask the local model about a question the word rules missed. Returns ``(kind, intent)`` or ``None``.
+
+    The model only names the tool and how the figures are divided. The facility type, the city and the licence group are
+    read by the same code as for a recognized question. The exclusions of the word rules apply too, because the model can
+    overlook a year, a district or a word that changes the figure.
+    """
+    text = payload.get("text") if isinstance(payload, dict) else None
+    if not isinstance(text, str) or not 0 < len(text.strip()) <= 256:
+        return None
+    normalized = routing_text(text)
+    path = route_normalized(normalized)
+    # "Among them" needs the earlier result, which the model does not see.
+    if path == "api_notice" or REFERENCE.search(normalized):
+        return None
+    choice = chooser.choose(text)
+    if choice is None:
+        return None
+    tool, group = choice
+    lang = language(text) or "ko"
+    if tool == "building_license_status":
+        cities = sorted(layer_cities(text))
+        if (OTHER_LICENSE_FIGURES.search(normalized) or NOT_LICENSE_FIGURES.search(normalized)
+                or MUNICIPALITY_WORD.search(normalized) or (not cities and DEFINITION.search(normalized))):
+            return None
+        view = "summary" if group == "none" else "unlinked" if UNLINKED.search(normalized) else "linked"
+        return "license", {"lang": lang, "cities": cities, "view": view}
+    if OTHER_FACILITY_FIGURES.search(normalized):
+        return None
+    kinds = [kind for kind, pattern in TYPE_WORDS.items() if pattern.search(normalized)]
+    if tool == "aggregate_assets" and not MUNICIPALITY_WORD.search(normalized):
+        return "asset", {"lang": lang, "cities": asked_cities(text, normalized)}
+    if tool == "query_assets" and len(kinds) == 1:
+        return "query", {"lang": lang, "type": kinds[0], "cities": asked_cities(text, normalized)}
+    if tool == "search_parks" and path == "plan" and kinds == ["park"]:  # it draws on the map, so only for a command
+        return "area", _park_area_intent(text, normalized)
+    return None  # the existing path answers the number of parks
+
+
+def run_chosen(ctx, skills, tools, store, ledger, payload, chooser, otherwise, *, cities, license_cities, member_id,
+               session_cookie, revision):
+    """Let the model choose, then run the same workflow as for a recognized question, or ``otherwise(ctx)``."""
+    kind, intent = ctx.step("choose", lambda: chosen_request(chooser, payload)) or (None, None)
+    if kind == "license":
+        ctx.cities = license_cities  # this menu has its own city right
+        return run_license(ctx, skills, tools, store, payload, intent, cities, member_id, session_cookie)
+    if kind == "asset":
+        return run_asset(ctx, skills, tools, store, payload, intent, cities, member_id, session_cookie, revision)
+    if kind == "query":
+        return run_query(ctx, skills, tools, store, payload, intent, cities, member_id, session_cookie, revision)
+    if kind == "area" and ledger is not None:
+        return run_park_area(ctx, skills, tools, ledger, payload, intent, cities, member_id, session_cookie)
+    return otherwise(ctx)
 
 
 def run_license(ctx, skills, tools, store, payload, intent, cities, member_id, session_cookie):

@@ -50,6 +50,7 @@ Vite 개발 프록시 (5000) ── JSON ── Python Assistant (8012)
 | [Agent 실행기](app/agent/runner.py) / [Skill 등록](app/agent/skills.py) / [라우터](app/agent/router.py) | `/agent/run`의 요청을 Skill에 연결하고, 단계 6개·도구 호출 4개·30초 한도 안에서 실행합니다. Skill이 선언하지 않은 도구는 호출할 수 없습니다. |
 | [결정적 워크플로](app/agent/workflows/) | 시설 집계, 지자체별 집계, 후속 질문, 공원 주변 영역, 건물 인허가 현황을 코드로 처리합니다. 모델을 쓰지 않아 숫자나 좌표가 만들어지지 않습니다. |
 | [앱 선언](registry/apps/) / [공통 실행기](app/tools/executor.py) / [도구 계약](app/tools/contracts.py) | 선언에 적힌 API를 한곳에서 호출합니다. 앱별 도시 권한, 입력값, 시간과 크기 제한을 확인하고, Skill이 쓸 수 있는 도구 이름을 정의합니다. |
+| [도구 선택](app/agent/tool_choice.py) | 정규식이 놓친 질문에 로컬 모델이 선언된 도구 중 하나를 고릅니다. 지원하지 않는 조건은 코드가 거절합니다. |
 | [자산 변환](app/tools/asset.py) / [BVD 변환](app/tools/bvd.py) | API 응답을 검사해 답변에 쓸 숫자로 바꿉니다. |
 | [로컬 모델 실행기](app/llm/llama_server.py) | Windows용 llama.cpp에서 Qwen3.5-4B GGUF를 실행합니다. |
 | [검색 및 시멘틱 처리](app/retrieval/) | 카드와 레이어는 문자열 유사도와 로컬 E5 벡터를 사용합니다. 스키마 검색은 테이블·컬럼 이름, 별칭과 업무 설명을 사용합니다. |
@@ -266,6 +267,8 @@ MAP_ASSISTANT_PLATFORM_URL=http://127.0.0.1:5100
 | `MAP_ASSISTANT_SCHEMA_REFRESH_SECONDS` | PostgreSQL 스키마 갱신 간격 | `60` |
 | `MAP_ASSISTANT_PLATFORM_URL` | 자산·BVD API를 제공하는 플랫폼 주소 | 설정 시 사용 |
 | `MAP_ASSISTANT_DISABLED_APPS` | 끌 앱 이름(쉼표로 구분) | 없음 |
+| `MAP_ASSISTANT_TOOL_CHOICE` | 정규식이 놓친 질문에 모델이 도구를 고르는 기능(`on`, `off`) | `on` |
+| `MAP_ASSISTANT_MODEL` | 로컬 모델. `A`는 Qwen3.5-4B, `B`는 gemma-4-E4B. 바꾸면 [기준선](docs/baseline.md)과 도구 선택을 다시 재야 합니다 | `A` |
 | `MAP_ASSISTANT_ASSET_STATS_URL` | 예전 방식의 자산 통계 API 주소 | 플랫폼 주소에서 만듦 |
 | `MAP_ASSISTANT_ASSET_STATS_SOURCE_ID` | 통계 API와 짝이 되는 PostgreSQL 연결 ID | PostgreSQL 모드에서 통계를 쓸 때 필요 |
 | `MAP_ASSISTANT_ASSET_MENU_PATH` | 일반 사용자의 자산 분석 메뉴 `remotePath` | 선언의 `asset` |

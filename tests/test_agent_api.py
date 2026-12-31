@@ -18,6 +18,7 @@ from app.agent.runner import AgentRunner, ToolNotAllowed
 from app.agent.skills import SkillRegistry
 from app.agent.workflow import create_plan
 from app.api.routes import Cities, NoRedirect, create_server, session_verifier
+from app.agent.tool_choice import ToolChooser
 from app.tools.app_registry import load_apps
 from app.tools.contracts import ToolContract, builtin_tools
 from app.tools.executor import ToolExecutor
@@ -118,14 +119,14 @@ class AgentApiTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         return server.server_port
 
-    def assistant(self, *, plan=None, assets=True, bvd=True, prepare=None):
+    def assistant(self, *, plan=None, assets=True, bvd=True, prepare=None, chooser=None):
         tools = ToolExecutor(load_apps(), app_urls(self.base, assets=assets, bvd=bvd), self.base + AUTH,
                              opener=build_opener(ProxyHandler({}), NoRedirect()))
         server = create_server(
             ("127.0.0.1", 0), session_verifier(self.base + AUTH, menu_paths={"asset": MENU, "bvd": BVD_MENU}),
             plan=plan or create_plan(self.model, self.index), park_statistics=ParkStatistics(tools) if assets else None,
             agent_runner=AgentRunner(), skills=SkillRegistry.load(builtin_tools()),
-            app_tools=tools, result_store=MemoryResultStore(), action_ledger=self.ledger)
+            app_tools=tools, result_store=MemoryResultStore(), action_ledger=self.ledger, tool_chooser=chooser)
         if prepare is not None:
             prepare(server)
         return self.start(server)
@@ -162,6 +163,104 @@ class AgentApiTest(unittest.TestCase):
 
     def ack(self, run_id, status="ok", token="madinah", action="act-1"):
         return self.post("/agent/ack", {"runId": run_id, "actionId": action, "status": status}, token)
+
+    # Tool choice by the local model
+
+    def choosing(self):
+        """Start an assistant with a fake model for the tool choice. Set its reply with ``reply``."""
+        model = Mock()
+        self.reply(model)
+        chooser = ToolChooser(load_apps(), ("asset", "bvd"), model)
+        return self.assistant(
+            chooser=chooser, plan=lambda body, *, on_route=None, **_: on_route("plan") or {"steps": []}), model
+
+    @staticmethod
+    def reply(model, tool="none", group="none", period=False):
+        model.complete.return_value = Mock(reply=json.dumps({"group_by": group, "period": period, "tool": tool}))
+
+    def test_the_model_only_picks_the_tool_of_a_missed_question(self):
+        port, model = self.choosing()
+        for text, tool, group, expected in (
+                ("메디나에 어떤 시설이 얼마나 있는지 숫자로 알려줘", "aggregate_assets", "facility_type", "합계 17건"),
+                ("메디나에서 학교가 제일 많은 지자체 알려줘", "query_assets", "municipality", "학교 합계 12건"),
+                ("메디나 건물 허가 보유율이 어떻게 돼?", "building_license_status", "none", "메디나")):
+            with self.subTest(text):
+                model.complete.reset_mock()
+                self.reply(model, tool, group)
+                status, envelope = self.run_agent(text, port=port)
+                self.assertEqual((status, envelope["warnings"], envelope["trace"][0]["step"]), (200, [], "choose"))
+                self.assertIn(expected, envelope["answer"])
+                self.assertEqual(model.complete.call_count, 1)
+
+    def test_a_recognized_question_does_not_wait_for_the_model(self):
+        port, model = self.choosing()
+        for text in ("메디나 시설 유형별로 집계해 줘", "메디나 건물 인허가 현황 알려줘"):
+            self.assertEqual(self.run_agent(text, port=port)[1]["warnings"], [])
+        model.complete.assert_not_called()
+
+    def test_the_choice_of_the_model_gives_no_right(self):
+        port, model = self.choosing()
+        self.reply(model, "aggregate_assets")
+        self.assertEqual(self.run_agent("메카 시설이 전부 얼마나 있어?", port=port)[0], 403)
+        self.menus = [MENU]  # the asset menu alone does not open the building licences
+        self.reply(model, "building_license_status")
+        self.assertEqual(self.run_agent("메디나 건물 허가 보유율이 어떻게 돼?", port=port)[0], 403)
+        self.assertEqual(self.upstream_requests, [])
+
+    def test_a_choice_the_tool_cannot_answer_takes_the_existing_path(self):
+        port, model = self.choosing()
+        for text, reply in (
+                ("메디나 시설이 작년에 몇 개였어?", ("aggregate_assets", "none", True)),
+                # The model overlooked the condition, so the word rules have to stop it.
+                ("메디나 시설이 2020년에 몇 개였어?", ("aggregate_assets", "none")),
+                ("메디나 시설이 작년에 몇 개였어?", ("aggregate_assets", "none")),
+                ("메디나 지자체마다 시설이 몇 개야?", ("aggregate_assets", "none")),
+                ("메디나 동별 학교 수", ("query_assets", "municipality")),
+                ("메디나 지자체별 건물 허가는?", ("building_license_status", "none")),
+                ("메디나 불법 건물은 몇 채야?", ("building_license_status", "none")),
+                ("메디나 시설을 동네마다 세어 줘", ("aggregate_assets", "other")),
+                ("메디나 건물 허가를 지자체마다 세어 줘", ("building_license_status", "municipality")),
+                ("메디나 건물 허가 발급 건수", ("building_license_status", "none")),
+                ("메디나 병원마다 의사 수는?", ("query_assets", "municipality")),
+                ("메디나 학교와 병원이 많은 지자체는?", ("query_assets", "municipality")),
+                ("그중 시설 수가 많은 것은?", ("aggregate_assets", "none")),
+                ("시설 통계 API 주소는?", ("aggregate_assets", "none")),
+                ("메디나 공원은 몇 군데쯤 있어?", ("park_statistics", "none")),
+                ("메디나 빌딩 보여줘", ("none", "none")), ("메디나 빌딩 보여줘", ("made_up", "none"))):
+            with self.subTest(text, reply=reply):
+                self.reply(model, *reply)
+                status, envelope = self.run_agent(text, port=port)
+                self.assertEqual((status, envelope["skill"]), (200, "map-control"))
+        self.assertEqual(self.upstream_requests, [])
+
+    def test_a_failing_model_leaves_the_question_to_the_existing_path(self):
+        port, model = self.choosing()
+        for reply in ("", "{", "[]", "null", '{"tool": ["x"], "group_by": "none", "period": false}'):
+            with self.subTest(reply):
+                model.complete.return_value = Mock(reply=reply)
+                self.assertEqual(self.run_agent("메디나 시설 총괄표", port=port)[1]["skill"], "map-control")
+        for error in (RuntimeError, TimeoutError, http.client.IncompleteRead(b"")):
+            model.complete.side_effect = error
+            self.assertEqual(self.run_agent("메디나 시설 총괄표", port=port)[1]["skill"], "map-control")
+
+    def test_the_tools_of_an_app_that_is_off_are_not_offered(self):
+        model = Mock()
+        self.reply(model)
+        chooser = ToolChooser(load_apps(), ("asset",), model)
+        chooser.choose("x")
+        messages, schema = model.complete.call_args.args
+        self.assertNotIn("building_license_status", str(messages) + str(schema))
+        self.assertFalse(ToolChooser(load_apps(), (), model).ready)
+
+    def test_a_chosen_park_area_finds_the_named_park(self):
+        port, model = self.choosing()
+        self.reply(model, "search_parks")
+        text = "Show me the surroundings of حديقة النور park in Madinah"
+        self.assertIsNone(park_area_request({"text": text}))
+        _, asked = self.run_agent("메디나 حديقة النور 주변 영역 표시해 줘", port=port)
+        _, chosen = self.run_agent(text, port=port)
+        self.assertEqual((chosen["warnings"], [a["tool"] for a in chosen["actions"]]),
+                         (asked["warnings"], [a["tool"] for a in asked["actions"]]))
 
     # Building licences (BVD)
 
@@ -340,6 +439,9 @@ class AgentApiTest(unittest.TestCase):
                 with self.subTest(case["id"]):
                     self.assertLessEqual(found, {case["expected"]})
             self.assertGreaterEqual(count, recognized)
+        for text in ("메카 허가 안 난 건물들 용도별로 몇 채씩이야?", "메카 허가가 안 나 있는 건물 용도별 현황",
+                     "메디나 허가 안 났던 건물 용도별 현황", "메디나 허가가 안났는데 건물 용도별 현황은?"):
+            self.assertEqual(license_request({"text": text})["view"], "unlinked")
 
     def test_aggregation_sums_the_live_response_with_the_callers_session(self):
         envelope = self.aggregate()

@@ -8,8 +8,9 @@ from typing import Any, Protocol
 
 
 class ModelGateway(Protocol):
-    def complete(self, messages: list[dict[str, Any]], schema: dict[str, Any], *, max_tokens: int = ...) -> Any:
+    def complete(self, messages: list[dict[str, Any]], schema: dict[str, Any], *, max_tokens: int = ...,
+                 timeout: float | None = ...) -> Any:
         """Return a completion whose ``reply`` is JSON text that matches ``schema``.
 
-        Implementations raise ``TimeoutError`` when the model does not answer in time.
+        ``timeout`` shortens the limit of the implementation for this call. Implementations raise ``TimeoutError`` when the model does not answer in time.
         """

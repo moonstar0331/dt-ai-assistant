@@ -12,6 +12,7 @@ from app.agent.runner import AgentRunner
 from app.agent.skills import SkillRegistry
 from app.agent.workflow import create_plan
 from app.api.routes import INFERENCE_TIMEOUT, NoRedirect, create_server, session_verifier
+from app.llm.llama_server import MODELS
 from app.tools.app_registry import load_apps, valid_platform_url
 from app.tools.platform_api import same_platform
 
@@ -58,6 +59,8 @@ def parse_server_args(argv=None, *, env_file=None, environ=None):
     parser.add_argument("--schema-refresh-seconds", type=int, help="live PostgreSQL refresh interval, default: 60")
     parser.add_argument("--platform-url", help="address that serves every app in registry/apps, for example http://127.0.0.1:5100")
     parser.add_argument("--disabled-apps", help="comma-separated apps of registry/apps to leave off")
+    parser.add_argument("--tool-choice", help="on (default): the local model chooses a tool when the word rules miss; off")
+    parser.add_argument("--model", help=f"local model: {', '.join(MODELS)}; default: A")
     parser.add_argument("--asset-stats-url", help="read-only Asset Analysis statistics URL on the authentication origin")
     parser.add_argument("--asset-stats-source-id", help="bind the statistics API to this PostgreSQL source id")
     parser.add_argument("--asset-menu-path", help="exact authorized Asset Analysis remotePath for non-admin users")
@@ -78,6 +81,7 @@ def parse_server_args(argv=None, *, env_file=None, environ=None):
         ("host", "127.0.0.1", str), ("port", 8012, int), ("auth_url", None, str),
         ("schema_refresh_seconds", 60, int),
         ("asset_stats_source_id", None, str), ("platform_url", None, str), ("disabled_apps", "", str),
+        ("tool_choice", "on", str), ("model", "A", str),
     ):
         if getattr(args, name) is not None:
             continue
@@ -88,6 +92,10 @@ def parse_server_args(argv=None, *, env_file=None, environ=None):
         except ValueError:
             parser.error(f"Invalid value for {key}")
 
+    if args.tool_choice not in ("on", "off"):
+        parser.error("MAP_ASSISTANT_TOOL_CHOICE must be on or off")
+    if args.model not in MODELS:
+        parser.error(f"MAP_ASSISTANT_MODEL must be one of: {', '.join(MODELS)}")
     if args.platform_url and not valid_platform_url(args.platform_url):
         parser.error("MAP_ASSISTANT_PLATFORM_URL must be only a scheme, host and port")
     if args.platform_url and not same_platform(args.platform_url.rstrip("/"), args.auth_url or "", ""):
@@ -143,6 +151,7 @@ def main():
     import torch
     from app.api.assistant_inspector import AssistantInspector
     from app.agent.knowledge_answer import create_knowledge_index
+    from app.agent.tool_choice import ToolChooser
     from app.llm.llama_server import LlamaServer
     from app.agent.results import ActionLedger, MemoryResultStore
     from app.tools.executor import ToolExecutor
@@ -172,10 +181,13 @@ def main():
         from app.tools.contracts import builtin_tools
 
         skills = SkillRegistry.load(builtin_tools(apps=args.apps))
-        with LlamaServer("A", request_timeout=INFERENCE_TIMEOUT) as llama:
+        with LlamaServer(args.model, request_timeout=INFERENCE_TIMEOUT) as llama:
             def make_plan(knowledge):
                 return create_plan(llama, index, schema_knowledge=knowledge)
 
+            chooser = ToolChooser(args.apps, args.app_urls, llama)
+            if args.tool_choice == "off" or not chooser.ready:
+                chooser = None
             live = None
             if connector is not None:
                 from app.infrastructure.live_schema import LiveSchema
@@ -188,12 +200,15 @@ def main():
                                                                     statistics_enabled=statistics is not None),
                     verify_admin=verify_admin, live_schema=live,
                     agent_runner=AgentRunner(), skills=skills,
-                    app_tools=tools, result_store=MemoryResultStore(), action_ledger=ActionLedger()) as server:
+                    app_tools=tools, result_store=MemoryResultStore(), action_ledger=ActionLedger(),
+                    tool_chooser=chooser) as server:
                 for name in args.apps:
                     status = (f"on ({args.app_urls[name]})" if name in args.app_urls else
                               "OFF - in MAP_ASSISTANT_DISABLED_APPS" if name in args.disabled_apps else
                               "OFF - set MAP_ASSISTANT_PLATFORM_URL")
                     print(f"App {name}: {status}", flush=True)
+                print(f"Model: {args.model} ({MODELS[args.model].name}), tool choice by the model: {'on' if chooser else 'off'}",
+                      flush=True)
                 print(f"Map assistant ready at http://{args.host}:{server.server_port} (planner + knowledge)", flush=True)
                 server.serve_forever()
     except KeyboardInterrupt:

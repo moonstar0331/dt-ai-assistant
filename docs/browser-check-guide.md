@@ -26,6 +26,7 @@
 ```
 App asset: on (http://127.0.0.1:5100/dtcloud-partner/asset)
 App bvd: on (http://127.0.0.1:5100/dtcloud-partner/bvd)
+Model: A (Qwen3.5-4B-Q4_K_M.gguf), tool choice by the model: on
 ```
 
 `on`은 주소가 설정됐다는 뜻이며 앱 서버가 켜져 있는지는 확인하지 않습니다. 괄호 안의 주소가 다르면 [설정](../README.md#앱-api-연결하기)을 확인합니다. `OFF`이면 주소가 없는 것이므로 시설 집계 시나리오(S, M, F, G)는 설정 안내만 나옵니다(E-1에서 확인).

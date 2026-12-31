@@ -95,7 +95,8 @@ AGENT_ERROR_STATUS = {"invalid_input": HTTPStatus.BAD_REQUEST, "invalid_reply": 
 
 
 def create_server(address, verify_session, *, plan, park_statistics=None, inspector=None, verify_admin=None,
-                  live_schema=None, agent_runner=None, skills=None, app_tools=None, result_store=None, action_ledger=None):
+                  live_schema=None, agent_runner=None, skills=None, app_tools=None, result_store=None, action_ledger=None,
+                  tool_chooser=None):
     from app.agent.map_planner import PlanError
 
     inference_slot = BoundedSemaphore(1)
@@ -195,7 +196,7 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                     if self.path == "/agent/run":
                         from app.agent.router import (
                             asset_request, followup_request, license_request, license_screen_request, park_area_request,
-                            query_request, run_asset, run_followup, run_legacy, run_license, run_license_screen, run_park_area,
+                            query_request, run_asset, run_chosen, run_followup, run_legacy, run_license, run_license_screen, run_park_area,
                             run_query, run_unavailable)
                         from app.agent.runner import InvalidRequest, map_context, strip_agent_fields
 
@@ -250,6 +251,12 @@ def create_server(address, verify_session, *, plan, park_statistics=None, inspec
                         elif screen:
                             run_cities = bvd_cities
                             handler = lambda ctx: run_license_screen(ctx, skills, action_ledger, payload, screen, member_id)
+                        elif tool_chooser is not None and (asset_ready or bvd_ready) and not (follow or query or intent or area):
+                            existing = handler
+                            handler = lambda ctx: run_chosen(
+                                ctx, skills, app_tools, result_store, action_ledger, payload, tool_chooser, existing,
+                                cities=cities, license_cities=bvd_cities, member_id=member_id, session_cookie=token,
+                                revision=context["revision"])
                         result = agent_runner.run("legacy-plan", handler, cities=run_cities)
                         status = AGENT_ERROR_STATUS[result["error"]] if "error" in result else HTTPStatus.OK
                     elif park_statistics is None or not statistics_ready:

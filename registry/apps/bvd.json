@@ -6,6 +6,20 @@
     {
       "name": "building_license_status",
       "description": "Read how many buildings of one city are linked to building licence data, in total and by purpose.",
+      "choice": {
+        "useWhen": "Use it for how many buildings, or what share of the buildings, have or lack a licence or permit.",
+        "lacks": "the number of licences or permits issued, applications, processing time, violations, height, floors, map layers",
+        "groupBy": ["none", "building_purpose"],
+        "examples": [
+          { "question": "메디나의 인허가 없는 건물 수", "groupBy": "none", "period": false },
+          { "question": "동별 건물 허가 현황", "groupBy": "other", "period": false },
+          { "question": "지난달 건물 인허가 현황", "groupBy": "none", "period": true },
+          { "question": "licensed buildings in Madinah by purpose", "groupBy": "building_purpose", "period": false },
+          { "question": "building licences by municipality", "groupBy": "municipality", "period": false },
+          { "question": "المباني بدون رخصة حسب الغرض", "groupBy": "building_purpose", "period": false },
+          { "question": "وضع تراخيص المباني في مكة", "groupBy": "none", "period": false }
+        ]
+      },
       "inputSchema": {
         "type": "object",
         "properties": {

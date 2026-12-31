@@ -40,6 +40,12 @@ class DeclarationTests(unittest.TestCase):
             (Path(folder) / name).write_text(text, encoding="utf-8")
             return load_apps(Path(folder))
 
+    def test_shipped_choice_examples_use_a_declared_division(self):
+        # A misspelled one would silently become "other" in the prompt and teach the model to refuse.
+        choices = [tool.choice for app in load_apps().values() for tool in app.tools.values() if tool.choice]
+        declared = {"other", *(group for choice in choices for group in choice.group_by)}
+        self.assertLessEqual({group for choice in choices for _, group, _ in choice.examples}, declared)
+
     def test_shipped_declarations_name_the_known_apis(self):
         apps = load_apps()
         self.assertEqual({"asset", "bvd"}, set(apps))
@@ -92,6 +98,12 @@ class DeclarationTests(unittest.TestCase):
                 data["tools"][0]["request"].update(arguments={"q": "name"}),
                 data["tools"][0]["limits"].update(cacheSeconds=60)),
             "city neither sent nor filtered": tool("adapter", "assets_by_type"),
+            "choice without examples": tool("choice", {"useWhen": "x", "lacks": "x", "groupBy": ["none"], "examples": []}),
+            "choice that divides by anything": tool("choice", {
+                "useWhen": "x", "lacks": "x", "groupBy": ["other"],
+                "examples": [{"question": "x", "groupBy": "none", "period": False}]}),
+            "choice example without a period": tool("choice", {
+                "useWhen": "x", "lacks": "x", "groupBy": ["none"], "examples": [{"question": "x", "groupBy": "none"}]}),
             "no description": tool("description", ""),
             "list of types": lambda data: data["tools"][0]["inputSchema"]["properties"]["city"].update(type=["string"]),
             "required object": lambda data: data["tools"][0]["inputSchema"]["required"].append({}),
@@ -149,6 +161,12 @@ class SettingTests(unittest.TestCase):
         args = settings({**PLATFORM, "MAP_ASSISTANT_BVD_MENU_PATH": "/other"})
         self.assertEqual({"asset": "asset", "bvd": "/other"}, args.menu_paths)
 
+    def test_model_and_tool_choice_settings(self):
+        args = settings(PLATFORM)
+        self.assertEqual(("on", "A"), (args.tool_choice, args.model))
+        args = settings({**PLATFORM, "MAP_ASSISTANT_TOOL_CHOICE": "off", "MAP_ASSISTANT_MODEL": "B"})
+        self.assertEqual(("off", "B"), (args.tool_choice, args.model))
+
     def test_start_checks_each_app_with_its_own_menu(self):
         args = settings(PLATFORM)
         with patch("app.main.parse_server_args", return_value=args), \
@@ -161,6 +179,8 @@ class SettingTests(unittest.TestCase):
                         {**AUTH, "MAP_ASSISTANT_PLATFORM_URL": "http://other.example"},
                         {**AUTH, "MAP_ASSISTANT_BVD_LICENSE_URL": "http://localhost:9090/other"},
                         {**PLATFORM, "MAP_ASSISTANT_DISABLED_APPS": "assets"},
+                        {**PLATFORM, "MAP_ASSISTANT_TOOL_CHOICE": "yes"},
+                        {**PLATFORM, "MAP_ASSISTANT_MODEL": "C"},
                         {**PLATFORM, "MAP_ASSISTANT_SCHEMA_POSTGRES": "ast"}):
             with self.subTest(environ), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 settings(environ)

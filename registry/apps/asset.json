@@ -4,8 +4,43 @@
   "menuPath": "asset",
   "tools": [
     {
+      "name": "aggregate_assets",
+      "description": "Count the schools, hospitals, parks and mosques of one city.",
+      "choice": {
+        "useWhen": "Use it for the number of facilities of all types together.",
+        "lacks": "beds, students, staff, size, names",
+        "groupBy": ["none", "facility_type"],
+        "examples": [
+          { "question": "자산 종류별 개수", "groupBy": "facility_type", "period": false }
+        ]
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": { "type": "string" }
+        },
+        "required": ["city"],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/asset/statistics",
+        "arguments": { "amanaCode": "city" }
+      },
+      "limits": { "timeoutSeconds": 3, "maxResponseBytes": 524288 },
+      "adapter": "assets_by_type"
+    },
+    {
       "name": "park_statistics",
       "description": "Count the parks of one city.",
+      "choice": {
+        "useWhen": "Use it for the total number of parks.",
+        "lacks": "size, names, facilities inside a park",
+        "groupBy": ["none"],
+        "examples": [
+          { "question": "메카 공원 총 개수", "groupBy": "none", "period": false }
+        ]
+      },
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -24,27 +59,17 @@
       "adapter": "park_count"
     },
     {
-      "name": "aggregate_assets",
-      "description": "Count the schools, hospitals, parks and mosques of one city.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "city": { "type": "string" }
-        },
-        "required": ["city"],
-        "additionalProperties": false
-      },
-      "request": {
-        "method": "GET",
-        "path": "/api/asset/statistics",
-        "arguments": { "amanaCode": "city" }
-      },
-      "limits": { "timeoutSeconds": 3, "maxResponseBytes": 524288 },
-      "adapter": "assets_by_type"
-    },
-    {
       "name": "query_assets",
       "description": "Count the facilities of one type in one city by municipality, largest first.",
+      "choice": {
+        "useWhen": "Use it for how many schools, hospitals, parks or mosques each municipality has, or which municipality has the most.",
+        "lacks": "beds, students, staff, size, population",
+        "groupBy": ["municipality"],
+        "examples": [
+          { "question": "병원이 많은 지자체 순위", "groupBy": "municipality", "period": false },
+          { "question": "عدد المدارس حسب البلدية", "groupBy": "municipality", "period": false }
+        ]
+      },
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -69,6 +94,15 @@
     {
       "name": "search_parks",
       "description": "Find the parks of one city whose name contains every given word.",
+      "choice": {
+        "summary": "Find one park and show the ready-made area around it.",
+        "useWhen": "Use it when the user wants to see the area around, near or served by one park on the map. Not for a list of parks, their locations or their size.",
+        "lacks": "other places than parks",
+        "groupBy": ["none"],
+        "examples": [
+          { "question": "park catchment area", "groupBy": "none", "period": false }
+        ]
+      },
       "inputSchema": {
         "type": "object",
         "properties": {

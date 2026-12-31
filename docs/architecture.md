@@ -15,6 +15,7 @@
              3. 어떤 요청인지 판별
    │
    ├─ 집계·지자체별·후속 질문·공원 주변·건물 인허가 → 정해진 워크플로 (모델 없음)
+   ├─ 규칙이 놓친 질문 → 로컬 모델이 도구만 고름 → 맞는 도구가 있으면 위와 같은 워크플로
    └─ 그 밖의 질문 → 지도 명령 / 사용법 / DB 설명 (주로 로컬 모델 사용)
    │
    ▼
@@ -36,7 +37,7 @@
 | 순서 | 코드 | 읽을 때 볼 점 |
 | --- | --- | --- |
 | 1 | [routes.py](../app/api/routes.py) `session_verifier`, `do_POST` | 권한은 인증 서비스의 응답에서만 나온다 |
-| 2 | [router.py](../app/agent/router.py) `asset_request`, `followup_request` | 문장을 규칙으로 판별한다. 맞지 않으면 기존 경로로 보낸다 |
+| 2 | [router.py](../app/agent/router.py) `asset_request`, `followup_request` | 문장을 규칙으로 판별한다. 놓친 질문은 `run_chosen`이 [모델에게 도구를 고르게](../app/agent/tool_choice.py) 하고, 맞는 도구가 없으면 기존 경로로 보낸다 |
 | 3 | [runner.py](../app/agent/runner.py) `RunContext.call_tool` | Skill이 선언하지 않은 도구나 볼 수 없는 도시는 `forbidden` |
 | 4 | [executor.py](../app/tools/executor.py) `ToolExecutor.run` → [asset.py](../app/tools/asset.py) `_by_type` | [선언](../registry/apps/asset.json)대로 권한과 입력을 확인하고 API를 부른다. 응답은 변환 함수(adapter)가 검사해 합산한다 |
 | 5 | [results.py](../app/agent/results.py) | 사용자·도시가 다르면 "없음"으로 답한다 |

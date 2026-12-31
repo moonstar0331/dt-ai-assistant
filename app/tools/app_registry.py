@@ -2,7 +2,8 @@
 
 A declaration says where an app is on the platform, which menu grants access to it and which read-only API each
 tool uses. ``name``, ``description`` and ``inputSchema`` follow the MCP tool format; ``request``, ``limits`` and
-``adapter`` tell ``ToolExecutor`` how to call the API and read its reply. A wrong file stops the start.
+``adapter`` tell ``ToolExecutor`` how to call the API and read its reply. ``choice`` tells ``ToolChooser`` when a
+question belongs to the tool; a tool without it is never offered to the model. A wrong file stops the start.
 """
 
 from dataclasses import dataclass
@@ -18,11 +19,21 @@ APPS_DIR = Path(__file__).resolve().parents[2] / "registry" / "apps"
 APP_NAME = re.compile(r"[a-z][a-z0-9-]*")
 # Plain segments only: no host, "..", query, fragment, escape or trailing slash can appear.
 URL_PATH = re.compile(r"(?:/[A-Za-z0-9_-]+)+")
+GROUP_NAME = re.compile(r"[a-z][a-z_]*")
 FIELD_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 # The part of JSON Schema that ``valid_input`` checks. Any other keyword is refused, so no rule is silently ignored.
 INPUT_KEYWORDS = {"string": {"enum", "minLength", "maxLength"}, "integer": {"minimum", "maximum"},
                   "array": {"items", "minItems", "maxItems"}}
 LIMIT_MAX = {"timeoutSeconds": 30, "maxResponseBytes": 16 * 1024 * 1024, "cacheSeconds": 24 * 60 * 60}
+
+
+@dataclass(frozen=True)
+class ToolChoice:
+    use_when: str
+    lacks: str
+    group_by: tuple  # how the answer can divide its figures; "none" for one figure
+    examples: tuple  # (question, group, limited to a period)
+    summary: str | None  # replaces the description when the answer uses more than this one tool
 
 
 @dataclass(frozen=True)
@@ -38,6 +49,7 @@ class AppTool:
     max_response_bytes: int
     cache_seconds: int
     adapter: str
+    choice: ToolChoice | None
 
 
 @dataclass(frozen=True)
@@ -132,7 +144,7 @@ def _app(data):
 
 
 def _tool(data):
-    _fields(data, ("name", "description", "inputSchema", "request", "limits", "adapter"))
+    _fields(data, ("name", "description", "inputSchema", "request", "limits", "adapter"), ("choice",))
     request = _fields(data["request"], ("method", "path", "arguments"), ("constants", "readOnlyReason"))
     if request["method"] not in ("GET", "POST"):
         raise ValueError("request.method는 GET 또는 POST여야 합니다.")
@@ -161,7 +173,27 @@ def _tool(data):
         raise ValueError("cacheSeconds는 city만 보내는 도구에 쓸 수 있습니다.")
     return AppTool(_text(data["name"], "name"), _text(data["description"], "description"), schema, request["method"],
                    _path(request["path"], "request.path"), arguments, constants, limits["timeoutSeconds"],
-                   limits["maxResponseBytes"], limits.get("cacheSeconds", 0), data["adapter"])
+                   limits["maxResponseBytes"], limits.get("cacheSeconds", 0), data["adapter"],
+                   _choice(data["choice"]) if "choice" in data else None)
+
+
+def _choice(data):
+    _fields(data, ("useWhen", "lacks", "groupBy", "examples"), ("summary",))
+    groups, examples = data["groupBy"], data["examples"]
+    if (not isinstance(groups, list) or not groups or len(set(map(str, groups))) != len(groups)
+            or any(not isinstance(group, str) or not GROUP_NAME.fullmatch(group) or group == "other" for group in groups)):
+        raise ValueError("choice.groupBy에는 none이나 구분 이름이 필요합니다. other는 쓸 수 없습니다.")
+    if not isinstance(examples, list) or not examples:
+        raise ValueError("choice.examples에 질문이 하나 이상 필요합니다.")
+    for example in examples:
+        _fields(example, ("question", "groupBy", "period"))
+        _text(example["question"], "choice.examples의 question")
+        if (type(example["period"]) is not bool or not isinstance(example["groupBy"], str)
+                or not GROUP_NAME.fullmatch(example["groupBy"])):
+            raise ValueError("choice.examples가 올바르지 않습니다.")
+    return ToolChoice(_text(data["useWhen"], "choice.useWhen"), _text(data["lacks"], "choice.lacks"), tuple(groups),
+                      tuple((example["question"], example["groupBy"], example["period"]) for example in examples),
+                      _text(data["summary"], "choice.summary") if "summary" in data else None)
 
 
 def _input_schema(schema):

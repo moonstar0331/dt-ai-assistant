@@ -11,7 +11,7 @@
   ],
   "allowedKinds": [],
   "limits": {
-    "maxSteps": 3,
+    "maxSteps": 4,
     "maxToolCalls": 1,
     "timeoutSeconds": 8
   }
